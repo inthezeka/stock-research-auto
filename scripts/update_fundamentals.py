@@ -43,6 +43,11 @@ OUT_PATH = ROOT / "data" / "fundamentals.json"
 KST = timezone(timedelta(hours=9))
 FIXTURE_DIR = os.environ.get("FUND_FIXTURE_DIR")
 WORKERS = int(os.environ.get("FUND_WORKERS", "8"))
+# Hard time budget for network collection. Codes not reached in time keep the
+# previous day's fundamentals (marked stale) so a slow/throttled source can never
+# stall the whole daily workflow.
+TIME_BUDGET = float(os.environ.get("FUND_TIME_BUDGET", "900"))
+_DEADLINE = [None]
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 
 MODEL_VERSION = "fundamental-v2-20261210"
@@ -54,6 +59,8 @@ MODEL_VERSION = "fundamental-v2-20261210"
 def _http_json(url: str, referer: str | None = None, tries: int = 3):
     last = None
     for attempt in range(tries):
+        if _DEADLINE[0] and time.time() > _DEADLINE[0]:
+            raise RuntimeError("time budget exceeded")
         try:
             headers = {"User-Agent": UA, "Accept": "application/json,text/plain,*/*"}
             if referer:
@@ -694,6 +701,8 @@ def load_json(p, default=None):
 
 def collect(code, ymd):
     raw, errors = {}, []
+    if _DEADLINE[0] and time.time() > _DEADLINE[0]:
+        return code, raw, ["skipped: time budget exceeded"]
     for kind in ("annual", "quarter", "integration"):
         try:
             j = get_naver(code, kind)
@@ -749,7 +758,21 @@ def main():
     codes = sorted(code_sectors)
     print(f"Fundamental universe: {len(codes)} codes in {len(sectors)} sectors · as_of {asof_s}")
 
+    # Financials/consensus are collected once per trading day. Later runs on the same
+    # trading date (20:30 / next 07:00) reuse the file instead of hitting Naver/WiseReport
+    # again. Set FUND_FORCE=1 to force a full re-collection.
+    prev_meta = previous.get("meta") or {}
+    if (not FIXTURE_DIR and os.environ.get("FUND_FORCE") != "1"
+            and prev_meta.get("as_of") == asof_s
+            and prev_meta.get("model_version") == MODEL_VERSION
+            and set(codes) <= set(prev_items)
+            and int(prev_meta.get("collected") or 0) >= 0.9 * max(1, int(prev_meta.get("universe") or 0))):
+        print(f"fundamentals.json already collected for {asof_s} at {prev_meta.get('generated_at')}; skip (FUND_FORCE=1 to force)")
+        return 0
+
     t0 = time.time()
+    if not FIXTURE_DIR:
+        _DEADLINE[0] = t0 + TIME_BUDGET
     with ThreadPoolExecutor(max_workers=WORKERS) as ex:
         results = list(ex.map(lambda c: collect(c, ymd), codes))
     print(f"Collected in {time.time()-t0:.0f}s")
