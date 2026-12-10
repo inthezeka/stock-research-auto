@@ -6,5 +6,5 @@
 - market date: **2026-12-10**
 - Fundamental universe: **582** · scored **582**
 - Consensus coverage: **372** · Revision coverage **357**
-- Fundamental generated_at: **2026-12-10T22:51:52+09:00**
+- Fundamental generated_at: **2026-12-10T23:01:22+09:00**
 - Sectors: **36**
