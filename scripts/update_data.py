@@ -13,6 +13,24 @@ from bs4 import BeautifulSoup
 ROOT = Path(__file__).resolve().parents[1]
 CFG = json.loads((ROOT / "config/watchlist.json").read_text(encoding="utf-8"))
 DATA_PATH = ROOT / "data/market-data.json"
+FUNDAMENTALS_PATH = ROOT / "data/fundamentals.json"
+
+
+def _load_fund_scores():
+    """Server-side Fundamental scores (scripts/update_fundamentals.py). Empty if unavailable."""
+    try:
+        j = json.loads(FUNDAMENTALS_PATH.read_text(encoding="utf-8"))
+        out = {}
+        for code, it in (j.get("items") or {}).items():
+            total = (it.get("score") or {}).get("total")
+            if total is not None:
+                out[str(code).zfill(6)] = float(total)
+        return out
+    except Exception:
+        return {}
+
+
+FUND_SCORES = _load_fund_scores()
 UNIVERSE_PATH = ROOT / "stock-universe.json"
 THEME_CONFIG_PATH = ROOT / "config" / "fundamental_themes.json"
 PREV = json.loads(DATA_PATH.read_text(encoding="utf-8"))
@@ -2074,7 +2092,7 @@ def _generic_profile(base_profile, stock, card, pick, rank, final_score, fundame
         "thesis": (
             f"“{catalyst.replace(' [AI]','')}를 핵심 Catalyst로 보고, "
             f"Fundamental/Catalyst {fundamental_score:.0f}점 × 60% + "
-            f"Trading Score {trading_score:.0f}점 × 40%로 선별했습니다.” [AI]"
+            f"(Fundamental 100% 기준)로 선별했습니다.” [AI]"
         ),
         "fairPriceText": "Consensus 목표가 확인 필요",
         "upsideText": "—",
@@ -2126,8 +2144,8 @@ def _generic_profile(base_profile, stock, card, pick, rank, final_score, fundame
         "tradeOpinion": rating.upper(),
         "finalOpinion": f"{rating.upper()} · {market} TOP5",
         "finalLine": (
-            f"최종선정점수 {final_score:.1f}점 = Fundamental/Catalyst {fundamental_score:.0f}×60% "
-            f"+ Trading {trading_score:.0f}×40%. [AI]"
+            f"최종선정점수 {final_score:.1f}점 = Fundamental/Catalyst {fundamental_score:.0f}점 "
+            f"(차트·트레이딩 점수 미반영). [AI]"
         ),
         "selectionScore": f"{final_score:.1f} [AI]",
         "selectionFundamentalScore": f"{fundamental_score:.0f} [AI]",
@@ -2161,9 +2179,8 @@ def _generic_profile(base_profile, stock, card, pick, rank, final_score, fundame
 def build_kospi_profiles(d, previous_profiles, live_by_code):
     """Re-screen the full KOSPI watchlist on every update.
 
-    Final score = Fundamental/Catalyst 60% + Trading Score 40%.
-    Basic entry gate = Fundamental >= 65 and Trading Score >= 50.
-    Trading >= 70 is the priority pool, followed by 60~69 and 50~59.
+    Final score = Fundamental/Catalyst 100% (no chart / trading inputs).
+    Basic entry gate = Fundamental >= 65; higher Fundamental bands rank first.
     """
     stocks = CFG.get("stocks") or []
     stocks_by_code = {str(x.get("stock_code")): x for x in stocks}
@@ -2184,22 +2201,22 @@ def build_kospi_profiles(d, previous_profiles, live_by_code):
             diagnostics.append({"code": code, "name": stock.get("name"), "reason": "live data missing"})
             continue
 
-        fundamental_score = float(pick.get("score") or 0)
-        trading_score = float((((live.get("tech") or {}).get("trading_score") or {}).get("total")) or 0)
-        final_score = fundamental_score * 0.60 + trading_score * 0.40
+        fundamental_score = float(FUND_SCORES.get(code, pick.get("score") or 0))
+        trading_score = float((((live.get("tech") or {}).get("trading_score") or {}).get("total")) or 0)  # reference only
+        final_score = fundamental_score
 
-        if trading_score >= 70:
+        if fundamental_score >= 80:
             priority = 0
-            band = "70+"
-        elif trading_score >= 60:
+            band = "F80+"
+        elif fundamental_score >= 70:
             priority = 1
-            band = "60~69"
-        elif trading_score >= 50:
+            band = "F70~79"
+        elif fundamental_score >= 65:
             priority = 2
-            band = "50~59"
+            band = "F65~69"
         else:
             priority = 3
-            band = "<50"
+            band = "F<65"
 
         row = {
             "priority": priority,
@@ -2218,18 +2235,17 @@ def build_kospi_profiles(d, previous_profiles, live_by_code):
             "fundamental_score": round(fundamental_score, 2),
             "trading_score": round(trading_score, 2),
             "final_score": round(final_score, 2),
-            "eligible": fundamental_score >= 65 and trading_score >= 50,
+            "eligible": fundamental_score >= 65,
             "priority": band,
         })
 
         fallback.append(row)
-        if fundamental_score >= 65 and trading_score >= 50:
+        if fundamental_score >= 65:
             eligible.append(row)
 
     keyfn = lambda x: (
         x["priority"],
         -x["final_score"],
-        -x["trading_score"],
         -x["fundamental_score"],
         x["stock"].get("name") or "",
     )
@@ -2240,7 +2256,7 @@ def build_kospi_profiles(d, previous_profiles, live_by_code):
     ranked = eligible[:5]
     if len(ranked) < 5:
         used = {x["code"] for x in ranked}
-        fallback.sort(key=lambda x: (-x["final_score"], -x["trading_score"], -x["fundamental_score"]))
+        fallback.sort(key=lambda x: (-x["final_score"], -x["fundamental_score"]))
         for row in fallback:
             if row["code"] in used:
                 continue
@@ -2271,13 +2287,12 @@ def build_kospi_profiles(d, previous_profiles, live_by_code):
             txt["topPickScore"] = f"{int(round(item['final_score']))} / {profile['rating']} [AI]"
             txt["thesis"] = (
                 f"“{catalyst.replace(' [AI]','')}를 핵심 Catalyst로 보고, "
-                f"Fundamental/Catalyst {item['fundamental_score']:.0f}점 × 60% + "
-                f"Trading Score {item['trading_score']:.0f}점 × 40%로 재선정했습니다.” [AI]"
+                f"Fundamental/Catalyst {item['fundamental_score']:.0f}점 기준으로 재선정했습니다.” [AI]"
             )
             txt["finalOpinion"] = f"{profile['rating'].upper()} · KOSPI TOP5"
             txt["finalLine"] = (
                 f"최종선정점수 {item['final_score']:.1f}점 = Fundamental/Catalyst "
-                f"{item['fundamental_score']:.0f}×60% + Trading {item['trading_score']:.0f}×40%. [AI]"
+                f"{item['fundamental_score']:.0f}점 (차트·트레이딩 점수 미반영). [AI]"
             )
             txt["selectionScore"] = f"{item['final_score']:.1f} [AI]"
             txt["selectionFundamentalScore"] = f"{item['fundamental_score']:.0f} [AI]"
@@ -2374,12 +2389,9 @@ def recommendation_rating(score):
 def build_kosdaq_profiles(d, base_profile, live_by_code):
     """Select KOSDAQ TOP5 for actual trading use.
 
-    Gate:
-      - Trading Score < 60: exclude from TOP5
-      - Trading Score >= 70: priority pool
-      - Trading Score 60~69: secondary pool
-    Rank inside each pool:
-      - Final selection score = Fundamental/Catalyst 60% + Trading Score 40%
+    Selection is Fundamental-only:
+      - Final selection score = Fundamental/Catalyst 100%
+      - Fundamental >= 80 ranks ahead of the rest; no chart/trading gate.
     """
     stocks_by_code = {str(x.get("stock_code")): x for x in (CFG.get("stocks") or [])}
     pick_by_code = {}
@@ -2405,10 +2417,10 @@ def build_kosdaq_profiles(d, base_profile, live_by_code):
             diagnostics.append({"code": code, "name": stock.get("name"), "reason": "live data missing"})
             continue
 
-        fundamental_score = float((pick or {}).get("score") or 0)
-        trading_score = float((((live.get("tech") or {}).get("trading_score") or {}).get("total")) or 0)
-        final_score = fundamental_score * 0.60 + trading_score * 0.40
-        priority = 0 if trading_score >= 70 else 1
+        fundamental_score = float(FUND_SCORES.get(code, (pick or {}).get("score") or 0))
+        trading_score = float((((live.get("tech") or {}).get("trading_score") or {}).get("total")) or 0)  # reference only
+        final_score = fundamental_score
+        priority = 0 if fundamental_score >= 80 else 1
 
         diagnostics.append({
             "code": code,
@@ -2416,11 +2428,11 @@ def build_kosdaq_profiles(d, base_profile, live_by_code):
             "fundamental_score": round(fundamental_score, 2),
             "trading_score": round(trading_score, 2),
             "final_score": round(final_score, 2),
-            "eligible": trading_score >= 60,
-            "priority": "70+" if trading_score >= 70 else ("60~69" if trading_score >= 60 else "<60 제외"),
+            "eligible": fundamental_score > 0,
+            "priority": "F80+" if fundamental_score >= 80 else "F<80",
         })
 
-        if trading_score < 60:
+        if fundamental_score <= 0:
             continue
 
         eligible.append({
@@ -2437,7 +2449,6 @@ def build_kosdaq_profiles(d, base_profile, live_by_code):
     eligible.sort(key=lambda x: (
         x["priority"],
         -x["final_score"],
-        -x["trading_score"],
         -x["fundamental_score"],
         x["stock"].get("name") or "",
     ))
@@ -2475,8 +2486,7 @@ def build_kosdaq_profiles(d, base_profile, live_by_code):
             "topPickScore": f"{int(round(final_score))} / {rating} [AI]",
             "thesis": (
                 f"“{catalyst.replace(' [AI]','')}를 핵심 투자 포인트로 보고, "
-                f"Fundamental/Catalyst {fundamental_score:.0f}점 × 60% + "
-                f"Trading Score {trading_score:.0f}점 × 40%로 최종 선별했습니다.” [AI]"
+                f"Fundamental/Catalyst {fundamental_score:.0f}점 기준으로 최종 선별했습니다.” [AI]"
             ),
             "fairPriceText": "Consensus 목표가 확인 필요",
             "upsideText": "—",
@@ -2528,8 +2538,8 @@ def build_kosdaq_profiles(d, base_profile, live_by_code):
             "tradeOpinion": rating.upper(),
             "finalOpinion": f"{rating.upper()} · KOSDAQ TOP5",
             "finalLine": (
-                f"최종선정점수 {final_score:.1f}점 = Fundamental/Catalyst {fundamental_score:.0f}×60% "
-                f"+ Trading {trading_score:.0f}×40%. Trading Score 60 미만은 TOP5에서 제외합니다. [AI]"
+                f"최종선정점수 {final_score:.1f}점 = Fundamental/Catalyst {fundamental_score:.0f}점 "
+                f"(차트·트레이딩 점수 미반영). [AI]"
             ),
             "kosdaqSelectionScore": f"{final_score:.1f} [AI]",
             "kosdaqFundamentalScore": f"{fundamental_score:.0f} [AI]",
@@ -2549,7 +2559,7 @@ def build_kosdaq_profiles(d, base_profile, live_by_code):
             "selection_score": round(final_score, 2),
             "fundamental_score": round(fundamental_score, 2),
             "selection_trading_score": round(trading_score, 2),
-            "selection_priority": "70+" if trading_score >= 70 else "60~69",
+            "selection_priority": "F80+" if fundamental_score >= 80 else "F<80",
             "rating": rating,
             "text": text,
             "inputs": inputs,
@@ -2701,12 +2711,12 @@ def update_market_text(d, market):
         f"KOSPI 수급은 {t.get('kospiFlow','확인 중')}입니다."
     )
     t["marketReason3"] = (
-        "급변 장세에서는 지수 반등 자체보다 실적 추정치 변화, 외국인·기관 수급, "
-        "주요 지지·저항과 변동성 축소 여부를 함께 확인합니다."
+        "급변 장세에서는 지수 반등 자체보다 실적 추정치(Revision) 변화, "
+        "이익 성장 대비 밸류에이션, 재무 안정성을 함께 확인합니다."
     )
     t["marketImpact"] = (
-        "시장 방향성이 빠르게 바뀌는 구간이므로 지수 추격보다 종목별 실적·Catalyst와 "
-        "진입 구조가 동시에 확인되는 후보를 우선합니다."
+        "시장 방향성이 빠르게 바뀌는 구간이므로 지수 추격보다 이익 추정치가 상향되고 "
+        "성장 대비 밸류에이션 부담이 낮은 Fundamental 상위 종목을 우선합니다."
     )
     return md
 
@@ -2955,7 +2965,7 @@ def profile_live_update(p, live):
     live_date = tech.get("date") or NOW.date().isoformat()
     txt["sourceMarketDate"] = f"{live_date} 종가"
     txt["topPickTicker"] = f"{p.get('stock_code','')} · {p.get('market','KOSPI')} · 기준일 {live_date}"
-    txt["footerDataNote"] = f"데이터 기준: {live_date} 종가. 최신 반영형 대시보드이며 자체 점수·계산·매매전략은 참고용입니다. 투자 권유가 아닙니다."
+    txt["footerDataNote"] = f"데이터 기준: {live_date} 종가. 최신 반영형 대시보드이며 Fundamental 점수·계산은 참고용입니다. 투자 권유가 아닙니다."
     txt["sourceTopPick"] = f"{p.get('name','')} · 선택 종목별 상세 분석"
     txt["metricSource"] = f"네이버증권 연계 FnGuide · Forward PER/EV·EBITDA · 가격 기준 {live_date}"
 
@@ -2965,7 +2975,7 @@ def update_theme_cards(d, live_by_code, refresh_selection=False, selection_as_of
 
     Theme candidate membership remains the curated watchlist for each theme.
     At the monthly refresh, the three candidates are re-ranked using:
-      base Fundamental/Catalyst 50% + Trading Score 35% + 20D/60D momentum 15%.
+      base Fundamental/Catalyst 100% (chart/trading/momentum are not scored).
     Daily runs only update price, r20/r60 and trend state so the monthly ranking
     is not churned by short-term noise.
     """
@@ -2983,7 +2993,8 @@ def update_theme_cards(d, live_by_code, refresh_selection=False, selection_as_of
             if code not in configured or code not in live_by_code:
                 candidate = next((x for x in eligible if x["stock_code"] not in existing), None)
                 if candidate is None:
-                    raise RuntimeError(f"Theme {card.get('code')} contains unavailable stock {code}")
+                    print(f"WARNING: theme {card.get('code')} keeps unavailable stock {code} (no replacement)")
+                    continue
                 existing.discard(code)
                 existing.add(candidate["stock_code"])
                 p.update({
@@ -3009,17 +3020,13 @@ def update_theme_cards(d, live_by_code, refresh_selection=False, selection_as_of
             p["state"] = tech.get("state") or "관망"
 
             if refresh_selection or card_changed:
-                base_score = float(p.get("base_score") or p.get("score") or 50)
+                base_score = float(FUND_SCORES.get(code) or p.get("base_score") or p.get("score") or 50)
                 p["base_score"] = round(base_score, 2)
                 trading_score = float((((tech.get("trading_score") or {}).get("total")) or 50))
                 r20 = float(tech.get("r20") or 0)
                 r60 = float(tech.get("r60") or 0)
                 momentum_score = clamp(50.0 + 1.2 * r20 + 0.4 * r60, 0.0, 100.0)
-                monthly_score = (
-                    base_score * 0.50
-                    + trading_score * 0.35
-                    + momentum_score * 0.15
-                )
+                monthly_score = base_score  # Fundamental only
                 p["score"] = round(monthly_score, 1)
                 p["monthly_trading_score"] = round(trading_score, 1)
                 p["monthly_momentum_score"] = round(momentum_score, 1)
@@ -3691,10 +3698,10 @@ def main():
         "financial_policy": "Naver Stock/FnGuide quarterly JSON · 다음 분기 Consensus 필수 · OPM/QoQ 자체계산 [AI].",
         "technical_policy": "MACD 30 + MA/괴리율 30 + RSI 20 + Stochastic 20 = Trading Score 100 [AI].",
         "stock_sentiment_policy": "시장 공포탐욕지수는 종목 투자점수에 반영하지 않음.",
-        "kosdaq_selection_policy": "Trading Score 60 미만 제외 · 70 이상 우선 · Fundamental/Catalyst 60% + Trading Score 40% [AI].",
-        "kospi_selection_policy": "Watchlist 전체 재스크리닝 · Fundamental/Catalyst 60% + Trading Score 40% · Trading 50 미만 기본 제외 · 70 이상 우선 [AI].",
+        "kosdaq_selection_policy": "Fundamental/Catalyst 100% · 차트·트레이딩 점수 미반영 [AI].",
+        "kospi_selection_policy": "Watchlist 전체 재스크리닝 · Fundamental/Catalyst 100% · Fundamental 65 미만 기본 제외 [AI].",
         "korea_sentiment_policy": "Sentiment v3 · 최근성 우선 5D > 20D > 60D · 5D 추세 25% + 20D 추세 20% + 60D 추세 10% + 20D 변동성 15% + 5D 모멘텀 10% + 외인/기관 수급 15% + FX 5% · 20D/60D 절대수익률 60% + Percentile 40% · Regime Gate [AI].",
-        "theme_selection_policy": "테마 추천 3종목은 월 종가 확정 후 월 1회 재평가. Base Fundamental/Catalyst 50% + Trading Score 35% + 20D/60D Momentum 15% [AI].",
+        "theme_selection_policy": "테마 추천 3종목은 월 종가 확정 후 월 1회 재평가. Fundamental/Catalyst 100% [AI].",
         "theme_selection_month": (md[:7] if refresh_theme_selection and md else prev_theme_month),
         "theme_selection_as_of": (md if refresh_theme_selection and md else (d.get("meta") or {}).get("theme_selection_as_of")),
         "theme_selection_updated_at": (NOW.isoformat() if refresh_theme_selection else (d.get("meta") or {}).get("theme_selection_updated_at")),
@@ -3729,7 +3736,7 @@ def main():
             for code, live in live_by_code.items()
             if live.get("source_disagreement_count", 0) > 0
         },
-        "note": "실시간 가격/기술지표·Trading Score 갱신. TOP5 실적은 최근 분기 + 다음 분기(E) Consensus 기준입니다.",
+        "note": "실시간 가격·Fundamental 데이터 갱신. 종목 선정은 data/fundamentals.json의 Fundamental 점수 기준입니다.",
     })
 
     meta.pop("nasdaq_refresh_note", None)
