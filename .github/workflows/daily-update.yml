@@ -33,7 +33,7 @@ jobs:
     timeout-minutes: 40
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
 
     steps:
       - name: Checkout
@@ -143,12 +143,27 @@ jobs:
         with:
           path: "."
 
+      # deploy-pages sometimes reports "No artifacts named github-pages" right after a
+      # successful upload (artifact listing lag). Wait briefly, then retry once.
+      - name: Wait for Pages artifact to be listed
+        run: sleep 20
+
       - name: Deploy GitHub Pages
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Retry delay
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 45
+
+      - name: Deploy GitHub Pages (retry)
+        id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
 
       - name: Audit published JSON and rendered browser prices
         continue-on-error: true
         env:
-          PUBLISHED_SITE_URL: ${{ steps.deployment.outputs.page_url }}
+          PUBLISHED_SITE_URL: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
         run: python scripts/verify_published_prices.py
