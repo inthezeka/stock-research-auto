@@ -74,6 +74,7 @@ jobs:
       - name: Update Fundamental scores (server-side Naver/WiseReport collection)
         if: github.event_name != 'push'
         continue-on-error: true
+        timeout-minutes: 20
         run: python scripts/update_fundamentals.py
 
       - name: Refresh five-day individual-stock investor net-buy quantities
@@ -117,7 +118,7 @@ jobs:
               python scripts/refresh_sector_membership.py || true
               python scripts/update_data.py || true
               python scripts/update_sector_closes.py || true
-              python scripts/update_fundamentals.py || true
+              FUND_TIME_BUDGET=300 python scripts/update_fundamentals.py || true
               python scripts/update_investor_flow.py || true
               python scripts/update_analyst_research_cache.py || true
               python scripts/embed_fallback.py
