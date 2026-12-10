@@ -645,6 +645,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .annual-consensus-table tr.annual-est td{background:#f8fafc;font-style:italic}
 .annual-consensus-table td.up{color:#dc2626}.annual-consensus-table td.down{color:#2563eb}
 .fin-tables .card{min-width:0}
+/* keep wide tables scrolling inside their own wrapper instead of widening the page */
+.app>main.content{min-width:0}
+.table-wrap{max-width:100%}
 </style>
 </head>
 <body>
