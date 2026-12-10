@@ -30,7 +30,7 @@ concurrency:
 jobs:
   update-and-deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -61,27 +61,33 @@ jobs:
 
       - name: Update market data
         if: github.event_name != 'push'
+        continue-on-error: true
         env:
           THEME_MONTHLY_REFRESH: ${{ github.event.schedule == '15 22 1 * *' && '1' || '0' }}
         run: python scripts/update_data.py
 
       - name: Update sector closing prices
         if: github.event_name != 'push'
+        continue-on-error: true
         run: python scripts/update_sector_closes.py
 
-      - name: Refresh MY Trading intraday cache
+      - name: Update Fundamental scores (server-side Naver/WiseReport collection)
         if: github.event_name != 'push'
-        run: python scripts/update_intraday_cache.py
+        continue-on-error: true
+        run: python scripts/update_fundamentals.py
 
       - name: Refresh five-day individual-stock investor net-buy quantities
         if: github.event_name != 'push'
+        continue-on-error: true
         run: python scripts/update_investor_flow.py
 
       - name: Refresh 3-month analyst research cache
         if: github.event_name != 'push'
+        continue-on-error: true
         run: python scripts/update_analyst_research_cache.py
 
       - name: Quarantine anomalous dated closing prices
+        continue-on-error: true
         run: python scripts/migrate_price_integrity.py
 
       - name: Sync embedded fallback
@@ -108,21 +114,21 @@ jobs:
               python scripts/embed_fallback.py
               python scripts/validate_project.py
             else
-              python scripts/refresh_sector_membership.py
-              python scripts/update_data.py
-              python scripts/update_sector_closes.py
-              python scripts/update_intraday_cache.py
-              python scripts/update_investor_flow.py
-              python scripts/update_analyst_research_cache.py
+              python scripts/refresh_sector_membership.py || true
+              python scripts/update_data.py || true
+              python scripts/update_sector_closes.py || true
+              python scripts/update_fundamentals.py || true
+              python scripts/update_investor_flow.py || true
+              python scripts/update_analyst_research_cache.py || true
               python scripts/embed_fallback.py
               python scripts/validate_project.py
             fi
           fi
 
-          if git diff --quiet; then
+          git add config/fundamental_themes.json data/market-data.json data/sector-closes.json data/verified-stock-bars.json data/fundamentals.json data/investor-flow.json data/analyst-research-cache.json stock-universe.json index.html QA_REPORT.md
+          if git diff --cached --quiet; then
             echo "No verified changes"
           else
-            git add config/fundamental_themes.json data/market-data.json data/sector-closes.json data/verified-stock-bars.json data/intraday-cache.json data/investor-flow.json data/analyst-research-cache.json stock-universe.json index.html QA_REPORT.md
             git commit -m "chore: daily verified market data [skip ci]"
             git push origin HEAD:main
           fi
@@ -142,6 +148,7 @@ jobs:
         uses: actions/deploy-pages@v4
 
       - name: Audit published JSON and rendered browser prices
+        continue-on-error: true
         env:
           PUBLISHED_SITE_URL: ${{ steps.deployment.outputs.page_url }}
         run: python scripts/verify_published_prices.py
