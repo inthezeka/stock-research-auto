@@ -1,7 +1,7 @@
 {
   "meta": {
-    "generated_at": "2026-12-10T23:24:49.385554+09:00",
-    "market_date": "2026-12-10",
+    "generated_at": "2026-12-11T08:35:04.023619+09:00",
+    "market_date": "2026-12-11",
     "status": "ok",
     "dart_status": "미연결 · API 연결 시 최근 공시 데이터 반영",
     "sources": [
@@ -17,7 +17,7 @@
     "profile_switch": "enabled",
     "profile_count": 10,
     "validation_policy": "live run: stock fresh >=80%, market fresh >=60%; JSON/links/theme/TOP5/JS/smoke test pass required",
-    "financial_snapshot_date": "2026-12-10",
+    "financial_snapshot_date": "2026-12-11",
     "financial_snapshot_note": "TOP5 최근 3개 실제 분기 + 다음 분기(E) Consensus 자동 연결.",
     "financial_policy": "Naver Stock/FnGuide quarterly JSON · 다음 분기 Consensus 필수 · OPM/QoQ 자체계산 [AI].",
     "coverage": {
@@ -27,16 +27,7 @@
       "stock_fresh_ratio": 1.0,
       "market_fresh": 5,
       "market_total": 5,
-      "market_fresh_ratio": 1.0,
-      "sector_daily_close_count": 525,
-      "universe_dated_close_count": 579,
-      "universe_unverified_close_count": 2093,
-      "universe_dated_close_ratio": 0.216692,
-      "listing_reference_disagreements": 459,
-      "sector_requested_count": 582,
-      "sector_confirmed_count": 574,
-      "sector_unavailable_count": 8,
-      "sector_success_rate": 0.986254
+      "market_fresh_ratio": 1.0
     },
     "errors": [],
     "technical_policy": "MACD 30 + MA/괴리율 30 + RSI 20 + Stochastic 20 = Trading Score 100 [AI].",
@@ -49,31 +40,31 @@
     "market_sources": {
       "kospi": {
         "value": 5351.09,
-        "change_pct": 1.71,
-        "date": "2026-12-10",
+        "change_pct": 0.0,
+        "date": "2026-12-11",
         "source": "Naver Stock index basic"
       },
       "kosdaq": {
         "value": 733.78,
-        "change_pct": 1.26,
-        "date": "2026-12-10",
+        "change_pct": 0.0,
+        "date": "2026-12-11",
         "source": "Naver Stock index basic"
       },
       "nasdaq": {
-        "value": 24063.38,
-        "change_pct": 0.0,
+        "value": 23334.34,
+        "change_pct": -3.03,
         "date": "2026-12-10",
         "source": "Naver Stock world-index polling v2"
       },
       "usdkrw": {
-        "value": 1323.7,
-        "change_pct": 0.32,
-        "date": "2026-12-10",
+        "value": 1331.0,
+        "change_pct": -0.11,
+        "date": "2026-12-11",
         "source": "Naver Stock majors RPC"
       },
       "us10y": {
-        "value": 4.949,
-        "change_pct": 0.25,
+        "value": 4.911,
+        "change_pct": -0.52,
         "date": "2026-12-10",
         "source": "Naver Stock majors bond"
       }
@@ -81,9 +72,9 @@
     "kospi_selection_policy": "Watchlist 전체 재스크리닝 · Fundamental/Catalyst 100% · Fundamental 65 미만 기본 제외 [AI].",
     "korea_sentiment_policy": "Sentiment v3 · 최근성 우선 5D > 20D > 60D · 5D 추세 25% + 20D 추세 20% + 60D 추세 10% + 20D 변동성 15% + 5D 모멘텀 10% + 외인/기관 수급 15% + FX 5% · 20D/60D 절대수익률 60% + Percentile 40% · Regime Gate [AI].",
     "stock_universe": {
-      "as_of": "2026-12-10",
-      "generated_at": "2026-12-10T23:24:49.385554+09:00",
-      "count": 2672,
+      "as_of": "2026-12-11",
+      "generated_at": "2026-12-11T08:35:04.023619+09:00",
+      "count": 2671,
       "source": "Naver Stock domestic market API · marketSum + priceTop + quantTop"
     },
     "theme_selection_policy": "테마 추천 3종목은 월 종가 확정 후 월 1회 재평가. Fundamental/Catalyst 100% [AI].",
@@ -92,142 +83,76 @@
     "theme_selection_updated_at": "2026-11-02T07:50:34.512671+09:00",
     "theme_selection_refreshed_this_run": false,
     "sector_cycle": {
-      "as_of": "2026-12-10",
-      "generated_at": "2026-12-10T23:24:49.385554+09:00",
+      "as_of": "2026-12-11",
+      "generated_at": "2026-12-11T08:35:04.023619+09:00",
       "sector_count": 36,
       "theme_count": 36,
       "method": "36 Sector Universe · Sector > Sub-sector > Theme · representative stocks daily refresh · Level 40% + Momentum 60%"
     },
     "price_integrity": "Undated listing quotes are reference_close only; dated sector OHLC is DAILY_CLOSE (single-provider unless independently reconciled).",
     "quote_source_disagreements": {
-      "035420": {
-        "count": 59,
+      "018260": {
+        "count": 55,
         "samples": [
+          {
+            "date": "2026-11-23",
+            "naver_close": 178900,
+            "yahoo_close": 177200
+          },
           {
             "date": "2026-11-24",
-            "naver_close": 152700,
-            "yahoo_close": 156100
+            "naver_close": 178800,
+            "yahoo_close": 184200
           },
           {
             "date": "2026-11-25",
-            "naver_close": 156000,
-            "yahoo_close": 159000
+            "naver_close": 187000,
+            "yahoo_close": 192500
           },
           {
             "date": "2026-11-26",
-            "naver_close": 160400,
-            "yahoo_close": 160200
+            "naver_close": 193300,
+            "yahoo_close": 193100
           },
           {
             "date": "2026-11-27",
-            "naver_close": 164000,
-            "yahoo_close": 163400
-          },
-          {
-            "date": "2026-11-30",
-            "naver_close": 164400,
-            "yahoo_close": 164200
-          },
-          {
-            "date": "2026-12-01",
-            "naver_close": 165300,
-            "yahoo_close": 164600
+            "naver_close": 201000,
+            "yahoo_close": 201500
           },
           {
             "date": "2026-12-02",
-            "naver_close": 164500,
-            "yahoo_close": 166200
+            "naver_close": 213500,
+            "yahoo_close": 216000
           },
           {
             "date": "2026-12-03",
-            "naver_close": 169200,
-            "yahoo_close": 169600
+            "naver_close": 233000,
+            "yahoo_close": 232500
           },
           {
             "date": "2026-12-04",
-            "naver_close": 162600,
-            "yahoo_close": 162200
+            "naver_close": 239500,
+            "yahoo_close": 238000
           },
           {
             "date": "2026-12-07",
-            "naver_close": 161800,
-            "yahoo_close": 161300
-          },
-          {
-            "date": "2026-12-09",
-            "naver_close": 163500,
-            "yahoo_close": 163700
-          },
-          {
-            "date": "2026-12-10",
-            "naver_close": 164800,
-            "yahoo_close": 164500
-          }
-        ],
-        "selected_source": "Yahoo Finance (Naver historical disagreement)"
-      },
-      "035720": {
-        "count": 57,
-        "samples": [
-          {
-            "date": "2026-11-25",
-            "naver_close": 30500,
-            "yahoo_close": 31000
-          },
-          {
-            "date": "2026-11-26",
-            "naver_close": 30150,
-            "yahoo_close": 30200
-          },
-          {
-            "date": "2026-11-27",
-            "naver_close": 31300,
-            "yahoo_close": 31050
-          },
-          {
-            "date": "2026-11-30",
-            "naver_close": 31450,
-            "yahoo_close": 31500
-          },
-          {
-            "date": "2026-12-01",
-            "naver_close": 30950,
-            "yahoo_close": 31000
-          },
-          {
-            "date": "2026-12-02",
-            "naver_close": 31200,
-            "yahoo_close": 31350
-          },
-          {
-            "date": "2026-12-03",
-            "naver_close": 31650,
-            "yahoo_close": 31750
-          },
-          {
-            "date": "2026-12-04",
-            "naver_close": 30650,
-            "yahoo_close": 30450
-          },
-          {
-            "date": "2026-12-07",
-            "naver_close": 31050,
-            "yahoo_close": 30850
+            "naver_close": 266500,
+            "yahoo_close": 262000
           },
           {
             "date": "2026-12-08",
-            "naver_close": 31100,
-            "yahoo_close": 31250
+            "naver_close": 280500,
+            "yahoo_close": 275500
           },
           {
             "date": "2026-12-09",
-            "naver_close": 31100,
-            "yahoo_close": 31200
+            "naver_close": 276500,
+            "yahoo_close": 278000
           },
           {
             "date": "2026-12-10",
-            "naver_close": 31900,
-            "yahoo_close": 32000
+            "naver_close": 297000,
+            "yahoo_close": 294000
           }
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
@@ -298,134 +223,134 @@
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
       },
-      "018260": {
+      "005930": {
         "count": 55,
         "samples": [
           {
-            "date": "2026-11-23",
-            "naver_close": 178900,
-            "yahoo_close": 177200
-          },
-          {
             "date": "2026-11-24",
-            "naver_close": 178800,
-            "yahoo_close": 184200
+            "naver_close": 182900,
+            "yahoo_close": 189400
           },
           {
             "date": "2026-11-25",
-            "naver_close": 187000,
-            "yahoo_close": 192500
+            "naver_close": 166900,
+            "yahoo_close": 170700
           },
           {
             "date": "2026-11-26",
-            "naver_close": 193300,
-            "yahoo_close": 193100
+            "naver_close": 171500,
+            "yahoo_close": 171300
           },
           {
             "date": "2026-11-27",
-            "naver_close": 201000,
-            "yahoo_close": 201500
+            "naver_close": 179500,
+            "yahoo_close": 179100
+          },
+          {
+            "date": "2026-11-30",
+            "naver_close": 191100,
+            "yahoo_close": 191700
+          },
+          {
+            "date": "2026-12-01",
+            "naver_close": 194800,
+            "yahoo_close": 193200
           },
           {
             "date": "2026-12-02",
-            "naver_close": 213500,
-            "yahoo_close": 216000
+            "naver_close": 192000,
+            "yahoo_close": 195500
           },
           {
             "date": "2026-12-03",
-            "naver_close": 233000,
-            "yahoo_close": 232500
+            "naver_close": 200000,
+            "yahoo_close": 201000
           },
           {
             "date": "2026-12-04",
-            "naver_close": 239500,
-            "yahoo_close": 238000
+            "naver_close": 190900,
+            "yahoo_close": 188800
           },
           {
             "date": "2026-12-07",
-            "naver_close": 266500,
-            "yahoo_close": 262000
+            "naver_close": 186100,
+            "yahoo_close": 185500
           },
           {
             "date": "2026-12-08",
-            "naver_close": 280500,
-            "yahoo_close": 275500
-          },
-          {
-            "date": "2026-12-09",
-            "naver_close": 276500,
-            "yahoo_close": 278000
+            "naver_close": 186200,
+            "yahoo_close": 187000
           },
           {
             "date": "2026-12-10",
-            "naver_close": 297000,
-            "yahoo_close": 294000
+            "naver_close": 186700,
+            "yahoo_close": 186900
           }
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
       },
-      "010120": {
+      "035720": {
         "count": 57,
         "samples": [
           {
             "date": "2026-11-25",
-            "naver_close": 110700,
-            "yahoo_close": 114300
+            "naver_close": 30500,
+            "yahoo_close": 31000
           },
           {
             "date": "2026-11-26",
-            "naver_close": 113000,
-            "yahoo_close": 113400
+            "naver_close": 30150,
+            "yahoo_close": 30200
           },
           {
             "date": "2026-11-27",
-            "naver_close": 121500,
-            "yahoo_close": 121700
+            "naver_close": 31300,
+            "yahoo_close": 31050
           },
           {
             "date": "2026-11-30",
-            "naver_close": 131800,
-            "yahoo_close": 131600
+            "naver_close": 31450,
+            "yahoo_close": 31500
           },
           {
             "date": "2026-12-01",
-            "naver_close": 143700,
-            "yahoo_close": 141300
+            "naver_close": 30950,
+            "yahoo_close": 31000
           },
           {
             "date": "2026-12-02",
-            "naver_close": 149900,
-            "yahoo_close": 151700
+            "naver_close": 31200,
+            "yahoo_close": 31350
           },
           {
             "date": "2026-12-03",
-            "naver_close": 173200,
-            "yahoo_close": 172000
+            "naver_close": 31650,
+            "yahoo_close": 31750
           },
           {
             "date": "2026-12-04",
-            "naver_close": 160600,
-            "yahoo_close": 155700
+            "naver_close": 30650,
+            "yahoo_close": 30450
           },
           {
             "date": "2026-12-07",
-            "naver_close": 156000,
-            "yahoo_close": 153000
+            "naver_close": 31050,
+            "yahoo_close": 30850
           },
           {
             "date": "2026-12-08",
-            "naver_close": 152900,
-            "yahoo_close": 153400
+            "naver_close": 31100,
+            "yahoo_close": 31250
           },
           {
             "date": "2026-12-09",
-            "naver_close": 152700,
-            "yahoo_close": 153000
+            "naver_close": 31100,
+            "yahoo_close": 31200
           },
           {
             "date": "2026-12-10",
-            "naver_close": 153300,
-            "yahoo_close": 153500
+            "naver_close": 31900,
+            "yahoo_close": 32000
           }
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
@@ -496,6 +421,138 @@
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
       },
+      "035420": {
+        "count": 59,
+        "samples": [
+          {
+            "date": "2026-11-24",
+            "naver_close": 152700,
+            "yahoo_close": 156100
+          },
+          {
+            "date": "2026-11-25",
+            "naver_close": 156000,
+            "yahoo_close": 159000
+          },
+          {
+            "date": "2026-11-26",
+            "naver_close": 160400,
+            "yahoo_close": 160200
+          },
+          {
+            "date": "2026-11-27",
+            "naver_close": 164000,
+            "yahoo_close": 163400
+          },
+          {
+            "date": "2026-11-30",
+            "naver_close": 164400,
+            "yahoo_close": 164200
+          },
+          {
+            "date": "2026-12-01",
+            "naver_close": 165300,
+            "yahoo_close": 164600
+          },
+          {
+            "date": "2026-12-02",
+            "naver_close": 164500,
+            "yahoo_close": 166200
+          },
+          {
+            "date": "2026-12-03",
+            "naver_close": 169200,
+            "yahoo_close": 169600
+          },
+          {
+            "date": "2026-12-04",
+            "naver_close": 162600,
+            "yahoo_close": 162200
+          },
+          {
+            "date": "2026-12-07",
+            "naver_close": 161800,
+            "yahoo_close": 161300
+          },
+          {
+            "date": "2026-12-09",
+            "naver_close": 163500,
+            "yahoo_close": 163700
+          },
+          {
+            "date": "2026-12-10",
+            "naver_close": 164800,
+            "yahoo_close": 164500
+          }
+        ],
+        "selected_source": "Yahoo Finance (Naver historical disagreement)"
+      },
+      "010120": {
+        "count": 57,
+        "samples": [
+          {
+            "date": "2026-11-25",
+            "naver_close": 110700,
+            "yahoo_close": 114300
+          },
+          {
+            "date": "2026-11-26",
+            "naver_close": 113000,
+            "yahoo_close": 113400
+          },
+          {
+            "date": "2026-11-27",
+            "naver_close": 121500,
+            "yahoo_close": 121700
+          },
+          {
+            "date": "2026-11-30",
+            "naver_close": 131800,
+            "yahoo_close": 131600
+          },
+          {
+            "date": "2026-12-01",
+            "naver_close": 143700,
+            "yahoo_close": 141300
+          },
+          {
+            "date": "2026-12-02",
+            "naver_close": 149900,
+            "yahoo_close": 151700
+          },
+          {
+            "date": "2026-12-03",
+            "naver_close": 173200,
+            "yahoo_close": 172000
+          },
+          {
+            "date": "2026-12-04",
+            "naver_close": 160600,
+            "yahoo_close": 155700
+          },
+          {
+            "date": "2026-12-07",
+            "naver_close": 156000,
+            "yahoo_close": 153000
+          },
+          {
+            "date": "2026-12-08",
+            "naver_close": 152900,
+            "yahoo_close": 153400
+          },
+          {
+            "date": "2026-12-09",
+            "naver_close": 152700,
+            "yahoo_close": 153000
+          },
+          {
+            "date": "2026-12-10",
+            "naver_close": 153300,
+            "yahoo_close": 153500
+          }
+        ],
+        "selected_source": "Yahoo Finance (Naver historical disagreement)"
+      },
       "009150": {
         "count": 60,
         "samples": [
@@ -558,138 +615,6 @@
             "date": "2026-12-10",
             "naver_close": 965000,
             "yahoo_close": 975000
-          }
-        ],
-        "selected_source": "Yahoo Finance (Naver historical disagreement)"
-      },
-      "005930": {
-        "count": 55,
-        "samples": [
-          {
-            "date": "2026-11-24",
-            "naver_close": 182900,
-            "yahoo_close": 189400
-          },
-          {
-            "date": "2026-11-25",
-            "naver_close": 166900,
-            "yahoo_close": 170700
-          },
-          {
-            "date": "2026-11-26",
-            "naver_close": 171500,
-            "yahoo_close": 171300
-          },
-          {
-            "date": "2026-11-27",
-            "naver_close": 179500,
-            "yahoo_close": 179100
-          },
-          {
-            "date": "2026-11-30",
-            "naver_close": 191100,
-            "yahoo_close": 191700
-          },
-          {
-            "date": "2026-12-01",
-            "naver_close": 194800,
-            "yahoo_close": 193200
-          },
-          {
-            "date": "2026-12-02",
-            "naver_close": 192000,
-            "yahoo_close": 195500
-          },
-          {
-            "date": "2026-12-03",
-            "naver_close": 200000,
-            "yahoo_close": 201000
-          },
-          {
-            "date": "2026-12-04",
-            "naver_close": 190900,
-            "yahoo_close": 188800
-          },
-          {
-            "date": "2026-12-07",
-            "naver_close": 186100,
-            "yahoo_close": 185500
-          },
-          {
-            "date": "2026-12-08",
-            "naver_close": 186200,
-            "yahoo_close": 187000
-          },
-          {
-            "date": "2026-12-10",
-            "naver_close": 186700,
-            "yahoo_close": 186900
-          }
-        ],
-        "selected_source": "Yahoo Finance (Naver historical disagreement)"
-      },
-      "298040": {
-        "count": 60,
-        "samples": [
-          {
-            "date": "2026-11-25",
-            "naver_close": 1578000,
-            "yahoo_close": 1608000
-          },
-          {
-            "date": "2026-11-26",
-            "naver_close": 1610000,
-            "yahoo_close": 1613000
-          },
-          {
-            "date": "2026-11-27",
-            "naver_close": 1710000,
-            "yahoo_close": 1724000
-          },
-          {
-            "date": "2026-11-30",
-            "naver_close": 1884000,
-            "yahoo_close": 1895000
-          },
-          {
-            "date": "2026-12-01",
-            "naver_close": 2007000,
-            "yahoo_close": 1985000
-          },
-          {
-            "date": "2026-12-02",
-            "naver_close": 2082000,
-            "yahoo_close": 2116000
-          },
-          {
-            "date": "2026-12-03",
-            "naver_close": 2434000,
-            "yahoo_close": 2404000
-          },
-          {
-            "date": "2026-12-04",
-            "naver_close": 2217000,
-            "yahoo_close": 2167000
-          },
-          {
-            "date": "2026-12-07",
-            "naver_close": 2230000,
-            "yahoo_close": 2198000
-          },
-          {
-            "date": "2026-12-08",
-            "naver_close": 2189000,
-            "yahoo_close": 2194000
-          },
-          {
-            "date": "2026-12-09",
-            "naver_close": 2123000,
-            "yahoo_close": 2137000
-          },
-          {
-            "date": "2026-12-10",
-            "naver_close": 2188000,
-            "yahoo_close": 2219000
           }
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
@@ -892,6 +817,138 @@
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
       },
+      "000270": {
+        "count": 54,
+        "samples": [
+          {
+            "date": "2026-11-25",
+            "naver_close": 94800,
+            "yahoo_close": 96000
+          },
+          {
+            "date": "2026-11-26",
+            "naver_close": 94000,
+            "yahoo_close": 93700
+          },
+          {
+            "date": "2026-11-27",
+            "naver_close": 95100,
+            "yahoo_close": 94700
+          },
+          {
+            "date": "2026-11-30",
+            "naver_close": 97900,
+            "yahoo_close": 99000
+          },
+          {
+            "date": "2026-12-01",
+            "naver_close": 98800,
+            "yahoo_close": 98700
+          },
+          {
+            "date": "2026-12-02",
+            "naver_close": 97900,
+            "yahoo_close": 98200
+          },
+          {
+            "date": "2026-12-03",
+            "naver_close": 98700,
+            "yahoo_close": 99000
+          },
+          {
+            "date": "2026-12-04",
+            "naver_close": 98600,
+            "yahoo_close": 97900
+          },
+          {
+            "date": "2026-12-07",
+            "naver_close": 100200,
+            "yahoo_close": 100000
+          },
+          {
+            "date": "2026-12-08",
+            "naver_close": 100200,
+            "yahoo_close": 100500
+          },
+          {
+            "date": "2026-12-09",
+            "naver_close": 98200,
+            "yahoo_close": 98000
+          },
+          {
+            "date": "2026-12-10",
+            "naver_close": 98100,
+            "yahoo_close": 98200
+          }
+        ],
+        "selected_source": "Yahoo Finance (Naver historical disagreement)"
+      },
+      "298040": {
+        "count": 60,
+        "samples": [
+          {
+            "date": "2026-11-25",
+            "naver_close": 1578000,
+            "yahoo_close": 1608000
+          },
+          {
+            "date": "2026-11-26",
+            "naver_close": 1610000,
+            "yahoo_close": 1613000
+          },
+          {
+            "date": "2026-11-27",
+            "naver_close": 1710000,
+            "yahoo_close": 1724000
+          },
+          {
+            "date": "2026-11-30",
+            "naver_close": 1884000,
+            "yahoo_close": 1895000
+          },
+          {
+            "date": "2026-12-01",
+            "naver_close": 2007000,
+            "yahoo_close": 1985000
+          },
+          {
+            "date": "2026-12-02",
+            "naver_close": 2082000,
+            "yahoo_close": 2116000
+          },
+          {
+            "date": "2026-12-03",
+            "naver_close": 2434000,
+            "yahoo_close": 2404000
+          },
+          {
+            "date": "2026-12-04",
+            "naver_close": 2217000,
+            "yahoo_close": 2167000
+          },
+          {
+            "date": "2026-12-07",
+            "naver_close": 2230000,
+            "yahoo_close": 2198000
+          },
+          {
+            "date": "2026-12-08",
+            "naver_close": 2189000,
+            "yahoo_close": 2194000
+          },
+          {
+            "date": "2026-12-09",
+            "naver_close": 2123000,
+            "yahoo_close": 2137000
+          },
+          {
+            "date": "2026-12-10",
+            "naver_close": 2188000,
+            "yahoo_close": 2219000
+          }
+        ],
+        "selected_source": "Yahoo Finance (Naver historical disagreement)"
+      },
       "005380": {
         "count": 55,
         "samples": [
@@ -1020,72 +1077,6 @@
             "date": "2026-12-10",
             "naver_close": 385500,
             "yahoo_close": 382000
-          }
-        ],
-        "selected_source": "Yahoo Finance (Naver historical disagreement)"
-      },
-      "000270": {
-        "count": 54,
-        "samples": [
-          {
-            "date": "2026-11-25",
-            "naver_close": 94800,
-            "yahoo_close": 96000
-          },
-          {
-            "date": "2026-11-26",
-            "naver_close": 94000,
-            "yahoo_close": 93700
-          },
-          {
-            "date": "2026-11-27",
-            "naver_close": 95100,
-            "yahoo_close": 94700
-          },
-          {
-            "date": "2026-11-30",
-            "naver_close": 97900,
-            "yahoo_close": 99000
-          },
-          {
-            "date": "2026-12-01",
-            "naver_close": 98800,
-            "yahoo_close": 98700
-          },
-          {
-            "date": "2026-12-02",
-            "naver_close": 97900,
-            "yahoo_close": 98200
-          },
-          {
-            "date": "2026-12-03",
-            "naver_close": 98700,
-            "yahoo_close": 99000
-          },
-          {
-            "date": "2026-12-04",
-            "naver_close": 98600,
-            "yahoo_close": 97900
-          },
-          {
-            "date": "2026-12-07",
-            "naver_close": 100200,
-            "yahoo_close": 100000
-          },
-          {
-            "date": "2026-12-08",
-            "naver_close": 100200,
-            "yahoo_close": 100500
-          },
-          {
-            "date": "2026-12-09",
-            "naver_close": 98200,
-            "yahoo_close": 98000
-          },
-          {
-            "date": "2026-12-10",
-            "naver_close": 98100,
-            "yahoo_close": 98200
           }
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
@@ -1354,72 +1345,6 @@
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
       },
-      "052690": {
-        "count": 60,
-        "samples": [
-          {
-            "date": "2026-11-24",
-            "naver_close": 61600,
-            "yahoo_close": 63400
-          },
-          {
-            "date": "2026-11-25",
-            "naver_close": 58800,
-            "yahoo_close": 60400
-          },
-          {
-            "date": "2026-11-26",
-            "naver_close": 60600,
-            "yahoo_close": 60200
-          },
-          {
-            "date": "2026-11-30",
-            "naver_close": 69200,
-            "yahoo_close": 68700
-          },
-          {
-            "date": "2026-12-01",
-            "naver_close": 71000,
-            "yahoo_close": 69700
-          },
-          {
-            "date": "2026-12-02",
-            "naver_close": 70100,
-            "yahoo_close": 70700
-          },
-          {
-            "date": "2026-12-03",
-            "naver_close": 82300,
-            "yahoo_close": 81700
-          },
-          {
-            "date": "2026-12-04",
-            "naver_close": 77700,
-            "yahoo_close": 76100
-          },
-          {
-            "date": "2026-12-07",
-            "naver_close": 77800,
-            "yahoo_close": 76000
-          },
-          {
-            "date": "2026-12-08",
-            "naver_close": 77100,
-            "yahoo_close": 77400
-          },
-          {
-            "date": "2026-12-09",
-            "naver_close": 75900,
-            "yahoo_close": 76200
-          },
-          {
-            "date": "2026-12-10",
-            "naver_close": 76600,
-            "yahoo_close": 76900
-          }
-        ],
-        "selected_source": "Yahoo Finance (Naver historical disagreement)"
-      },
       "083650": {
         "count": 55,
         "samples": [
@@ -1482,6 +1407,72 @@
             "date": "2026-12-10",
             "naver_close": 37450,
             "yahoo_close": 37600
+          }
+        ],
+        "selected_source": "Yahoo Finance (Naver historical disagreement)"
+      },
+      "052690": {
+        "count": 60,
+        "samples": [
+          {
+            "date": "2026-11-24",
+            "naver_close": 61600,
+            "yahoo_close": 63400
+          },
+          {
+            "date": "2026-11-25",
+            "naver_close": 58800,
+            "yahoo_close": 60400
+          },
+          {
+            "date": "2026-11-26",
+            "naver_close": 60600,
+            "yahoo_close": 60200
+          },
+          {
+            "date": "2026-11-30",
+            "naver_close": 69200,
+            "yahoo_close": 68700
+          },
+          {
+            "date": "2026-12-01",
+            "naver_close": 71000,
+            "yahoo_close": 69700
+          },
+          {
+            "date": "2026-12-02",
+            "naver_close": 70100,
+            "yahoo_close": 70700
+          },
+          {
+            "date": "2026-12-03",
+            "naver_close": 82300,
+            "yahoo_close": 81700
+          },
+          {
+            "date": "2026-12-04",
+            "naver_close": 77700,
+            "yahoo_close": 76100
+          },
+          {
+            "date": "2026-12-07",
+            "naver_close": 77800,
+            "yahoo_close": 76000
+          },
+          {
+            "date": "2026-12-08",
+            "naver_close": 77100,
+            "yahoo_close": 77400
+          },
+          {
+            "date": "2026-12-09",
+            "naver_close": 75900,
+            "yahoo_close": 76200
+          },
+          {
+            "date": "2026-12-10",
+            "naver_close": 76600,
+            "yahoo_close": 76900
           }
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
@@ -1750,72 +1741,6 @@
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
       },
-      "000720": {
-        "count": 58,
-        "samples": [
-          {
-            "date": "2026-11-24",
-            "naver_close": 67400,
-            "yahoo_close": 69800
-          },
-          {
-            "date": "2026-11-25",
-            "naver_close": 65000,
-            "yahoo_close": 66500
-          },
-          {
-            "date": "2026-11-26",
-            "naver_close": 67400,
-            "yahoo_close": 67000
-          },
-          {
-            "date": "2026-11-27",
-            "naver_close": 72000,
-            "yahoo_close": 71600
-          },
-          {
-            "date": "2026-11-30",
-            "naver_close": 75800,
-            "yahoo_close": 75600
-          },
-          {
-            "date": "2026-12-01",
-            "naver_close": 77300,
-            "yahoo_close": 76600
-          },
-          {
-            "date": "2026-12-02",
-            "naver_close": 75500,
-            "yahoo_close": 76900
-          },
-          {
-            "date": "2026-12-04",
-            "naver_close": 81200,
-            "yahoo_close": 79500
-          },
-          {
-            "date": "2026-12-07",
-            "naver_close": 81600,
-            "yahoo_close": 80800
-          },
-          {
-            "date": "2026-12-08",
-            "naver_close": 82200,
-            "yahoo_close": 81900
-          },
-          {
-            "date": "2026-12-09",
-            "naver_close": 79100,
-            "yahoo_close": 79400
-          },
-          {
-            "date": "2026-12-10",
-            "naver_close": 80300,
-            "yahoo_close": 80400
-          }
-        ],
-        "selected_source": "Yahoo Finance (Naver historical disagreement)"
-      },
       "006360": {
         "count": 57,
         "samples": [
@@ -1878,138 +1803,6 @@
             "date": "2026-12-10",
             "naver_close": 32550,
             "yahoo_close": 32600
-          }
-        ],
-        "selected_source": "Yahoo Finance (Naver historical disagreement)"
-      },
-      "035900": {
-        "count": 54,
-        "samples": [
-          {
-            "date": "2026-11-24",
-            "naver_close": 45900,
-            "yahoo_close": 46700
-          },
-          {
-            "date": "2026-11-25",
-            "naver_close": 45900,
-            "yahoo_close": 46550
-          },
-          {
-            "date": "2026-11-26",
-            "naver_close": 49650,
-            "yahoo_close": 48700
-          },
-          {
-            "date": "2026-11-27",
-            "naver_close": 50200,
-            "yahoo_close": 50100
-          },
-          {
-            "date": "2026-11-30",
-            "naver_close": 51900,
-            "yahoo_close": 52200
-          },
-          {
-            "date": "2026-12-01",
-            "naver_close": 49150,
-            "yahoo_close": 49050
-          },
-          {
-            "date": "2026-12-02",
-            "naver_close": 49850,
-            "yahoo_close": 50200
-          },
-          {
-            "date": "2026-12-03",
-            "naver_close": 49350,
-            "yahoo_close": 49400
-          },
-          {
-            "date": "2026-12-04",
-            "naver_close": 47400,
-            "yahoo_close": 47700
-          },
-          {
-            "date": "2026-12-07",
-            "naver_close": 48050,
-            "yahoo_close": 48200
-          },
-          {
-            "date": "2026-12-09",
-            "naver_close": 47100,
-            "yahoo_close": 47300
-          },
-          {
-            "date": "2026-12-10",
-            "naver_close": 47300,
-            "yahoo_close": 47350
-          }
-        ],
-        "selected_source": "Yahoo Finance (Naver historical disagreement)"
-      },
-      "036570": {
-        "count": 56,
-        "samples": [
-          {
-            "date": "2026-11-25",
-            "naver_close": 178500,
-            "yahoo_close": 182300
-          },
-          {
-            "date": "2026-11-26",
-            "naver_close": 186400,
-            "yahoo_close": 186000
-          },
-          {
-            "date": "2026-11-27",
-            "naver_close": 189400,
-            "yahoo_close": 189000
-          },
-          {
-            "date": "2026-11-30",
-            "naver_close": 188900,
-            "yahoo_close": 188200
-          },
-          {
-            "date": "2026-12-01",
-            "naver_close": 185700,
-            "yahoo_close": 185300
-          },
-          {
-            "date": "2026-12-02",
-            "naver_close": 188700,
-            "yahoo_close": 188900
-          },
-          {
-            "date": "2026-12-03",
-            "naver_close": 189000,
-            "yahoo_close": 188600
-          },
-          {
-            "date": "2026-12-04",
-            "naver_close": 183600,
-            "yahoo_close": 182200
-          },
-          {
-            "date": "2026-12-07",
-            "naver_close": 186200,
-            "yahoo_close": 186300
-          },
-          {
-            "date": "2026-12-08",
-            "naver_close": 186400,
-            "yahoo_close": 186800
-          },
-          {
-            "date": "2026-12-09",
-            "naver_close": 186400,
-            "yahoo_close": 186800
-          },
-          {
-            "date": "2026-12-10",
-            "naver_close": 190800,
-            "yahoo_close": 190100
           }
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
@@ -2146,6 +1939,72 @@
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
       },
+      "035900": {
+        "count": 54,
+        "samples": [
+          {
+            "date": "2026-11-24",
+            "naver_close": 45900,
+            "yahoo_close": 46700
+          },
+          {
+            "date": "2026-11-25",
+            "naver_close": 45900,
+            "yahoo_close": 46550
+          },
+          {
+            "date": "2026-11-26",
+            "naver_close": 49650,
+            "yahoo_close": 48700
+          },
+          {
+            "date": "2026-11-27",
+            "naver_close": 50200,
+            "yahoo_close": 50100
+          },
+          {
+            "date": "2026-11-30",
+            "naver_close": 51900,
+            "yahoo_close": 52200
+          },
+          {
+            "date": "2026-12-01",
+            "naver_close": 49150,
+            "yahoo_close": 49050
+          },
+          {
+            "date": "2026-12-02",
+            "naver_close": 49850,
+            "yahoo_close": 50200
+          },
+          {
+            "date": "2026-12-03",
+            "naver_close": 49350,
+            "yahoo_close": 49400
+          },
+          {
+            "date": "2026-12-04",
+            "naver_close": 47400,
+            "yahoo_close": 47700
+          },
+          {
+            "date": "2026-12-07",
+            "naver_close": 48050,
+            "yahoo_close": 48200
+          },
+          {
+            "date": "2026-12-09",
+            "naver_close": 47100,
+            "yahoo_close": 47300
+          },
+          {
+            "date": "2026-12-10",
+            "naver_close": 47300,
+            "yahoo_close": 47350
+          }
+        ],
+        "selected_source": "Yahoo Finance (Naver historical disagreement)"
+      },
       "454910": {
         "count": 56,
         "samples": [
@@ -2208,6 +2067,138 @@
             "date": "2026-12-10",
             "naver_close": 59600,
             "yahoo_close": 59100
+          }
+        ],
+        "selected_source": "Yahoo Finance (Naver historical disagreement)"
+      },
+      "036570": {
+        "count": 56,
+        "samples": [
+          {
+            "date": "2026-11-25",
+            "naver_close": 178500,
+            "yahoo_close": 182300
+          },
+          {
+            "date": "2026-11-26",
+            "naver_close": 186400,
+            "yahoo_close": 186000
+          },
+          {
+            "date": "2026-11-27",
+            "naver_close": 189400,
+            "yahoo_close": 189000
+          },
+          {
+            "date": "2026-11-30",
+            "naver_close": 188900,
+            "yahoo_close": 188200
+          },
+          {
+            "date": "2026-12-01",
+            "naver_close": 185700,
+            "yahoo_close": 185300
+          },
+          {
+            "date": "2026-12-02",
+            "naver_close": 188700,
+            "yahoo_close": 188900
+          },
+          {
+            "date": "2026-12-03",
+            "naver_close": 189000,
+            "yahoo_close": 188600
+          },
+          {
+            "date": "2026-12-04",
+            "naver_close": 183600,
+            "yahoo_close": 182200
+          },
+          {
+            "date": "2026-12-07",
+            "naver_close": 186200,
+            "yahoo_close": 186300
+          },
+          {
+            "date": "2026-12-08",
+            "naver_close": 186400,
+            "yahoo_close": 186800
+          },
+          {
+            "date": "2026-12-09",
+            "naver_close": 186400,
+            "yahoo_close": 186800
+          },
+          {
+            "date": "2026-12-10",
+            "naver_close": 190800,
+            "yahoo_close": 190100
+          }
+        ],
+        "selected_source": "Yahoo Finance (Naver historical disagreement)"
+      },
+      "000720": {
+        "count": 58,
+        "samples": [
+          {
+            "date": "2026-11-24",
+            "naver_close": 67400,
+            "yahoo_close": 69800
+          },
+          {
+            "date": "2026-11-25",
+            "naver_close": 65000,
+            "yahoo_close": 66500
+          },
+          {
+            "date": "2026-11-26",
+            "naver_close": 67400,
+            "yahoo_close": 67000
+          },
+          {
+            "date": "2026-11-27",
+            "naver_close": 72000,
+            "yahoo_close": 71600
+          },
+          {
+            "date": "2026-11-30",
+            "naver_close": 75800,
+            "yahoo_close": 75600
+          },
+          {
+            "date": "2026-12-01",
+            "naver_close": 77300,
+            "yahoo_close": 76600
+          },
+          {
+            "date": "2026-12-02",
+            "naver_close": 75500,
+            "yahoo_close": 76900
+          },
+          {
+            "date": "2026-12-04",
+            "naver_close": 81200,
+            "yahoo_close": 79500
+          },
+          {
+            "date": "2026-12-07",
+            "naver_close": 81600,
+            "yahoo_close": 80800
+          },
+          {
+            "date": "2026-12-08",
+            "naver_close": 82200,
+            "yahoo_close": 81900
+          },
+          {
+            "date": "2026-12-09",
+            "naver_close": 79100,
+            "yahoo_close": 79400
+          },
+          {
+            "date": "2026-12-10",
+            "naver_close": 80300,
+            "yahoo_close": 80400
           }
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
@@ -2410,6 +2401,72 @@
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
       },
+      "192820": {
+        "count": 57,
+        "samples": [
+          {
+            "date": "2026-11-24",
+            "naver_close": 288500,
+            "yahoo_close": 291500
+          },
+          {
+            "date": "2026-11-25",
+            "naver_close": 329500,
+            "yahoo_close": 327000
+          },
+          {
+            "date": "2026-11-26",
+            "naver_close": 343500,
+            "yahoo_close": 336500
+          },
+          {
+            "date": "2026-11-27",
+            "naver_close": 314000,
+            "yahoo_close": 315000
+          },
+          {
+            "date": "2026-11-30",
+            "naver_close": 322500,
+            "yahoo_close": 321000
+          },
+          {
+            "date": "2026-12-02",
+            "naver_close": 338000,
+            "yahoo_close": 335500
+          },
+          {
+            "date": "2026-12-03",
+            "naver_close": 333500,
+            "yahoo_close": 334500
+          },
+          {
+            "date": "2026-12-04",
+            "naver_close": 327000,
+            "yahoo_close": 330500
+          },
+          {
+            "date": "2026-12-07",
+            "naver_close": 329500,
+            "yahoo_close": 330500
+          },
+          {
+            "date": "2026-12-08",
+            "naver_close": 319000,
+            "yahoo_close": 319500
+          },
+          {
+            "date": "2026-12-09",
+            "naver_close": 330500,
+            "yahoo_close": 332000
+          },
+          {
+            "date": "2026-12-10",
+            "naver_close": 343500,
+            "yahoo_close": 342500
+          }
+        ],
+        "selected_source": "Yahoo Finance (Naver historical disagreement)"
+      },
       "086790": {
         "count": 55,
         "samples": [
@@ -2472,6 +2529,72 @@
             "date": "2026-12-10",
             "naver_close": 125700,
             "yahoo_close": 125500
+          }
+        ],
+        "selected_source": "Yahoo Finance (Naver historical disagreement)"
+      },
+      "008770": {
+        "count": 51,
+        "samples": [
+          {
+            "date": "2026-11-23",
+            "naver_close": 37050,
+            "yahoo_close": 36800
+          },
+          {
+            "date": "2026-11-24",
+            "naver_close": 37650,
+            "yahoo_close": 38050
+          },
+          {
+            "date": "2026-11-25",
+            "naver_close": 38100,
+            "yahoo_close": 38750
+          },
+          {
+            "date": "2026-11-26",
+            "naver_close": 39050,
+            "yahoo_close": 38750
+          },
+          {
+            "date": "2026-11-27",
+            "naver_close": 39000,
+            "yahoo_close": 39150
+          },
+          {
+            "date": "2026-12-01",
+            "naver_close": 37600,
+            "yahoo_close": 37450
+          },
+          {
+            "date": "2026-12-02",
+            "naver_close": 36350,
+            "yahoo_close": 36250
+          },
+          {
+            "date": "2026-12-04",
+            "naver_close": 35600,
+            "yahoo_close": 35400
+          },
+          {
+            "date": "2026-12-07",
+            "naver_close": 35800,
+            "yahoo_close": 35550
+          },
+          {
+            "date": "2026-12-08",
+            "naver_close": 36550,
+            "yahoo_close": 36600
+          },
+          {
+            "date": "2026-12-09",
+            "naver_close": 36500,
+            "yahoo_close": 36550
+          },
+          {
+            "date": "2026-12-10",
+            "naver_close": 36450,
+            "yahoo_close": 36500
           }
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
@@ -2542,72 +2665,6 @@
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
       },
-      "192820": {
-        "count": 57,
-        "samples": [
-          {
-            "date": "2026-11-24",
-            "naver_close": 288500,
-            "yahoo_close": 291500
-          },
-          {
-            "date": "2026-11-25",
-            "naver_close": 329500,
-            "yahoo_close": 327000
-          },
-          {
-            "date": "2026-11-26",
-            "naver_close": 343500,
-            "yahoo_close": 336500
-          },
-          {
-            "date": "2026-11-27",
-            "naver_close": 314000,
-            "yahoo_close": 315000
-          },
-          {
-            "date": "2026-11-30",
-            "naver_close": 322500,
-            "yahoo_close": 321000
-          },
-          {
-            "date": "2026-12-02",
-            "naver_close": 338000,
-            "yahoo_close": 335500
-          },
-          {
-            "date": "2026-12-03",
-            "naver_close": 333500,
-            "yahoo_close": 334500
-          },
-          {
-            "date": "2026-12-04",
-            "naver_close": 327000,
-            "yahoo_close": 330500
-          },
-          {
-            "date": "2026-12-07",
-            "naver_close": 329500,
-            "yahoo_close": 330500
-          },
-          {
-            "date": "2026-12-08",
-            "naver_close": 319000,
-            "yahoo_close": 319500
-          },
-          {
-            "date": "2026-12-09",
-            "naver_close": 330500,
-            "yahoo_close": 332000
-          },
-          {
-            "date": "2026-12-10",
-            "naver_close": 343500,
-            "yahoo_close": 342500
-          }
-        ],
-        "selected_source": "Yahoo Finance (Naver historical disagreement)"
-      },
       "017670": {
         "count": 59,
         "samples": [
@@ -2670,72 +2727,6 @@
             "date": "2026-12-10",
             "naver_close": 73600,
             "yahoo_close": 73400
-          }
-        ],
-        "selected_source": "Yahoo Finance (Naver historical disagreement)"
-      },
-      "008770": {
-        "count": 51,
-        "samples": [
-          {
-            "date": "2026-11-23",
-            "naver_close": 37050,
-            "yahoo_close": 36800
-          },
-          {
-            "date": "2026-11-24",
-            "naver_close": 37650,
-            "yahoo_close": 38050
-          },
-          {
-            "date": "2026-11-25",
-            "naver_close": 38100,
-            "yahoo_close": 38750
-          },
-          {
-            "date": "2026-11-26",
-            "naver_close": 39050,
-            "yahoo_close": 38750
-          },
-          {
-            "date": "2026-11-27",
-            "naver_close": 39000,
-            "yahoo_close": 39150
-          },
-          {
-            "date": "2026-12-01",
-            "naver_close": 37600,
-            "yahoo_close": 37450
-          },
-          {
-            "date": "2026-12-02",
-            "naver_close": 36350,
-            "yahoo_close": 36250
-          },
-          {
-            "date": "2026-12-04",
-            "naver_close": 35600,
-            "yahoo_close": 35400
-          },
-          {
-            "date": "2026-12-07",
-            "naver_close": 35800,
-            "yahoo_close": 35550
-          },
-          {
-            "date": "2026-12-08",
-            "naver_close": 36550,
-            "yahoo_close": 36600
-          },
-          {
-            "date": "2026-12-09",
-            "naver_close": 36500,
-            "yahoo_close": 36550
-          },
-          {
-            "date": "2026-12-10",
-            "naver_close": 36450,
-            "yahoo_close": 36500
           }
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
@@ -2938,138 +2929,6 @@
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
       },
-      "003490": {
-        "count": 55,
-        "samples": [
-          {
-            "date": "2026-11-23",
-            "naver_close": 30400,
-            "yahoo_close": 30300
-          },
-          {
-            "date": "2026-11-24",
-            "naver_close": 30750,
-            "yahoo_close": 31150
-          },
-          {
-            "date": "2026-11-25",
-            "naver_close": 31100,
-            "yahoo_close": 31650
-          },
-          {
-            "date": "2026-11-26",
-            "naver_close": 29750,
-            "yahoo_close": 29700
-          },
-          {
-            "date": "2026-11-30",
-            "naver_close": 31100,
-            "yahoo_close": 31300
-          },
-          {
-            "date": "2026-12-02",
-            "naver_close": 30750,
-            "yahoo_close": 30950
-          },
-          {
-            "date": "2026-12-03",
-            "naver_close": 31100,
-            "yahoo_close": 31150
-          },
-          {
-            "date": "2026-12-04",
-            "naver_close": 30950,
-            "yahoo_close": 30650
-          },
-          {
-            "date": "2026-12-07",
-            "naver_close": 32200,
-            "yahoo_close": 31900
-          },
-          {
-            "date": "2026-12-08",
-            "naver_close": 31350,
-            "yahoo_close": 31400
-          },
-          {
-            "date": "2026-12-09",
-            "naver_close": 30900,
-            "yahoo_close": 31000
-          },
-          {
-            "date": "2026-12-10",
-            "naver_close": 31650,
-            "yahoo_close": 31800
-          }
-        ],
-        "selected_source": "Yahoo Finance (Naver historical disagreement)"
-      },
-      "010130": {
-        "count": 57,
-        "samples": [
-          {
-            "date": "2026-11-23",
-            "naver_close": 732000,
-            "yahoo_close": 727000
-          },
-          {
-            "date": "2026-11-24",
-            "naver_close": 741000,
-            "yahoo_close": 755000
-          },
-          {
-            "date": "2026-11-25",
-            "naver_close": 753000,
-            "yahoo_close": 767000
-          },
-          {
-            "date": "2026-11-26",
-            "naver_close": 772000,
-            "yahoo_close": 766000
-          },
-          {
-            "date": "2026-11-27",
-            "naver_close": 810000,
-            "yahoo_close": 811000
-          },
-          {
-            "date": "2026-11-30",
-            "naver_close": 828000,
-            "yahoo_close": 830000
-          },
-          {
-            "date": "2026-12-01",
-            "naver_close": 836000,
-            "yahoo_close": 828000
-          },
-          {
-            "date": "2026-12-03",
-            "naver_close": 877000,
-            "yahoo_close": 870000
-          },
-          {
-            "date": "2026-12-04",
-            "naver_close": 906000,
-            "yahoo_close": 895000
-          },
-          {
-            "date": "2026-12-07",
-            "naver_close": 1020000,
-            "yahoo_close": 1004000
-          },
-          {
-            "date": "2026-12-08",
-            "naver_close": 1004000,
-            "yahoo_close": 1012000
-          },
-          {
-            "date": "2026-12-10",
-            "naver_close": 999000,
-            "yahoo_close": 994000
-          }
-        ],
-        "selected_source": "Yahoo Finance (Naver historical disagreement)"
-      },
       "005490": {
         "count": 51,
         "samples": [
@@ -3268,6 +3127,138 @@
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
       },
+      "003490": {
+        "count": 55,
+        "samples": [
+          {
+            "date": "2026-11-23",
+            "naver_close": 30400,
+            "yahoo_close": 30300
+          },
+          {
+            "date": "2026-11-24",
+            "naver_close": 30750,
+            "yahoo_close": 31150
+          },
+          {
+            "date": "2026-11-25",
+            "naver_close": 31100,
+            "yahoo_close": 31650
+          },
+          {
+            "date": "2026-11-26",
+            "naver_close": 29750,
+            "yahoo_close": 29700
+          },
+          {
+            "date": "2026-11-30",
+            "naver_close": 31100,
+            "yahoo_close": 31300
+          },
+          {
+            "date": "2026-12-02",
+            "naver_close": 30750,
+            "yahoo_close": 30950
+          },
+          {
+            "date": "2026-12-03",
+            "naver_close": 31100,
+            "yahoo_close": 31150
+          },
+          {
+            "date": "2026-12-04",
+            "naver_close": 30950,
+            "yahoo_close": 30650
+          },
+          {
+            "date": "2026-12-07",
+            "naver_close": 32200,
+            "yahoo_close": 31900
+          },
+          {
+            "date": "2026-12-08",
+            "naver_close": 31350,
+            "yahoo_close": 31400
+          },
+          {
+            "date": "2026-12-09",
+            "naver_close": 30900,
+            "yahoo_close": 31000
+          },
+          {
+            "date": "2026-12-10",
+            "naver_close": 31650,
+            "yahoo_close": 31800
+          }
+        ],
+        "selected_source": "Yahoo Finance (Naver historical disagreement)"
+      },
+      "010130": {
+        "count": 57,
+        "samples": [
+          {
+            "date": "2026-11-23",
+            "naver_close": 732000,
+            "yahoo_close": 727000
+          },
+          {
+            "date": "2026-11-24",
+            "naver_close": 741000,
+            "yahoo_close": 755000
+          },
+          {
+            "date": "2026-11-25",
+            "naver_close": 753000,
+            "yahoo_close": 767000
+          },
+          {
+            "date": "2026-11-26",
+            "naver_close": 772000,
+            "yahoo_close": 766000
+          },
+          {
+            "date": "2026-11-27",
+            "naver_close": 810000,
+            "yahoo_close": 811000
+          },
+          {
+            "date": "2026-11-30",
+            "naver_close": 828000,
+            "yahoo_close": 830000
+          },
+          {
+            "date": "2026-12-01",
+            "naver_close": 836000,
+            "yahoo_close": 828000
+          },
+          {
+            "date": "2026-12-03",
+            "naver_close": 877000,
+            "yahoo_close": 870000
+          },
+          {
+            "date": "2026-12-04",
+            "naver_close": 906000,
+            "yahoo_close": 895000
+          },
+          {
+            "date": "2026-12-07",
+            "naver_close": 1020000,
+            "yahoo_close": 1004000
+          },
+          {
+            "date": "2026-12-08",
+            "naver_close": 1004000,
+            "yahoo_close": 1012000
+          },
+          {
+            "date": "2026-12-10",
+            "naver_close": 999000,
+            "yahoo_close": 994000
+          }
+        ],
+        "selected_source": "Yahoo Finance (Naver historical disagreement)"
+      },
       "000490": {
         "count": 52,
         "samples": [
@@ -3396,138 +3387,6 @@
             "date": "2026-12-10",
             "naver_close": 5670,
             "yahoo_close": 5680
-          }
-        ],
-        "selected_source": "Yahoo Finance (Naver historical disagreement)"
-      },
-      "002100": {
-        "count": 54,
-        "samples": [
-          {
-            "date": "2026-11-23",
-            "naver_close": 8440,
-            "yahoo_close": 8350
-          },
-          {
-            "date": "2026-11-24",
-            "naver_close": 8330,
-            "yahoo_close": 8490
-          },
-          {
-            "date": "2026-11-25",
-            "naver_close": 8440,
-            "yahoo_close": 8520
-          },
-          {
-            "date": "2026-11-27",
-            "naver_close": 8690,
-            "yahoo_close": 8620
-          },
-          {
-            "date": "2026-11-30",
-            "naver_close": 8670,
-            "yahoo_close": 8620
-          },
-          {
-            "date": "2026-12-01",
-            "naver_close": 8660,
-            "yahoo_close": 8620
-          },
-          {
-            "date": "2026-12-03",
-            "naver_close": 8690,
-            "yahoo_close": 8650
-          },
-          {
-            "date": "2026-12-04",
-            "naver_close": 8650,
-            "yahoo_close": 8620
-          },
-          {
-            "date": "2026-12-07",
-            "naver_close": 8680,
-            "yahoo_close": 8610
-          },
-          {
-            "date": "2026-12-08",
-            "naver_close": 8780,
-            "yahoo_close": 8720
-          },
-          {
-            "date": "2026-12-09",
-            "naver_close": 8750,
-            "yahoo_close": 8740
-          },
-          {
-            "date": "2026-12-10",
-            "naver_close": 8740,
-            "yahoo_close": 8720
-          }
-        ],
-        "selected_source": "Yahoo Finance (Naver historical disagreement)"
-      },
-      "064350": {
-        "count": 57,
-        "samples": [
-          {
-            "date": "2026-11-24",
-            "naver_close": 58300,
-            "yahoo_close": 60200
-          },
-          {
-            "date": "2026-11-25",
-            "naver_close": 57700,
-            "yahoo_close": 59000
-          },
-          {
-            "date": "2026-11-26",
-            "naver_close": 58300,
-            "yahoo_close": 58100
-          },
-          {
-            "date": "2026-11-27",
-            "naver_close": 62300,
-            "yahoo_close": 62700
-          },
-          {
-            "date": "2026-12-01",
-            "naver_close": 68500,
-            "yahoo_close": 67500
-          },
-          {
-            "date": "2026-12-02",
-            "naver_close": 67800,
-            "yahoo_close": 68300
-          },
-          {
-            "date": "2026-12-03",
-            "naver_close": 75600,
-            "yahoo_close": 75500
-          },
-          {
-            "date": "2026-12-04",
-            "naver_close": 70300,
-            "yahoo_close": 69300
-          },
-          {
-            "date": "2026-12-07",
-            "naver_close": 70300,
-            "yahoo_close": 69600
-          },
-          {
-            "date": "2026-12-08",
-            "naver_close": 69200,
-            "yahoo_close": 68900
-          },
-          {
-            "date": "2026-12-09",
-            "naver_close": 68700,
-            "yahoo_close": 68600
-          },
-          {
-            "date": "2026-12-10",
-            "naver_close": 68500,
-            "yahoo_close": 68300
           }
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
@@ -3663,27 +3522,159 @@
           }
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
+      },
+      "002100": {
+        "count": 54,
+        "samples": [
+          {
+            "date": "2026-11-23",
+            "naver_close": 8440,
+            "yahoo_close": 8350
+          },
+          {
+            "date": "2026-11-24",
+            "naver_close": 8330,
+            "yahoo_close": 8490
+          },
+          {
+            "date": "2026-11-25",
+            "naver_close": 8440,
+            "yahoo_close": 8520
+          },
+          {
+            "date": "2026-11-27",
+            "naver_close": 8690,
+            "yahoo_close": 8620
+          },
+          {
+            "date": "2026-11-30",
+            "naver_close": 8670,
+            "yahoo_close": 8620
+          },
+          {
+            "date": "2026-12-01",
+            "naver_close": 8660,
+            "yahoo_close": 8620
+          },
+          {
+            "date": "2026-12-03",
+            "naver_close": 8690,
+            "yahoo_close": 8650
+          },
+          {
+            "date": "2026-12-04",
+            "naver_close": 8650,
+            "yahoo_close": 8620
+          },
+          {
+            "date": "2026-12-07",
+            "naver_close": 8680,
+            "yahoo_close": 8610
+          },
+          {
+            "date": "2026-12-08",
+            "naver_close": 8780,
+            "yahoo_close": 8720
+          },
+          {
+            "date": "2026-12-09",
+            "naver_close": 8750,
+            "yahoo_close": 8740
+          },
+          {
+            "date": "2026-12-10",
+            "naver_close": 8740,
+            "yahoo_close": 8720
+          }
+        ],
+        "selected_source": "Yahoo Finance (Naver historical disagreement)"
+      },
+      "064350": {
+        "count": 57,
+        "samples": [
+          {
+            "date": "2026-11-24",
+            "naver_close": 58300,
+            "yahoo_close": 60200
+          },
+          {
+            "date": "2026-11-25",
+            "naver_close": 57700,
+            "yahoo_close": 59000
+          },
+          {
+            "date": "2026-11-26",
+            "naver_close": 58300,
+            "yahoo_close": 58100
+          },
+          {
+            "date": "2026-11-27",
+            "naver_close": 62300,
+            "yahoo_close": 62700
+          },
+          {
+            "date": "2026-12-01",
+            "naver_close": 68500,
+            "yahoo_close": 67500
+          },
+          {
+            "date": "2026-12-02",
+            "naver_close": 67800,
+            "yahoo_close": 68300
+          },
+          {
+            "date": "2026-12-03",
+            "naver_close": 75600,
+            "yahoo_close": 75500
+          },
+          {
+            "date": "2026-12-04",
+            "naver_close": 70300,
+            "yahoo_close": 69300
+          },
+          {
+            "date": "2026-12-07",
+            "naver_close": 70300,
+            "yahoo_close": 69600
+          },
+          {
+            "date": "2026-12-08",
+            "naver_close": 69200,
+            "yahoo_close": 68900
+          },
+          {
+            "date": "2026-12-09",
+            "naver_close": 68700,
+            "yahoo_close": 68600
+          },
+          {
+            "date": "2026-12-10",
+            "naver_close": 68500,
+            "yahoo_close": 68300
+          }
+        ],
+        "selected_source": "Yahoo Finance (Naver historical disagreement)"
       }
     }
   },
   "text": {
     "heroEyebrow": "AI INVESTMENT WORKFLOW",
     "heroTitle": "왜 지금 이 종목을<br>사야 하는가?",
-    "heroDesc": "2026-12-10 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
+    "heroDesc": "2026-12-11 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
     "heroQuote": "Fundamental × Growth/Value × Market Structure → Risk / Reward",
     "marketRegime": "SELECTIVE RISK-OFF",
     "kospi": "5,351",
-    "kospiDelta": "+1.71% · 12-10",
-    "nasdaq": "24,063",
-    "nasdaqDelta": "+0.00% · 12-10",
-    "fx": "1,324",
-    "fxDelta": "+0.32% · 12-10",
+    "kospiDelta": "+0.00% · 12-11",
+    "nasdaq": "23,334",
+    "nasdaqDelta": "-3.03% · 12-10",
+    "fx": "1,331",
+    "fxDelta": "-0.11% · 12-11",
     "us10y": "4.9%",
-    "us10yDelta": "+0.25% · 12-10",
-    "flowState": "기관 매수 / 외인 매도",
-    "flowDesc": "기관 +1,575억 · 외인 -5,429억",
-    "marketReason1": "KOSPI 5,351 (+1.71% · 12-10), KOSDAQ 734 (+1.26% · 12-10), Nasdaq 24,063 (+0.00% · 12-10)로 최신 종가를 반영했습니다.",
-    "marketReason2": "USD/KRW 1,324 (+0.32% · 12-10), 미 10년물 4.9% (+0.25% · 12-10). KOSPI 수급은 외국인 -5,429억 · 기관 +1,575억입니다.",
+    "us10yDelta": "-0.52% · 12-10",
+    "flowState": "기관 중립 / 외인 중립",
+    "flowDesc": "기관 +0억 · 외인 +0억",
+    "marketReason1": "KOSPI 5,351 (+0.00% · 12-11), KOSDAQ 734 (+0.00% · 12-11), Nasdaq 23,334 (-3.03% · 12-10)로 최신 종가를 반영했습니다.",
+    "marketReason2": "USD/KRW 1,331 (-0.11% · 12-11), 미 10년물 4.9% (-0.52% · 12-10). KOSPI 수급은 외국인 +0억 · 기관 +0억입니다.",
     "marketReason3": "급변 장세에서는 지수 반등 자체보다 실적 추정치(Revision) 변화, 이익 성장 대비 밸류에이션, 재무 안정성을 함께 확인합니다.",
     "marketImpact": "시장 방향성이 빠르게 바뀌는 구간이므로 지수 추격보다 이익 추정치가 상향되고 성장 대비 밸류에이션 부담이 낮은 Fundamental 상위 종목을 우선합니다.",
     "sector1": "AI 서버 부품 / 메모리",
@@ -3777,9 +3768,9 @@
     "ni4": "76.61조",
     "eps4": "115,246원",
     "yoy4": "매출 QoQ +22.5% [AI]",
-    "per": "4.79x",
+    "per": "4.85x",
     "fper2": "3.58x",
-    "pbr": "2.89x",
+    "pbr": "2.92x",
     "evebitda": "—",
     "valEps": "115,246원 · 2026Q4E",
     "targetPer": "3.58x · Forward PER",
@@ -3838,14 +3829,14 @@
     "bearCond": "—",
     "finalOpinion": "BUY · KOSPI TOP5",
     "finalLine": "최종선정점수 91.7점 = Fundamental/Catalyst 92점 (차트·트레이딩 점수 미반영). [AI]",
-    "sourceMarketDate": "2026-12-10 종가",
-    "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,324",
-    "sourceUS": "Nasdaq 24,063 · US10Y 4.9%",
+    "sourceMarketDate": "2026-12-11 종가",
+    "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,331",
+    "sourceUS": "Nasdaq 23,334 · US10Y 4.9%",
     "sourceTopPick": "SK하이닉스 · 선택 종목별 상세 분석",
     "sourceConsensus": "네이버증권 연계 FnGuide · Fwd.12M/2026E · 확인 2026-10-02 · 실적표: 검증된 실적/컨센서스 스냅샷",
     "footerDataNote": "데이터 기준: 2026-12-10 종가. 최신 반영형 대시보드이며 Fundamental 점수·계산은 참고용입니다. 투자 권유가 아닙니다.",
     "kosdaq": "734",
-    "kosdaqDelta": "+1.26% · 12-10",
+    "kosdaqDelta": "+0.00% · 12-11",
     "financialNote": "분기 기준: 2026Q1A · 2026Q2A · 2026Q3A · 2026Q4E. 최근 실제 분기와 다음 분기(E) Consensus를 함께 표시합니다. 출처: Naver Stock · FnGuide quarterly. OPM·QoQ·연환산 적정주가는 자체계산 [AI].",
     "metricSource": "네이버증권 연계 FnGuide · Forward PER/EV·EBITDA · 가격 기준 2026-12-10",
     "rsiValue": "60.3",
@@ -3856,8 +3847,8 @@
     "macdSignal": "Histogram 둔화",
     "maValue": "5D 1,250,800 / 20D 1,184,450 / 60D 1,400,833 / 120D 1,657,133",
     "maSignal": "MA20 상단 · 추세 개선 · 괴리과열 -1",
-    "kospiFlow": "외국인 -5,429억 · 기관 +1,575억",
-    "kosdaqFlow": "외국인 +416억 · 기관 +441억",
+    "kospiFlow": "외국인 +0억 · 기관 +0억",
+    "kosdaqFlow": "외국인 +0억 · 기관 +0억",
     "newsTitle": "SK하이닉스 최신 주요기사",
     "newsDesc": "네이버증권 종목 뉴스에서 최신 기사를 확인합니다.",
     "valTargetPer": "3.58x · Forward PER",
@@ -3876,10 +3867,10 @@
     "rsiScoreState": "건강한 상승구간",
     "stochScoreState": "50~70 상승 우위",
     "maGapInfo": "MA20 괴리 +7.1% · MA60 괴리 -9.5% [AI]",
-    "volumeInfo": "20D 평균 대비 1.07배 [AI]",
+    "volumeInfo": "20D 평균 대비 0.87배 [AI]",
     "atrInfo": "ATR14 95,429원 [AI]",
     "gapInfo": "시가 Gap +5.61% [AI]",
-    "turnoverInfo": "5.22조원",
+    "turnoverInfo": "4.20조원",
     "high52Info": "52주 고점 2,919,000원 [AI]",
     "divergence": "Bullish Divergence · RSI · Bullish Divergence · MACD [AI]",
     "technicalConfirmation": "4개 지표 동조 신호 추가 확인 필요 [AI]",
@@ -5285,9 +5276,9 @@
         "ni4": "76.61조",
         "eps4": "115,246원",
         "yoy4": "매출 QoQ +22.5% [AI]",
-        "per": "4.79x",
+        "per": "4.85x",
         "fper2": "3.58x",
-        "pbr": "2.89x",
+        "pbr": "2.92x",
         "evebitda": "—",
         "valEps": "115,246원 · 2026Q4E",
         "targetPer": "3.58x · Forward PER",
@@ -5346,7 +5337,7 @@
         "bearCond": "—",
         "finalOpinion": "BUY · KOSPI TOP5",
         "finalLine": "최종선정점수 91.7점 = Fundamental/Catalyst 92점 (차트·트레이딩 점수 미반영). [AI]",
-        "sourceMarketDate": "2026-12-10 종가",
+        "sourceMarketDate": "2026-12-11 종가",
         "financialNote": "분기 기준: 2026Q1A · 2026Q2A · 2026Q3A · 2026Q4E. 최근 실제 분기와 다음 분기(E) Consensus를 함께 표시합니다. 출처: Naver Stock · FnGuide quarterly. OPM·QoQ·연환산 적정주가는 자체계산 [AI].",
         "metricSource": "네이버증권 연계 FnGuide · Forward PER/EV·EBITDA · 가격 기준 2026-12-10",
         "rsiValue": "60.3",
@@ -5375,10 +5366,10 @@
         "rsiScoreState": "건강한 상승구간",
         "stochScoreState": "50~70 상승 우위",
         "maGapInfo": "MA20 괴리 +7.1% · MA60 괴리 -9.5% [AI]",
-        "volumeInfo": "20D 평균 대비 1.07배 [AI]",
+        "volumeInfo": "20D 평균 대비 0.87배 [AI]",
         "atrInfo": "ATR14 95,429원 [AI]",
         "gapInfo": "시가 Gap +5.61% [AI]",
-        "turnoverInfo": "5.22조원",
+        "turnoverInfo": "4.20조원",
         "high52Info": "52주 고점 2,919,000원 [AI]",
         "divergence": "Bullish Divergence · RSI · Bullish Divergence · MACD [AI]",
         "technicalConfirmation": "4개 지표 동조 신호 추가 확인 필요 [AI]",
@@ -5418,28 +5409,28 @@
         "opmCard": "79.7%",
         "footerDataNote": "데이터 기준: 2026-12-10 종가. 최신 반영형 대시보드이며 Fundamental 점수·계산은 참고용입니다. 투자 권유가 아닙니다.",
         "sourceTopPick": "SK하이닉스 · 선택 종목별 상세 분석",
-        "heroDesc": "2026-12-10 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
+        "heroDesc": "2026-12-11 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
         "marketRegime": "SELECTIVE RISK-OFF",
         "kospi": "5,351",
-        "kospiDelta": "+1.71% · 12-10",
+        "kospiDelta": "+0.00% · 12-11",
         "kosdaq": "734",
-        "kosdaqDelta": "+1.26% · 12-10",
-        "nasdaq": "24,063",
-        "nasdaqDelta": "+0.00% · 12-10",
-        "fx": "1,324",
-        "fxDelta": "+0.32% · 12-10",
+        "kosdaqDelta": "+0.00% · 12-11",
+        "nasdaq": "23,334",
+        "nasdaqDelta": "-3.03% · 12-10",
+        "fx": "1,331",
+        "fxDelta": "-0.11% · 12-11",
         "us10y": "4.9%",
-        "us10yDelta": "+0.25% · 12-10",
-        "flowState": "기관 매수 / 외인 매도",
-        "flowDesc": "기관 +1,575억 · 외인 -5,429억",
-        "kospiFlow": "외국인 -5,429억 · 기관 +1,575억",
-        "kosdaqFlow": "외국인 +416억 · 기관 +441억",
-        "marketReason1": "KOSPI 5,351 (+1.71% · 12-10), KOSDAQ 734 (+1.26% · 12-10), Nasdaq 24,063 (+0.00% · 12-10)로 최신 종가를 반영했습니다.",
-        "marketReason2": "USD/KRW 1,324 (+0.32% · 12-10), 미 10년물 4.9% (+0.25% · 12-10). KOSPI 수급은 외국인 -5,429억 · 기관 +1,575억입니다.",
+        "us10yDelta": "-0.52% · 12-10",
+        "flowState": "기관 중립 / 외인 중립",
+        "flowDesc": "기관 +0억 · 외인 +0억",
+        "kospiFlow": "외국인 +0억 · 기관 +0억",
+        "kosdaqFlow": "외국인 +0억 · 기관 +0억",
+        "marketReason1": "KOSPI 5,351 (+0.00% · 12-11), KOSDAQ 734 (+0.00% · 12-11), Nasdaq 23,334 (-3.03% · 12-10)로 최신 종가를 반영했습니다.",
+        "marketReason2": "USD/KRW 1,331 (-0.11% · 12-11), 미 10년물 4.9% (-0.52% · 12-10). KOSPI 수급은 외국인 +0억 · 기관 +0억입니다.",
         "marketReason3": "급변 장세에서는 지수 반등 자체보다 실적 추정치(Revision) 변화, 이익 성장 대비 밸류에이션, 재무 안정성을 함께 확인합니다.",
         "marketImpact": "시장 방향성이 빠르게 바뀌는 구간이므로 지수 추격보다 이익 추정치가 상향되고 성장 대비 밸류에이션 부담이 낮은 Fundamental 상위 종목을 우선합니다.",
-        "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,324",
-        "sourceUS": "Nasdaq 24,063 · US10Y 4.9%"
+        "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,331",
+        "sourceUS": "Nasdaq 23,334 · US10Y 4.9%"
       },
       "inputs": {
         "currentPrice": "1268000",
@@ -5523,17 +5514,17 @@
         ],
         "source": "Naver Stock · FnGuide quarterly",
         "url": "https://m.stock.naver.com/api/stock/000660/finance/quarter",
-        "fetched_at": "2026-12-10T23:24:49.385554+09:00"
+        "fetched_at": "2026-12-11T08:35:04.023619+09:00"
       },
       "valuation_snapshot": {
-        "per": 4.79,
-        "forward_per": 3.54,
-        "pbr": 2.89,
+        "per": 4.85,
+        "forward_per": 3.58,
+        "pbr": 2.92,
         "eps": 261625.0,
         "forward_eps": 354185.0,
         "bps": 433826.0,
         "target_price": null,
-        "market_value": "885조 6,193억",
+        "market_value": "896조 2,212억",
         "source": "Naver Stock integration",
         "url": "https://m.stock.naver.com/api/stock/000660/integration"
       }
@@ -5631,7 +5622,7 @@
         "ni4": "100.38조",
         "eps4": "15,236원",
         "yoy4": "매출 QoQ +12.8% [AI]",
-        "per": "5.87x",
+        "per": "5.88x",
         "fper2": "4.11x",
         "pbr": "2.01x",
         "evebitda": "—",
@@ -5692,7 +5683,7 @@
         "bearCond": "—",
         "finalOpinion": "BUY · KOSPI TOP5",
         "finalLine": "최종선정점수 89.7점 = Fundamental/Catalyst 90점 (차트·트레이딩 점수 미반영). [AI]",
-        "sourceMarketDate": "2026-12-10 종가",
+        "sourceMarketDate": "2026-12-11 종가",
         "financialNote": "분기 기준: 2026Q1A · 2026Q2A · 2026Q3A · 2026Q4E. 최근 실제 분기와 다음 분기(E) Consensus를 함께 표시합니다. 출처: Naver Stock · FnGuide quarterly. OPM·QoQ·연환산 적정주가는 자체계산 [AI].",
         "metricSource": "네이버증권 연계 FnGuide · Forward PER/EV·EBITDA · 가격 기준 2026-12-10",
         "rsiValue": "52.1",
@@ -5721,10 +5712,10 @@
         "rsiScoreState": "건강한 상승구간",
         "stochScoreState": "20~50 Golden Cross",
         "maGapInfo": "MA20 괴리 -0.8% · MA60 괴리 -15.4% [AI]",
-        "volumeInfo": "20D 평균 대비 2.03배 [AI]",
+        "volumeInfo": "20D 평균 대비 1.45배 [AI]",
         "atrInfo": "ATR14 11,257원 [AI]",
         "gapInfo": "시가 Gap +4.17% [AI]",
-        "turnoverInfo": "6.78조원",
+        "turnoverInfo": "4.70조원",
         "high52Info": "52주 고점 362,500원 [AI]",
         "divergence": "Bullish Divergence · RSI [AI]",
         "technicalConfirmation": "4개 지표 동조 신호 추가 확인 필요 [AI]",
@@ -5764,28 +5755,28 @@
         "opmCard": "55.0%",
         "footerDataNote": "데이터 기준: 2026-12-10 종가. 최신 반영형 대시보드이며 Fundamental 점수·계산은 참고용입니다. 투자 권유가 아닙니다.",
         "sourceTopPick": "삼성전자 · 선택 종목별 상세 분석",
-        "heroDesc": "2026-12-10 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
+        "heroDesc": "2026-12-11 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
         "marketRegime": "SELECTIVE RISK-OFF",
         "kospi": "5,351",
-        "kospiDelta": "+1.71% · 12-10",
+        "kospiDelta": "+0.00% · 12-11",
         "kosdaq": "734",
-        "kosdaqDelta": "+1.26% · 12-10",
-        "nasdaq": "24,063",
-        "nasdaqDelta": "+0.00% · 12-10",
-        "fx": "1,324",
-        "fxDelta": "+0.32% · 12-10",
+        "kosdaqDelta": "+0.00% · 12-11",
+        "nasdaq": "23,334",
+        "nasdaqDelta": "-3.03% · 12-10",
+        "fx": "1,331",
+        "fxDelta": "-0.11% · 12-11",
         "us10y": "4.9%",
-        "us10yDelta": "+0.25% · 12-10",
-        "flowState": "기관 매수 / 외인 매도",
-        "flowDesc": "기관 +1,575억 · 외인 -5,429억",
-        "kospiFlow": "외국인 -5,429억 · 기관 +1,575억",
-        "kosdaqFlow": "외국인 +416억 · 기관 +441억",
-        "marketReason1": "KOSPI 5,351 (+1.71% · 12-10), KOSDAQ 734 (+1.26% · 12-10), Nasdaq 24,063 (+0.00% · 12-10)로 최신 종가를 반영했습니다.",
-        "marketReason2": "USD/KRW 1,324 (+0.32% · 12-10), 미 10년물 4.9% (+0.25% · 12-10). KOSPI 수급은 외국인 -5,429억 · 기관 +1,575억입니다.",
+        "us10yDelta": "-0.52% · 12-10",
+        "flowState": "기관 중립 / 외인 중립",
+        "flowDesc": "기관 +0억 · 외인 +0억",
+        "kospiFlow": "외국인 +0억 · 기관 +0억",
+        "kosdaqFlow": "외국인 +0억 · 기관 +0억",
+        "marketReason1": "KOSPI 5,351 (+0.00% · 12-11), KOSDAQ 734 (+0.00% · 12-11), Nasdaq 23,334 (-3.03% · 12-10)로 최신 종가를 반영했습니다.",
+        "marketReason2": "USD/KRW 1,331 (-0.11% · 12-11), 미 10년물 4.9% (-0.52% · 12-10). KOSPI 수급은 외국인 +0억 · 기관 +0억입니다.",
         "marketReason3": "급변 장세에서는 지수 반등 자체보다 실적 추정치(Revision) 변화, 이익 성장 대비 밸류에이션, 재무 안정성을 함께 확인합니다.",
         "marketImpact": "시장 방향성이 빠르게 바뀌는 구간이므로 지수 추격보다 이익 추정치가 상향되고 성장 대비 밸류에이션 부담이 낮은 Fundamental 상위 종목을 우선합니다.",
-        "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,324",
-        "sourceUS": "Nasdaq 24,063 · US10Y 4.9%"
+        "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,331",
+        "sourceUS": "Nasdaq 23,334 · US10Y 4.9%"
       },
       "inputs": {
         "currentPrice": "186900",
@@ -5869,17 +5860,17 @@
         ],
         "source": "Naver Stock · FnGuide quarterly",
         "url": "https://m.stock.naver.com/api/stock/005930/finance/quarter",
-        "fetched_at": "2026-12-10T23:24:49.385554+09:00"
+        "fetched_at": "2026-12-11T08:35:04.023619+09:00"
       },
       "valuation_snapshot": {
-        "per": 5.87,
+        "per": 5.88,
         "forward_per": 4.11,
         "pbr": 2.01,
         "eps": 31809.0,
         "forward_eps": 45460.0,
         "bps": 92903.0,
         "target_price": null,
-        "market_value": "1,091조 5,002억",
+        "market_value": "1,092조 6,695억",
         "source": "Naver Stock integration",
         "url": "https://m.stock.naver.com/api/stock/005930/integration"
       }
@@ -5977,9 +5968,9 @@
         "ni4": "7,217억",
         "eps4": "8,919원",
         "yoy4": "매출 QoQ +6.2% [AI]",
-        "per": "59.60x",
+        "per": "60.22x",
         "fper2": "43.34x",
-        "pbr": "7.14x",
+        "pbr": "7.21x",
         "evebitda": "—",
         "valEps": "8,919원 · 2026Q4E",
         "targetPer": "43.34x · Forward PER",
@@ -6038,7 +6029,7 @@
         "bearCond": "—",
         "finalOpinion": "BUY · KOSPI TOP5",
         "finalLine": "최종선정점수 82.3점 = Fundamental/Catalyst 82점 (차트·트레이딩 점수 미반영). [AI]",
-        "sourceMarketDate": "2026-12-10 종가",
+        "sourceMarketDate": "2026-12-11 종가",
         "financialNote": "분기 기준: 2026Q1A · 2026Q2A · 2026Q3A · 2026Q4E. 최근 실제 분기와 다음 분기(E) Consensus를 함께 표시합니다. 출처: Naver Stock · FnGuide quarterly. OPM·QoQ·연환산 적정주가는 자체계산 [AI].",
         "metricSource": "네이버증권 연계 FnGuide · Forward PER/EV·EBITDA · 가격 기준 2026-12-10",
         "rsiValue": "65.4",
@@ -6067,10 +6058,10 @@
         "rsiScoreState": "상승 강함 · 과열 주의",
         "stochScoreState": "50~70 상승 우위",
         "maGapInfo": "MA20 괴리 +10.9% · MA60 괴리 -14.6% [AI]",
-        "volumeInfo": "20D 평균 대비 0.94배 [AI]",
+        "volumeInfo": "20D 평균 대비 0.79배 [AI]",
         "atrInfo": "ATR14 82,643원 [AI]",
         "gapInfo": "시가 Gap +5.49% [AI]",
-        "turnoverInfo": "8596억원",
+        "turnoverInfo": "7195억원",
         "high52Info": "52주 고점 2,270,000원 [AI]",
         "divergence": "Bullish Divergence · RSI · Bullish Divergence · MACD [AI]",
         "technicalConfirmation": "4개 지표 동조 신호 추가 확인 필요 [AI]",
@@ -6110,28 +6101,28 @@
         "opmCard": "18.4%",
         "footerDataNote": "데이터 기준: 2026-12-10 종가. 최신 반영형 대시보드이며 Fundamental 점수·계산은 참고용입니다. 투자 권유가 아닙니다.",
         "sourceTopPick": "삼성전기 · 선택 종목별 상세 분석",
-        "heroDesc": "2026-12-10 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
+        "heroDesc": "2026-12-11 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
         "marketRegime": "SELECTIVE RISK-OFF",
         "kospi": "5,351",
-        "kospiDelta": "+1.71% · 12-10",
+        "kospiDelta": "+0.00% · 12-11",
         "kosdaq": "734",
-        "kosdaqDelta": "+1.26% · 12-10",
-        "nasdaq": "24,063",
-        "nasdaqDelta": "+0.00% · 12-10",
-        "fx": "1,324",
-        "fxDelta": "+0.32% · 12-10",
+        "kosdaqDelta": "+0.00% · 12-11",
+        "nasdaq": "23,334",
+        "nasdaqDelta": "-3.03% · 12-10",
+        "fx": "1,331",
+        "fxDelta": "-0.11% · 12-11",
         "us10y": "4.9%",
-        "us10yDelta": "+0.25% · 12-10",
-        "flowState": "기관 매수 / 외인 매도",
-        "flowDesc": "기관 +1,575억 · 외인 -5,429억",
-        "kospiFlow": "외국인 -5,429억 · 기관 +1,575억",
-        "kosdaqFlow": "외국인 +416억 · 기관 +441억",
-        "marketReason1": "KOSPI 5,351 (+1.71% · 12-10), KOSDAQ 734 (+1.26% · 12-10), Nasdaq 24,063 (+0.00% · 12-10)로 최신 종가를 반영했습니다.",
-        "marketReason2": "USD/KRW 1,324 (+0.32% · 12-10), 미 10년물 4.9% (+0.25% · 12-10). KOSPI 수급은 외국인 -5,429억 · 기관 +1,575억입니다.",
+        "us10yDelta": "-0.52% · 12-10",
+        "flowState": "기관 중립 / 외인 중립",
+        "flowDesc": "기관 +0억 · 외인 +0억",
+        "kospiFlow": "외국인 +0억 · 기관 +0억",
+        "kosdaqFlow": "외국인 +0억 · 기관 +0억",
+        "marketReason1": "KOSPI 5,351 (+0.00% · 12-11), KOSDAQ 734 (+0.00% · 12-11), Nasdaq 23,334 (-3.03% · 12-10)로 최신 종가를 반영했습니다.",
+        "marketReason2": "USD/KRW 1,331 (-0.11% · 12-11), 미 10년물 4.9% (-0.52% · 12-10). KOSPI 수급은 외국인 +0억 · 기관 +0억입니다.",
         "marketReason3": "급변 장세에서는 지수 반등 자체보다 실적 추정치(Revision) 변화, 이익 성장 대비 밸류에이션, 재무 안정성을 함께 확인합니다.",
         "marketImpact": "시장 방향성이 빠르게 바뀌는 구간이므로 지수 추격보다 이익 추정치가 상향되고 성장 대비 밸류에이션 부담이 낮은 Fundamental 상위 종목을 우선합니다.",
-        "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,324",
-        "sourceUS": "Nasdaq 24,063 · US10Y 4.9%"
+        "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,331",
+        "sourceUS": "Nasdaq 23,334 · US10Y 4.9%"
       },
       "inputs": {
         "currentPrice": "975000",
@@ -6215,17 +6206,17 @@
         ],
         "source": "Naver Stock · FnGuide quarterly",
         "url": "https://m.stock.naver.com/api/stock/009150/finance/quarter",
-        "fetched_at": "2026-12-10T23:24:49.385554+09:00"
+        "fetched_at": "2026-12-11T08:35:04.023619+09:00"
       },
       "valuation_snapshot": {
-        "per": 59.6,
-        "forward_per": 42.89,
-        "pbr": 7.14,
+        "per": 60.22,
+        "forward_per": 43.34,
+        "pbr": 7.21,
         "eps": 16190.0,
         "forward_eps": 22498.0,
         "bps": 135241.0,
         "target_price": null,
-        "market_value": "72조 794억",
+        "market_value": "72조 8,264억",
         "source": "Naver Stock integration",
         "url": "https://m.stock.naver.com/api/stock/009150/integration"
       }
@@ -6323,9 +6314,9 @@
         "ni4": "1,101억",
         "eps4": "5,314원",
         "yoy4": "매출 QoQ +16.2% [AI]",
-        "per": "14.33x",
+        "per": "14.27x",
         "fper2": "9.82x",
-        "pbr": "1.09x",
+        "pbr": "1.08x",
         "evebitda": "—",
         "valEps": "5,314원 · 2026Q4E",
         "targetPer": "9.82x · Forward PER",
@@ -6384,7 +6375,7 @@
         "bearCond": "—",
         "finalOpinion": "POSITIVE · KOSPI TOP5",
         "finalLine": "최종선정점수 72.7점 = Fundamental/Catalyst 73점 (차트·트레이딩 점수 미반영). [AI]",
-        "sourceMarketDate": "2026-12-10 종가",
+        "sourceMarketDate": "2026-12-11 종가",
         "financialNote": "분기 기준: 2026Q1A · 2026Q2A · 2026Q3A · 2026Q4E. 최근 실제 분기와 다음 분기(E) Consensus를 함께 표시합니다. 출처: Naver Stock · FnGuide quarterly. OPM·QoQ·연환산 적정주가는 자체계산 [AI].",
         "metricSource": "네이버증권 연계 FnGuide · Forward PER/EV·EBITDA · 가격 기준 2026-12-10",
         "rsiValue": "60.0",
@@ -6413,10 +6404,10 @@
         "rsiScoreState": "건강한 상승구간",
         "stochScoreState": "과매수 영역",
         "maGapInfo": "MA20 괴리 +3.7% · MA60 괴리 -5.4% [AI]",
-        "volumeInfo": "20D 평균 대비 1.56배 [AI]",
+        "volumeInfo": "20D 평균 대비 1.25배 [AI]",
         "atrInfo": "ATR14 7,507원 [AI]",
         "gapInfo": "시가 Gap +0.37% [AI]",
-        "turnoverInfo": "255억원",
+        "turnoverInfo": "201억원",
         "high52Info": "52주 고점 338,000원 [AI]",
         "divergence": "Bullish Divergence · RSI · Bullish Divergence · MACD [AI]",
         "technicalConfirmation": "4개 지표 동조 신호 추가 확인 필요 [AI]",
@@ -6456,28 +6447,28 @@
         "opmCard": "17.4%",
         "footerDataNote": "데이터 기준: 2026-12-10 종가. 최신 반영형 대시보드이며 Fundamental 점수·계산은 참고용입니다. 투자 권유가 아닙니다.",
         "sourceTopPick": "엔씨소프트 · 선택 종목별 상세 분석",
-        "heroDesc": "2026-12-10 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
+        "heroDesc": "2026-12-11 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
         "marketRegime": "SELECTIVE RISK-OFF",
         "kospi": "5,351",
-        "kospiDelta": "+1.71% · 12-10",
+        "kospiDelta": "+0.00% · 12-11",
         "kosdaq": "734",
-        "kosdaqDelta": "+1.26% · 12-10",
-        "nasdaq": "24,063",
-        "nasdaqDelta": "+0.00% · 12-10",
-        "fx": "1,324",
-        "fxDelta": "+0.32% · 12-10",
+        "kosdaqDelta": "+0.00% · 12-11",
+        "nasdaq": "23,334",
+        "nasdaqDelta": "-3.03% · 12-10",
+        "fx": "1,331",
+        "fxDelta": "-0.11% · 12-11",
         "us10y": "4.9%",
-        "us10yDelta": "+0.25% · 12-10",
-        "flowState": "기관 매수 / 외인 매도",
-        "flowDesc": "기관 +1,575억 · 외인 -5,429억",
-        "kospiFlow": "외국인 -5,429억 · 기관 +1,575억",
-        "kosdaqFlow": "외국인 +416억 · 기관 +441억",
-        "marketReason1": "KOSPI 5,351 (+1.71% · 12-10), KOSDAQ 734 (+1.26% · 12-10), Nasdaq 24,063 (+0.00% · 12-10)로 최신 종가를 반영했습니다.",
-        "marketReason2": "USD/KRW 1,324 (+0.32% · 12-10), 미 10년물 4.9% (+0.25% · 12-10). KOSPI 수급은 외국인 -5,429억 · 기관 +1,575억입니다.",
+        "us10yDelta": "-0.52% · 12-10",
+        "flowState": "기관 중립 / 외인 중립",
+        "flowDesc": "기관 +0억 · 외인 +0억",
+        "kospiFlow": "외국인 +0억 · 기관 +0억",
+        "kosdaqFlow": "외국인 +0억 · 기관 +0억",
+        "marketReason1": "KOSPI 5,351 (+0.00% · 12-11), KOSDAQ 734 (+0.00% · 12-11), Nasdaq 23,334 (-3.03% · 12-10)로 최신 종가를 반영했습니다.",
+        "marketReason2": "USD/KRW 1,331 (-0.11% · 12-11), 미 10년물 4.9% (-0.52% · 12-10). KOSPI 수급은 외국인 +0억 · 기관 +0억입니다.",
         "marketReason3": "급변 장세에서는 지수 반등 자체보다 실적 추정치(Revision) 변화, 이익 성장 대비 밸류에이션, 재무 안정성을 함께 확인합니다.",
         "marketImpact": "시장 방향성이 빠르게 바뀌는 구간이므로 지수 추격보다 이익 추정치가 상향되고 성장 대비 밸류에이션 부담이 낮은 Fundamental 상위 종목을 우선합니다.",
-        "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,324",
-        "sourceUS": "Nasdaq 24,063 · US10Y 4.9%"
+        "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,331",
+        "sourceUS": "Nasdaq 23,334 · US10Y 4.9%"
       },
       "inputs": {
         "currentPrice": "190100",
@@ -6561,17 +6552,17 @@
         ],
         "source": "Naver Stock · FnGuide quarterly",
         "url": "https://m.stock.naver.com/api/stock/036570/finance/quarter",
-        "fetched_at": "2026-12-10T23:24:49.385554+09:00"
+        "fetched_at": "2026-12-11T08:35:04.023619+09:00"
       },
       "valuation_snapshot": {
-        "per": 14.33,
-        "forward_per": 9.85,
-        "pbr": 1.09,
+        "per": 14.27,
+        "forward_per": 9.82,
+        "pbr": 1.08,
         "eps": 13318.0,
         "forward_eps": 19364.0,
         "bps": 175632.0,
         "target_price": null,
-        "market_value": "4조 1,106억",
+        "market_value": "4조 955억",
         "source": "Naver Stock integration",
         "url": "https://m.stock.naver.com/api/stock/036570/integration"
       }
@@ -6730,7 +6721,7 @@
         "bearCond": "—",
         "finalOpinion": "POSITIVE · KOSPI TOP5",
         "finalLine": "최종선정점수 72.2점 = Fundamental/Catalyst 72점 (차트·트레이딩 점수 미반영). [AI]",
-        "sourceMarketDate": "2026-12-10 종가",
+        "sourceMarketDate": "2026-12-11 종가",
         "financialNote": "분기 기준: 2026Q1A · 2026Q2A · 2026Q3A · 2026Q4E. 최근 실제 분기와 다음 분기(E) Consensus를 함께 표시합니다. 출처: Naver Stock · FnGuide quarterly. OPM·QoQ·연환산 적정주가는 자체계산 [AI].",
         "metricSource": "네이버증권 연계 FnGuide · Forward PER/EV·EBITDA · 가격 기준 2026-12-10",
         "rsiValue": "63.3",
@@ -6759,10 +6750,10 @@
         "rsiScoreState": "건강한 상승구간",
         "stochScoreState": "단기 과열 시작",
         "maGapInfo": "MA20 괴리 +5.4% · MA60 괴리 -5.5% [AI]",
-        "volumeInfo": "20D 평균 대비 2.18배 [AI]",
+        "volumeInfo": "20D 평균 대비 1.71배 [AI]",
         "atrInfo": "ATR14 31,964원 [AI]",
         "gapInfo": "시가 Gap +2.05% [AI]",
-        "turnoverInfo": "5887억원",
+        "turnoverInfo": "4492억원",
         "high52Info": "52주 고점 712,000원 [AI]",
         "divergence": "뚜렷한 RSI/MACD Divergence 없음 [AI]",
         "technicalConfirmation": "4개 지표 동조 신호 추가 확인 필요 [AI]",
@@ -6802,28 +6793,28 @@
         "opmCard": "8.7%",
         "footerDataNote": "데이터 기준: 2026-12-10 종가. 최신 반영형 대시보드이며 Fundamental 점수·계산은 참고용입니다. 투자 권유가 아닙니다.",
         "sourceTopPick": "삼성SDI · 선택 종목별 상세 분석",
-        "heroDesc": "2026-12-10 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
+        "heroDesc": "2026-12-11 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
         "marketRegime": "SELECTIVE RISK-OFF",
         "kospi": "5,351",
-        "kospiDelta": "+1.71% · 12-10",
+        "kospiDelta": "+0.00% · 12-11",
         "kosdaq": "734",
-        "kosdaqDelta": "+1.26% · 12-10",
-        "nasdaq": "24,063",
-        "nasdaqDelta": "+0.00% · 12-10",
-        "fx": "1,324",
-        "fxDelta": "+0.32% · 12-10",
+        "kosdaqDelta": "+0.00% · 12-11",
+        "nasdaq": "23,334",
+        "nasdaqDelta": "-3.03% · 12-10",
+        "fx": "1,331",
+        "fxDelta": "-0.11% · 12-11",
         "us10y": "4.9%",
-        "us10yDelta": "+0.25% · 12-10",
-        "flowState": "기관 매수 / 외인 매도",
-        "flowDesc": "기관 +1,575억 · 외인 -5,429억",
-        "kospiFlow": "외국인 -5,429억 · 기관 +1,575억",
-        "kosdaqFlow": "외국인 +416억 · 기관 +441억",
-        "marketReason1": "KOSPI 5,351 (+1.71% · 12-10), KOSDAQ 734 (+1.26% · 12-10), Nasdaq 24,063 (+0.00% · 12-10)로 최신 종가를 반영했습니다.",
-        "marketReason2": "USD/KRW 1,324 (+0.32% · 12-10), 미 10년물 4.9% (+0.25% · 12-10). KOSPI 수급은 외국인 -5,429억 · 기관 +1,575억입니다.",
+        "us10yDelta": "-0.52% · 12-10",
+        "flowState": "기관 중립 / 외인 중립",
+        "flowDesc": "기관 +0억 · 외인 +0억",
+        "kospiFlow": "외국인 +0억 · 기관 +0억",
+        "kosdaqFlow": "외국인 +0억 · 기관 +0억",
+        "marketReason1": "KOSPI 5,351 (+0.00% · 12-11), KOSDAQ 734 (+0.00% · 12-11), Nasdaq 23,334 (-3.03% · 12-10)로 최신 종가를 반영했습니다.",
+        "marketReason2": "USD/KRW 1,331 (-0.11% · 12-11), 미 10년물 4.9% (-0.52% · 12-10). KOSPI 수급은 외국인 +0억 · 기관 +0억입니다.",
         "marketReason3": "급변 장세에서는 지수 반등 자체보다 실적 추정치(Revision) 변화, 이익 성장 대비 밸류에이션, 재무 안정성을 함께 확인합니다.",
         "marketImpact": "시장 방향성이 빠르게 바뀌는 구간이므로 지수 추격보다 이익 추정치가 상향되고 성장 대비 밸류에이션 부담이 낮은 Fundamental 상위 종목을 우선합니다.",
-        "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,324",
-        "sourceUS": "Nasdaq 24,063 · US10Y 4.9%"
+        "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,331",
+        "sourceUS": "Nasdaq 23,334 · US10Y 4.9%"
       },
       "inputs": {
         "currentPrice": "473000",
@@ -6907,7 +6898,7 @@
         ],
         "source": "Naver Stock · FnGuide quarterly",
         "url": "https://m.stock.naver.com/api/stock/006400/finance/quarter",
-        "fetched_at": "2026-12-10T23:24:49.385554+09:00"
+        "fetched_at": "2026-12-11T08:35:04.023619+09:00"
       },
       "valuation_snapshot": {
         "per": 65.88,
@@ -6927,40 +6918,40 @@
     "us": {
       "available": true,
       "fresh": true,
-      "score": 28.1,
-      "rating": "공포",
-      "rating_en": "fear",
+      "score": 24.1,
+      "rating": "극단적 공포",
+      "rating_en": "extreme fear",
       "previous_close": 28.8285714285714,
       "previous_1_week": 41.9428571428571,
       "previous_1_month": 37.3714285714286,
-      "timestamp": "2026-12-10T14:06:19+00:00",
+      "timestamp": "2026-12-10T23:16:59+00:00",
       "source": "CNN Fear & Greed"
     },
     "kr": {
       "available": true,
       "fresh": true,
-      "score": 45.4,
-      "raw_score": 45.4,
+      "score": 45.8,
+      "raw_score": 45.8,
       "rating": "중립",
-      "timestamp": "2026-12-10T23:24:49.385554+09:00",
+      "timestamp": "2026-12-11T08:35:04.023619+09:00",
       "source": "KOSPI·KOSDAQ 분리 심리 · 자체 정규화 [AI]",
       "method": "KOSPI와 KOSDAQ을 각각 최근성 우선(5D > 20D > 60D) 추세·20D 변동성·5D 모멘텀·외인/기관 수급·환율로 계산 후 한국 종합점수는 두 시장 평균 [AI]",
       "kospi": {
         "available": true,
         "fresh": true,
         "market": "KOSPI",
-        "score": 43.7,
-        "raw_score": 43.7,
-        "rating": "공포",
-        "timestamp": "2026-12-10T23:24:49.385554+09:00",
+        "score": 45.0,
+        "raw_score": 45.0,
+        "rating": "중립",
+        "timestamp": "2026-12-11T08:35:04.023619+09:00",
         "source": "KOSPI·USD/KRW·수급 · Sentiment v3 자체계산 [AI]",
         "method": "KOSPI 5D 추세 25% + 20D 추세 20% + 60D 추세 10% + 20D 변동성 15% + 5D 모멘텀 10% + 수급 15% + FX 5% · 20D/60D 추세는 절대수익률 60% + 과거 Percentile 40% · Regime Gate 적용",
         "regime_gate": "KOSPI 60D ≤ -20% → 상단 49",
         "flow": {
-          "foreign": -5429.0,
-          "institution": 1575.0,
-          "text": "외인 -5,429억 · 기관 +1,575억",
-          "score": 39.7
+          "foreign": 0.0,
+          "institution": 0.0,
+          "text": "외인 +0억 · 기관 +0억",
+          "score": 50.0
         },
         "components": [
           {
@@ -7001,16 +6992,16 @@
           {
             "key": "flow",
             "label": "외국인·기관 수급",
-            "score": 39.7,
+            "score": 50.0,
             "weight": 15,
-            "value": "외인 -5,429억 · 기관 +1,575억"
+            "value": "외인 +0억 · 기관 +0억"
           },
           {
             "key": "safe_haven",
             "label": "USD/KRW 20D",
-            "score": 56.7,
+            "score": 51.7,
             "weight": 5,
-            "value": "-1.00%"
+            "value": "-0.62%"
           }
         ],
         "trend5_detail": {
@@ -7032,18 +7023,18 @@
         "available": true,
         "fresh": true,
         "market": "KOSDAQ",
-        "score": 47.0,
-        "raw_score": 47.0,
+        "score": 46.5,
+        "raw_score": 46.5,
         "rating": "중립",
-        "timestamp": "2026-12-10T23:24:49.385554+09:00",
+        "timestamp": "2026-12-11T08:35:04.023619+09:00",
         "source": "KOSDAQ·USD/KRW·수급 · Sentiment v3 자체계산 [AI]",
         "method": "KOSDAQ 5D 추세 25% + 20D 추세 20% + 60D 추세 10% + 20D 변동성 15% + 5D 모멘텀 10% + 수급 15% + FX 5% · 20D/60D 추세는 절대수익률 60% + 과거 Percentile 40% · Regime Gate 적용",
         "regime_gate": "없음",
         "flow": {
-          "foreign": 416.0,
-          "institution": 441.0,
-          "text": "외인 +416억 · 기관 +441억",
-          "score": 51.7
+          "foreign": 0.0,
+          "institution": 0.0,
+          "text": "외인 +0억 · 기관 +0억",
+          "score": 50.0
         },
         "components": [
           {
@@ -7084,16 +7075,16 @@
           {
             "key": "flow",
             "label": "외국인·기관 수급",
-            "score": 51.7,
+            "score": 50.0,
             "weight": 15,
-            "value": "외인 +416억 · 기관 +441억"
+            "value": "외인 +0억 · 기관 +0억"
           },
           {
             "key": "safe_haven",
             "label": "USD/KRW 20D",
-            "score": 56.7,
+            "score": 51.7,
             "weight": 5,
-            "value": "-1.00%"
+            "value": "-0.62%"
           }
         ],
         "trend5_detail": {
@@ -7114,16 +7105,16 @@
       "components": [],
       "errors": []
     },
-    "blended_score": 37.6,
+    "blended_score": 36.0,
     "blended_rating": "공포",
-    "kr_us_gap": 17.3,
+    "kr_us_gap": 21.7,
     "regime": "SELECTIVE RISK-OFF",
     "recommendation": {
       "base_modifier": -1,
       "note": "공포 우위입니다. 하락 추세 종목의 신규 진입은 감점하고 확인형 접근을 우선합니다. [AI]",
       "profiles": []
     },
-    "updated_at": "2026-12-10T23:24:49.385554+09:00"
+    "updated_at": "2026-12-11T08:35:04.023619+09:00"
   },
   "stock_profile_groups": {
     "KOSPI": [
@@ -7220,9 +7211,9 @@
           "ni4": "76.61조",
           "eps4": "115,246원",
           "yoy4": "매출 QoQ +22.5% [AI]",
-          "per": "4.79x",
+          "per": "4.85x",
           "fper2": "3.58x",
-          "pbr": "2.89x",
+          "pbr": "2.92x",
           "evebitda": "—",
           "valEps": "115,246원 · 2026Q4E",
           "targetPer": "3.58x · Forward PER",
@@ -7281,7 +7272,7 @@
           "bearCond": "—",
           "finalOpinion": "BUY · KOSPI TOP5",
           "finalLine": "최종선정점수 91.7점 = Fundamental/Catalyst 92점 (차트·트레이딩 점수 미반영). [AI]",
-          "sourceMarketDate": "2026-12-10 종가",
+          "sourceMarketDate": "2026-12-11 종가",
           "financialNote": "분기 기준: 2026Q1A · 2026Q2A · 2026Q3A · 2026Q4E. 최근 실제 분기와 다음 분기(E) Consensus를 함께 표시합니다. 출처: Naver Stock · FnGuide quarterly. OPM·QoQ·연환산 적정주가는 자체계산 [AI].",
           "metricSource": "네이버증권 연계 FnGuide · Forward PER/EV·EBITDA · 가격 기준 2026-12-10",
           "rsiValue": "60.3",
@@ -7310,10 +7301,10 @@
           "rsiScoreState": "건강한 상승구간",
           "stochScoreState": "50~70 상승 우위",
           "maGapInfo": "MA20 괴리 +7.1% · MA60 괴리 -9.5% [AI]",
-          "volumeInfo": "20D 평균 대비 1.07배 [AI]",
+          "volumeInfo": "20D 평균 대비 0.87배 [AI]",
           "atrInfo": "ATR14 95,429원 [AI]",
           "gapInfo": "시가 Gap +5.61% [AI]",
-          "turnoverInfo": "5.22조원",
+          "turnoverInfo": "4.20조원",
           "high52Info": "52주 고점 2,919,000원 [AI]",
           "divergence": "Bullish Divergence · RSI · Bullish Divergence · MACD [AI]",
           "technicalConfirmation": "4개 지표 동조 신호 추가 확인 필요 [AI]",
@@ -7353,28 +7344,28 @@
           "opmCard": "79.7%",
           "footerDataNote": "데이터 기준: 2026-12-10 종가. 최신 반영형 대시보드이며 Fundamental 점수·계산은 참고용입니다. 투자 권유가 아닙니다.",
           "sourceTopPick": "SK하이닉스 · 선택 종목별 상세 분석",
-          "heroDesc": "2026-12-10 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
+          "heroDesc": "2026-12-11 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
           "marketRegime": "SELECTIVE RISK-OFF",
           "kospi": "5,351",
-          "kospiDelta": "+1.71% · 12-10",
+          "kospiDelta": "+0.00% · 12-11",
           "kosdaq": "734",
-          "kosdaqDelta": "+1.26% · 12-10",
-          "nasdaq": "24,063",
-          "nasdaqDelta": "+0.00% · 12-10",
-          "fx": "1,324",
-          "fxDelta": "+0.32% · 12-10",
+          "kosdaqDelta": "+0.00% · 12-11",
+          "nasdaq": "23,334",
+          "nasdaqDelta": "-3.03% · 12-10",
+          "fx": "1,331",
+          "fxDelta": "-0.11% · 12-11",
           "us10y": "4.9%",
-          "us10yDelta": "+0.25% · 12-10",
-          "flowState": "기관 매수 / 외인 매도",
-          "flowDesc": "기관 +1,575억 · 외인 -5,429억",
-          "kospiFlow": "외국인 -5,429억 · 기관 +1,575억",
-          "kosdaqFlow": "외국인 +416억 · 기관 +441억",
-          "marketReason1": "KOSPI 5,351 (+1.71% · 12-10), KOSDAQ 734 (+1.26% · 12-10), Nasdaq 24,063 (+0.00% · 12-10)로 최신 종가를 반영했습니다.",
-          "marketReason2": "USD/KRW 1,324 (+0.32% · 12-10), 미 10년물 4.9% (+0.25% · 12-10). KOSPI 수급은 외국인 -5,429억 · 기관 +1,575억입니다.",
+          "us10yDelta": "-0.52% · 12-10",
+          "flowState": "기관 중립 / 외인 중립",
+          "flowDesc": "기관 +0억 · 외인 +0억",
+          "kospiFlow": "외국인 +0억 · 기관 +0억",
+          "kosdaqFlow": "외국인 +0억 · 기관 +0억",
+          "marketReason1": "KOSPI 5,351 (+0.00% · 12-11), KOSDAQ 734 (+0.00% · 12-11), Nasdaq 23,334 (-3.03% · 12-10)로 최신 종가를 반영했습니다.",
+          "marketReason2": "USD/KRW 1,331 (-0.11% · 12-11), 미 10년물 4.9% (-0.52% · 12-10). KOSPI 수급은 외국인 +0억 · 기관 +0억입니다.",
           "marketReason3": "급변 장세에서는 지수 반등 자체보다 실적 추정치(Revision) 변화, 이익 성장 대비 밸류에이션, 재무 안정성을 함께 확인합니다.",
           "marketImpact": "시장 방향성이 빠르게 바뀌는 구간이므로 지수 추격보다 이익 추정치가 상향되고 성장 대비 밸류에이션 부담이 낮은 Fundamental 상위 종목을 우선합니다.",
-          "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,324",
-          "sourceUS": "Nasdaq 24,063 · US10Y 4.9%"
+          "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,331",
+          "sourceUS": "Nasdaq 23,334 · US10Y 4.9%"
         },
         "inputs": {
           "currentPrice": "1268000",
@@ -7458,17 +7449,17 @@
           ],
           "source": "Naver Stock · FnGuide quarterly",
           "url": "https://m.stock.naver.com/api/stock/000660/finance/quarter",
-          "fetched_at": "2026-12-10T23:24:49.385554+09:00"
+          "fetched_at": "2026-12-11T08:35:04.023619+09:00"
         },
         "valuation_snapshot": {
-          "per": 4.79,
-          "forward_per": 3.54,
-          "pbr": 2.89,
+          "per": 4.85,
+          "forward_per": 3.58,
+          "pbr": 2.92,
           "eps": 261625.0,
           "forward_eps": 354185.0,
           "bps": 433826.0,
           "target_price": null,
-          "market_value": "885조 6,193억",
+          "market_value": "896조 2,212억",
           "source": "Naver Stock integration",
           "url": "https://m.stock.naver.com/api/stock/000660/integration"
         }
@@ -7566,7 +7557,7 @@
           "ni4": "100.38조",
           "eps4": "15,236원",
           "yoy4": "매출 QoQ +12.8% [AI]",
-          "per": "5.87x",
+          "per": "5.88x",
           "fper2": "4.11x",
           "pbr": "2.01x",
           "evebitda": "—",
@@ -7627,7 +7618,7 @@
           "bearCond": "—",
           "finalOpinion": "BUY · KOSPI TOP5",
           "finalLine": "최종선정점수 89.7점 = Fundamental/Catalyst 90점 (차트·트레이딩 점수 미반영). [AI]",
-          "sourceMarketDate": "2026-12-10 종가",
+          "sourceMarketDate": "2026-12-11 종가",
           "financialNote": "분기 기준: 2026Q1A · 2026Q2A · 2026Q3A · 2026Q4E. 최근 실제 분기와 다음 분기(E) Consensus를 함께 표시합니다. 출처: Naver Stock · FnGuide quarterly. OPM·QoQ·연환산 적정주가는 자체계산 [AI].",
           "metricSource": "네이버증권 연계 FnGuide · Forward PER/EV·EBITDA · 가격 기준 2026-12-10",
           "rsiValue": "52.1",
@@ -7656,10 +7647,10 @@
           "rsiScoreState": "건강한 상승구간",
           "stochScoreState": "20~50 Golden Cross",
           "maGapInfo": "MA20 괴리 -0.8% · MA60 괴리 -15.4% [AI]",
-          "volumeInfo": "20D 평균 대비 2.03배 [AI]",
+          "volumeInfo": "20D 평균 대비 1.45배 [AI]",
           "atrInfo": "ATR14 11,257원 [AI]",
           "gapInfo": "시가 Gap +4.17% [AI]",
-          "turnoverInfo": "6.78조원",
+          "turnoverInfo": "4.70조원",
           "high52Info": "52주 고점 362,500원 [AI]",
           "divergence": "Bullish Divergence · RSI [AI]",
           "technicalConfirmation": "4개 지표 동조 신호 추가 확인 필요 [AI]",
@@ -7699,28 +7690,28 @@
           "opmCard": "55.0%",
           "footerDataNote": "데이터 기준: 2026-12-10 종가. 최신 반영형 대시보드이며 Fundamental 점수·계산은 참고용입니다. 투자 권유가 아닙니다.",
           "sourceTopPick": "삼성전자 · 선택 종목별 상세 분석",
-          "heroDesc": "2026-12-10 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
+          "heroDesc": "2026-12-11 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
           "marketRegime": "SELECTIVE RISK-OFF",
           "kospi": "5,351",
-          "kospiDelta": "+1.71% · 12-10",
+          "kospiDelta": "+0.00% · 12-11",
           "kosdaq": "734",
-          "kosdaqDelta": "+1.26% · 12-10",
-          "nasdaq": "24,063",
-          "nasdaqDelta": "+0.00% · 12-10",
-          "fx": "1,324",
-          "fxDelta": "+0.32% · 12-10",
+          "kosdaqDelta": "+0.00% · 12-11",
+          "nasdaq": "23,334",
+          "nasdaqDelta": "-3.03% · 12-10",
+          "fx": "1,331",
+          "fxDelta": "-0.11% · 12-11",
           "us10y": "4.9%",
-          "us10yDelta": "+0.25% · 12-10",
-          "flowState": "기관 매수 / 외인 매도",
-          "flowDesc": "기관 +1,575억 · 외인 -5,429억",
-          "kospiFlow": "외국인 -5,429억 · 기관 +1,575억",
-          "kosdaqFlow": "외국인 +416억 · 기관 +441억",
-          "marketReason1": "KOSPI 5,351 (+1.71% · 12-10), KOSDAQ 734 (+1.26% · 12-10), Nasdaq 24,063 (+0.00% · 12-10)로 최신 종가를 반영했습니다.",
-          "marketReason2": "USD/KRW 1,324 (+0.32% · 12-10), 미 10년물 4.9% (+0.25% · 12-10). KOSPI 수급은 외국인 -5,429억 · 기관 +1,575억입니다.",
+          "us10yDelta": "-0.52% · 12-10",
+          "flowState": "기관 중립 / 외인 중립",
+          "flowDesc": "기관 +0억 · 외인 +0억",
+          "kospiFlow": "외국인 +0억 · 기관 +0억",
+          "kosdaqFlow": "외국인 +0억 · 기관 +0억",
+          "marketReason1": "KOSPI 5,351 (+0.00% · 12-11), KOSDAQ 734 (+0.00% · 12-11), Nasdaq 23,334 (-3.03% · 12-10)로 최신 종가를 반영했습니다.",
+          "marketReason2": "USD/KRW 1,331 (-0.11% · 12-11), 미 10년물 4.9% (-0.52% · 12-10). KOSPI 수급은 외국인 +0억 · 기관 +0억입니다.",
           "marketReason3": "급변 장세에서는 지수 반등 자체보다 실적 추정치(Revision) 변화, 이익 성장 대비 밸류에이션, 재무 안정성을 함께 확인합니다.",
           "marketImpact": "시장 방향성이 빠르게 바뀌는 구간이므로 지수 추격보다 이익 추정치가 상향되고 성장 대비 밸류에이션 부담이 낮은 Fundamental 상위 종목을 우선합니다.",
-          "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,324",
-          "sourceUS": "Nasdaq 24,063 · US10Y 4.9%"
+          "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,331",
+          "sourceUS": "Nasdaq 23,334 · US10Y 4.9%"
         },
         "inputs": {
           "currentPrice": "186900",
@@ -7804,17 +7795,17 @@
           ],
           "source": "Naver Stock · FnGuide quarterly",
           "url": "https://m.stock.naver.com/api/stock/005930/finance/quarter",
-          "fetched_at": "2026-12-10T23:24:49.385554+09:00"
+          "fetched_at": "2026-12-11T08:35:04.023619+09:00"
         },
         "valuation_snapshot": {
-          "per": 5.87,
+          "per": 5.88,
           "forward_per": 4.11,
           "pbr": 2.01,
           "eps": 31809.0,
           "forward_eps": 45460.0,
           "bps": 92903.0,
           "target_price": null,
-          "market_value": "1,091조 5,002억",
+          "market_value": "1,092조 6,695억",
           "source": "Naver Stock integration",
           "url": "https://m.stock.naver.com/api/stock/005930/integration"
         }
@@ -7912,9 +7903,9 @@
           "ni4": "7,217억",
           "eps4": "8,919원",
           "yoy4": "매출 QoQ +6.2% [AI]",
-          "per": "59.60x",
+          "per": "60.22x",
           "fper2": "43.34x",
-          "pbr": "7.14x",
+          "pbr": "7.21x",
           "evebitda": "—",
           "valEps": "8,919원 · 2026Q4E",
           "targetPer": "43.34x · Forward PER",
@@ -7973,7 +7964,7 @@
           "bearCond": "—",
           "finalOpinion": "BUY · KOSPI TOP5",
           "finalLine": "최종선정점수 82.3점 = Fundamental/Catalyst 82점 (차트·트레이딩 점수 미반영). [AI]",
-          "sourceMarketDate": "2026-12-10 종가",
+          "sourceMarketDate": "2026-12-11 종가",
           "financialNote": "분기 기준: 2026Q1A · 2026Q2A · 2026Q3A · 2026Q4E. 최근 실제 분기와 다음 분기(E) Consensus를 함께 표시합니다. 출처: Naver Stock · FnGuide quarterly. OPM·QoQ·연환산 적정주가는 자체계산 [AI].",
           "metricSource": "네이버증권 연계 FnGuide · Forward PER/EV·EBITDA · 가격 기준 2026-12-10",
           "rsiValue": "65.4",
@@ -8002,10 +7993,10 @@
           "rsiScoreState": "상승 강함 · 과열 주의",
           "stochScoreState": "50~70 상승 우위",
           "maGapInfo": "MA20 괴리 +10.9% · MA60 괴리 -14.6% [AI]",
-          "volumeInfo": "20D 평균 대비 0.94배 [AI]",
+          "volumeInfo": "20D 평균 대비 0.79배 [AI]",
           "atrInfo": "ATR14 82,643원 [AI]",
           "gapInfo": "시가 Gap +5.49% [AI]",
-          "turnoverInfo": "8596억원",
+          "turnoverInfo": "7195억원",
           "high52Info": "52주 고점 2,270,000원 [AI]",
           "divergence": "Bullish Divergence · RSI · Bullish Divergence · MACD [AI]",
           "technicalConfirmation": "4개 지표 동조 신호 추가 확인 필요 [AI]",
@@ -8045,28 +8036,28 @@
           "opmCard": "18.4%",
           "footerDataNote": "데이터 기준: 2026-12-10 종가. 최신 반영형 대시보드이며 Fundamental 점수·계산은 참고용입니다. 투자 권유가 아닙니다.",
           "sourceTopPick": "삼성전기 · 선택 종목별 상세 분석",
-          "heroDesc": "2026-12-10 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
+          "heroDesc": "2026-12-11 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
           "marketRegime": "SELECTIVE RISK-OFF",
           "kospi": "5,351",
-          "kospiDelta": "+1.71% · 12-10",
+          "kospiDelta": "+0.00% · 12-11",
           "kosdaq": "734",
-          "kosdaqDelta": "+1.26% · 12-10",
-          "nasdaq": "24,063",
-          "nasdaqDelta": "+0.00% · 12-10",
-          "fx": "1,324",
-          "fxDelta": "+0.32% · 12-10",
+          "kosdaqDelta": "+0.00% · 12-11",
+          "nasdaq": "23,334",
+          "nasdaqDelta": "-3.03% · 12-10",
+          "fx": "1,331",
+          "fxDelta": "-0.11% · 12-11",
           "us10y": "4.9%",
-          "us10yDelta": "+0.25% · 12-10",
-          "flowState": "기관 매수 / 외인 매도",
-          "flowDesc": "기관 +1,575억 · 외인 -5,429억",
-          "kospiFlow": "외국인 -5,429억 · 기관 +1,575억",
-          "kosdaqFlow": "외국인 +416억 · 기관 +441억",
-          "marketReason1": "KOSPI 5,351 (+1.71% · 12-10), KOSDAQ 734 (+1.26% · 12-10), Nasdaq 24,063 (+0.00% · 12-10)로 최신 종가를 반영했습니다.",
-          "marketReason2": "USD/KRW 1,324 (+0.32% · 12-10), 미 10년물 4.9% (+0.25% · 12-10). KOSPI 수급은 외국인 -5,429억 · 기관 +1,575억입니다.",
+          "us10yDelta": "-0.52% · 12-10",
+          "flowState": "기관 중립 / 외인 중립",
+          "flowDesc": "기관 +0억 · 외인 +0억",
+          "kospiFlow": "외국인 +0억 · 기관 +0억",
+          "kosdaqFlow": "외국인 +0억 · 기관 +0억",
+          "marketReason1": "KOSPI 5,351 (+0.00% · 12-11), KOSDAQ 734 (+0.00% · 12-11), Nasdaq 23,334 (-3.03% · 12-10)로 최신 종가를 반영했습니다.",
+          "marketReason2": "USD/KRW 1,331 (-0.11% · 12-11), 미 10년물 4.9% (-0.52% · 12-10). KOSPI 수급은 외국인 +0억 · 기관 +0억입니다.",
           "marketReason3": "급변 장세에서는 지수 반등 자체보다 실적 추정치(Revision) 변화, 이익 성장 대비 밸류에이션, 재무 안정성을 함께 확인합니다.",
           "marketImpact": "시장 방향성이 빠르게 바뀌는 구간이므로 지수 추격보다 이익 추정치가 상향되고 성장 대비 밸류에이션 부담이 낮은 Fundamental 상위 종목을 우선합니다.",
-          "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,324",
-          "sourceUS": "Nasdaq 24,063 · US10Y 4.9%"
+          "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,331",
+          "sourceUS": "Nasdaq 23,334 · US10Y 4.9%"
         },
         "inputs": {
           "currentPrice": "975000",
@@ -8150,17 +8141,17 @@
           ],
           "source": "Naver Stock · FnGuide quarterly",
           "url": "https://m.stock.naver.com/api/stock/009150/finance/quarter",
-          "fetched_at": "2026-12-10T23:24:49.385554+09:00"
+          "fetched_at": "2026-12-11T08:35:04.023619+09:00"
         },
         "valuation_snapshot": {
-          "per": 59.6,
-          "forward_per": 42.89,
-          "pbr": 7.14,
+          "per": 60.22,
+          "forward_per": 43.34,
+          "pbr": 7.21,
           "eps": 16190.0,
           "forward_eps": 22498.0,
           "bps": 135241.0,
           "target_price": null,
-          "market_value": "72조 794억",
+          "market_value": "72조 8,264억",
           "source": "Naver Stock integration",
           "url": "https://m.stock.naver.com/api/stock/009150/integration"
         }
@@ -8258,9 +8249,9 @@
           "ni4": "1,101억",
           "eps4": "5,314원",
           "yoy4": "매출 QoQ +16.2% [AI]",
-          "per": "14.33x",
+          "per": "14.27x",
           "fper2": "9.82x",
-          "pbr": "1.09x",
+          "pbr": "1.08x",
           "evebitda": "—",
           "valEps": "5,314원 · 2026Q4E",
           "targetPer": "9.82x · Forward PER",
@@ -8319,7 +8310,7 @@
           "bearCond": "—",
           "finalOpinion": "POSITIVE · KOSPI TOP5",
           "finalLine": "최종선정점수 72.7점 = Fundamental/Catalyst 73점 (차트·트레이딩 점수 미반영). [AI]",
-          "sourceMarketDate": "2026-12-10 종가",
+          "sourceMarketDate": "2026-12-11 종가",
           "financialNote": "분기 기준: 2026Q1A · 2026Q2A · 2026Q3A · 2026Q4E. 최근 실제 분기와 다음 분기(E) Consensus를 함께 표시합니다. 출처: Naver Stock · FnGuide quarterly. OPM·QoQ·연환산 적정주가는 자체계산 [AI].",
           "metricSource": "네이버증권 연계 FnGuide · Forward PER/EV·EBITDA · 가격 기준 2026-12-10",
           "rsiValue": "60.0",
@@ -8348,10 +8339,10 @@
           "rsiScoreState": "건강한 상승구간",
           "stochScoreState": "과매수 영역",
           "maGapInfo": "MA20 괴리 +3.7% · MA60 괴리 -5.4% [AI]",
-          "volumeInfo": "20D 평균 대비 1.56배 [AI]",
+          "volumeInfo": "20D 평균 대비 1.25배 [AI]",
           "atrInfo": "ATR14 7,507원 [AI]",
           "gapInfo": "시가 Gap +0.37% [AI]",
-          "turnoverInfo": "255억원",
+          "turnoverInfo": "201억원",
           "high52Info": "52주 고점 338,000원 [AI]",
           "divergence": "Bullish Divergence · RSI · Bullish Divergence · MACD [AI]",
           "technicalConfirmation": "4개 지표 동조 신호 추가 확인 필요 [AI]",
@@ -8391,28 +8382,28 @@
           "opmCard": "17.4%",
           "footerDataNote": "데이터 기준: 2026-12-10 종가. 최신 반영형 대시보드이며 Fundamental 점수·계산은 참고용입니다. 투자 권유가 아닙니다.",
           "sourceTopPick": "엔씨소프트 · 선택 종목별 상세 분석",
-          "heroDesc": "2026-12-10 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
+          "heroDesc": "2026-12-11 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
           "marketRegime": "SELECTIVE RISK-OFF",
           "kospi": "5,351",
-          "kospiDelta": "+1.71% · 12-10",
+          "kospiDelta": "+0.00% · 12-11",
           "kosdaq": "734",
-          "kosdaqDelta": "+1.26% · 12-10",
-          "nasdaq": "24,063",
-          "nasdaqDelta": "+0.00% · 12-10",
-          "fx": "1,324",
-          "fxDelta": "+0.32% · 12-10",
+          "kosdaqDelta": "+0.00% · 12-11",
+          "nasdaq": "23,334",
+          "nasdaqDelta": "-3.03% · 12-10",
+          "fx": "1,331",
+          "fxDelta": "-0.11% · 12-11",
           "us10y": "4.9%",
-          "us10yDelta": "+0.25% · 12-10",
-          "flowState": "기관 매수 / 외인 매도",
-          "flowDesc": "기관 +1,575억 · 외인 -5,429억",
-          "kospiFlow": "외국인 -5,429억 · 기관 +1,575억",
-          "kosdaqFlow": "외국인 +416억 · 기관 +441억",
-          "marketReason1": "KOSPI 5,351 (+1.71% · 12-10), KOSDAQ 734 (+1.26% · 12-10), Nasdaq 24,063 (+0.00% · 12-10)로 최신 종가를 반영했습니다.",
-          "marketReason2": "USD/KRW 1,324 (+0.32% · 12-10), 미 10년물 4.9% (+0.25% · 12-10). KOSPI 수급은 외국인 -5,429억 · 기관 +1,575억입니다.",
+          "us10yDelta": "-0.52% · 12-10",
+          "flowState": "기관 중립 / 외인 중립",
+          "flowDesc": "기관 +0억 · 외인 +0억",
+          "kospiFlow": "외국인 +0억 · 기관 +0억",
+          "kosdaqFlow": "외국인 +0억 · 기관 +0억",
+          "marketReason1": "KOSPI 5,351 (+0.00% · 12-11), KOSDAQ 734 (+0.00% · 12-11), Nasdaq 23,334 (-3.03% · 12-10)로 최신 종가를 반영했습니다.",
+          "marketReason2": "USD/KRW 1,331 (-0.11% · 12-11), 미 10년물 4.9% (-0.52% · 12-10). KOSPI 수급은 외국인 +0억 · 기관 +0억입니다.",
           "marketReason3": "급변 장세에서는 지수 반등 자체보다 실적 추정치(Revision) 변화, 이익 성장 대비 밸류에이션, 재무 안정성을 함께 확인합니다.",
           "marketImpact": "시장 방향성이 빠르게 바뀌는 구간이므로 지수 추격보다 이익 추정치가 상향되고 성장 대비 밸류에이션 부담이 낮은 Fundamental 상위 종목을 우선합니다.",
-          "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,324",
-          "sourceUS": "Nasdaq 24,063 · US10Y 4.9%"
+          "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,331",
+          "sourceUS": "Nasdaq 23,334 · US10Y 4.9%"
         },
         "inputs": {
           "currentPrice": "190100",
@@ -8496,17 +8487,17 @@
           ],
           "source": "Naver Stock · FnGuide quarterly",
           "url": "https://m.stock.naver.com/api/stock/036570/finance/quarter",
-          "fetched_at": "2026-12-10T23:24:49.385554+09:00"
+          "fetched_at": "2026-12-11T08:35:04.023619+09:00"
         },
         "valuation_snapshot": {
-          "per": 14.33,
-          "forward_per": 9.85,
-          "pbr": 1.09,
+          "per": 14.27,
+          "forward_per": 9.82,
+          "pbr": 1.08,
           "eps": 13318.0,
           "forward_eps": 19364.0,
           "bps": 175632.0,
           "target_price": null,
-          "market_value": "4조 1,106억",
+          "market_value": "4조 955억",
           "source": "Naver Stock integration",
           "url": "https://m.stock.naver.com/api/stock/036570/integration"
         }
@@ -8665,7 +8656,7 @@
           "bearCond": "—",
           "finalOpinion": "POSITIVE · KOSPI TOP5",
           "finalLine": "최종선정점수 72.2점 = Fundamental/Catalyst 72점 (차트·트레이딩 점수 미반영). [AI]",
-          "sourceMarketDate": "2026-12-10 종가",
+          "sourceMarketDate": "2026-12-11 종가",
           "financialNote": "분기 기준: 2026Q1A · 2026Q2A · 2026Q3A · 2026Q4E. 최근 실제 분기와 다음 분기(E) Consensus를 함께 표시합니다. 출처: Naver Stock · FnGuide quarterly. OPM·QoQ·연환산 적정주가는 자체계산 [AI].",
           "metricSource": "네이버증권 연계 FnGuide · Forward PER/EV·EBITDA · 가격 기준 2026-12-10",
           "rsiValue": "63.3",
@@ -8694,10 +8685,10 @@
           "rsiScoreState": "건강한 상승구간",
           "stochScoreState": "단기 과열 시작",
           "maGapInfo": "MA20 괴리 +5.4% · MA60 괴리 -5.5% [AI]",
-          "volumeInfo": "20D 평균 대비 2.18배 [AI]",
+          "volumeInfo": "20D 평균 대비 1.71배 [AI]",
           "atrInfo": "ATR14 31,964원 [AI]",
           "gapInfo": "시가 Gap +2.05% [AI]",
-          "turnoverInfo": "5887억원",
+          "turnoverInfo": "4492억원",
           "high52Info": "52주 고점 712,000원 [AI]",
           "divergence": "뚜렷한 RSI/MACD Divergence 없음 [AI]",
           "technicalConfirmation": "4개 지표 동조 신호 추가 확인 필요 [AI]",
@@ -8737,28 +8728,28 @@
           "opmCard": "8.7%",
           "footerDataNote": "데이터 기준: 2026-12-10 종가. 최신 반영형 대시보드이며 Fundamental 점수·계산은 참고용입니다. 투자 권유가 아닙니다.",
           "sourceTopPick": "삼성SDI · 선택 종목별 상세 분석",
-          "heroDesc": "2026-12-10 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
+          "heroDesc": "2026-12-11 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
           "marketRegime": "SELECTIVE RISK-OFF",
           "kospi": "5,351",
-          "kospiDelta": "+1.71% · 12-10",
+          "kospiDelta": "+0.00% · 12-11",
           "kosdaq": "734",
-          "kosdaqDelta": "+1.26% · 12-10",
-          "nasdaq": "24,063",
-          "nasdaqDelta": "+0.00% · 12-10",
-          "fx": "1,324",
-          "fxDelta": "+0.32% · 12-10",
+          "kosdaqDelta": "+0.00% · 12-11",
+          "nasdaq": "23,334",
+          "nasdaqDelta": "-3.03% · 12-10",
+          "fx": "1,331",
+          "fxDelta": "-0.11% · 12-11",
           "us10y": "4.9%",
-          "us10yDelta": "+0.25% · 12-10",
-          "flowState": "기관 매수 / 외인 매도",
-          "flowDesc": "기관 +1,575억 · 외인 -5,429억",
-          "kospiFlow": "외국인 -5,429억 · 기관 +1,575억",
-          "kosdaqFlow": "외국인 +416억 · 기관 +441억",
-          "marketReason1": "KOSPI 5,351 (+1.71% · 12-10), KOSDAQ 734 (+1.26% · 12-10), Nasdaq 24,063 (+0.00% · 12-10)로 최신 종가를 반영했습니다.",
-          "marketReason2": "USD/KRW 1,324 (+0.32% · 12-10), 미 10년물 4.9% (+0.25% · 12-10). KOSPI 수급은 외국인 -5,429억 · 기관 +1,575억입니다.",
+          "us10yDelta": "-0.52% · 12-10",
+          "flowState": "기관 중립 / 외인 중립",
+          "flowDesc": "기관 +0억 · 외인 +0억",
+          "kospiFlow": "외국인 +0억 · 기관 +0억",
+          "kosdaqFlow": "외국인 +0억 · 기관 +0억",
+          "marketReason1": "KOSPI 5,351 (+0.00% · 12-11), KOSDAQ 734 (+0.00% · 12-11), Nasdaq 23,334 (-3.03% · 12-10)로 최신 종가를 반영했습니다.",
+          "marketReason2": "USD/KRW 1,331 (-0.11% · 12-11), 미 10년물 4.9% (-0.52% · 12-10). KOSPI 수급은 외국인 +0억 · 기관 +0억입니다.",
           "marketReason3": "급변 장세에서는 지수 반등 자체보다 실적 추정치(Revision) 변화, 이익 성장 대비 밸류에이션, 재무 안정성을 함께 확인합니다.",
           "marketImpact": "시장 방향성이 빠르게 바뀌는 구간이므로 지수 추격보다 이익 추정치가 상향되고 성장 대비 밸류에이션 부담이 낮은 Fundamental 상위 종목을 우선합니다.",
-          "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,324",
-          "sourceUS": "Nasdaq 24,063 · US10Y 4.9%"
+          "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,331",
+          "sourceUS": "Nasdaq 23,334 · US10Y 4.9%"
         },
         "inputs": {
           "currentPrice": "473000",
@@ -8842,7 +8833,7 @@
           ],
           "source": "Naver Stock · FnGuide quarterly",
           "url": "https://m.stock.naver.com/api/stock/006400/finance/quarter",
-          "fetched_at": "2026-12-10T23:24:49.385554+09:00"
+          "fetched_at": "2026-12-11T08:35:04.023619+09:00"
         },
         "valuation_snapshot": {
           "per": 65.88,
@@ -8953,9 +8944,9 @@
           "ni4": "—",
           "eps4": "1,823원",
           "yoy4": "매출 QoQ +63.3% [AI]",
-          "per": "59.53x",
+          "per": "59.50x",
           "fper2": "45.77x",
-          "pbr": "23.26x",
+          "pbr": "23.25x",
           "evebitda": "—",
           "valEps": "1,823원 · 2026Q4E",
           "targetPer": "[검증 필요]",
@@ -9014,7 +9005,7 @@
           "bearCond": "기술적 손절가·지지선·MA60 중 유효 지지 이탈 시나리오 [AI]",
           "finalOpinion": "NEUTRAL · 관망",
           "finalLine": "Trading Score 62, 상승초기 추세 기준으로 Bull/Base/Bear를 기술적 목표·지지·ATR에 연결했습니다. 시나리오 확률은 Trading Score 구간 기반 자체 휴리스틱 [AI].",
-          "sourceMarketDate": "2026-12-10 종가",
+          "sourceMarketDate": "2026-12-11 종가",
           "financialNote": "분기 기준: 2026Q1A · 2026Q2A · 2026Q3A · 2026Q4E. 최근 실제 분기와 다음 분기(E) Consensus를 함께 표시합니다. 출처: Naver Stock · FnGuide quarterly. OPM·QoQ·연환산 적정주가는 자체계산 [AI].",
           "metricSource": "네이버증권 연계 FnGuide · Forward PER/EV·EBITDA · 가격 기준 2026-12-10",
           "rsiValue": "53.7",
@@ -9043,10 +9034,10 @@
           "rsiScoreState": "건강한 상승구간",
           "stochScoreState": "방향 확인 필요",
           "maGapInfo": "MA20 괴리 +0.9% · MA60 괴리 -15.5% [AI]",
-          "volumeInfo": "20D 평균 대비 2.08배 [AI]",
+          "volumeInfo": "20D 평균 대비 1.54배 [AI]",
           "atrInfo": "ATR14 11,014원 [AI]",
           "gapInfo": "시가 Gap +1.83% [AI]",
-          "turnoverInfo": "1829억원",
+          "turnoverInfo": "1307억원",
           "high52Info": "52주 고점 398,462원 [AI]",
           "divergence": "Bullish Divergence · RSI · Bullish Divergence · MACD [AI]",
           "technicalConfirmation": "4개 지표 동조 신호 추가 확인 필요 [AI]",
@@ -9085,32 +9076,32 @@
           "gpmCard": "N/A",
           "opmCard": "65.9%",
           "kosdaq": "734",
-          "kosdaqDelta": "+1.26% · 12-10",
+          "kosdaqDelta": "+0.00% · 12-11",
           "kosdaqSelectionScore": "77.8 [AI]",
           "kosdaqFundamentalScore": "78 [AI]",
           "kosdaqTradingGate": "62 / 100",
           "footerDataNote": "데이터 기준: 2026-12-10 종가. 최신 반영형 대시보드이며 Fundamental 점수·계산은 참고용입니다. 투자 권유가 아닙니다.",
           "sourceTopPick": "알테오젠 · 선택 종목별 상세 분석",
-          "heroDesc": "2026-12-10 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
+          "heroDesc": "2026-12-11 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
           "marketRegime": "SELECTIVE RISK-OFF",
           "kospi": "5,351",
-          "kospiDelta": "+1.71% · 12-10",
-          "nasdaq": "24,063",
-          "nasdaqDelta": "+0.00% · 12-10",
-          "fx": "1,324",
-          "fxDelta": "+0.32% · 12-10",
+          "kospiDelta": "+0.00% · 12-11",
+          "nasdaq": "23,334",
+          "nasdaqDelta": "-3.03% · 12-10",
+          "fx": "1,331",
+          "fxDelta": "-0.11% · 12-11",
           "us10y": "4.9%",
-          "us10yDelta": "+0.25% · 12-10",
-          "flowState": "기관 매수 / 외인 매도",
-          "flowDesc": "기관 +1,575억 · 외인 -5,429억",
-          "kospiFlow": "외국인 -5,429억 · 기관 +1,575억",
-          "kosdaqFlow": "외국인 +416억 · 기관 +441억",
-          "marketReason1": "KOSPI 5,351 (+1.71% · 12-10), KOSDAQ 734 (+1.26% · 12-10), Nasdaq 24,063 (+0.00% · 12-10)로 최신 종가를 반영했습니다.",
-          "marketReason2": "USD/KRW 1,324 (+0.32% · 12-10), 미 10년물 4.9% (+0.25% · 12-10). KOSPI 수급은 외국인 -5,429억 · 기관 +1,575억입니다.",
+          "us10yDelta": "-0.52% · 12-10",
+          "flowState": "기관 중립 / 외인 중립",
+          "flowDesc": "기관 +0억 · 외인 +0억",
+          "kospiFlow": "외국인 +0억 · 기관 +0억",
+          "kosdaqFlow": "외국인 +0억 · 기관 +0억",
+          "marketReason1": "KOSPI 5,351 (+0.00% · 12-11), KOSDAQ 734 (+0.00% · 12-11), Nasdaq 23,334 (-3.03% · 12-10)로 최신 종가를 반영했습니다.",
+          "marketReason2": "USD/KRW 1,331 (-0.11% · 12-11), 미 10년물 4.9% (-0.52% · 12-10). KOSPI 수급은 외국인 +0억 · 기관 +0억입니다.",
           "marketReason3": "급변 장세에서는 지수 반등 자체보다 실적 추정치(Revision) 변화, 이익 성장 대비 밸류에이션, 재무 안정성을 함께 확인합니다.",
           "marketImpact": "시장 방향성이 빠르게 바뀌는 구간이므로 지수 추격보다 이익 추정치가 상향되고 성장 대비 밸류에이션 부담이 낮은 Fundamental 상위 종목을 우선합니다.",
-          "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,324",
-          "sourceUS": "Nasdaq 24,063 · US10Y 4.9%"
+          "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,331",
+          "sourceUS": "Nasdaq 23,334 · US10Y 4.9%"
         },
         "inputs": {
           "currentPrice": "180100",
@@ -9194,17 +9185,17 @@
           ],
           "source": "Naver Stock · FnGuide quarterly",
           "url": "https://m.stock.naver.com/api/stock/196170/finance/quarter",
-          "fetched_at": "2026-12-10T23:24:49.385554+09:00"
+          "fetched_at": "2026-12-11T08:35:04.023619+09:00"
         },
         "valuation_snapshot": {
-          "per": 59.53,
-          "forward_per": 45.79,
-          "pbr": 23.26,
+          "per": 59.5,
+          "forward_per": 45.77,
+          "pbr": 23.25,
           "eps": 3027.0,
           "forward_eps": 3935.0,
           "bps": 7746.0,
           "target_price": null,
-          "market_value": "12조 5,545억",
+          "market_value": "12조 5,476억",
           "source": "Naver Stock integration",
           "url": "https://m.stock.naver.com/api/stock/196170/integration"
         }
@@ -9303,9 +9294,9 @@
           "ni4": "—",
           "eps4": "902원",
           "yoy4": "매출 QoQ +3.7% [AI]",
-          "per": "9.64x",
+          "per": "9.68x",
           "fper2": "10.11x",
-          "pbr": "4.11x",
+          "pbr": "4.12x",
           "evebitda": "—",
           "valEps": "902원 · 2026Q4E",
           "targetPer": "[검증 필요]",
@@ -9364,7 +9355,7 @@
           "bearCond": "기술적 손절가·지지선·MA60 중 유효 지지 이탈 시나리오 [AI]",
           "finalOpinion": "NEUTRAL · 관망",
           "finalLine": "Trading Score 64, 상승초기 추세 기준으로 Bull/Base/Bear를 기술적 목표·지지·ATR에 연결했습니다. 시나리오 확률은 Trading Score 구간 기반 자체 휴리스틱 [AI].",
-          "sourceMarketDate": "2026-12-10 종가",
+          "sourceMarketDate": "2026-12-11 종가",
           "financialNote": "분기 기준: 2026Q1A · 2026Q2A · 2026Q3A · 2026Q4E. 최근 실제 분기와 다음 분기(E) Consensus를 함께 표시합니다. 출처: Naver Stock · FnGuide quarterly. OPM·QoQ·연환산 적정주가는 자체계산 [AI].",
           "metricSource": "네이버증권 연계 FnGuide · Forward PER/EV·EBITDA · 가격 기준 2026-12-10",
           "rsiValue": "59.6",
@@ -9393,10 +9384,10 @@
           "rsiScoreState": "건강한 상승구간",
           "stochScoreState": "방향 확인 필요",
           "maGapInfo": "MA20 괴리 +2.9% · MA60 괴리 -17.7% [AI]",
-          "volumeInfo": "20D 평균 대비 1.64배 [AI]",
+          "volumeInfo": "20D 평균 대비 1.25배 [AI]",
           "atrInfo": "ATR14 2,554원 [AI]",
           "gapInfo": "시가 Gap +2.66% [AI]",
-          "turnoverInfo": "122억원",
+          "turnoverInfo": "91억원",
           "high52Info": "52주 고점 109,500원 [AI]",
           "divergence": "뚜렷한 RSI/MACD Divergence 없음 [AI]",
           "technicalConfirmation": "4개 지표 동조 신호 추가 확인 필요 [AI]",
@@ -9435,32 +9426,32 @@
           "gpmCard": "N/A",
           "opmCard": "14.1%",
           "kosdaq": "734",
-          "kosdaqDelta": "+1.26% · 12-10",
+          "kosdaqDelta": "+0.00% · 12-11",
           "kosdaqSelectionScore": "72.6 [AI]",
           "kosdaqFundamentalScore": "73 [AI]",
           "kosdaqTradingGate": "64 / 100",
           "footerDataNote": "데이터 기준: 2026-12-10 종가. 최신 반영형 대시보드이며 Fundamental 점수·계산은 참고용입니다. 투자 권유가 아닙니다.",
           "sourceTopPick": "비에이치아이 · 선택 종목별 상세 분석",
-          "heroDesc": "2026-12-10 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
+          "heroDesc": "2026-12-11 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
           "marketRegime": "SELECTIVE RISK-OFF",
           "kospi": "5,351",
-          "kospiDelta": "+1.71% · 12-10",
-          "nasdaq": "24,063",
-          "nasdaqDelta": "+0.00% · 12-10",
-          "fx": "1,324",
-          "fxDelta": "+0.32% · 12-10",
+          "kospiDelta": "+0.00% · 12-11",
+          "nasdaq": "23,334",
+          "nasdaqDelta": "-3.03% · 12-10",
+          "fx": "1,331",
+          "fxDelta": "-0.11% · 12-11",
           "us10y": "4.9%",
-          "us10yDelta": "+0.25% · 12-10",
-          "flowState": "기관 매수 / 외인 매도",
-          "flowDesc": "기관 +1,575억 · 외인 -5,429억",
-          "kospiFlow": "외국인 -5,429억 · 기관 +1,575억",
-          "kosdaqFlow": "외국인 +416억 · 기관 +441억",
-          "marketReason1": "KOSPI 5,351 (+1.71% · 12-10), KOSDAQ 734 (+1.26% · 12-10), Nasdaq 24,063 (+0.00% · 12-10)로 최신 종가를 반영했습니다.",
-          "marketReason2": "USD/KRW 1,324 (+0.32% · 12-10), 미 10년물 4.9% (+0.25% · 12-10). KOSPI 수급은 외국인 -5,429억 · 기관 +1,575억입니다.",
+          "us10yDelta": "-0.52% · 12-10",
+          "flowState": "기관 중립 / 외인 중립",
+          "flowDesc": "기관 +0억 · 외인 +0억",
+          "kospiFlow": "외국인 +0억 · 기관 +0억",
+          "kosdaqFlow": "외국인 +0억 · 기관 +0억",
+          "marketReason1": "KOSPI 5,351 (+0.00% · 12-11), KOSDAQ 734 (+0.00% · 12-11), Nasdaq 23,334 (-3.03% · 12-10)로 최신 종가를 반영했습니다.",
+          "marketReason2": "USD/KRW 1,331 (-0.11% · 12-11), 미 10년물 4.9% (-0.52% · 12-10). KOSPI 수급은 외국인 +0억 · 기관 +0억입니다.",
           "marketReason3": "급변 장세에서는 지수 반등 자체보다 실적 추정치(Revision) 변화, 이익 성장 대비 밸류에이션, 재무 안정성을 함께 확인합니다.",
           "marketImpact": "시장 방향성이 빠르게 바뀌는 구간이므로 지수 추격보다 이익 추정치가 상향되고 성장 대비 밸류에이션 부담이 낮은 Fundamental 상위 종목을 우선합니다.",
-          "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,324",
-          "sourceUS": "Nasdaq 24,063 · US10Y 4.9%"
+          "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,331",
+          "sourceUS": "Nasdaq 23,334 · US10Y 4.9%"
         },
         "inputs": {
           "currentPrice": "37600",
@@ -9544,17 +9535,17 @@
           ],
           "source": "Naver Stock · FnGuide quarterly",
           "url": "https://m.stock.naver.com/api/stock/083650/finance/quarter",
-          "fetched_at": "2026-12-10T23:24:49.385554+09:00"
+          "fetched_at": "2026-12-11T08:35:04.023619+09:00"
         },
         "valuation_snapshot": {
-          "per": 9.64,
-          "forward_per": 10.07,
-          "pbr": 4.11,
+          "per": 9.68,
+          "forward_per": 10.11,
+          "pbr": 4.12,
           "eps": 3884.0,
           "forward_eps": 3718.0,
           "bps": 9117.0,
           "target_price": null,
-          "market_value": "1조 1,589억",
+          "market_value": "1조 1,635억",
           "source": "Naver Stock integration",
           "url": "https://m.stock.naver.com/api/stock/083650/integration"
         }
@@ -9653,9 +9644,9 @@
           "ni4": "172억",
           "eps4": "561원",
           "yoy4": "매출 QoQ -35.2% [AI]",
-          "per": "15.86x",
+          "per": "15.87x",
           "fper2": "16.48x",
-          "pbr": "2.35x",
+          "pbr": "2.36x",
           "evebitda": "—",
           "valEps": "561원 · 2026Q4E",
           "targetPer": "[검증 필요]",
@@ -9714,7 +9705,7 @@
           "bearCond": "기술적 손절가·지지선·MA60 중 유효 지지 이탈 시나리오 [AI]",
           "finalOpinion": "NEUTRAL · 관망",
           "finalLine": "Trading Score 61, 상승 추세 기준으로 Bull/Base/Bear를 기술적 목표·지지·ATR에 연결했습니다. 시나리오 확률은 Trading Score 구간 기반 자체 휴리스틱 [AI].",
-          "sourceMarketDate": "2026-12-10 종가",
+          "sourceMarketDate": "2026-12-11 종가",
           "financialNote": "분기 기준: 2026Q1A · 2026Q2A · 2026Q3A · 2026Q4E. 최근 실제 분기와 다음 분기(E) Consensus를 함께 표시합니다. 출처: Naver Stock · FnGuide quarterly. OPM·QoQ·연환산 적정주가는 자체계산 [AI].",
           "metricSource": "네이버증권 연계 FnGuide · Forward PER/EV·EBITDA · 가격 기준 2026-12-10",
           "rsiValue": "51.1",
@@ -9743,10 +9734,10 @@
           "rsiScoreState": "건강한 상승구간",
           "stochScoreState": "방향 확인 필요",
           "maGapInfo": "MA20 괴리 -0.2% · MA60 괴리 +13.8% [AI]",
-          "volumeInfo": "20D 평균 대비 0.61배 [AI]",
+          "volumeInfo": "20D 평균 대비 0.44배 [AI]",
           "atrInfo": "ATR14 2,511원 [AI]",
           "gapInfo": "시가 Gap +0.32% [AI]",
-          "turnoverInfo": "203억원",
+          "turnoverInfo": "146억원",
           "high52Info": "52주 고점 77,500원 [AI]",
           "divergence": "뚜렷한 RSI/MACD Divergence 없음 [AI]",
           "technicalConfirmation": "4개 지표 동조 신호 추가 확인 필요 [AI]",
@@ -9785,32 +9776,32 @@
           "gpmCard": "N/A",
           "opmCard": "17.9%",
           "kosdaq": "734",
-          "kosdaqDelta": "+1.26% · 12-10",
+          "kosdaqDelta": "+0.00% · 12-11",
           "kosdaqSelectionScore": "59.5 [AI]",
           "kosdaqFundamentalScore": "60 [AI]",
           "kosdaqTradingGate": "61 / 100",
           "footerDataNote": "데이터 기준: 2026-12-10 종가. 최신 반영형 대시보드이며 Fundamental 점수·계산은 참고용입니다. 투자 권유가 아닙니다.",
           "sourceTopPick": "JYP Ent. · 선택 종목별 상세 분석",
-          "heroDesc": "2026-12-10 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
+          "heroDesc": "2026-12-11 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
           "marketRegime": "SELECTIVE RISK-OFF",
           "kospi": "5,351",
-          "kospiDelta": "+1.71% · 12-10",
-          "nasdaq": "24,063",
-          "nasdaqDelta": "+0.00% · 12-10",
-          "fx": "1,324",
-          "fxDelta": "+0.32% · 12-10",
+          "kospiDelta": "+0.00% · 12-11",
+          "nasdaq": "23,334",
+          "nasdaqDelta": "-3.03% · 12-10",
+          "fx": "1,331",
+          "fxDelta": "-0.11% · 12-11",
           "us10y": "4.9%",
-          "us10yDelta": "+0.25% · 12-10",
-          "flowState": "기관 매수 / 외인 매도",
-          "flowDesc": "기관 +1,575억 · 외인 -5,429억",
-          "kospiFlow": "외국인 -5,429억 · 기관 +1,575억",
-          "kosdaqFlow": "외국인 +416억 · 기관 +441억",
-          "marketReason1": "KOSPI 5,351 (+1.71% · 12-10), KOSDAQ 734 (+1.26% · 12-10), Nasdaq 24,063 (+0.00% · 12-10)로 최신 종가를 반영했습니다.",
-          "marketReason2": "USD/KRW 1,324 (+0.32% · 12-10), 미 10년물 4.9% (+0.25% · 12-10). KOSPI 수급은 외국인 -5,429억 · 기관 +1,575억입니다.",
+          "us10yDelta": "-0.52% · 12-10",
+          "flowState": "기관 중립 / 외인 중립",
+          "flowDesc": "기관 +0억 · 외인 +0억",
+          "kospiFlow": "외국인 +0억 · 기관 +0억",
+          "kosdaqFlow": "외국인 +0억 · 기관 +0억",
+          "marketReason1": "KOSPI 5,351 (+0.00% · 12-11), KOSDAQ 734 (+0.00% · 12-11), Nasdaq 23,334 (-3.03% · 12-10)로 최신 종가를 반영했습니다.",
+          "marketReason2": "USD/KRW 1,331 (-0.11% · 12-11), 미 10년물 4.9% (-0.52% · 12-10). KOSPI 수급은 외국인 +0억 · 기관 +0억입니다.",
           "marketReason3": "급변 장세에서는 지수 반등 자체보다 실적 추정치(Revision) 변화, 이익 성장 대비 밸류에이션, 재무 안정성을 함께 확인합니다.",
           "marketImpact": "시장 방향성이 빠르게 바뀌는 구간이므로 지수 추격보다 이익 추정치가 상향되고 성장 대비 밸류에이션 부담이 낮은 Fundamental 상위 종목을 우선합니다.",
-          "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,324",
-          "sourceUS": "Nasdaq 24,063 · US10Y 4.9%"
+          "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,331",
+          "sourceUS": "Nasdaq 23,334 · US10Y 4.9%"
         },
         "inputs": {
           "currentPrice": "47350",
@@ -9894,17 +9885,17 @@
           ],
           "source": "Naver Stock · FnGuide quarterly",
           "url": "https://m.stock.naver.com/api/stock/035900/finance/quarter",
-          "fetched_at": "2026-12-10T23:24:49.385554+09:00"
+          "fetched_at": "2026-12-11T08:35:04.023619+09:00"
         },
         "valuation_snapshot": {
-          "per": 15.86,
-          "forward_per": 16.46,
-          "pbr": 2.35,
+          "per": 15.87,
+          "forward_per": 16.48,
+          "pbr": 2.36,
           "eps": 2983.0,
           "forward_eps": 2873.0,
           "bps": 20091.0,
           "target_price": null,
-          "market_value": "1조 6,807억",
+          "market_value": "1조 6,825억",
           "source": "Naver Stock integration",
           "url": "https://m.stock.naver.com/api/stock/035900/integration"
         }
@@ -10064,7 +10055,7 @@
           "bearCond": "기술적 손절가·지지선·MA60 중 유효 지지 이탈 시나리오 [AI]",
           "finalOpinion": "AVOID · 손절검토",
           "finalLine": "Trading Score 34, 상승초기 추세 기준으로 Bull/Base/Bear를 기술적 목표·지지·ATR에 연결했습니다. 시나리오 확률은 Trading Score 구간 기반 자체 휴리스틱 [AI].",
-          "sourceMarketDate": "2026-12-10 종가",
+          "sourceMarketDate": "2026-12-11 종가",
           "financialNote": "분기 기준: 2026Q1A · 2026Q2A · 2026Q3A · 2026Q4E. 최근 실제 분기와 다음 분기(E) Consensus를 함께 표시합니다. 출처: Naver Stock · FnGuide quarterly. OPM·QoQ·연환산 적정주가는 자체계산 [AI].",
           "metricSource": "네이버증권 연계 FnGuide · Forward PER/EV·EBITDA · 가격 기준 2026-12-10",
           "rsiValue": "76.3",
@@ -10093,10 +10084,10 @@
           "rsiScoreState": "과매수 영역",
           "stochScoreState": "과매수 영역",
           "maGapInfo": "MA20 괴리 +23.9% · MA60 괴리 +14.4% [AI]",
-          "volumeInfo": "20D 평균 대비 1.54배 [AI]",
+          "volumeInfo": "20D 평균 대비 1.33배 [AI]",
           "atrInfo": "ATR14 5,386원 [AI]",
           "gapInfo": "시가 Gap +2.84% [AI]",
-          "turnoverInfo": "94억원",
+          "turnoverInfo": "80억원",
           "high52Info": "52주 고점 172,400원 [AI]",
           "divergence": "뚜렷한 RSI/MACD Divergence 없음 [AI]",
           "technicalConfirmation": "과열 경고 [AI]",
@@ -10135,32 +10126,32 @@
           "gpmCard": "N/A",
           "opmCard": "-3.7%",
           "kosdaq": "734",
-          "kosdaqDelta": "+1.26% · 12-10",
+          "kosdaqDelta": "+0.00% · 12-11",
           "kosdaqSelectionScore": "49.2 [AI]",
           "kosdaqFundamentalScore": "49 [AI]",
           "kosdaqTradingGate": "34 / 100",
           "footerDataNote": "데이터 기준: 2026-12-10 종가. 최신 반영형 대시보드이며 Fundamental 점수·계산은 참고용입니다. 투자 권유가 아닙니다.",
           "sourceTopPick": "인텔리안테크 · 선택 종목별 상세 분석",
-          "heroDesc": "2026-12-10 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
+          "heroDesc": "2026-12-11 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
           "marketRegime": "SELECTIVE RISK-OFF",
           "kospi": "5,351",
-          "kospiDelta": "+1.71% · 12-10",
-          "nasdaq": "24,063",
-          "nasdaqDelta": "+0.00% · 12-10",
-          "fx": "1,324",
-          "fxDelta": "+0.32% · 12-10",
+          "kospiDelta": "+0.00% · 12-11",
+          "nasdaq": "23,334",
+          "nasdaqDelta": "-3.03% · 12-10",
+          "fx": "1,331",
+          "fxDelta": "-0.11% · 12-11",
           "us10y": "4.9%",
-          "us10yDelta": "+0.25% · 12-10",
-          "flowState": "기관 매수 / 외인 매도",
-          "flowDesc": "기관 +1,575억 · 외인 -5,429억",
-          "kospiFlow": "외국인 -5,429억 · 기관 +1,575억",
-          "kosdaqFlow": "외국인 +416억 · 기관 +441억",
-          "marketReason1": "KOSPI 5,351 (+1.71% · 12-10), KOSDAQ 734 (+1.26% · 12-10), Nasdaq 24,063 (+0.00% · 12-10)로 최신 종가를 반영했습니다.",
-          "marketReason2": "USD/KRW 1,324 (+0.32% · 12-10), 미 10년물 4.9% (+0.25% · 12-10). KOSPI 수급은 외국인 -5,429억 · 기관 +1,575억입니다.",
+          "us10yDelta": "-0.52% · 12-10",
+          "flowState": "기관 중립 / 외인 중립",
+          "flowDesc": "기관 +0억 · 외인 +0억",
+          "kospiFlow": "외국인 +0억 · 기관 +0억",
+          "kosdaqFlow": "외국인 +0억 · 기관 +0억",
+          "marketReason1": "KOSPI 5,351 (+0.00% · 12-11), KOSDAQ 734 (+0.00% · 12-11), Nasdaq 23,334 (-3.03% · 12-10)로 최신 종가를 반영했습니다.",
+          "marketReason2": "USD/KRW 1,331 (-0.11% · 12-11), 미 10년물 4.9% (-0.52% · 12-10). KOSPI 수급은 외국인 +0억 · 기관 +0억입니다.",
           "marketReason3": "급변 장세에서는 지수 반등 자체보다 실적 추정치(Revision) 변화, 이익 성장 대비 밸류에이션, 재무 안정성을 함께 확인합니다.",
           "marketImpact": "시장 방향성이 빠르게 바뀌는 구간이므로 지수 추격보다 이익 추정치가 상향되고 성장 대비 밸류에이션 부담이 낮은 Fundamental 상위 종목을 우선합니다.",
-          "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,324",
-          "sourceUS": "Nasdaq 24,063 · US10Y 4.9%"
+          "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,331",
+          "sourceUS": "Nasdaq 23,334 · US10Y 4.9%"
         },
         "inputs": {
           "currentPrice": "65100",
@@ -10244,7 +10235,7 @@
           ],
           "source": "Naver Stock · FnGuide quarterly",
           "url": "https://m.stock.naver.com/api/stock/189300/finance/quarter",
-          "fetched_at": "2026-12-10T23:24:49.385554+09:00"
+          "fetched_at": "2026-12-11T08:35:04.023619+09:00"
         },
         "valuation_snapshot": {
           "per": 43.28,
@@ -10353,7 +10344,7 @@
           "ni4": "—",
           "eps4": "—",
           "yoy4": "—",
-          "per": "4.56x",
+          "per": "4.53x",
           "fper2": "—",
           "pbr": "0.36x",
           "evebitda": "—",
@@ -10414,7 +10405,7 @@
           "bearCond": "기술적 손절가·지지선·MA60 중 유효 지지 이탈 시나리오 [AI]",
           "finalOpinion": "CAUTION · 관망",
           "finalLine": "Trading Score 53, 상승초기 추세 기준으로 Bull/Base/Bear를 기술적 목표·지지·ATR에 연결했습니다. 시나리오 확률은 Trading Score 구간 기반 자체 휴리스틱 [AI].",
-          "sourceMarketDate": "2026-12-10 종가",
+          "sourceMarketDate": "2026-12-11 종가",
           "financialNote": "분기 기준: 2026Q1A · 2026Q2A · 2026Q3A · 2026Q4E. 최근 실제 분기와 다음 분기(E) Consensus를 함께 표시합니다. 출처: Naver Stock · FnGuide quarterly. OPM·QoQ·연환산 적정주가는 자체계산 [AI].",
           "metricSource": "네이버증권 연계 FnGuide · Forward PER/EV·EBITDA · 가격 기준 2026-12-10",
           "rsiValue": "69.2",
@@ -10446,7 +10437,7 @@
           "volumeInfo": "20D 평균 대비 0.78배 [AI]",
           "atrInfo": "ATR14 751원 [AI]",
           "gapInfo": "시가 Gap +0.10% [AI]",
-          "turnoverInfo": "6억원",
+          "turnoverInfo": "5억원",
           "high52Info": "52주 고점 28,400원 [AI]",
           "divergence": "Bullish Divergence · RSI · Bullish Divergence · MACD [AI]",
           "technicalConfirmation": "4개 지표 동조 신호 추가 확인 필요 [AI]",
@@ -10485,32 +10476,32 @@
           "gpmCard": "N/A",
           "opmCard": "3.0%",
           "kosdaq": "734",
-          "kosdaqDelta": "+1.26% · 12-10",
+          "kosdaqDelta": "+0.00% · 12-11",
           "kosdaqSelectionScore": "49.0 [AI]",
           "kosdaqFundamentalScore": "49 [AI]",
           "kosdaqTradingGate": "53 / 100",
           "footerDataNote": "데이터 기준: 2026-12-10 종가. 최신 반영형 대시보드이며 Fundamental 점수·계산은 참고용입니다. 투자 권유가 아닙니다.",
           "sourceTopPick": "유신 · 선택 종목별 상세 분석",
-          "heroDesc": "2026-12-10 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
+          "heroDesc": "2026-12-11 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
           "marketRegime": "SELECTIVE RISK-OFF",
           "kospi": "5,351",
-          "kospiDelta": "+1.71% · 12-10",
-          "nasdaq": "24,063",
-          "nasdaqDelta": "+0.00% · 12-10",
-          "fx": "1,324",
-          "fxDelta": "+0.32% · 12-10",
+          "kospiDelta": "+0.00% · 12-11",
+          "nasdaq": "23,334",
+          "nasdaqDelta": "-3.03% · 12-10",
+          "fx": "1,331",
+          "fxDelta": "-0.11% · 12-11",
           "us10y": "4.9%",
-          "us10yDelta": "+0.25% · 12-10",
-          "flowState": "기관 매수 / 외인 매도",
-          "flowDesc": "기관 +1,575억 · 외인 -5,429억",
-          "kospiFlow": "외국인 -5,429억 · 기관 +1,575억",
-          "kosdaqFlow": "외국인 +416억 · 기관 +441억",
-          "marketReason1": "KOSPI 5,351 (+1.71% · 12-10), KOSDAQ 734 (+1.26% · 12-10), Nasdaq 24,063 (+0.00% · 12-10)로 최신 종가를 반영했습니다.",
-          "marketReason2": "USD/KRW 1,324 (+0.32% · 12-10), 미 10년물 4.9% (+0.25% · 12-10). KOSPI 수급은 외국인 -5,429억 · 기관 +1,575억입니다.",
+          "us10yDelta": "-0.52% · 12-10",
+          "flowState": "기관 중립 / 외인 중립",
+          "flowDesc": "기관 +0억 · 외인 +0억",
+          "kospiFlow": "외국인 +0억 · 기관 +0억",
+          "kosdaqFlow": "외국인 +0억 · 기관 +0억",
+          "marketReason1": "KOSPI 5,351 (+0.00% · 12-11), KOSDAQ 734 (+0.00% · 12-11), Nasdaq 23,334 (-3.03% · 12-10)로 최신 종가를 반영했습니다.",
+          "marketReason2": "USD/KRW 1,331 (-0.11% · 12-11), 미 10년물 4.9% (-0.52% · 12-10). KOSPI 수급은 외국인 +0억 · 기관 +0억입니다.",
           "marketReason3": "급변 장세에서는 지수 반등 자체보다 실적 추정치(Revision) 변화, 이익 성장 대비 밸류에이션, 재무 안정성을 함께 확인합니다.",
           "marketImpact": "시장 방향성이 빠르게 바뀌는 구간이므로 지수 추격보다 이익 추정치가 상향되고 성장 대비 밸류에이션 부담이 낮은 Fundamental 상위 종목을 우선합니다.",
-          "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,324",
-          "sourceUS": "Nasdaq 24,063 · US10Y 4.9%"
+          "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,331",
+          "sourceUS": "Nasdaq 23,334 · US10Y 4.9%"
         },
         "inputs": {
           "currentPrice": "19190",
@@ -10594,17 +10585,17 @@
           ],
           "source": "Naver Stock · FnGuide quarterly",
           "url": "https://m.stock.naver.com/api/stock/054930/finance/quarter",
-          "fetched_at": "2026-12-10T23:24:49.385554+09:00"
+          "fetched_at": "2026-12-11T08:35:04.023619+09:00"
         },
         "valuation_snapshot": {
-          "per": 4.56,
+          "per": 4.53,
           "forward_per": null,
           "pbr": 0.36,
           "eps": 4232.0,
           "forward_eps": null,
           "bps": 53431.0,
           "target_price": null,
-          "market_value": "579억",
+          "market_value": "576억",
           "source": "Naver Stock integration",
           "url": "https://m.stock.naver.com/api/stock/054930/integration"
         }
@@ -10706,9 +10697,9 @@
         "ni4": "—",
         "eps4": "1,823원",
         "yoy4": "매출 QoQ +63.3% [AI]",
-        "per": "59.53x",
+        "per": "59.50x",
         "fper2": "45.77x",
-        "pbr": "23.26x",
+        "pbr": "23.25x",
         "evebitda": "—",
         "valEps": "1,823원 · 2026Q4E",
         "targetPer": "[검증 필요]",
@@ -10767,7 +10758,7 @@
         "bearCond": "기술적 손절가·지지선·MA60 중 유효 지지 이탈 시나리오 [AI]",
         "finalOpinion": "NEUTRAL · 관망",
         "finalLine": "Trading Score 62, 상승초기 추세 기준으로 Bull/Base/Bear를 기술적 목표·지지·ATR에 연결했습니다. 시나리오 확률은 Trading Score 구간 기반 자체 휴리스틱 [AI].",
-        "sourceMarketDate": "2026-12-10 종가",
+        "sourceMarketDate": "2026-12-11 종가",
         "financialNote": "분기 기준: 2026Q1A · 2026Q2A · 2026Q3A · 2026Q4E. 최근 실제 분기와 다음 분기(E) Consensus를 함께 표시합니다. 출처: Naver Stock · FnGuide quarterly. OPM·QoQ·연환산 적정주가는 자체계산 [AI].",
         "metricSource": "네이버증권 연계 FnGuide · Forward PER/EV·EBITDA · 가격 기준 2026-12-10",
         "rsiValue": "53.7",
@@ -10796,10 +10787,10 @@
         "rsiScoreState": "건강한 상승구간",
         "stochScoreState": "방향 확인 필요",
         "maGapInfo": "MA20 괴리 +0.9% · MA60 괴리 -15.5% [AI]",
-        "volumeInfo": "20D 평균 대비 2.08배 [AI]",
+        "volumeInfo": "20D 평균 대비 1.54배 [AI]",
         "atrInfo": "ATR14 11,014원 [AI]",
         "gapInfo": "시가 Gap +1.83% [AI]",
-        "turnoverInfo": "1829억원",
+        "turnoverInfo": "1307억원",
         "high52Info": "52주 고점 398,462원 [AI]",
         "divergence": "Bullish Divergence · RSI · Bullish Divergence · MACD [AI]",
         "technicalConfirmation": "4개 지표 동조 신호 추가 확인 필요 [AI]",
@@ -10838,32 +10829,32 @@
         "gpmCard": "N/A",
         "opmCard": "65.9%",
         "kosdaq": "734",
-        "kosdaqDelta": "+1.26% · 12-10",
+        "kosdaqDelta": "+0.00% · 12-11",
         "kosdaqSelectionScore": "77.8 [AI]",
         "kosdaqFundamentalScore": "78 [AI]",
         "kosdaqTradingGate": "62 / 100",
         "footerDataNote": "데이터 기준: 2026-12-10 종가. 최신 반영형 대시보드이며 Fundamental 점수·계산은 참고용입니다. 투자 권유가 아닙니다.",
         "sourceTopPick": "알테오젠 · 선택 종목별 상세 분석",
-        "heroDesc": "2026-12-10 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
+        "heroDesc": "2026-12-11 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
         "marketRegime": "SELECTIVE RISK-OFF",
         "kospi": "5,351",
-        "kospiDelta": "+1.71% · 12-10",
-        "nasdaq": "24,063",
-        "nasdaqDelta": "+0.00% · 12-10",
-        "fx": "1,324",
-        "fxDelta": "+0.32% · 12-10",
+        "kospiDelta": "+0.00% · 12-11",
+        "nasdaq": "23,334",
+        "nasdaqDelta": "-3.03% · 12-10",
+        "fx": "1,331",
+        "fxDelta": "-0.11% · 12-11",
         "us10y": "4.9%",
-        "us10yDelta": "+0.25% · 12-10",
-        "flowState": "기관 매수 / 외인 매도",
-        "flowDesc": "기관 +1,575억 · 외인 -5,429억",
-        "kospiFlow": "외국인 -5,429억 · 기관 +1,575억",
-        "kosdaqFlow": "외국인 +416억 · 기관 +441억",
-        "marketReason1": "KOSPI 5,351 (+1.71% · 12-10), KOSDAQ 734 (+1.26% · 12-10), Nasdaq 24,063 (+0.00% · 12-10)로 최신 종가를 반영했습니다.",
-        "marketReason2": "USD/KRW 1,324 (+0.32% · 12-10), 미 10년물 4.9% (+0.25% · 12-10). KOSPI 수급은 외국인 -5,429억 · 기관 +1,575억입니다.",
+        "us10yDelta": "-0.52% · 12-10",
+        "flowState": "기관 중립 / 외인 중립",
+        "flowDesc": "기관 +0억 · 외인 +0억",
+        "kospiFlow": "외국인 +0억 · 기관 +0억",
+        "kosdaqFlow": "외국인 +0억 · 기관 +0억",
+        "marketReason1": "KOSPI 5,351 (+0.00% · 12-11), KOSDAQ 734 (+0.00% · 12-11), Nasdaq 23,334 (-3.03% · 12-10)로 최신 종가를 반영했습니다.",
+        "marketReason2": "USD/KRW 1,331 (-0.11% · 12-11), 미 10년물 4.9% (-0.52% · 12-10). KOSPI 수급은 외국인 +0억 · 기관 +0억입니다.",
         "marketReason3": "급변 장세에서는 지수 반등 자체보다 실적 추정치(Revision) 변화, 이익 성장 대비 밸류에이션, 재무 안정성을 함께 확인합니다.",
         "marketImpact": "시장 방향성이 빠르게 바뀌는 구간이므로 지수 추격보다 이익 추정치가 상향되고 성장 대비 밸류에이션 부담이 낮은 Fundamental 상위 종목을 우선합니다.",
-        "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,324",
-        "sourceUS": "Nasdaq 24,063 · US10Y 4.9%"
+        "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,331",
+        "sourceUS": "Nasdaq 23,334 · US10Y 4.9%"
       },
       "inputs": {
         "currentPrice": "180100",
@@ -10947,17 +10938,17 @@
         ],
         "source": "Naver Stock · FnGuide quarterly",
         "url": "https://m.stock.naver.com/api/stock/196170/finance/quarter",
-        "fetched_at": "2026-12-10T23:24:49.385554+09:00"
+        "fetched_at": "2026-12-11T08:35:04.023619+09:00"
       },
       "valuation_snapshot": {
-        "per": 59.53,
-        "forward_per": 45.79,
-        "pbr": 23.26,
+        "per": 59.5,
+        "forward_per": 45.77,
+        "pbr": 23.25,
         "eps": 3027.0,
         "forward_eps": 3935.0,
         "bps": 7746.0,
         "target_price": null,
-        "market_value": "12조 5,545억",
+        "market_value": "12조 5,476억",
         "source": "Naver Stock integration",
         "url": "https://m.stock.naver.com/api/stock/196170/integration"
       }
@@ -11056,9 +11047,9 @@
         "ni4": "—",
         "eps4": "902원",
         "yoy4": "매출 QoQ +3.7% [AI]",
-        "per": "9.64x",
+        "per": "9.68x",
         "fper2": "10.11x",
-        "pbr": "4.11x",
+        "pbr": "4.12x",
         "evebitda": "—",
         "valEps": "902원 · 2026Q4E",
         "targetPer": "[검증 필요]",
@@ -11117,7 +11108,7 @@
         "bearCond": "기술적 손절가·지지선·MA60 중 유효 지지 이탈 시나리오 [AI]",
         "finalOpinion": "NEUTRAL · 관망",
         "finalLine": "Trading Score 64, 상승초기 추세 기준으로 Bull/Base/Bear를 기술적 목표·지지·ATR에 연결했습니다. 시나리오 확률은 Trading Score 구간 기반 자체 휴리스틱 [AI].",
-        "sourceMarketDate": "2026-12-10 종가",
+        "sourceMarketDate": "2026-12-11 종가",
         "financialNote": "분기 기준: 2026Q1A · 2026Q2A · 2026Q3A · 2026Q4E. 최근 실제 분기와 다음 분기(E) Consensus를 함께 표시합니다. 출처: Naver Stock · FnGuide quarterly. OPM·QoQ·연환산 적정주가는 자체계산 [AI].",
         "metricSource": "네이버증권 연계 FnGuide · Forward PER/EV·EBITDA · 가격 기준 2026-12-10",
         "rsiValue": "59.6",
@@ -11146,10 +11137,10 @@
         "rsiScoreState": "건강한 상승구간",
         "stochScoreState": "방향 확인 필요",
         "maGapInfo": "MA20 괴리 +2.9% · MA60 괴리 -17.7% [AI]",
-        "volumeInfo": "20D 평균 대비 1.64배 [AI]",
+        "volumeInfo": "20D 평균 대비 1.25배 [AI]",
         "atrInfo": "ATR14 2,554원 [AI]",
         "gapInfo": "시가 Gap +2.66% [AI]",
-        "turnoverInfo": "122억원",
+        "turnoverInfo": "91억원",
         "high52Info": "52주 고점 109,500원 [AI]",
         "divergence": "뚜렷한 RSI/MACD Divergence 없음 [AI]",
         "technicalConfirmation": "4개 지표 동조 신호 추가 확인 필요 [AI]",
@@ -11188,32 +11179,32 @@
         "gpmCard": "N/A",
         "opmCard": "14.1%",
         "kosdaq": "734",
-        "kosdaqDelta": "+1.26% · 12-10",
+        "kosdaqDelta": "+0.00% · 12-11",
         "kosdaqSelectionScore": "72.6 [AI]",
         "kosdaqFundamentalScore": "73 [AI]",
         "kosdaqTradingGate": "64 / 100",
         "footerDataNote": "데이터 기준: 2026-12-10 종가. 최신 반영형 대시보드이며 Fundamental 점수·계산은 참고용입니다. 투자 권유가 아닙니다.",
         "sourceTopPick": "비에이치아이 · 선택 종목별 상세 분석",
-        "heroDesc": "2026-12-10 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
+        "heroDesc": "2026-12-11 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
         "marketRegime": "SELECTIVE RISK-OFF",
         "kospi": "5,351",
-        "kospiDelta": "+1.71% · 12-10",
-        "nasdaq": "24,063",
-        "nasdaqDelta": "+0.00% · 12-10",
-        "fx": "1,324",
-        "fxDelta": "+0.32% · 12-10",
+        "kospiDelta": "+0.00% · 12-11",
+        "nasdaq": "23,334",
+        "nasdaqDelta": "-3.03% · 12-10",
+        "fx": "1,331",
+        "fxDelta": "-0.11% · 12-11",
         "us10y": "4.9%",
-        "us10yDelta": "+0.25% · 12-10",
-        "flowState": "기관 매수 / 외인 매도",
-        "flowDesc": "기관 +1,575억 · 외인 -5,429억",
-        "kospiFlow": "외국인 -5,429억 · 기관 +1,575억",
-        "kosdaqFlow": "외국인 +416억 · 기관 +441억",
-        "marketReason1": "KOSPI 5,351 (+1.71% · 12-10), KOSDAQ 734 (+1.26% · 12-10), Nasdaq 24,063 (+0.00% · 12-10)로 최신 종가를 반영했습니다.",
-        "marketReason2": "USD/KRW 1,324 (+0.32% · 12-10), 미 10년물 4.9% (+0.25% · 12-10). KOSPI 수급은 외국인 -5,429억 · 기관 +1,575억입니다.",
+        "us10yDelta": "-0.52% · 12-10",
+        "flowState": "기관 중립 / 외인 중립",
+        "flowDesc": "기관 +0억 · 외인 +0억",
+        "kospiFlow": "외국인 +0억 · 기관 +0억",
+        "kosdaqFlow": "외국인 +0억 · 기관 +0억",
+        "marketReason1": "KOSPI 5,351 (+0.00% · 12-11), KOSDAQ 734 (+0.00% · 12-11), Nasdaq 23,334 (-3.03% · 12-10)로 최신 종가를 반영했습니다.",
+        "marketReason2": "USD/KRW 1,331 (-0.11% · 12-11), 미 10년물 4.9% (-0.52% · 12-10). KOSPI 수급은 외국인 +0억 · 기관 +0억입니다.",
         "marketReason3": "급변 장세에서는 지수 반등 자체보다 실적 추정치(Revision) 변화, 이익 성장 대비 밸류에이션, 재무 안정성을 함께 확인합니다.",
         "marketImpact": "시장 방향성이 빠르게 바뀌는 구간이므로 지수 추격보다 이익 추정치가 상향되고 성장 대비 밸류에이션 부담이 낮은 Fundamental 상위 종목을 우선합니다.",
-        "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,324",
-        "sourceUS": "Nasdaq 24,063 · US10Y 4.9%"
+        "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,331",
+        "sourceUS": "Nasdaq 23,334 · US10Y 4.9%"
       },
       "inputs": {
         "currentPrice": "37600",
@@ -11297,17 +11288,17 @@
         ],
         "source": "Naver Stock · FnGuide quarterly",
         "url": "https://m.stock.naver.com/api/stock/083650/finance/quarter",
-        "fetched_at": "2026-12-10T23:24:49.385554+09:00"
+        "fetched_at": "2026-12-11T08:35:04.023619+09:00"
       },
       "valuation_snapshot": {
-        "per": 9.64,
-        "forward_per": 10.07,
-        "pbr": 4.11,
+        "per": 9.68,
+        "forward_per": 10.11,
+        "pbr": 4.12,
         "eps": 3884.0,
         "forward_eps": 3718.0,
         "bps": 9117.0,
         "target_price": null,
-        "market_value": "1조 1,589억",
+        "market_value": "1조 1,635억",
         "source": "Naver Stock integration",
         "url": "https://m.stock.naver.com/api/stock/083650/integration"
       }
@@ -11406,9 +11397,9 @@
         "ni4": "172억",
         "eps4": "561원",
         "yoy4": "매출 QoQ -35.2% [AI]",
-        "per": "15.86x",
+        "per": "15.87x",
         "fper2": "16.48x",
-        "pbr": "2.35x",
+        "pbr": "2.36x",
         "evebitda": "—",
         "valEps": "561원 · 2026Q4E",
         "targetPer": "[검증 필요]",
@@ -11467,7 +11458,7 @@
         "bearCond": "기술적 손절가·지지선·MA60 중 유효 지지 이탈 시나리오 [AI]",
         "finalOpinion": "NEUTRAL · 관망",
         "finalLine": "Trading Score 61, 상승 추세 기준으로 Bull/Base/Bear를 기술적 목표·지지·ATR에 연결했습니다. 시나리오 확률은 Trading Score 구간 기반 자체 휴리스틱 [AI].",
-        "sourceMarketDate": "2026-12-10 종가",
+        "sourceMarketDate": "2026-12-11 종가",
         "financialNote": "분기 기준: 2026Q1A · 2026Q2A · 2026Q3A · 2026Q4E. 최근 실제 분기와 다음 분기(E) Consensus를 함께 표시합니다. 출처: Naver Stock · FnGuide quarterly. OPM·QoQ·연환산 적정주가는 자체계산 [AI].",
         "metricSource": "네이버증권 연계 FnGuide · Forward PER/EV·EBITDA · 가격 기준 2026-12-10",
         "rsiValue": "51.1",
@@ -11496,10 +11487,10 @@
         "rsiScoreState": "건강한 상승구간",
         "stochScoreState": "방향 확인 필요",
         "maGapInfo": "MA20 괴리 -0.2% · MA60 괴리 +13.8% [AI]",
-        "volumeInfo": "20D 평균 대비 0.61배 [AI]",
+        "volumeInfo": "20D 평균 대비 0.44배 [AI]",
         "atrInfo": "ATR14 2,511원 [AI]",
         "gapInfo": "시가 Gap +0.32% [AI]",
-        "turnoverInfo": "203억원",
+        "turnoverInfo": "146억원",
         "high52Info": "52주 고점 77,500원 [AI]",
         "divergence": "뚜렷한 RSI/MACD Divergence 없음 [AI]",
         "technicalConfirmation": "4개 지표 동조 신호 추가 확인 필요 [AI]",
@@ -11538,32 +11529,32 @@
         "gpmCard": "N/A",
         "opmCard": "17.9%",
         "kosdaq": "734",
-        "kosdaqDelta": "+1.26% · 12-10",
+        "kosdaqDelta": "+0.00% · 12-11",
         "kosdaqSelectionScore": "59.5 [AI]",
         "kosdaqFundamentalScore": "60 [AI]",
         "kosdaqTradingGate": "61 / 100",
         "footerDataNote": "데이터 기준: 2026-12-10 종가. 최신 반영형 대시보드이며 Fundamental 점수·계산은 참고용입니다. 투자 권유가 아닙니다.",
         "sourceTopPick": "JYP Ent. · 선택 종목별 상세 분석",
-        "heroDesc": "2026-12-10 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
+        "heroDesc": "2026-12-11 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
         "marketRegime": "SELECTIVE RISK-OFF",
         "kospi": "5,351",
-        "kospiDelta": "+1.71% · 12-10",
-        "nasdaq": "24,063",
-        "nasdaqDelta": "+0.00% · 12-10",
-        "fx": "1,324",
-        "fxDelta": "+0.32% · 12-10",
+        "kospiDelta": "+0.00% · 12-11",
+        "nasdaq": "23,334",
+        "nasdaqDelta": "-3.03% · 12-10",
+        "fx": "1,331",
+        "fxDelta": "-0.11% · 12-11",
         "us10y": "4.9%",
-        "us10yDelta": "+0.25% · 12-10",
-        "flowState": "기관 매수 / 외인 매도",
-        "flowDesc": "기관 +1,575억 · 외인 -5,429억",
-        "kospiFlow": "외국인 -5,429억 · 기관 +1,575억",
-        "kosdaqFlow": "외국인 +416억 · 기관 +441억",
-        "marketReason1": "KOSPI 5,351 (+1.71% · 12-10), KOSDAQ 734 (+1.26% · 12-10), Nasdaq 24,063 (+0.00% · 12-10)로 최신 종가를 반영했습니다.",
-        "marketReason2": "USD/KRW 1,324 (+0.32% · 12-10), 미 10년물 4.9% (+0.25% · 12-10). KOSPI 수급은 외국인 -5,429억 · 기관 +1,575억입니다.",
+        "us10yDelta": "-0.52% · 12-10",
+        "flowState": "기관 중립 / 외인 중립",
+        "flowDesc": "기관 +0억 · 외인 +0억",
+        "kospiFlow": "외국인 +0억 · 기관 +0억",
+        "kosdaqFlow": "외국인 +0억 · 기관 +0억",
+        "marketReason1": "KOSPI 5,351 (+0.00% · 12-11), KOSDAQ 734 (+0.00% · 12-11), Nasdaq 23,334 (-3.03% · 12-10)로 최신 종가를 반영했습니다.",
+        "marketReason2": "USD/KRW 1,331 (-0.11% · 12-11), 미 10년물 4.9% (-0.52% · 12-10). KOSPI 수급은 외국인 +0억 · 기관 +0억입니다.",
         "marketReason3": "급변 장세에서는 지수 반등 자체보다 실적 추정치(Revision) 변화, 이익 성장 대비 밸류에이션, 재무 안정성을 함께 확인합니다.",
         "marketImpact": "시장 방향성이 빠르게 바뀌는 구간이므로 지수 추격보다 이익 추정치가 상향되고 성장 대비 밸류에이션 부담이 낮은 Fundamental 상위 종목을 우선합니다.",
-        "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,324",
-        "sourceUS": "Nasdaq 24,063 · US10Y 4.9%"
+        "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,331",
+        "sourceUS": "Nasdaq 23,334 · US10Y 4.9%"
       },
       "inputs": {
         "currentPrice": "47350",
@@ -11647,17 +11638,17 @@
         ],
         "source": "Naver Stock · FnGuide quarterly",
         "url": "https://m.stock.naver.com/api/stock/035900/finance/quarter",
-        "fetched_at": "2026-12-10T23:24:49.385554+09:00"
+        "fetched_at": "2026-12-11T08:35:04.023619+09:00"
       },
       "valuation_snapshot": {
-        "per": 15.86,
-        "forward_per": 16.46,
-        "pbr": 2.35,
+        "per": 15.87,
+        "forward_per": 16.48,
+        "pbr": 2.36,
         "eps": 2983.0,
         "forward_eps": 2873.0,
         "bps": 20091.0,
         "target_price": null,
-        "market_value": "1조 6,807억",
+        "market_value": "1조 6,825억",
         "source": "Naver Stock integration",
         "url": "https://m.stock.naver.com/api/stock/035900/integration"
       }
@@ -11817,7 +11808,7 @@
         "bearCond": "기술적 손절가·지지선·MA60 중 유효 지지 이탈 시나리오 [AI]",
         "finalOpinion": "AVOID · 손절검토",
         "finalLine": "Trading Score 34, 상승초기 추세 기준으로 Bull/Base/Bear를 기술적 목표·지지·ATR에 연결했습니다. 시나리오 확률은 Trading Score 구간 기반 자체 휴리스틱 [AI].",
-        "sourceMarketDate": "2026-12-10 종가",
+        "sourceMarketDate": "2026-12-11 종가",
         "financialNote": "분기 기준: 2026Q1A · 2026Q2A · 2026Q3A · 2026Q4E. 최근 실제 분기와 다음 분기(E) Consensus를 함께 표시합니다. 출처: Naver Stock · FnGuide quarterly. OPM·QoQ·연환산 적정주가는 자체계산 [AI].",
         "metricSource": "네이버증권 연계 FnGuide · Forward PER/EV·EBITDA · 가격 기준 2026-12-10",
         "rsiValue": "76.3",
@@ -11846,10 +11837,10 @@
         "rsiScoreState": "과매수 영역",
         "stochScoreState": "과매수 영역",
         "maGapInfo": "MA20 괴리 +23.9% · MA60 괴리 +14.4% [AI]",
-        "volumeInfo": "20D 평균 대비 1.54배 [AI]",
+        "volumeInfo": "20D 평균 대비 1.33배 [AI]",
         "atrInfo": "ATR14 5,386원 [AI]",
         "gapInfo": "시가 Gap +2.84% [AI]",
-        "turnoverInfo": "94억원",
+        "turnoverInfo": "80억원",
         "high52Info": "52주 고점 172,400원 [AI]",
         "divergence": "뚜렷한 RSI/MACD Divergence 없음 [AI]",
         "technicalConfirmation": "과열 경고 [AI]",
@@ -11888,32 +11879,32 @@
         "gpmCard": "N/A",
         "opmCard": "-3.7%",
         "kosdaq": "734",
-        "kosdaqDelta": "+1.26% · 12-10",
+        "kosdaqDelta": "+0.00% · 12-11",
         "kosdaqSelectionScore": "49.2 [AI]",
         "kosdaqFundamentalScore": "49 [AI]",
         "kosdaqTradingGate": "34 / 100",
         "footerDataNote": "데이터 기준: 2026-12-10 종가. 최신 반영형 대시보드이며 Fundamental 점수·계산은 참고용입니다. 투자 권유가 아닙니다.",
         "sourceTopPick": "인텔리안테크 · 선택 종목별 상세 분석",
-        "heroDesc": "2026-12-10 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
+        "heroDesc": "2026-12-11 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
         "marketRegime": "SELECTIVE RISK-OFF",
         "kospi": "5,351",
-        "kospiDelta": "+1.71% · 12-10",
-        "nasdaq": "24,063",
-        "nasdaqDelta": "+0.00% · 12-10",
-        "fx": "1,324",
-        "fxDelta": "+0.32% · 12-10",
+        "kospiDelta": "+0.00% · 12-11",
+        "nasdaq": "23,334",
+        "nasdaqDelta": "-3.03% · 12-10",
+        "fx": "1,331",
+        "fxDelta": "-0.11% · 12-11",
         "us10y": "4.9%",
-        "us10yDelta": "+0.25% · 12-10",
-        "flowState": "기관 매수 / 외인 매도",
-        "flowDesc": "기관 +1,575억 · 외인 -5,429억",
-        "kospiFlow": "외국인 -5,429억 · 기관 +1,575억",
-        "kosdaqFlow": "외국인 +416억 · 기관 +441억",
-        "marketReason1": "KOSPI 5,351 (+1.71% · 12-10), KOSDAQ 734 (+1.26% · 12-10), Nasdaq 24,063 (+0.00% · 12-10)로 최신 종가를 반영했습니다.",
-        "marketReason2": "USD/KRW 1,324 (+0.32% · 12-10), 미 10년물 4.9% (+0.25% · 12-10). KOSPI 수급은 외국인 -5,429억 · 기관 +1,575억입니다.",
+        "us10yDelta": "-0.52% · 12-10",
+        "flowState": "기관 중립 / 외인 중립",
+        "flowDesc": "기관 +0억 · 외인 +0억",
+        "kospiFlow": "외국인 +0억 · 기관 +0억",
+        "kosdaqFlow": "외국인 +0억 · 기관 +0억",
+        "marketReason1": "KOSPI 5,351 (+0.00% · 12-11), KOSDAQ 734 (+0.00% · 12-11), Nasdaq 23,334 (-3.03% · 12-10)로 최신 종가를 반영했습니다.",
+        "marketReason2": "USD/KRW 1,331 (-0.11% · 12-11), 미 10년물 4.9% (-0.52% · 12-10). KOSPI 수급은 외국인 +0억 · 기관 +0억입니다.",
         "marketReason3": "급변 장세에서는 지수 반등 자체보다 실적 추정치(Revision) 변화, 이익 성장 대비 밸류에이션, 재무 안정성을 함께 확인합니다.",
         "marketImpact": "시장 방향성이 빠르게 바뀌는 구간이므로 지수 추격보다 이익 추정치가 상향되고 성장 대비 밸류에이션 부담이 낮은 Fundamental 상위 종목을 우선합니다.",
-        "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,324",
-        "sourceUS": "Nasdaq 24,063 · US10Y 4.9%"
+        "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,331",
+        "sourceUS": "Nasdaq 23,334 · US10Y 4.9%"
       },
       "inputs": {
         "currentPrice": "65100",
@@ -11997,7 +11988,7 @@
         ],
         "source": "Naver Stock · FnGuide quarterly",
         "url": "https://m.stock.naver.com/api/stock/189300/finance/quarter",
-        "fetched_at": "2026-12-10T23:24:49.385554+09:00"
+        "fetched_at": "2026-12-11T08:35:04.023619+09:00"
       },
       "valuation_snapshot": {
         "per": 43.28,
@@ -12106,7 +12097,7 @@
         "ni4": "—",
         "eps4": "—",
         "yoy4": "—",
-        "per": "4.56x",
+        "per": "4.53x",
         "fper2": "—",
         "pbr": "0.36x",
         "evebitda": "—",
@@ -12167,7 +12158,7 @@
         "bearCond": "기술적 손절가·지지선·MA60 중 유효 지지 이탈 시나리오 [AI]",
         "finalOpinion": "CAUTION · 관망",
         "finalLine": "Trading Score 53, 상승초기 추세 기준으로 Bull/Base/Bear를 기술적 목표·지지·ATR에 연결했습니다. 시나리오 확률은 Trading Score 구간 기반 자체 휴리스틱 [AI].",
-        "sourceMarketDate": "2026-12-10 종가",
+        "sourceMarketDate": "2026-12-11 종가",
         "financialNote": "분기 기준: 2026Q1A · 2026Q2A · 2026Q3A · 2026Q4E. 최근 실제 분기와 다음 분기(E) Consensus를 함께 표시합니다. 출처: Naver Stock · FnGuide quarterly. OPM·QoQ·연환산 적정주가는 자체계산 [AI].",
         "metricSource": "네이버증권 연계 FnGuide · Forward PER/EV·EBITDA · 가격 기준 2026-12-10",
         "rsiValue": "69.2",
@@ -12199,7 +12190,7 @@
         "volumeInfo": "20D 평균 대비 0.78배 [AI]",
         "atrInfo": "ATR14 751원 [AI]",
         "gapInfo": "시가 Gap +0.10% [AI]",
-        "turnoverInfo": "6억원",
+        "turnoverInfo": "5억원",
         "high52Info": "52주 고점 28,400원 [AI]",
         "divergence": "Bullish Divergence · RSI · Bullish Divergence · MACD [AI]",
         "technicalConfirmation": "4개 지표 동조 신호 추가 확인 필요 [AI]",
@@ -12238,32 +12229,32 @@
         "gpmCard": "N/A",
         "opmCard": "3.0%",
         "kosdaq": "734",
-        "kosdaqDelta": "+1.26% · 12-10",
+        "kosdaqDelta": "+0.00% · 12-11",
         "kosdaqSelectionScore": "49.0 [AI]",
         "kosdaqFundamentalScore": "49 [AI]",
         "kosdaqTradingGate": "53 / 100",
         "footerDataNote": "데이터 기준: 2026-12-10 종가. 최신 반영형 대시보드이며 Fundamental 점수·계산은 참고용입니다. 투자 권유가 아닙니다.",
         "sourceTopPick": "유신 · 선택 종목별 상세 분석",
-        "heroDesc": "2026-12-10 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
+        "heroDesc": "2026-12-11 최신 종가 기준으로 시장 환경부터 산업 사이클, 실적·밸류에이션·Catalyst·기술적 위치까지 연결해 현재 가격의 기대수익과 하락위험을 판단합니다.",
         "marketRegime": "SELECTIVE RISK-OFF",
         "kospi": "5,351",
-        "kospiDelta": "+1.71% · 12-10",
-        "nasdaq": "24,063",
-        "nasdaqDelta": "+0.00% · 12-10",
-        "fx": "1,324",
-        "fxDelta": "+0.32% · 12-10",
+        "kospiDelta": "+0.00% · 12-11",
+        "nasdaq": "23,334",
+        "nasdaqDelta": "-3.03% · 12-10",
+        "fx": "1,331",
+        "fxDelta": "-0.11% · 12-11",
         "us10y": "4.9%",
-        "us10yDelta": "+0.25% · 12-10",
-        "flowState": "기관 매수 / 외인 매도",
-        "flowDesc": "기관 +1,575억 · 외인 -5,429억",
-        "kospiFlow": "외국인 -5,429억 · 기관 +1,575억",
-        "kosdaqFlow": "외국인 +416억 · 기관 +441억",
-        "marketReason1": "KOSPI 5,351 (+1.71% · 12-10), KOSDAQ 734 (+1.26% · 12-10), Nasdaq 24,063 (+0.00% · 12-10)로 최신 종가를 반영했습니다.",
-        "marketReason2": "USD/KRW 1,324 (+0.32% · 12-10), 미 10년물 4.9% (+0.25% · 12-10). KOSPI 수급은 외국인 -5,429억 · 기관 +1,575억입니다.",
+        "us10yDelta": "-0.52% · 12-10",
+        "flowState": "기관 중립 / 외인 중립",
+        "flowDesc": "기관 +0억 · 외인 +0억",
+        "kospiFlow": "외국인 +0억 · 기관 +0억",
+        "kosdaqFlow": "외국인 +0억 · 기관 +0억",
+        "marketReason1": "KOSPI 5,351 (+0.00% · 12-11), KOSDAQ 734 (+0.00% · 12-11), Nasdaq 23,334 (-3.03% · 12-10)로 최신 종가를 반영했습니다.",
+        "marketReason2": "USD/KRW 1,331 (-0.11% · 12-11), 미 10년물 4.9% (-0.52% · 12-10). KOSPI 수급은 외국인 +0억 · 기관 +0억입니다.",
         "marketReason3": "급변 장세에서는 지수 반등 자체보다 실적 추정치(Revision) 변화, 이익 성장 대비 밸류에이션, 재무 안정성을 함께 확인합니다.",
         "marketImpact": "시장 방향성이 빠르게 바뀌는 구간이므로 지수 추격보다 이익 추정치가 상향되고 성장 대비 밸류에이션 부담이 낮은 Fundamental 상위 종목을 우선합니다.",
-        "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,324",
-        "sourceUS": "Nasdaq 24,063 · US10Y 4.9%"
+        "sourceKR": "KOSPI 5,351 · KOSDAQ 734 · USD/KRW 1,331",
+        "sourceUS": "Nasdaq 23,334 · US10Y 4.9%"
       },
       "inputs": {
         "currentPrice": "19190",
@@ -12347,17 +12338,17 @@
         ],
         "source": "Naver Stock · FnGuide quarterly",
         "url": "https://m.stock.naver.com/api/stock/054930/finance/quarter",
-        "fetched_at": "2026-12-10T23:24:49.385554+09:00"
+        "fetched_at": "2026-12-11T08:35:04.023619+09:00"
       },
       "valuation_snapshot": {
-        "per": 4.56,
+        "per": 4.53,
         "forward_per": null,
         "pbr": 0.36,
         "eps": 4232.0,
         "forward_eps": null,
         "bps": 53431.0,
         "target_price": null,
-        "market_value": "579억",
+        "market_value": "576억",
         "source": "Naver Stock integration",
         "url": "https://m.stock.naver.com/api/stock/054930/integration"
       }
@@ -12365,47 +12356,11 @@
   ],
   "kosdaq_selection_diagnostics": [
     {
-      "code": "108490",
-      "name": "로보티즈",
-      "fundamental_score": 35.2,
-      "trading_score": 54.0,
-      "final_score": 35.2,
-      "eligible": true,
-      "priority": "F<80"
-    },
-    {
-      "code": "054930",
-      "name": "유신",
-      "fundamental_score": 49.0,
-      "trading_score": 53.0,
-      "final_score": 49.0,
-      "eligible": true,
-      "priority": "F<80"
-    },
-    {
       "code": "277810",
       "name": "레인보우로보틱스",
       "fundamental_score": 30.4,
       "trading_score": 51.0,
       "final_score": 30.4,
-      "eligible": true,
-      "priority": "F<80"
-    },
-    {
-      "code": "035900",
-      "name": "JYP Ent.",
-      "fundamental_score": 59.5,
-      "trading_score": 61.0,
-      "final_score": 59.5,
-      "eligible": true,
-      "priority": "F<80"
-    },
-    {
-      "code": "189300",
-      "name": "인텔리안테크",
-      "fundamental_score": 49.2,
-      "trading_score": 34.0,
-      "final_score": 49.2,
       "eligible": true,
       "priority": "F<80"
     },
@@ -12419,11 +12374,47 @@
       "priority": "F<80"
     },
     {
+      "code": "108490",
+      "name": "로보티즈",
+      "fundamental_score": 35.2,
+      "trading_score": 54.0,
+      "final_score": 35.2,
+      "eligible": true,
+      "priority": "F<80"
+    },
+    {
+      "code": "189300",
+      "name": "인텔리안테크",
+      "fundamental_score": 49.2,
+      "trading_score": 34.0,
+      "final_score": 49.2,
+      "eligible": true,
+      "priority": "F<80"
+    },
+    {
+      "code": "035900",
+      "name": "JYP Ent.",
+      "fundamental_score": 59.5,
+      "trading_score": 61.0,
+      "final_score": 59.5,
+      "eligible": true,
+      "priority": "F<80"
+    },
+    {
       "code": "196170",
       "name": "알테오젠",
       "fundamental_score": 77.8,
       "trading_score": 62.0,
       "final_score": 77.8,
+      "eligible": true,
+      "priority": "F<80"
+    },
+    {
+      "code": "054930",
+      "name": "유신",
+      "fundamental_score": 49.0,
+      "trading_score": 53.0,
+      "final_score": 49.0,
       "eligible": true,
       "priority": "F<80"
     }
@@ -12853,10 +12844,10 @@
       "priority": "F<65"
     }
   ],
-  "kospi_selection_updated_at": "2026-12-10T23:24:49.385554+09:00",
+  "kospi_selection_updated_at": "2026-12-11T08:35:04.023619+09:00",
   "sector_cycle": {
-    "as_of": "2026-12-10",
-    "generated_at": "2026-12-10T23:24:49.385554+09:00",
+    "as_of": "2026-12-11",
+    "generated_at": "2026-12-11T08:35:04.023619+09:00",
     "sector_count": 36,
     "theme_count": 36,
     "method": "36 Sector Universe · Sector > Sub-sector > Theme · representative stocks daily refresh · Level 40% + Momentum 60%",
@@ -13058,7 +13049,7 @@
         ],
         "raw": {
           "member_forward_eps": {},
-          "median_fper_or_pbr": 54.85,
+          "median_fper_or_pbr": 54.62,
           "median_r20": 117.4174174174174,
           "median_r60": 260.0337268128162,
           "median_rev_qoq": 4.545454545454541,
@@ -13161,7 +13152,7 @@
             "009150": 22498.0,
             "011070": 26845.0
           },
-          "median_fper_or_pbr": 12.35,
+          "median_fper_or_pbr": 12.39,
           "median_r20": 10.53837342497137,
           "median_r60": -35.76427255985267,
           "median_rev_qoq": 8.853985884530836,
@@ -13266,7 +13257,7 @@
             "298040": 81863.0,
             "267260": 24001.0
           },
-          "median_fper_or_pbr": 26.73,
+          "median_fper_or_pbr": 27.11,
           "median_r20": 24.8371335504886,
           "median_r60": -25.036674816625915,
           "median_rev_qoq": 3.3368365738307926,
@@ -13367,7 +13358,7 @@
             "009540": 53005.0,
             "042660": 5539.0
           },
-          "median_fper_or_pbr": 9.42,
+          "median_fper_or_pbr": 9.5,
           "median_r20": 6.302521008403361,
           "median_r60": -39.018691588785046,
           "median_rev_qoq": -9.13742459176905,
@@ -13469,7 +13460,7 @@
             "145020": 10444.0,
             "214150": 1485.0
           },
-          "median_fper_or_pbr": 15.76,
+          "median_fper_or_pbr": 15.82,
           "median_r20": 2.868852459016402,
           "median_r60": -26.608187134502927,
           "median_rev_qoq": -21.327014218009477,
@@ -13575,7 +13566,7 @@
             "353200": 4518.0,
             "222800": 4725.0
           },
-          "median_fper_or_pbr": 21.51,
+          "median_fper_or_pbr": 21.72,
           "median_r20": -5.680473372781069,
           "median_r60": -19.207317073170728,
           "median_rev_qoq": 4.139137193937037,
@@ -13678,7 +13669,7 @@
             "005380": 32883.0,
             "000270": 17804.0
           },
-          "median_fper_or_pbr": 8.41,
+          "median_fper_or_pbr": 8.45,
           "median_r20": 4.807692307692313,
           "median_r60": -27.712418300653596,
           "median_rev_qoq": -4.357828017592347,
@@ -13784,7 +13775,7 @@
             "042660": 5539.0,
             "272210": 593.0
           },
-          "median_fper_or_pbr": 22.99,
+          "median_fper_or_pbr": 22.86,
           "median_r20": 11.009174311926607,
           "median_r60": -32.839962997224795,
           "median_rev_qoq": -34.85456638939405,
@@ -13888,7 +13879,7 @@
             "068270": 5932.0,
             "196170": 3935.0
           },
-          "median_fper_or_pbr": 37.42,
+          "median_fper_or_pbr": 37.28,
           "median_r20": 2.6195899772209597,
           "median_r60": 3.339702743451878,
           "median_rev_qoq": 13.04441414938653,
@@ -13989,7 +13980,7 @@
             "086280": 22950.0,
             "028670": 993.0
           },
-          "median_fper_or_pbr": 7.5,
+          "median_fper_or_pbr": 7.52,
           "median_r20": 14.54183266932272,
           "median_r60": 5.755395683453246,
           "median_rev_qoq": 9.593980247687718,
@@ -14089,7 +14080,7 @@
             "090430": 5000.0,
             "192820": 16041.0
           },
-          "median_fper_or_pbr": 21.41,
+          "median_fper_or_pbr": 21.35,
           "median_r20": 24.23146473779385,
           "median_r60": 2.7046263345195776,
           "median_rev_qoq": 0.7296416938110672,
@@ -14187,7 +14178,7 @@
             "021240": 9130.0,
             "271560": 11292.0
           },
-          "median_fper_or_pbr": 10.63,
+          "median_fper_or_pbr": 10.62,
           "median_r20": 6.571936056838368,
           "median_r60": 0.5867560771165126,
           "median_rev_qoq": -1.1163500208015487,
@@ -14386,7 +14377,7 @@
             "051910": -8561.0,
             "353200": 4518.0
           },
-          "median_fper_or_pbr": 16.105,
+          "median_fper_or_pbr": 16.095,
           "median_r20": -2.083333333333337,
           "median_r60": -9.899999999999999,
           "median_rev_qoq": 4.2643391521197005,
@@ -14589,7 +14580,7 @@
             "028050": 4451.0,
             "000720": 3909.0
           },
-          "median_fper_or_pbr": 17.75,
+          "median_fper_or_pbr": 17.66,
           "median_r20": 1.82648401826484,
           "median_r60": -14.85013623978202,
           "median_rev_qoq": 0.107543913764796,
@@ -14686,7 +14677,7 @@
             "003230": 68201.0,
             "021240": 9130.0
           },
-          "median_fper_or_pbr": 11.59,
+          "median_fper_or_pbr": 11.62,
           "median_r20": 3.522504892367917,
           "median_r60": -2.6604068857590035,
           "median_rev_qoq": -1.1163500208015487,
@@ -14788,7 +14779,7 @@
             "010120": 3734.0,
             "298040": 81863.0
           },
-          "median_fper_or_pbr": 41.06,
+          "median_fper_or_pbr": 41.11,
           "median_r20": 20.750551876379685,
           "median_r60": -25.036674816625915,
           "median_rev_qoq": 3.1772377000592877,
@@ -14887,7 +14878,7 @@
             "034020": 429.0,
             "298040": 81863.0
           },
-          "median_fper_or_pbr": 26.73,
+          "median_fper_or_pbr": 27.11,
           "median_r20": 9.45709281961471,
           "median_r60": -23.335669236159774,
           "median_rev_qoq": 0.107543913764796,
@@ -14987,7 +14978,7 @@
             "036570": 19364.0,
             "251270": 5485.0
           },
-          "median_fper_or_pbr": 9.85,
+          "median_fper_or_pbr": 9.82,
           "median_r20": 0.4987531172069737,
           "median_r60": -6.676136363636365,
           "median_rev_qoq": -15.296316070475168,
@@ -15093,7 +15084,7 @@
             "096770": 24643.0,
             "010950": 30173.0
           },
-          "median_fper_or_pbr": 4.03,
+          "median_fper_or_pbr": 4.01,
           "median_r20": -8.402585410895657,
           "median_r60": -30.666666666666664,
           "median_rev_qoq": 5.5115264248247975,
@@ -15193,7 +15184,7 @@
           "member_forward_eps": {
             "034220": -172.0
           },
-          "median_fper_or_pbr": 155.55,
+          "median_fper_or_pbr": 155.25,
           "median_r20": -1.1220196353436185,
           "median_r60": -20.78651685393258,
           "median_rev_qoq": 30.38397328881468,
@@ -15290,7 +15281,7 @@
             "035720": 1161.0,
             "323410": 1265.0
           },
-          "median_fper_or_pbr": 17.83,
+          "median_fper_or_pbr": 17.79,
           "median_r20": 0.15698587127157548,
           "median_r60": -7.536231884057976,
           "median_rev_qoq": 2.4669499527856464,
@@ -15389,7 +15380,7 @@
             "041510": 4144.0,
             "030000": 1700.0
           },
-          "median_fper_or_pbr": 21.36,
+          "median_fper_or_pbr": 21.38,
           "median_r20": 13.560411311053988,
           "median_r60": 3.6488630354309937,
           "median_rev_qoq": -3.3038622615169877,
@@ -15584,7 +15575,7 @@
             "030200": 5502.0,
             "032640": 1724.0
           },
-          "median_fper_or_pbr": 9.22,
+          "median_fper_or_pbr": 9.19,
           "median_r20": -8.910891089108908,
           "median_r60": -12.808349146110054,
           "median_rev_qoq": 4.75456219404482,
@@ -15682,7 +15673,7 @@
             "018260": 8683.0,
             "035720": 1161.0
           },
-          "median_fper_or_pbr": 27.48,
+          "median_fper_or_pbr": 27.56,
           "median_r20": 0.15698587127157548,
           "median_r60": -7.536231884057976,
           "median_rev_qoq": 1.4713002313196055,
@@ -15879,7 +15870,7 @@
             "010130": 52258.0,
             "103140": 9118.0
           },
-          "median_fper_or_pbr": 6.13,
+          "median_fper_or_pbr": 6.11,
           "median_r20": 6.072106261859589,
           "median_r60": -21.97659297789337,
           "median_rev_qoq": -4.495810187364658,
@@ -15976,7 +15967,7 @@
             "010130": 52258.0,
             "051910": -8561.0
           },
-          "median_fper_or_pbr": 16.315,
+          "median_fper_or_pbr": 16.255,
           "median_r20": 7.9002079002078895,
           "median_r60": -14.22155688622755,
           "median_rev_qoq": -0.6085561330723244,
@@ -16171,7 +16162,7 @@
             "010780": 5045.0,
             "365340": -2952.0
           },
-          "median_fper_or_pbr": 23.16,
+          "median_fper_or_pbr": 23.91,
           "median_r20": -1.8497109826589586,
           "median_r60": -11.223842739378565,
           "median_rev_qoq": -1.953125,
@@ -16274,7 +16265,7 @@
           "member_forward_eps": {
             "058470": 2291.0
           },
-          "median_fper_or_pbr": 84.35,
+          "median_fper_or_pbr": 84.9,
           "median_r20": -5.7349665924276145,
           "median_r60": -26.709956709956707,
           "median_rev_qoq": -27.945859872611468,
@@ -16374,7 +16365,7 @@
             "003490": 1635.0,
             "035250": 982.0
           },
-          "median_fper_or_pbr": 19.36,
+          "median_fper_or_pbr": 19.45,
           "median_r20": -0.1577287066246047,
           "median_r60": 9.326424870466333,
           "median_rev_qoq": 6.915509259259256,
