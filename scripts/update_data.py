@@ -3202,208 +3202,60 @@ def _valuation_score(theme_key, members):
 
 
 def build_sector_cycle_snapshot(universe_payload, previous=None):
+    """Sector TOP10 snapshot for market-data.json.
+
+    The ranking is computed bottom-up in scripts/update_fundamentals.py from the member
+    stocks' fundamentals (consensus revisions, aggregate operating-profit growth FY+1/FY+2,
+    aggregate valuation, share of 65+ Fundamental scores, manual structural base) and stored
+    in data/fundamentals.json -> sector_rank. Prices are display-only. This function only
+    mirrors that ranking so older readers of market-data.json keep working; the page reads
+    sector_rank from fundamentals.json directly.
+    """
+    fund = json.loads(FUNDAMENTALS_PATH.read_text(encoding="utf-8")) if FUNDAMENTALS_PATH.exists() else {}
+    sr = fund.get("sector_rank") or {}
+    rows = sr.get("rows") or []
+    if not rows:
+        raise RuntimeError("data/fundamentals.json has no sector_rank yet; keeping previous sector_cycle")
     cfg = json.loads(THEME_CONFIG_PATH.read_text(encoding="utf-8"))
-    themes = cfg.get("sectors") or cfg.get("themes") or []
-    universe = (universe_payload or {}).get("items") or []
-    by_code = {str(x.get("code") or "").zfill(6): x for x in universe}
-    previous = previous or {}
-    prev_sectors = {x.get("key"): x for x in previous.get("sectors") or [] if x.get("key")}
+    theme_by_key = {str(t.get("key")): t for t in (cfg.get("sectors") or cfg.get("themes") or [])}
     sector_rows = []
-
-    # Pre-fetch representative companies for all sectors in one bounded pool.
-    # This avoids re-querying overlapping companies and keeps the 36-sector daily
-    # refresh fast enough for GitHub Actions.
-    rep_codes_by_sector = {}
-    rep_stocks = {}
-    for theme in themes:
-        key = str(theme.get("key") or "")
-        codes = [str(x).zfill(6) for x in theme.get("codes") or []]
-        candidates = [by_code[c] for c in codes if c in by_code]
-        candidates.sort(key=lambda x: (x.get("marketcap") or 0), reverse=True)
-        reps = candidates[:3]
-        rep_codes_by_sector[key] = [str(x.get("code") or "").zfill(6) for x in reps]
-        for stock in reps:
-            rep_stocks[str(stock.get("code") or "").zfill(6)] = stock
-
-    snapshot_by_code = {}
-    if rep_stocks:
-        with ThreadPoolExecutor(max_workers=min(12, len(rep_stocks))) as ex:
-            futures = {ex.submit(_sector_member_snapshot, stock): code for code, stock in rep_stocks.items()}
-            for fut in as_completed(futures):
-                code = futures[fut]
-                try:
-                    snapshot_by_code[code] = fut.result()
-                except Exception:
-                    pass
-
-    for theme in themes:
-        key = str(theme.get("key") or "")
-        members = [snapshot_by_code[c] for c in rep_codes_by_sector.get(key, []) if c in snapshot_by_code]
-
-        text = " ".join(x.get("qual_text") or "" for x in members).lower()
-        rev_qoq = _median([x.get("rev_qoq") for x in members])
-        fwd_rev = _median([x.get("fwd_rev_growth") for x in members])
-        opm = _median([x.get("opm") for x in members])
-        opm_delta = _median([x.get("opm_delta") for x in members])
-        fwd_opm_delta = _median([x.get("fwd_opm_delta") for x in members])
-        r20 = _median([x.get("r20") for x in members])
-        r60 = _median([x.get("r60") for x in members])
-
-        demand_level = _signed_score(rev_qoq, 1.1)
-        demand_momentum = _signed_score(fwd_rev if fwd_rev is not None else r20, 1.15)
-
-        supply_level = _qualitative_score(
-            text,
-            ["재고 감소", "재고 정상화", "공급 부족", "가동률 상승", "감산", "공급 타이트"],
-            ["재고 증가", "공급 과잉", "가동률 하락", "과잉 공급", "증설 급증"],
-            50, 7,
-        )
-        supply_momentum = _sector_clamp((supply_level * 0.55) + (_signed_score(opm_delta, 8) * 0.45))
-
-        price_level = _sector_clamp(50 + ((opm if opm is not None else 10) - 10) * 2.0)
-        price_momentum = _signed_score(fwd_opm_delta if fwd_opm_delta is not None else opm_delta, 9)
-
-        capex_level = _qualitative_score(
-            text,
-            ["수주잔고", "backlog", "capex 확대", "설비투자 확대", "증설", "장기계약", "신규수주", "수주 증가"],
-            ["수주 감소", "수주 공백", "capex 축소", "투자 지연", "증설 부담"],
-            52, 6,
-        )
-        capex_momentum = _qualitative_score(
-            text,
-            ["수주 증가", "수주 확대", "신규수주", "증설", "투자 확대", "계약 확대"],
-            ["수주 둔화", "수주 감소", "투자 지연", "capex 축소"],
-            capex_level, 7,
-        )
-
-        prev = prev_sectors.get(key) or {}
-        prev_eps = prev.get("raw", {}).get("member_forward_eps") or {}
-        revisions = []
-        current_eps = {}
-        eps_growth_proxy = []
-        for m in members:
-            code = m.get("code")
-            feps = m.get("forward_eps")
-            if feps is not None:
-                current_eps[code] = feps
-                old = prev_eps.get(code)
-                if old not in (None, 0):
-                    revisions.append(pct(feps, old))
-            if m.get("eps_growth") is not None:
-                eps_growth_proxy.append(m["eps_growth"])
-        revision_pct = _median(revisions)
-        if revision_pct is None:
-            revision_pct = _median(eps_growth_proxy)
-        revision_level = _signed_score(_median(eps_growth_proxy), 0.7)
-        revision_momentum = _signed_score(revision_pct, 2.0)
-
-        structural_level = float(theme.get("structural_base") or 70)
-        structural_momentum = _sector_clamp(structural_level * 0.75 + _signed_score(r60, 0.5) * 0.25)
-
-        catalyst_level = _qualitative_score(
-            text,
-            ["신제품", "신규 고객", "수주", "계약", "양산", "승인", "정책 지원", "수출", "점유율 확대", "국산화"],
-            ["규제", "소송", "계약 지연", "승인 지연", "고객 이탈", "정책 불확실"],
-            55, 6,
-        )
-        catalyst_momentum = _sector_clamp(catalyst_level * 0.7 + _signed_score(r20, 0.5) * 0.3)
-
-        factors = {
-            "demand": {"level": demand_level, "momentum": demand_momentum},
-            "supply": {"level": supply_level, "momentum": supply_momentum},
-            "price": {"level": price_level, "momentum": price_momentum},
-            "capex": {"level": capex_level, "momentum": capex_momentum},
-            "revision": {"level": revision_level, "momentum": revision_momentum},
-            "structural": {"level": structural_level, "momentum": structural_momentum},
-            "catalyst": {"level": catalyst_level, "momentum": catalyst_momentum},
-        }
-        factor_weights = {"demand": 20, "supply": 15, "price": 15, "capex": 15, "revision": 15, "structural": 10, "catalyst": 10}
-        scored = {}
-        cycle_score = 0.0
-        level_total = 0.0
-        momentum_total = 0.0
-        for k, w in factor_weights.items():
-            level = _sector_clamp(factors[k]["level"])
-            momentum = _sector_clamp(factors[k]["momentum"])
-            score = level * 0.4 + momentum * 0.6
-            scored[k] = {"level": round(level, 1), "momentum": round(momentum, 1), "score": round(score, 1)}
-            cycle_score += score * w / 100.0
-            level_total += level * w / 100.0
-            momentum_total += momentum * w / 100.0
-
-        peak_signals = []
-        if demand_level - demand_momentum >= 12: peak_signals.append("산업 성장/수요 Momentum 둔화")
-        if capex_level - capex_momentum >= 12: peak_signals.append("수주/CAPEX Momentum 둔화")
-        if price_level - price_momentum >= 12: peak_signals.append("ASP/Margin Momentum 둔화")
-        if supply_momentum <= 42: peak_signals.append("재고/가동률 Balance 악화")
-        if revision_momentum <= 42: peak_signals.append("EPS Revision 둔화/하향")
-        if r20 is not None and r20 >= 20 and revision_momentum < 55: peak_signals.append("주가 Momentum이 이익 Revision을 상회")
-
-        recovery_signals = []
-        if supply_momentum >= 58: recovery_signals.append("재고/공급 Balance 개선")
-        if price_momentum >= 58: recovery_signals.append("가격/Margin 바닥 통과")
-        if capex_momentum >= 58: recovery_signals.append("수주/CAPEX 회복")
-        if demand_momentum >= 58: recovery_signals.append("수요 Momentum 회복")
-        if revision_momentum >= 58: recovery_signals.append("EPS Revision 상향")
-
-        peak_warning = len(peak_signals) >= 3
-        early_recovery = level_total < 55 and len(recovery_signals) >= 3
-        actual_cycle = _sector_actual_cycle(level_total, momentum_total, peak_warning, early_recovery)
-        cycle_score = round(_sector_clamp(cycle_score), 1)
-        cycle_label = _sector_cycle_label(cycle_score)
-
-        valuation_score, valuation_raw = _valuation_score(key, members)
-        relative_strength = _sector_clamp(50 + (r20 or 0) * 0.8 + (r60 or 0) * 0.25)
-        catalyst_score = scored["catalyst"]["score"]
-        investment_score = round(_sector_clamp(cycle_score * 0.65 + valuation_score * 0.15 + relative_strength * 0.10 + catalyst_score * 0.10), 1)
-
-        strongest = sorted(scored.items(), key=lambda kv: kv[1]["score"], reverse=True)[:2]
-        factor_names = {"demand":"수요","supply":"공급/재고","price":"ASP/Margin","capex":"CAPEX/수주","revision":"Revision","structural":"구조적 성장","catalyst":"Catalyst"}
-        reason = " · ".join(f"{factor_names[k]} {v['score']:.0f}" for k, v in strongest)
-        if members:
-            reason += " | 대표: " + ", ".join(x.get("name") or x.get("code") for x in sorted(members, key=lambda x: x.get("marketcap") or 0, reverse=True))
-
+    for r in rows:
+        theme = theme_by_key.get(r.get("key")) or {}
+        f = r.get("factors") or {}
+        val_pts = sum(float((f.get(k) or {}).get("pts") or 0) for k in ("val1", "val2"))
         sector_rows.append({
-            "key": key,
-            "name": theme.get("label"),
-            "actual_cycle": actual_cycle,
-            "cycle_attractiveness": cycle_label,
-            "cycle_score": cycle_score,
-            "investment_score": investment_score,
-            "valuation_score": round(valuation_score, 1),
-            "relative_strength_score": round(relative_strength, 1),
-            "catalyst_score": round(catalyst_score, 1),
-            "factors": scored,
-            "peak_warning": peak_warning,
-            "peak_signals": peak_signals,
-            "early_recovery": early_recovery,
-            "recovery_signals": recovery_signals,
-            "reason": reason or "대표 종목 데이터 추가 확인",
+            "key": r.get("key"),
+            "name": r.get("label") or theme.get("label"),
+            "actual_cycle": r.get("cycle"),
+            "cycle_attractiveness": r.get("attractiveness"),
+            "cycle_score": r.get("earnings_score"),
+            "investment_score": r.get("score"),
+            "valuation_score": round(val_pts / 20 * 100, 1),
+            "relative_strength_score": None,
+            "catalyst_score": None,
+            "factors": f,
+            "rank": r.get("rank"),
+            "top10_rank": r.get("top10_rank"),
+            "capped": bool(r.get("capped")),
+            "peak_warning": bool(r.get("peak_warning")),
+            "peak_signals": r.get("peak_signals") or [],
+            "early_recovery": bool(r.get("early_recovery")),
+            "recovery_signals": r.get("recovery_signals") or [],
+            "reason": r.get("reason") or "",
             "growth": theme.get("growth") or "구조적 성장동력 확인",
             "subsectors": theme.get("subsectors") or [],
             "themes": theme.get("themes") or [],
-            "representatives": [{"code": x.get("code"), "name": x.get("name")} for x in members],
-            "raw": {
-                "member_forward_eps": current_eps,
-                "median_fper_or_pbr": valuation_raw,
-                "median_r20": r20,
-                "median_r60": r60,
-                "median_rev_qoq": rev_qoq,
-                "median_fwd_rev_growth": fwd_rev,
-                "median_opm": opm,
-                "median_opm_delta": opm_delta,
-                "median_revision_pct": revision_pct,
-            },
+            "representatives": r.get("reps") or [],
+            "raw": {"median_r20": r.get("r20"), "median_r60": r.get("r60")},
         })
-
-    sector_rows.sort(key=lambda x: x.get("investment_score") or 0, reverse=True)
     return {
-        "as_of": (universe_payload or {}).get("as_of") or NOW.date().isoformat(),
-        "generated_at": NOW.isoformat(),
-        "sector_count": len(themes),
-        "theme_count": len(themes),
-        "method": f"{len(themes)} Sector Universe · Sector > Sub-sector > Theme · representative stocks daily refresh · Level 40% + Momentum 60%",
-        "source_note": "Naver Stock price/quarterly/valuation + KOSAI qualitative evidence. 직접 산업 재고·ASP·수주 데이터가 없는 항목은 중립값에서 확인 가능한 실적/정성 Evidence만 반영.",
+        "as_of": sr.get("as_of") or (universe_payload or {}).get("as_of") or NOW.date().isoformat(),
+        "generated_at": (fund.get("meta") or {}).get("generated_at") or NOW.isoformat(),
+        "sector_count": len(sector_rows),
+        "theme_count": len(sector_rows),
+        "method": sr.get("method") or "Fundamental bottom-up Sector score",
+        "source_note": "data/fundamentals.json sector_rank (Naver/WiseReport 재무·컨센서스 집계). 주가 수익률은 참고용.",
+        "top10": sr.get("top10") or [],
         "sectors": sector_rows,
     }
 
