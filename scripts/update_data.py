@@ -1017,10 +1017,27 @@ def _naver_index_rows(index_code):
             "close": close,
             "volume": n(x.get("accumulatedTradingVolume") or x.get("volume")) or 0,
         })
+    # dayCandle returns only ~110 sessions. Sentiment percentiles (20D/60D/5D) need a multi-year
+    # history, otherwise a -24% 60D crash ranks as "27th percentile" of a 5-month window.
+    # Merge ~800 sessions from Naver fchart (same KRX index closes); dayCandle wins on overlap.
+    try:
+        txt = req(f"https://fchart.stock.naver.com/sise.nhn?symbol={index_code}&timeframe=day&count=800&requestType=0", 2).text
+        by_date = {}
+        for m in re.finditer(r'<item data="([^"]+)"', txt):
+            p = m.group(1).split("|")
+            if len(p) >= 5 and n(p[4]) is not None:
+                by_date[p[0]] = {"date": p[0], "open": n(p[1]) or n(p[4]), "high": n(p[2]) or n(p[4]),
+                                 "low": n(p[3]) or n(p[4]), "close": n(p[4]), "volume": n(p[5]) if len(p) > 5 else 0}
+        for r in rows:
+            by_date[r["date"]] = r
+        if len(by_date) > len(rows):
+            rows = list(by_date.values())
+    except Exception:
+        pass  # short dayCandle history still works; percentiles are just less reliable
     rows.sort(key=lambda x: x["date"])
     if len(rows) < 20:
         raise RuntimeError(f"Naver index history insufficient: {index_code}")
-    return rows, "Naver Stock index chart"
+    return rows, "Naver Stock index chart" + (" + fchart 장기" if len(rows) > 200 else "")
 
 
 def naver_domestic_index_snapshot(index_code):
@@ -1522,6 +1539,10 @@ def _compute_index_sentiment(market, index_key, label):
             "20D/60D 추세는 절대수익률 60% + 과거 Percentile 40% · Regime Gate 적용"
         ),
         "regime_gate": " · ".join(gates) if gates else "없음",
+        "history_sessions": len(closes),
+        "last_date": str(rows[-1].get("date") or ""),
+        "intraday": bool(NOW.astimezone(KST).weekday() < 5 and (NOW.astimezone(KST).hour, NOW.astimezone(KST).minute) < (15, 40)
+                         and str(rows[-1].get("date") or "").replace("-", "") == NOW.astimezone(KST).strftime("%Y%m%d")),
         "flow": {
             "foreign": foreign,
             "institution": institution,
