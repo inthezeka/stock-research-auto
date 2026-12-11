@@ -133,6 +133,15 @@ def fetch_nasdaq_screener_industry(session=None):
     return found,sources,errors
 
 
+SUBINDUSTRY_OVERRIDE={
+    "electronic components":"US07",              # APH, TEL, GLW: interconnect / optical components
+    "electronic manufacturing services":"US06",  # FLEX, JBL: server / rack assembly
+    "communications equipment":"US07",           # CSCO, LITE, MSI: networking equipment
+    "interactive home entertainment":"US40",     # EA, TTWO
+    "transaction & payment processing services":"US35",
+    "advertising":"US13",
+}
+
 def classify_company(item):
     ticker=str(item.get("ticker") or "").upper()
     industry=(str(item.get("subindustry") or "")+" "+str(item.get("industry") or "")).lower()
@@ -165,6 +174,11 @@ def classify_company(item):
                 (7810,7849,"US40"),(8000,8099,"US31"),(8700,8799,"US24")]
             key=next((sid for lo,hi,sid in sic_buckets if lo<=code<=hi),None)
             if key:method="SEC_SIC_INTERNAL_MAP"
+    # GICS sub-industry text (index constituent lists) is decisive for a few groups that the generic
+    # "Information Technology" fallback or software wording would otherwise put into Enterprise SaaS / Telecom.
+    sub=str(item.get("subindustry") or "").strip().lower()
+    if sub in SUBINDUSTRY_OVERRIDE:
+        key=SUBINDUSTRY_OVERRIDE[sub];method="GICS_SUBINDUSTRY_TEXT"
     # Candidate dictionary is provisional. It is not a verified segment-revenue mix.
     if ticker in SEED_LOOKUP:
         key=SEED_LOOKUP[ticker];method="CURATED_TICKER_CANDIDATE"

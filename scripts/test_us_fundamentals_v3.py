@@ -74,6 +74,18 @@ def test_revision_proxy_and_negative_eps():
     assert m2["revision_3m"] is not None
 
 
+def test_adr_currency():
+    # Estimates in CNY per ADS, quote in USD (PDD-like): convert with FX, or drop level metrics.
+    cny = raw(fin_ccy="CNY", px_ccy="USD",
+              y0={**raw()["y0"], "eps": 70.0, "eps_ya": 60.0, "eps_30d": 69.0, "eps_90d": 68.0},
+              y1={**raw()["y1"], "eps": 80.0, "eps_30d": 79.0, "eps_90d": 77.0})
+    m = uf.compute_metrics({**cny, "fx": 0.14}, 100.0, date(2026, 12, 11))
+    assert 8 < m["fper"] < 10, m["fper"]  # 100 / (~79.5 CNY * 0.14)
+    assert abs(m["eps_growth_fwd"] - (70 / 60 - 1) * 100) < 1e-6
+    m2 = uf.compute_metrics(cny, 100.0, date(2026, 12, 11))  # no FX rate
+    assert m2["fper"] is None and m2["peg"] is None and m2["revision_3m"] is not None
+
+
 def test_cyclical_peak_cap():
     ann = [{"end": f"{y}-12-31", "rev": 40e9, "op": 40e9 * x, "ni": 40e9 * x * .8, "eq": 30e9}
            for y, x in ((2022, .2), (2023, .05), (2024, .1), (2025, .25))]

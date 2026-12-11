@@ -41,7 +41,7 @@ WORKERS = min(8, max(1, int(os.getenv("US_FUND_WORKERS", "5"))))
 TIME_BUDGET = float(os.getenv("US_FUND_TIME_BUDGET", "480"))
 FORCE = os.getenv("US_FUND_FORCE", "") == "1"
 RESCORE_ONLY = os.getenv("US_FUND_RESCORE_ONLY", "") == "1"
-MODEL_VERSION = "us-fundamental-v3-20261211"
+MODEL_VERSION = "us-fundamental-v3.1-20261211"  # v3.1: ADR currency conversion, positive-base sector growth
 try:
     ET = ZoneInfo("America/New_York")
 except Exception:  # Windows without tzdata (offline tests only)
@@ -86,6 +86,19 @@ class Yahoo:
                     except Exception:
                         pass
             return False
+
+    def fx(self, ccy):
+        """USD per 1 unit of `ccy` (Yahoo FX chart), or None."""
+        for host in ("query1", "query2"):
+            j, _ = self.get(f"https://{host}.finance.yahoo.com/v8/finance/chart/{ccy}USD=X",
+                            {"range": "5d", "interval": "1d"}, tries=2)
+            try:
+                v = float(j["chart"]["result"][0]["meta"]["regularMarketPrice"])
+                if v > 0 and math.isfinite(v):
+                    return v
+            except Exception:
+                pass
+        return None
 
     def get(self, url, params, tries=3):
         last = None
@@ -201,6 +214,8 @@ def parse_bundle(bundle):
                        "ni": g("annualNetIncome"), "eq": g("annualStockholdersEquity")})
     return {
         "name": pr.get("longName") or pr.get("shortName"),
+        # Estimates/statements are in the reporting currency; price, target and trailingEps in the quote currency.
+        "fin_ccy": fd.get("financialCurrency"), "px_ccy": pr.get("currency"),
         "y_price": rv(fd.get("currentPrice")) or rv(pr.get("regularMarketPrice")),
         "mcap": rv(sd.get("marketCap")) or rv(pr.get("marketCap")),
         "y0": period("0y"), "y1": period("+1y"),
@@ -246,6 +261,20 @@ def _d(s):
 def compute_metrics(raw, price, today):
     m = {}
     y0, y1 = raw.get("y0") or {}, raw.get("y1") or {}
+    ann = raw.get("annual") or []
+    rev_ttm = raw.get("rev_ttm")
+    # ADRs (PDD, ASML, ...) report estimates and statements in CNY/EUR while the quote is in USD.
+    fin, px = raw.get("fin_ccy"), raw.get("px_ccy") or "USD"
+    fx = 1.0 if (not fin or fin == px) else raw.get("fx")
+    mixed = fx is None
+    if fx not in (None, 1.0):
+        def conv(d, keys):
+            return {**d, **{k: (d[k] * fx if d.get(k) is not None else None) for k in keys}}
+        y0 = conv(y0, ("eps", "eps_ya", "eps_30d", "eps_90d", "rev", "rev_ya"))
+        y1 = conv(y1, ("eps", "eps_ya", "eps_30d", "eps_90d", "rev", "rev_ya"))
+        ann = [conv(a, ("rev", "op", "ni", "eq")) for a in ann]
+        rev_ttm = rev_ttm * fx if rev_ttm is not None else None
+    m["fin_ccy"] = fin if fin and fin != px else None
     e0, e1 = y0.get("eps"), y1.get("eps")
     end0 = _d(y0.get("end"))
     m["fy1"] = (y0.get("end") or "")[:7] or None
@@ -313,7 +342,6 @@ def compute_metrics(raw, price, today):
     m["negative_equity"] = neg_equity
     m["roe"] = None if neg_equity else raw.get("roe")
     m["opm_ttm"] = raw.get("opm")
-    ann = raw.get("annual") or []
     opms = [(a["op"] / a["rev"] * 100) for a in ann if a.get("op") is not None and a.get("rev")]
     npms = [(a["ni"] / a["rev"] * 100) for a in ann if a.get("ni") is not None and a.get("rev")]
     mrq, fy_end = _d(raw.get("mrq")), _d(ann[-1]["end"]) if ann else None
@@ -357,7 +385,7 @@ def compute_metrics(raw, price, today):
         m["pbr"] = pb
     else:
         m["pbr"] = pbr_ann
-    m["psr"] = (mcap / raw["rev_ttm"]) if (mcap and raw.get("rev_ttm") and raw["rev_ttm"] > 0) else None
+    m["psr"] = (mcap / rev_ttm) if (mcap and rev_ttm and rev_ttm > 0) else None
     shares = (mcap / price) if (mcap and price) else None
     nis = [a["ni"] for a in ann if a.get("ni") is not None]
     if shares:
@@ -390,6 +418,14 @@ def compute_metrics(raw, price, today):
     m["ttm_op_negative"] = raw.get("opm") is not None and raw["opm"] < 0
     qn = [x for x in (raw.get("q_ni") or []) if x is not None]
     m["ni_down2"] = len(qn) >= 3 and qn[0] < qn[1] < qn[2]
+    if mixed:
+        # Reporting currency differs and no FX rate: never divide a USD price by a CNY/EUR estimate.
+        for k in ("fper", "peg", "norm_per", "norm_ni", "psr", "ni_fy0", "ni_fy1", "ni_fy2", "rev_fy1", "rev_fy2",
+                  "eps_ntm", "eps_fy0", "eps_fy1", "eps_fy2"):
+            m[k] = None
+        m["fwd_eps_negative"] = False
+        if pbr_ann is not None and m.get("pbr") == pbr_ann:
+            m["pbr"] = None
     return m
 
 
@@ -693,11 +729,16 @@ def _sector_label(score):
 
 
 def _sum_growth(pairs):
+    """Aggregate growth over members with a positive base (loss-makers would distort the ratio)."""
     pairs = [(a, b) for a, b in pairs if a is not None and b is not None]
     if not pairs:
         return None, 0, False
-    s0, s1 = sum(a for a, _ in pairs), sum(b for _, b in pairs)
-    return ((s1 / s0 - 1) * 100 if s0 > 0 else None), len(pairs), (s0 <= 0 < s1)
+    turn = sum(a for a, _ in pairs) <= 0 < sum(b for _, b in pairs)
+    pos = [(a, b) for a, b in pairs if a > 0]
+    if not pos:
+        return None, len(pairs), turn
+    s0, s1 = sum(a for a, _ in pos), sum(b for _, b in pos)
+    return (s1 / s0 - 1) * 100, len(pos), turn
 
 
 def build_sector_rank(items, sectors, market_items, asof):
@@ -711,7 +752,7 @@ def build_sector_rank(items, sectors, market_items, asof):
         g0, n0, _ = _sum_growth([(m.get("ni_fy0"), m.get("ni_fy1")) for m in ms])
         g1, n1, turn = _sum_growth([(m.get("ni_fy1"), m.get("ni_fy2")) for m in ms])
         rg1, nr, _ = _sum_growth([(m.get("rev_fy1"), m.get("rev_fy2")) for m in ms])
-        full = [m for m in ms if m.get("ni_fy0") is not None and m.get("ni_fy2") is not None]
+        full = [m for m in ms if m.get("ni_fy0") is not None and m["ni_fy0"] > 0 and m.get("ni_fy2") is not None]
         s0, s2 = sum(m["ni_fy0"] for m in full), sum(m["ni_fy2"] for m in full)
         cagr = ((s2 / s0) ** 0.5 - 1) * 100 if full and s0 > 0 and s2 > 0 else None
         rev3 = [m["revision_3m"] for m in ms if m.get("revision_3m") is not None]
@@ -886,7 +927,8 @@ KEEP_METRICS = ("fy1", "fy2", "n_est", "has_consensus", "eps_fy0", "eps_fy1", "e
                 "target", "n_target", "upside", "surprise_avg", "roe", "opm_ttm", "opm_delta", "margin_basis",
                 "opm_hist_max", "peak_margin", "negative_equity", "mcap", "book_yield", "div_yield", "pbr", "psr",
                 "norm_per", "norm_years", "debt_ebitda", "quick_ratio", "consistency", "ttm_op_negative",
-                "ni_fy0", "ni_fy1", "ni_fy2", "rev_fy1", "rev_fy2", "fwd_eps_negative", "norm_ni", "consistency_years")
+                "ni_fy0", "ni_fy1", "ni_fy2", "rev_fy1", "rev_fy2", "fwd_eps_negative", "norm_ni", "consistency_years",
+                "fin_ccy")
 
 
 def main():
@@ -906,11 +948,11 @@ def main():
     labels = {s["key"]: s["label"] for s in sectors}
 
     rescore_only = RESCORE_ONLY
-    if not rescore_only and not FORCE and not FIXTURE_DIR and prev_items and _collected_after_close(prev, asof):
-        if (prev.get("meta") or {}).get("model_version") == MODEL_VERSION and (prev.get("meta") or {}).get("as_of") == asof:
-            print(f"us-fundamentals: already collected after the {asof} close; nothing to do")
-            return 0
-        rescore_only = True
+    pm = prev.get("meta") or {}
+    if (not rescore_only and not FORCE and not FIXTURE_DIR and prev_items and _collected_after_close(prev, asof)
+            and pm.get("model_version") == MODEL_VERSION and pm.get("as_of") == asof):
+        print(f"us-fundamentals: already collected after the {asof} close with {MODEL_VERSION}; nothing to do")
+        return 0
 
     raws, fetch_meta = {}, {"ok": 0, "failed": 0, "stale_reused": 0, "skipped_budget": 0, "errors": Counter()}
     if rescore_only:
@@ -953,6 +995,15 @@ def main():
                 if old.get("raw") and fa and (today - fa).days <= STALE_DAYS:
                     raws[t] = (old["raw"], old.get("fetched_at"))
                     fetch_meta["stale_reused"] += 1
+        # FX for ADRs whose reporting currency differs from the USD quote (fetched raws only)
+        need = sorted({r.get("fin_ccy") for r, f in raws.values()
+                       if f == now_iso and r.get("fin_ccy") and r.get("fin_ccy") != (r.get("px_ccy") or "USD")})
+        rates = {c: (yahoo.fx(c) if yahoo is not None else None) for c in need}
+        for r, f in raws.values():
+            c = r.get("fin_ccy")
+            if f == now_iso and c in rates:
+                r["fx"] = rates[c]
+        fetch_meta["fx"] = {c: (round(v, 6) if v else None) for c, v in rates.items()}
         fetch_meta["mode"] = "fixtures" if FIXTURE_DIR else "live"
         fetch_meta["seconds"] = round(time.time() - start, 1)
         if not FIXTURE_DIR and fetch_meta["ok"] < max(20, len(universe) * 0.3):
