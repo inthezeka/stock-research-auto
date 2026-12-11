@@ -695,6 +695,8 @@ PEAK_CAP_RISING = 0.75  # peak margins but estimates still rising: 3M revision >
 QUALITY_PENALTY_MAX = 3
 # Net debt / EBITDA penalty threshold: regulated utilities and REITs run structurally higher leverage.
 LEVERAGE_LIMIT = {"US17": 7, "US21": 7, "US37": 8}
+# Regulated utilities / renewables fund rate-base capex with debt: negative FCF is structural, not a quality flag.
+REGULATED_CAPEX = {"US17", "US21"}
 
 
 def fmt_reason(key, m, note=None):
@@ -875,7 +877,7 @@ def score_item(m, model_key, peer_values, all_values):
     if model_key not in ("financial", "reit"):
         if m.get("ocf_ni_weak"):
             q.append((2, "이익의 질: 영업현금흐름/순이익 0.5 미만 (최근 3년 중 2년)"))
-        elif m.get("fcf_neg_3y"):
+        elif m.get("fcf_neg_3y") and not m.get("regulated_capex"):
             q.append((2, "잉여현금흐름(FCF) 3년 연속 적자"))
     sc3 = m.get("share_chg_3y")
     if sc3 is not None and sc3 > 10:
@@ -1162,7 +1164,7 @@ KEEP_METRICS = ("fy1", "fy2", "n_est", "has_consensus", "eps_fy0", "eps_fy1", "e
                 "target_chg_1m", "thin_coverage", "cf_hist", "fcf_3y", "fcf_neg_3y", "ocf_ni", "ocf_ni_weak", "fcf_yield",
                 "buyback_yield", "shareholder_yield", "payout", "share_chg_3y", "int_cover", "net_debt", "val_hist",
                 "per_band", "pbr_band", "per_band_pos", "pbr_band_pos", "next_earnings", "days_to_earnings",
-                "surprise_hist")
+                "surprise_hist", "regulated_capex")
 
 
 def load_history():
@@ -1290,6 +1292,7 @@ def main():
         key = mi.get("sector_key")
         m = compute_metrics(raw, price, today)
         m["lev_limit"] = LEVERAGE_LIMIT.get(key, 5)
+        m["regulated_capex"] = key in REGULATED_CAPEX
         items[t] = {"ticker": t, "name": mi.get("name") or raw.get("name"), "sector_key": key,
                     "sector_label": labels.get(key), "indices": mi.get("indices") or [],
                     "price": price, "price_src": price_src, "price_date": mi.get("price_date") if price_src == "us-market close" else None,

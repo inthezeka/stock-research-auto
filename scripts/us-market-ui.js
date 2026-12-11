@@ -254,7 +254,7 @@ function cashSection(m,model){
  const fin=model==='financial';
  const cf=m.cf_hist||[];
  const rows=cf.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+mUSD(r[1])+'</td><td>'+mUSD(r[2])+'</td><td class="'+css(r[3])+'">'+mUSD(r[3])+'</td><td>'+mUSD(r[4])+'</td><td>'+(valid(r[1])&&valid(r[4])&&r[4]>0?number(r[1]/r[4],2)+'x':'—')+'</td></tr>');
- const q=fin?chip('금융업: 예대·트레이딩 자산 변동이 영업현금흐름에 섞여 이익의 질 판정 제외','low'):m.ocf_ni_weak?chip('이익의 질 경고 · OCF/순이익 0.5 미만 2년','low'):m.fcf_neg_3y?chip('FCF 3년 연속 적자','low'):cf.length?chip('현금흐름 양호','good'):'';
+ const q=fin?chip('금융업: 예대·트레이딩 자산 변동이 영업현금흐름에 섞여 이익의 질 판정 제외','low'):m.ocf_ni_weak?chip('이익의 질 경고 · OCF/순이익 0.5 미만 2년','low'):m.fcf_neg_3y?chip(m.regulated_capex?'FCF 적자(규제 유틸리티 설비투자 구조 · 감점 제외)':'FCF 3년 연속 적자','low'):cf.length?chip('현금흐름 양호','good'):'';
  return '<h3 class="section-spacing">현금흐름 · 이익의 질</h3>'+
   facts([['FCF 3년 합계',mUSD(m.fcf_3y)],['FCF 수익률',valid(m.fcf_yield)?number(m.fcf_yield,1)+'%':'—'],
    ['영업현금흐름/순이익 (최근)',valid(m.ocf_ni)?number(m.ocf_ni,2)+'x':'—'],['이자보상배율 (EBIT/이자)',valid(m.int_cover)?number(m.int_cover,1)+'x':'—']])+
