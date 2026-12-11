@@ -96,8 +96,13 @@ assert "data/us-fundamentals.json" in ui and "renderSectorRank" in ui, "US funda
 assert "function setUsMode(" in ui and "renderAll();" in ui, "render entry point missing"
 assert "selectedIndex='INDEX3'" in ui and "function inIndexScope(" in ui, "3-index default scope absent"
 for name in ("fundWatchRows","usUniverseCount","usQuoteCount","usSectorCount","usFundCount",
-             "sectorTop3Rows","themeTop3Rows","best5Rows"):
+             "sectorTop3Rows","macroCards","macroComment","staleBadge"):
     assert 'id="'+name+'"' in us and "'"+name+"'" in ui, "missing US UI data field: "+name
+# 2026-12-11 v3.2: Theme monitoring / Theme TOP3 / Investment BEST5 (technical/liquidity) removed from the fundamental page.
+for gone in ('id="theme"','id="theme-top3"','id="best5"'):
+    assert gone not in us, "removed non-fundamental section is back: "+gone
+for fn in ("function cashSection(","function bandSection(","function peerSection(","function earningsSection(","choose(first,false)"):
+    assert fn in ui, "US deep dive v3.2 block missing: "+fn
 assert "valid(t.fundamental_score)" in ui, "score null handling absent"
 assert "marketCapUSD(" in ui and 'Nasdaq Screener' in ui, "Nasdaq cap context missing from page"
 idx=[r for r in items if r.get("indices")]
@@ -132,6 +137,21 @@ if fpath.exists():
     assert len(top)<=10 and len(set(top))==len(top)
     assert sum(1 for k in top if k in (sr.get("semi_chain") or []))<=int(sr.get("semi_cap") or 3), "semiconductor chain cap violated"
     assert all(k in required for k in top)
+    if str(fm.get("model_version","")) >= "us-fundamental-v3.2":
+        assert isinstance(fm.get("macro"),dict), "meta.macro must be an object"
+        assert isinstance(fm.get("history"),dict), "meta.history missing"
+        for t,it in fitems.items():
+            m=it.get("metrics") or {}
+            for k in ("cf_hist","thin_coverage","target_chg_1m","per_band","next_earnings","share_chg_3y"):
+                assert k in m, (t,k)
+            assert all(p[0]<=15 for p in (it.get("score") or {}).get("penalties") or [])
+            assert (it.get("score") or {}).get("penalty",0)<=15
+        hpath=ROOT/"data/us-fundamentals-history.json"
+        if hpath.exists():
+            hd=json.loads(hpath.read_text(encoding="utf-8"))
+            rows=hd.get("rows") or {}
+            assert isinstance(rows,dict) and len(rows)<=70, "history must keep at most 70 sessions"
+            assert fm.get("as_of") in rows, "history missing the current session"
     fund_count=ok
 
 print(json.dumps({"status":"OK","stocks":len(items),"dated_quotes":quoted,"us_fundamental_v3":fund_count,

@@ -41,7 +41,12 @@ WORKERS = min(8, max(1, int(os.getenv("US_FUND_WORKERS", "5"))))
 TIME_BUDGET = float(os.getenv("US_FUND_TIME_BUDGET", "480"))
 FORCE = os.getenv("US_FUND_FORCE", "") == "1"
 RESCORE_ONLY = os.getenv("US_FUND_RESCORE_ONLY", "") == "1"
-MODEL_VERSION = "us-fundamental-v3.1-20261211"  # v3.1: ADR currency conversion, positive-base sector growth
+HISTORY_PATH = ROOT / "data" / "us-fundamentals-history.json"  # daily score/rank/target snapshots (~70 sessions)
+HISTORY_KEEP = 70
+# v3.1: ADR currency conversion, positive-base sector growth
+# v3.2: cash-flow quality / dilution penalty, target-price signal (capped upside + 1M target change),
+#       thin-coverage shrink, estimate-aware peak-margin cap, earnings calendar, valuation band, macro strip
+MODEL_VERSION = "us-fundamental-v3.2-20261211"
 try:
     ET = ZoneInfo("America/New_York")
 except Exception:  # Windows without tzdata (offline tests only)
@@ -49,9 +54,14 @@ except Exception:  # Windows without tzdata (offline tests only)
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36")
 MODULES = ("earningsTrend,financialData,defaultKeyStatistics,summaryDetail,"
-           "earningsHistory,price,incomeStatementHistoryQuarterly")
+           "earningsHistory,price,incomeStatementHistoryQuarterly,calendarEvents")
 TS_TYPES = ("annualOperatingRevenue,annualOperatingIncome,annualNetIncome,"
-            "annualStockholdersEquity")
+            "annualStockholdersEquity,annualOperatingCashFlow,annualCapitalExpenditure,annualFreeCashFlow,"
+            "annualRepurchaseOfCapitalStock,annualCashDividendsPaid,annualOrdinarySharesNumber,"
+            "annualTotalDebt,annualCashAndCashEquivalents,annualInterestExpense,annualEBIT")
+# Macro strip (Yahoo chart): key -> (symbol, label, unit)
+MACRO = [("us10y", "^TNX", "미 10년물 금리", "%"), ("dxy", "DX-Y.NYB", "달러인덱스 DXY", ""),
+         ("vix", "^VIX", "VIX 변동성", ""), ("wti", "CL=F", "WTI 유가", "$")]
 STALE_DAYS = 10  # reuse a ticker's last successful fetch for at most this many days
 
 
@@ -134,7 +144,7 @@ def fetch_bundle(yahoo, ticker):
         if not p.exists():
             return None, "no_fixture"
         b = json.loads(p.read_text(encoding="utf-8"))
-        return {"qs": b.get("qs"), "ts": b.get("ts")}, 200
+        return {"qs": b.get("qs"), "ts": b.get("ts"), "chart": b.get("chart")}, 200
     sym = yahoo.requests.utils.quote(ticker, safe="")
     qs, st = yahoo.get(f"https://query2.finance.yahoo.com/v10/finance/quoteSummary/{sym}",
                        {"modules": MODULES, "crumb": None})
@@ -146,7 +156,50 @@ def fetch_bundle(yahoo, ticker):
     now = int(time.time())
     ts, _ = yahoo.get(f"https://query2.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/{sym}",
                       {"type": TS_TYPES, "period1": now - 6 * 366 * 86400, "period2": now})
-    return {"qs": qs, "ts": ts}, 200
+    # Monthly closes (split-adjusted) for the fiscal-year-end valuation band.
+    ch, _ = yahoo.get(f"https://query2.finance.yahoo.com/v8/finance/chart/{sym}",
+                      {"range": "6y", "interval": "1mo"}, tries=2)
+    return {"qs": qs, "ts": ts, "chart": ch}, 200
+
+
+def fetch_macro(yahoo):
+    """Daily close / 1D / 1M change for the macro strip. Never raises."""
+    out = {}
+    if yahoo is None:
+        return out
+    for key, sym, label, unit in MACRO:
+        try:
+            j, _ = yahoo.get(f"https://query2.finance.yahoo.com/v8/finance/chart/{yahoo.requests.utils.quote(sym, safe='')}",
+                             {"range": "3mo", "interval": "1d"}, tries=2)
+            res = j["chart"]["result"][0]
+            rows = [(t, c) for t, c in zip(res.get("timestamp") or [], res["indicators"]["quote"][0].get("close") or [])
+                    if c is not None]
+            if len(rows) < 2:
+                continue
+            last_t, last = rows[-1]
+            prev = rows[-2][1]
+            d_last = datetime.fromtimestamp(last_t, timezone.utc).date()
+            m1 = next((c for t, c in reversed(rows) if (d_last - datetime.fromtimestamp(t, timezone.utc).date()).days >= 28), None)
+            out[key] = {"label": label, "symbol": sym, "unit": unit, "close": last,
+                        "date": d_last.isoformat(),
+                        "chg": (last / prev - 1) * 100 if prev else None,
+                        "chg_1m": (last / m1 - 1) * 100 if m1 else None}
+        except Exception:
+            continue
+    return out
+
+
+def parse_monthly_chart(ch):
+    """[(YYYY-MM, close)] from a Yahoo monthly chart payload."""
+    try:
+        res = ch["chart"]["result"][0]
+        out = []
+        for t, c in zip(res.get("timestamp") or [], res["indicators"]["quote"][0].get("close") or []):
+            if c is not None and math.isfinite(c):
+                out.append((datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m"), float(c)))
+        return out
+    except Exception:
+        return []
 
 
 # --------------------------------------------------------------------------
@@ -194,11 +247,19 @@ def parse_bundle(bundle):
                 "eps_30d": rv(et.get("30daysAgo")), "eps_90d": rv(et.get("90daysAgo")),
                 "up30": rv(ev.get("upLast30days")), "down30": rv(ev.get("downLast30days"))}
 
-    surprises = []
+    surprises, surprise_hist = [], []
     for h in (q.get("earningsHistory") or {}).get("history") or []:
         s = pct(h.get("surprisePercent"))
         if s is not None:
             surprises.append(round(s, 2))
+        qd = epoch_date(h.get("quarter"))
+        if qd and (rv(h.get("epsActual")) is not None or rv(h.get("epsEstimate")) is not None):
+            surprise_hist.append([qd, rv(h.get("epsActual")), rv(h.get("epsEstimate")),
+                                  round(s, 2) if s is not None else None])
+    surprise_hist.sort(key=lambda x: x[0])
+    cal = ((q.get("calendarEvents") or {}).get("earnings") or {})
+    edates = sorted(d for d in (epoch_date(x) for x in cal.get("earningsDate") or []) if d)
+    next_earn = edates[0] if edates else None
     qni = [rv(x.get("netIncome")) for x in
            ((q.get("incomeStatementHistoryQuarterly") or {}).get("incomeStatementHistory") or [])]
     series = {}
@@ -209,13 +270,20 @@ def parse_bundle(bundle):
         vals = [(a.get("asOfDate"), rv(a.get("reportedValue"))) for a in blk.get(typ) or [] if a]
         series[typ] = sorted(v for v in vals if v[0] and v[1] is not None)
     ends = sorted({d for k in ("annualOperatingRevenue", "annualOperatingIncome", "annualNetIncome")
-                   for d, _ in series.get(k, [])})[-4:]
+                   for d, _ in series.get(k, [])})[-5:]
+    monthly = dict(parse_monthly_chart((bundle or {}).get("chart")))
     annual = []
     for d in ends:
         def g(k):
             return next((v for dd, v in series.get(k, []) if dd == d), None)
         annual.append({"end": d, "rev": g("annualOperatingRevenue"), "op": g("annualOperatingIncome"),
-                       "ni": g("annualNetIncome"), "eq": g("annualStockholdersEquity")})
+                       "ni": g("annualNetIncome"), "eq": g("annualStockholdersEquity"),
+                       "ocf": g("annualOperatingCashFlow"), "capex": g("annualCapitalExpenditure"),
+                       "fcf": g("annualFreeCashFlow"), "buyback": g("annualRepurchaseOfCapitalStock"),
+                       "div": g("annualCashDividendsPaid"), "shares": g("annualOrdinarySharesNumber"),
+                       "debt": g("annualTotalDebt"), "cash": g("annualCashAndCashEquivalents"),
+                       "int_exp": g("annualInterestExpense"), "ebit": g("annualEBIT"),
+                       "px": monthly.get(d[:7])})
     return {
         "name": pr.get("longName") or pr.get("shortName"),
         # Estimates/statements are in the reporting currency; price, target and trailingEps in the quote currency.
@@ -235,6 +303,7 @@ def parse_bundle(bundle):
         "has_summary": bool(sd),
         "mrq": epoch_date(ks.get("mostRecentQuarter")), "fy_end": epoch_date(ks.get("lastFiscalYearEnd")),
         "surprises": surprises[-4:], "q_ni": qni[:4], "annual": annual,
+        "surprise_hist": surprise_hist[-4:], "next_earnings": next_earn,
     }
 
 
@@ -276,9 +345,12 @@ def compute_metrics(raw, price, today):
             return {**d, **{k: (d[k] * fx if d.get(k) is not None else None) for k in keys}}
         y0 = conv(y0, ("eps", "eps_ya", "eps_30d", "eps_90d", "rev", "rev_ya"))
         y1 = conv(y1, ("eps", "eps_ya", "eps_30d", "eps_90d", "rev", "rev_ya"))
-        ann = [conv(a, ("rev", "op", "ni", "eq")) for a in ann]
+        ann = [conv(a, ("rev", "op", "ni", "eq", "ocf", "capex", "fcf", "buyback", "div", "debt", "cash",
+                        "int_exp", "ebit")) for a in ann]
         rev_ttm = rev_ttm * fx if rev_ttm is not None else None
     m["fin_ccy"] = fin if fin and fin != px else None
+    ann_all = ann  # up to 5 fiscal years: valuation band / cash-flow history
+    ann = ann[-4:]  # scoring inputs keep the v3.1 four-year window
     e0, e1 = y0.get("eps"), y1.get("eps")
     end0 = _d(y0.get("end"))
     m["fy1"] = (y0.get("end") or "")[:7] or None
@@ -422,15 +494,103 @@ def compute_metrics(raw, price, today):
     m["ttm_op_negative"] = raw.get("opm") is not None and raw["opm"] < 0
     qn = [x for x in (raw.get("q_ni") or []) if x is not None]
     m["ni_down2"] = len(qn) >= 3 and qn[0] < qn[1] < qn[2]
+    extend_metrics(m, raw, ann_all, price, mcap, mixed, today)
     if mixed:
         # Reporting currency differs and no FX rate: never divide a USD price by a CNY/EUR estimate.
         for k in ("fper", "peg", "norm_per", "norm_ni", "psr", "ni_fy0", "ni_fy1", "ni_fy2", "rev_fy1", "rev_fy2",
-                  "eps_ntm", "eps_fy0", "eps_fy1", "eps_fy2"):
+                  "eps_ntm", "eps_fy0", "eps_fy1", "eps_fy2", "fcf_yield", "buyback_yield", "shareholder_yield",
+                  "per_band", "pbr_band", "per_band_pos", "pbr_band_pos"):
             m[k] = None
         m["fwd_eps_negative"] = False
         if pbr_ann is not None and m.get("pbr") == pbr_ann:
             m["pbr"] = None
     return m
+
+
+def _band_pos(cur, vals):
+    vals = [v for v in vals if v is not None]
+    if cur is None or len(vals) < 3:
+        return None
+    lo, hi = min(vals), max(vals)
+    if hi - lo < 1e-9:
+        return 50.0
+    return max(0.0, min(100.0, (cur - lo) / (hi - lo) * 100))
+
+
+def extend_metrics(m, raw, ann, price, mcap, mixed, today):
+    """v3.2 display/risk metrics: cash-flow quality, shareholder return, dilution, coverage,
+    interest cover, fiscal-year-end valuation band, earnings calendar (all USD after FX conversion)."""
+    def r6(x):
+        return round(x / 1e6, 1) if x is not None else None
+    cf = [a for a in ann if a.get("ocf") is not None or a.get("fcf") is not None]
+    m["cf_hist"] = [[a["end"][:7], r6(a.get("ocf")), r6(a.get("capex")),
+                     r6(a.get("fcf") if a.get("fcf") is not None else
+                        (a["ocf"] + a["capex"] if a.get("ocf") is not None and a.get("capex") is not None else None)),
+                     r6(a.get("ni")), r6(a.get("buyback")), r6(a.get("div"))] for a in cf[-4:]]
+    last3 = cf[-3:]
+    fcfs = [x[3] for x in m["cf_hist"][-3:] if x[3] is not None]
+    m["fcf_3y"] = sum(fcfs) if len(fcfs) >= 2 else None  # $M
+    m["fcf_neg_3y"] = len(fcfs) >= 3 and all(x < 0 for x in fcfs)
+    ratios = [(a["ocf"] / a["ni"]) for a in last3 if a.get("ocf") is not None and a.get("ni") and a["ni"] > 0]
+    m["ocf_ni"] = ratios[-1] if ratios else None
+    m["ocf_ni_weak"] = sum(1 for x in ratios if x < 0.5) >= 2
+    lastcf = cf[-1] if cf else {}
+    fcf_last = m["cf_hist"][-1][3] * 1e6 if m["cf_hist"] and m["cf_hist"][-1][3] is not None else None
+    m["fcf_yield"] = fcf_last / mcap * 100 if (fcf_last is not None and mcap) else None
+    bb = -(lastcf.get("buyback") or 0) if lastcf.get("buyback") is not None else None
+    dv = -(lastcf.get("div") or 0) if lastcf.get("div") is not None else None
+    m["buyback_yield"] = bb / mcap * 100 if (bb is not None and mcap) else None
+    m["shareholder_yield"] = ((bb or 0) + (dv or 0)) / mcap * 100 if (mcap and (bb is not None or dv is not None)) else None
+    ni_last = lastcf.get("ni")
+    m["payout"] = dv / ni_last * 100 if (dv is not None and ni_last and ni_last > 0) else None
+    # Share count change over ~3 fiscal years (Yahoo split-adjusts the series; ratios outside 0.5-2 are
+    # treated as a split artefact rather than dilution).
+    sh = [(a["end"], a["shares"]) for a in ann if a.get("shares")]
+    m["share_chg_3y"] = None
+    if len(sh) >= 3:
+        old = sh[-4][1] if len(sh) >= 4 else sh[0][1]
+        ratio = sh[-1][1] / old if old else None
+        if ratio and 0.5 < ratio < 2:
+            m["share_chg_3y"] = (ratio - 1) * 100
+    # Interest coverage = EBIT / interest expense (latest year with both).
+    ic = next(((a["ebit"] / a["int_exp"]) for a in reversed(ann)
+               if a.get("ebit") is not None and a.get("int_exp") and a["int_exp"] > 0), None)
+    m["int_cover"] = ic
+    nd = next(((a["debt"] - a["cash"]) for a in reversed(ann) if a.get("debt") is not None and a.get("cash") is not None), None)
+    m["net_debt"] = r6(nd)
+    # Fiscal-year-end valuation band: market cap at each FY end ~= today's cap x price ratio x share ratio.
+    pers, pbrs, band_rows = [], [], []
+    sh_now = sh[-1][1] if sh else None
+    for a in ann:
+        px_t = a.get("px")
+        if not (px_t and price and mcap):
+            continue
+        sr = (a["shares"] / sh_now) if (a.get("shares") and sh_now) else 1.0
+        if not 0.5 < sr < 2:
+            sr = 1.0
+        mc_t = mcap * (px_t / price) * sr
+        pe = mc_t / a["ni"] if (a.get("ni") and a["ni"] > 0) else None
+        pb = mc_t / a["eq"] if (a.get("eq") and a["eq"] > 0) else None
+        if pe is not None and pe > 300:
+            pe = None
+        pers.append(pe)
+        pbrs.append(pb)
+        band_rows.append([a["end"][:7], round(pe, 1) if pe else None, round(pb, 2) if pb else None])
+    m["val_hist"] = band_rows
+    pv = [x for x in pers if x]
+    bv = [x for x in pbrs if x]
+    m["per_band"] = [min(pv), _median(pv), max(pv)] if len(pv) >= 3 else None
+    m["pbr_band"] = [min(bv), _median(bv), max(bv)] if len(bv) >= 3 else None
+    m["per_band_pos"] = _band_pos(m.get("per"), pv) if m["per_band"] else None
+    m["pbr_band_pos"] = _band_pos(m.get("pbr"), bv) if m["pbr_band"] else None
+    # Earnings calendar / surprise history
+    ne = raw.get("next_earnings")
+    m["next_earnings"] = ne
+    nd_ = _d(ne)
+    m["days_to_earnings"] = (nd_ - today).days if nd_ else None
+    m["surprise_hist"] = raw.get("surprise_hist") or []
+    n_cov = max(m.get("n_est") or 0, m.get("n_target") or 0)
+    m["thin_coverage"] = bool(m.get("has_consensus")) and n_cov < 3
 
 
 # --------------------------------------------------------------------------
@@ -467,6 +627,9 @@ BANDS = {
     "revision_3m": [(-15, 0), (-5, .2), (0, .45), (3, .6), (8, .8), (15, 1)],
     "revision_1m": [(-8, 0), (-3, .2), (0, .45), (1.5, .6), (4, .8), (8, 1)],
     "upside": [(-10, 0), (0, .2), (10, .4), (20, .6), (35, .8), (50, 1)],
+    # v3.2: upside saturates at +30% (targets lag in drawdowns), blended with the 1M change in the mean target.
+    "target_signal": [(-10, 0), (0, .25), (10, .5), (20, .75), (30, 1)],
+    "target_chg_1m": [(-10, 0), (-3, .25), (0, .5), (3, .7), (8, .9), (15, 1)],
     "debt_ebitda": [(-1, 1), (0, .95), (1, .8), (2, .62), (3, .45), (4, .25), (6, 0)],
     "quick_ratio": [(50, .1), (80, .35), (100, .55), (150, .8), (200, 1)],
     "consistency": [(0, 0), (1, 1)],
@@ -477,15 +640,18 @@ LABELS = {
     "eps_growth_fwd": "EPS 성장(올해 컨센서스)", "eps_growth_fwd2": "내년 EPS 성장(지속성)",
     "sales_growth_fwd": "매출 성장(올해 컨센서스)", "np_yoy_q": "최근 분기 순이익 YoY",
     "roe": "ROE", "opm_ttm": "영업이익률(TTM)", "opm_delta": "이익률 개선",
-    "fper": "12M Forward PER", "peg": "PEG", "book_yield": "이익수익률(ROE/PBR)",
+    "fper": "12M Forward PER", "peg": "PEG", "book_yield": "이익수익률(TTM EPS/주가)",
     "div_yield": "배당수익률", "psr": "PSR", "pbr": "PBR", "norm_per": "정상화 PER(다년 평균 이익)",
     "revision_3m": "EPS 추정치 Revision 3M", "revision_1m": "EPS 추정치 Revision 1M",
-    "upside": "목표주가 상승여력(50% 상한)", "debt_ebitda": "순차입금/EBITDA",
+    "upside": "목표주가 상승여력", "target_signal": "목표가 신호(상승여력 30% 상한 + 1M 목표가 변화)",
+    "debt_ebitda": "순차입금/EBITDA",
     "quick_ratio": "당좌비율", "consistency": "이익 일관성",
 }
 GROUPS = {"growth": "성장성", "profitability": "수익성", "valuation": "밸류에이션",
           "estimates": "실적 전망·Revision", "stability": "재무안정성"}
-_EST = [("estimates", "revision_3m", 10), ("estimates", "revision_1m", 5), ("estimates", "upside", 5)]
+_EST = [("estimates", "revision_3m", 10), ("estimates", "revision_1m", 5), ("estimates", "target_signal", 5)]
+COVERAGE_KEYS = {"revision_3m", "revision_1m", "target_signal"}  # shrunk toward neutral when < 3 analysts
+MIN_ANALYSTS = 3
 _STAB = [("stability", "debt_ebitda", 4), ("stability", "quick_ratio", 3), ("stability", "consistency", 3)]
 MODELS = {
     "default": {"label": "표준모델 (성장·수익·밸류·전망·안정)", "items": [
@@ -524,14 +690,18 @@ CYCLICAL_SECTORS = {"US02", "US19", "US26", "US27", "US42", "US43"}
 MODEL_BY_SECTOR = {"US32": "financial", "US33": "financial", "US34": "financial",
                    "US37": "reit", "US29": "bio", **{k: "cyclical" for k in CYCLICAL_SECTORS}}
 NEUTRAL = 0.5
-PEAK_CAP = 0.5
+PEAK_CAP = 0.5          # peak margins with flat/falling estimates (KR rule)
+PEAK_CAP_RISING = 0.75  # peak margins but estimates still rising: 3M revision > 0 and FY+2 growth > 0
+QUALITY_PENALTY_MAX = 3
 # Net debt / EBITDA penalty threshold: regulated utilities and REITs run structurally higher leverage.
 LEVERAGE_LIMIT = {"US17": 7, "US21": 7, "US37": 8}
 
 
 def fmt_reason(key, m, note=None):
     v = m.get(key)
-    if v is None and key != "fper":
+    if key == "target_signal" and m.get("upside") is None and m.get("target_chg_1m") is None:
+        return "목표가 없음 · 중립 50%"
+    if v is None and key not in ("fper", "target_signal"):
         return "데이터 없음 · 중립 50%"
     try:
         if key == "eps_growth_fwd":
@@ -575,6 +745,14 @@ def fmt_reason(key, m, note=None):
             return f"NTM EPS 30일 전 대비 {v:+.1f}% (상향 {m.get('rev_up30') or 0:.0f} / 하향 {m.get('rev_down30') or 0:.0f})"
         if key == "upside":
             return f"평균 목표가 ${m['target']:.2f} · {v:+.1f}% ({m.get('n_target') or 0:.0f}명)"
+        if key == "target_signal":
+            up = m.get("upside")
+            base = (f"평균 목표가 ${m['target']:.2f} · 상승여력 {up:+.1f}%" + (" (30%에서 만점)" if up > 30 else "")
+                    + f" · {m.get('n_target') or 0:.0f}명") if up is not None else "목표가 없음"
+            tc = m.get("target_chg_1m")
+            if tc is not None:
+                return base + f" · 목표가 1M {tc:+.1f}% (상승여력 40% + 목표가 변화 60%)"
+            return base + " · 목표가 이력 20거래일 미만 → 상승여력만 반영"
         if key == "debt_ebitda":
             if v == -1.0:
                 return "순현금"
@@ -614,12 +792,32 @@ def metric_value_for_score(key, m):
         return "NEG", None
     if key == "revision_3m" and v is None and m.get("revision_1m") is not None:
         return m["revision_1m"], "1m_proxy"
+    if key == "target_signal":
+        up, tc = m.get("upside"), m.get("target_chg_1m")
+        if up is None and tc is None:
+            return None, None
+        s_up = band(min(up, 30.0), BANDS["target_signal"]) if up is not None else None
+        s_tc = band(tc, BANDS["target_chg_1m"]) if tc is not None else None
+        if s_up is not None and s_tc is not None:
+            return ("SCORE", 0.4 * s_up + 0.6 * s_tc), None
+        return ("SCORE", s_up if s_up is not None else s_tc), None
     return v, None
+
+
+def peak_cap_for(m):
+    """Peak-margin cap (cyclicals): 75% while estimates still rise, otherwise 50%."""
+    r3, g2 = m.get("revision_3m"), m.get("eps_growth_fwd2")
+    rising = r3 is not None and r3 > 0 and g2 is not None and g2 > 0
+    return (PEAK_CAP_RISING, "추정치 상향 중(Revision 3M·내년 성장 +) → 상한 75%") if rising else \
+        (PEAK_CAP, "추정치 정체·하향 또는 내년 역성장 → 상한 50%")
 
 
 def score_item(m, model_key, peer_values, all_values):
     model = MODELS[model_key]
     peak_margin = model_key == "cyclical" and bool(m.get("peak_margin"))
+    cap, cap_note = peak_cap_for(m)
+    thin = bool(m.get("thin_coverage"))
+    n_cov = max(m.get("n_est") or 0, m.get("n_target") or 0)
     detail, groups = [], {g: {"earned": 0.0, "max": 0.0} for g in GROUPS}
     available = total_w = 0.0
     for group, key, weight in model["items"]:
@@ -634,6 +832,8 @@ def score_item(m, model_key, peer_values, all_values):
             reason = "EPS 성장 없음 · PEG 산출 불가"
         elif v is None:
             s, has = NEUTRAL, False
+        elif isinstance(v, tuple) and v[0] == "SCORE":
+            s, has = v[1], True
         else:
             has = True
             s = band(v, BANDS["revision_1m" if note == "1m_proxy" else key])
@@ -643,9 +843,12 @@ def score_item(m, model_key, peer_values, all_values):
                     p = percentile(all_values.get(key) or [], v, key in LOWER_BETTER)
                 if p is not None:
                     s = 0.5 * s + 0.5 * p
-            if peak_margin and key in ("roe", "opm_ttm", "opm_delta") and s > PEAK_CAP:
-                s = PEAK_CAP
-                reason = fmt_reason(key, m) + f" · 최근 4개 회계연도 최고 이익률 {m.get('opm_hist_max') or 0:.0f}% 크게 초과 → 경기민감 상한 50%"
+            if peak_margin and key in ("roe", "opm_ttm", "opm_delta") and s > cap:
+                s = cap
+                reason = fmt_reason(key, m) + f" · 최근 4개 회계연도 최고 이익률 {m.get('opm_hist_max') or 0:.0f}% 크게 초과 · {cap_note}"
+        if has and thin and key in COVERAGE_KEYS:
+            s = NEUTRAL + (s - NEUTRAL) * 0.5
+            reason = (reason or fmt_reason(key, m, note)) + f" · 애널리스트 {n_cov:.0f}명(3명 미만) → 중립 쪽 50% 축소"
         if has:
             available += weight
         earned = round(weight * max(0.0, min(1.0, s)), 2)
@@ -667,6 +870,22 @@ def score_item(m, model_key, peer_values, all_values):
     g1, g2 = m.get("eps_growth_fwd"), m.get("eps_growth_fwd2")
     if model_key == "cyclical" and g1 is not None and g2 is not None and g1 >= 15 and g2 <= g1 / 3 and g2 < 15:
         pen.append((3, f"이익 정점 신호: FY {m.get('fy2')} EPS {g2:+.1f}% (올해 {g1:+.1f}%의 1/3 이하)"))
+    # v3.2 earnings quality / dilution (max 3): accrual-heavy profits, persistent cash burn, share issuance.
+    q = []
+    if model_key not in ("financial", "reit"):
+        if m.get("ocf_ni_weak"):
+            q.append((2, "이익의 질: 영업현금흐름/순이익 0.5 미만 (최근 3년 중 2년)"))
+        elif m.get("fcf_neg_3y"):
+            q.append((2, "잉여현금흐름(FCF) 3년 연속 적자"))
+    sc3 = m.get("share_chg_3y")
+    if sc3 is not None and sc3 > 10:
+        q.append((2, f"주식 희석: 발행주식수 3년 {sc3:+.1f}%"))
+    if q:
+        qsum = min(QUALITY_PENALTY_MAX, sum(p for p, _ in q))
+        if len(q) > 1:
+            pen.append((qsum, " + ".join(l for _, l in q)))
+        else:
+            pen.append((qsum, q[0][1]))
     penalty = min(15, sum(p for p, _ in pen))
     total = max(0.0, base - penalty)
     coverage = available / total_w if total_w else 0
@@ -676,8 +895,14 @@ def score_item(m, model_key, peer_values, all_values):
            "coverage": round(coverage, 2), "status": status,
            "groups": {g: [round(v["earned"], 1), v["max"]] for g, v in groups.items() if v["max"]},
            "detail": detail}
+    flags = []
     if peak_margin:
-        out["flags"] = ["peak_margin"]
+        flags.append("peak_margin")
+        out["peak_cap"] = cap
+    if thin:
+        flags.append("thin_coverage")
+    if flags:
+        out["flags"] = flags
     return out
 
 
@@ -932,7 +1157,41 @@ KEEP_METRICS = ("fy1", "fy2", "n_est", "has_consensus", "eps_fy0", "eps_fy1", "e
                 "opm_hist_max", "peak_margin", "negative_equity", "mcap", "book_yield", "div_yield", "pbr", "psr",
                 "norm_per", "norm_years", "debt_ebitda", "quick_ratio", "consistency", "ttm_op_negative",
                 "ni_fy0", "ni_fy1", "ni_fy2", "rev_fy1", "rev_fy2", "fwd_eps_negative", "norm_ni", "consistency_years",
-                "fin_ccy")
+                "fin_ccy",
+                # v3.2
+                "target_chg_1m", "thin_coverage", "cf_hist", "fcf_3y", "fcf_neg_3y", "ocf_ni", "ocf_ni_weak", "fcf_yield",
+                "buyback_yield", "shareholder_yield", "payout", "share_chg_3y", "int_cover", "net_debt", "val_hist",
+                "per_band", "pbr_band", "per_band_pos", "pbr_band_pos", "next_earnings", "days_to_earnings",
+                "surprise_hist")
+
+
+def load_history():
+    h = load_json(HISTORY_PATH, {})
+    rows = h.get("rows") if isinstance(h, dict) else None
+    return rows if isinstance(rows, dict) else {}
+
+
+def history_lookup(rows, asof, lo, hi):
+    """Snapshot dated between asof-hi and asof-lo days (closest to the middle), or (None, None)."""
+    d0 = _d(asof)
+    if not d0:
+        return None, None
+    best = None
+    for ds in rows:
+        d = _d(ds)
+        if not d:
+            continue
+        gap = (d0 - d).days
+        if lo <= gap <= hi:
+            key = abs(gap - (lo + hi) / 2)
+            if best is None or key < best[0]:
+                best = (key, ds)
+    return (best[1], rows[best[1]]) if best else (None, None)
+
+
+def previous_snapshot(rows, asof):
+    prior = sorted(ds for ds in rows if ds < asof)
+    return (prior[-1], rows[prior[-1]]) if prior else (None, None)
 
 
 def main():
@@ -959,6 +1218,7 @@ def main():
         return 0
 
     raws, fetch_meta = {}, {"ok": 0, "failed": 0, "stale_reused": 0, "skipped_budget": 0, "errors": Counter()}
+    macro = pm.get("macro") or {}
     if rescore_only:
         for t in universe:
             if (prev_items.get(t) or {}).get("raw"):
@@ -1008,6 +1268,8 @@ def main():
             if f == now_iso and c in rates:
                 r["fx"] = rates[c]
         fetch_meta["fx"] = {c: (round(v, 6) if v else None) for c, v in rates.items()}
+        if yahoo is not None:
+            macro = fetch_macro(yahoo) or macro
         fetch_meta["mode"] = "fixtures" if FIXTURE_DIR else "live"
         fetch_meta["seconds"] = round(time.time() - start, 1)
         if not FIXTURE_DIR and fetch_meta["ok"] < max(20, len(universe) * 0.3):
@@ -1033,6 +1295,15 @@ def main():
                     "price": price, "price_src": price_src, "price_date": mi.get("price_date") if price_src == "us-market close" else None,
                     "fetched_at": fetched_at, "metrics": m, "raw": raw,
                     "model": MODEL_BY_SECTOR.get(key, "default")}
+    # 1M change in the mean target price from the daily history (needs ~20 sessions of history)
+    hist_rows = load_history()
+    tdate, tsnap = history_lookup(hist_rows, asof, 25, 40)
+    for t, it in items.items():
+        m = it["metrics"]
+        old = (tsnap or {}).get(t)
+        old_t = old[2] if old and len(old) > 2 else None
+        m["target_chg_1m"] = ((m["target"] / old_t - 1) * 100
+                              if (m.get("target") and old_t and (m.get("n_target") or 0) >= 1) else None)
     # peer pools
     all_values, peers = {}, {}
     for it in items.values():
@@ -1050,6 +1321,26 @@ def main():
                     key=lambda it: (-it["score"]["total"], -(it["metrics"].get("mcap") or 0)))
     for i, it in enumerate(ranked, 1):
         it["rank"] = i
+    # Score / rank change vs the previous session and ~4 weeks ago; new TOP20 entries.
+    pdate, psnap = previous_snapshot(hist_rows, asof)
+    wdate, wsnap = history_lookup(hist_rows, asof, 21, 35)
+    for t, it in items.items():
+        h = {}
+        for tag, snap in (("d1", psnap), ("d4w", wsnap)):
+            old = (snap or {}).get(t)
+            if old:
+                ds = round(it["score"]["total"] - old[0], 1) if old[0] is not None else None
+                dr = (old[1] - it["rank"]) if (old[1] and it.get("rank")) else None
+                h[tag] = [ds, dr]
+        if psnap is not None and it.get("rank") and it["rank"] <= 20:
+            old = psnap.get(t)
+            h["new_top20"] = not (old and old[1] and old[1] <= 20)
+        if h:
+            it["hist"] = h
+    hist_rows[asof] = {t: [it["score"]["total"], it.get("rank"), it["metrics"].get("target")]
+                       for t, it in sorted(items.items())}
+    keep = sorted(hist_rows)[-HISTORY_KEEP:]
+    hist_rows = {d: hist_rows[d] for d in keep}
     status_counts = Counter(it["score"]["status"] for it in items.values())
     out_items = {}
     raw_items = {}
@@ -1067,13 +1358,18 @@ def main():
             "universe_count": len(universe), "count": len(items),
             "scored_count": status_counts.get("OK", 0), "status_counts": dict(status_counts),
             "fetch": fetch_meta,
+            "macro": macro,
+            "history": {"sessions": len(hist_rows), "prev": pdate, "four_weeks": wdate, "target_base": tdate},
             "labels": LABELS, "groups": GROUPS,
             "models": {k: v["label"] for k, v in MODELS.items()},
             "weights": {k: [[g, key, w] for g, key, w in v["items"]] for k, v in MODELS.items()},
             "method": "Fundamental 100 = 성장 25(올해 EPS 9·매출 6·최근 분기 순이익 6·내년 EPS 4) + 수익 20(ROE 10·영업이익률 6·개선 4) "
-                      "+ 밸류 25(NTM PER 10·PEG 8·이익수익률 4·배당 3) + 실적 전망 20(EPS Revision 3M 10·1M 5·목표가 5) "
+                      "+ 밸류 25(NTM PER 10·PEG 8·이익수익률 4·배당 3) + 실적 전망 20(EPS Revision 3M 10·1M 5·목표가 신호 5) "
                       "+ 안정 10(순차입금/EBITDA 4·당좌비율 3·이익 일관성 3). 데이터가 없는 항목은 중립 50%. "
-                      "업종별 모델: 경기민감(PBR·정상화 PER, 피크 마진 상한), 금융·보험, 리츠, 바이오.",
+                      "목표가 신호 = 상승여력(30%에서 만점) 40% + 평균 목표가 1M 변화 60%(이력 20거래일 미만이면 상승여력만). "
+                      "애널리스트 3명 미만이면 Revision·목표가 점수를 중립 쪽으로 50% 축소. "
+                      "이익의 질·희석 감점(최대 3): 영업현금흐름/순이익 0.5 미만 2년 또는 FCF 3년 적자, 발행주식수 3년 +10% 초과. "
+                      "업종별 모델: 경기민감(PBR·정상화 PER, 피크 마진 상한: 추정치 상향 중 75% / 그 외 50%), 금융·보험, 리츠, 바이오.",
         },
         "sector_rank": sector_rank,
         "top20": [it["ticker"] for it in ranked[:20]],
@@ -1091,6 +1387,13 @@ def main():
     rtmp.write_text(json.dumps(cache, ensure_ascii=False, separators=(",", ":"), allow_nan=False), encoding="utf-8")
     json.loads(rtmp.read_text(encoding="utf-8"))
     rtmp.replace(RAW_PATH)
+    htmp = HISTORY_PATH.with_suffix(".tmp")
+    htmp.write_text(json.dumps(round_floats({"meta": {"model_version": MODEL_VERSION, "keep": HISTORY_KEEP,
+                                                       "fields": ["score", "rank", "target"]},
+                                              "rows": hist_rows}, 2),
+                               ensure_ascii=False, separators=(",", ":"), allow_nan=False), encoding="utf-8")
+    json.loads(htmp.read_text(encoding="utf-8"))
+    htmp.replace(HISTORY_PATH)
     print(json.dumps({"as_of": asof, "items": len(items), "status": dict(status_counts), "fetch": fetch_meta,
                       "top5": [(it["ticker"], it["score"]["total"]) for it in ranked[:5]],
                       "sector_top10": sector_rank["top10"]}, ensure_ascii=False))

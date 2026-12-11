@@ -94,8 +94,68 @@ def test_cyclical_peak_cap():
     assert m["peak_margin"], m["opm_hist_max"]
     sc = uf.score_item(m, "cyclical", {}, {})
     prof = {d[1]: d for d in sc["detail"] if d[0] == "profitability"}
-    assert all(prof[k][3] <= prof[k][2] * uf.PEAK_CAP + 1e-9 for k in prof)
-    assert sc.get("flags") == ["peak_margin"]
+    # estimates still rising (revision 3M > 0, FY+2 growth > 0) -> relaxed 75% cap
+    assert m["revision_3m"] > 0 and m["eps_growth_fwd2"] > 0
+    assert all(prof[k][3] <= prof[k][2] * uf.PEAK_CAP_RISING + 1e-9 for k in prof)
+    assert sc.get("flags") == ["peak_margin"] and sc["peak_cap"] == uf.PEAK_CAP_RISING
+    # estimates falling -> 50% cap
+    r2 = raw(opm=70.0, roe=60.0, annual=ann, mrq="2026-09-30",
+             y0={**raw()["y0"], "eps_90d": 5.6, "eps_30d": 5.3}, y1={**raw()["y1"], "eps": 4.5, "eps_90d": 6.6, "eps_30d": 6.2})
+    m2 = uf.compute_metrics(r2, 100.0, date(2026, 12, 11))
+    sc2 = uf.score_item(m2, "cyclical", {}, {})
+    prof2 = {d[1]: d for d in sc2["detail"] if d[0] == "profitability"}
+    assert sc2["peak_cap"] == uf.PEAK_CAP
+    assert all(prof2[k][3] <= prof2[k][2] * uf.PEAK_CAP + 1e-9 for k in prof2)
+
+
+def test_v32_cashflow_band_and_penalties():
+    ann = []
+    for y, r, px in ((2021, 30e9, 50.0), (2022, 35e9, 60.0), (2023, 38e9, 70.0), (2024, 41e9, 80.0), (2025, 45e9, 90.0)):
+        ann.append({"end": f"{y}-12-31", "rev": r, "op": r * .22, "ni": r * .16, "eq": 25e9,
+                    "ocf": r * .2, "capex": -r * .05, "fcf": r * .15, "buyback": -2e9, "div": -1e9,
+                    "shares": 1e9, "debt": 10e9, "cash": 4e9, "int_exp": 0.5e9, "ebit": r * .22, "px": px})
+    m = uf.compute_metrics(raw(annual=ann, next_earnings="2026-12-20",
+                               surprise_hist=[["2026-09-30", 1.2, 1.1, 9.1]]), 100.0, date(2026, 12, 11))
+    assert len(m["cf_hist"]) == 4 and m["fcf_3y"] > 0 and not m["fcf_neg_3y"]
+    assert abs(m["ocf_ni"] - 1.25) < 1e-6 and not m["ocf_ni_weak"]
+    assert m["per_band"] and m["per_band"][0] <= m["per_band"][1] <= m["per_band"][2]
+    assert m["days_to_earnings"] == 9 and m["share_chg_3y"] == 0.0
+    assert abs(m["int_cover"] - 45e9 * .22 / 0.5e9) < 1e-6
+    sc = uf.score_item(m, "default", {}, {})
+    assert sc["penalty"] == 0
+    weak = [{**a, "ocf": a["ni"] * .3, "fcf": -1e9, "shares": 1e9 * (1.06 ** i)} for i, a in enumerate(ann)]
+    m2 = uf.compute_metrics(raw(annual=weak), 100.0, date(2026, 12, 11))
+    assert m2["ocf_ni_weak"] and m2["fcf_neg_3y"] and m2["share_chg_3y"] > 10
+    sc2 = uf.score_item(m2, "default", {}, {})
+    q = [p for p in sc2["penalties"] if "이익의 질" in p[1] or "희석" in p[1]]
+    assert q and sum(p[0] for p in q) == uf.QUALITY_PENALTY_MAX
+    assert uf.score_item(m2, "financial", {}, {})["penalty"] <= 2  # financials: dilution only
+
+
+def test_target_signal_and_thin_coverage():
+    m = uf.compute_metrics(raw(target=180.0), 100.0, date(2026, 12, 11))  # +80% upside saturates at 30%
+    v, _ = uf.metric_value_for_score("target_signal", m)
+    assert v == ("SCORE", 1.0)
+    m["target_chg_1m"] = -10.0  # targets being cut
+    v2, _ = uf.metric_value_for_score("target_signal", m)
+    assert abs(v2[1] - 0.4) < 1e-9
+    thin = raw(n_target=2, y0={**raw()["y0"], "n": 2}, y1={**raw()["y1"], "n": 2})
+    mt = uf.compute_metrics(thin, 100.0, date(2026, 12, 11))
+    assert mt["thin_coverage"]
+    sc_t = uf.score_item(mt, "default", {}, {})
+    sc_n = uf.score_item(uf.compute_metrics(raw(), 100.0, date(2026, 12, 11)), "default", {}, {})
+    d_t = {d[1]: d for d in sc_t["detail"]}
+    d_n = {d[1]: d for d in sc_n["detail"]}
+    assert d_t["revision_3m"][3] < d_n["revision_3m"][3] and "3명 미만" in d_t["revision_3m"][5]
+    assert "thin_coverage" in sc_t["flags"]
+
+
+def test_history_lookup():
+    rows = {"2026-11-10": {"A": [70, 5, 100.0]}, "2026-11-13": {"A": [71, 4, 102.0]}, "2026-12-09": {"A": [72, 3, 110.0]}}
+    d, snap = uf.history_lookup(rows, "2026-12-10", 25, 40)
+    assert d in ("2026-11-10", "2026-11-13") and snap["A"][2] in (100.0, 102.0)
+    assert uf.previous_snapshot(rows, "2026-12-10")[0] == "2026-12-09"
+    assert uf.history_lookup(rows, "2026-11-15", 25, 40) == (None, None)
 
 
 def test_sector_semi_cap():
