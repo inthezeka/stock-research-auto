@@ -1606,6 +1606,19 @@ function renderSentiment(s){
   srRenderFlow('kospi',kospi,autoData?.text?.kospiFlow);
   srRenderFlow('kosdaq',kosdaq,autoData?.text?.kosdaqFlow);
 
+  try{
+    const kstHM=ts=>{const d=new Date(ts);if(isNaN(d))return'';const k=new Date(d.getTime()+9*3600e3);return String(k.getUTCMonth()+1).padStart(2,'0')+'-'+String(k.getUTCDate()).padStart(2,'0')+' '+String(k.getUTCHours()).padStart(2,'0')+':'+String(k.getUTCMinutes()).padStart(2,'0')};
+    const ub=document.getElementById('usSentFresh');
+    if(ub&&us.score!=null){const t=us.timestamp?kstHM(us.timestamp):'';ub.textContent=(us.fresh===false?'지연':'최신')+(t?' · '+t+' KST':'');ub.title='CNN 산출 시각 기준. 미국장 마감 전이면 직전 거래일 종가 기준 값입니다.'+(us.fallback_reason?' (대체: '+us.fallback_reason+')':'')}
+    const srcEl=document.getElementById('usSentSource');if(srcEl&&us.source)srcEl.textContent=us.source+(us.fresh===false?' · 이전 값 유지':'');
+    [['kospi',kospi],['kosdaq',kosdaq]].forEach(([p,o])=>{
+      const b=document.getElementById(p+'SentFresh');if(!b||o.score==null)return;
+      const t=o.timestamp?kstHM(o.timestamp):'';
+      b.textContent=(o.intraday?'장중':(o.fresh===false?'지연':'최신'))+(t?' · '+t:'');
+      b.title=(o.intraday?'15:30 마감 전 수집: 지수·수급이 장중 값이라 마감 후 바뀔 수 있습니다. ':'')+(o.history_sessions?'백분위 계산 이력 '+o.history_sessions+'거래일':'');
+      if(o.intraday)b.style.background='#FFF4E5';
+    });
+  }catch(e){console.warn('sentiment basis',e)}
   const km=document.getElementById('kospiSentMethod');if(km)km.textContent=kospi.method||'KOSPI Sentiment v3 · 최근성 우선 5D > 20D > 60D · 추세·변동성·모멘텀·수급·환율 기반 자체 계산 [AI]';
   const qm=document.getElementById('kosdaqSentMethod');if(qm)qm.textContent=kosdaq.method||'KOSDAQ Sentiment v3 · 최근성 우선 5D > 20D > 60D · 추세·변동성·모멘텀·수급·환율 기반 자체 계산 [AI]';
 }
