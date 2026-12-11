@@ -141,6 +141,8 @@ SUBINDUSTRY_OVERRIDE={
     "transaction & payment processing services":"US35",
     "advertising":"US13",
 }
+# Single names whose public industry text points to the wrong investment sector.
+TICKER_OVERRIDE={"SNDK":"US02"}  # SanDisk: NAND flash memory (memory cycle), not consumer electronics
 
 def classify_company(item):
     ticker=str(item.get("ticker") or "").upper()
@@ -179,6 +181,8 @@ def classify_company(item):
     sub=str(item.get("subindustry") or "").strip().lower()
     if sub in SUBINDUSTRY_OVERRIDE:
         key=SUBINDUSTRY_OVERRIDE[sub];method="GICS_SUBINDUSTRY_TEXT"
+    if ticker in TICKER_OVERRIDE:
+        key=TICKER_OVERRIDE[ticker];method="CURATED_TICKER_OVERRIDE"
     # Candidate dictionary is provisional. It is not a verified segment-revenue mix.
     if ticker in SEED_LOOKUP:
         key=SEED_LOOKUP[ticker];method="CURATED_TICKER_CANDIDATE"
