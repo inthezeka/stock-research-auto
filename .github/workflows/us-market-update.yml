@@ -104,7 +104,7 @@ jobs:
           git config user.name "stock-research-bot"
           git config user.email "stock-research-bot@users.noreply.github.com"
           git add data/us-market.json
-          for f in data/us-fundamentals.json data/us-fundamentals-raw.json; do
+          for f in data/us-fundamentals.json data/us-fundamentals-raw.json data/us-fundamentals-history.json; do
             if [ -f "$f" ]; then git add "$f"; fi
           done
           if git diff --cached --quiet; then
