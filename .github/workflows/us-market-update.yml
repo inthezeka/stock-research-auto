@@ -40,7 +40,10 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     steps:
+      # Always run on the latest main: a run queued behind another US run must not commit on top of stale data.
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - name: Skip if the latest US session is already published
         id: gate
         run: |
@@ -108,7 +111,8 @@ jobs:
             echo "US snapshot unchanged"
           else
             git commit -m "data: refresh US market close + fundamentals [skip ci]"
-            git pull --rebase origin main
+            # Concurrent bot commits only touch other files; for US data files keep this run's output.
+            git pull --rebase -X theirs origin main
             git push origin HEAD:main
           fi
       - uses: actions/configure-pages@v5
