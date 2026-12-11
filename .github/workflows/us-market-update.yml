@@ -89,6 +89,8 @@ jobs:
         env:
           US_FUND_WORKERS: "5"
           US_FUND_TIME_BUDGET: "540"
+          # Manual / code-push runs always re-fetch (about 10 seconds); scheduled runs skip a session already collected.
+          US_FUND_FORCE: ${{ github.event_name != 'schedule' && '1' || '' }}
         run: python scripts/update_us_fundamentals.py
       - name: Validate US 44-sector dataset
         if: steps.gate.outputs.skip != 'true'
