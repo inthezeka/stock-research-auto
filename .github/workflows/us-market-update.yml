@@ -1,14 +1,21 @@
 name: US market close update + Pages
 on:
   schedule:
-    - cron: "20 22 * * 1-5" # 07:20 KST Tue-Sat; after 16:00 ET US close in both DST and standard time
+    # GitHub often starts scheduled runs hours late. Several slots after the US close make the
+    # daily refresh land early; later slots exit in seconds once that session is published.
+    - cron: "20 22 * * 1-5" # 07:20 KST Tue-Sat
+    - cron: "50 23 * * 1-5" # 08:50 KST
+    - cron: "40 1 * * 2-6" # 10:40 KST
+    - cron: "30 4 * * 2-6" # 13:30 KST
   workflow_dispatch:
   push:
     paths:
       - "scripts/update_us_market.py"
+      - "scripts/update_us_fundamentals.py"
       - "scripts/us_fundamental.py"
       - "scripts/us_investment.py"
       - "scripts/test_us_fundamental.py"
+      - "scripts/test_us_fundamentals_v3.py"
       - "config/us_investment_sectors.json"
       - "scripts/us-market-ui.js"
       - "scripts/validate_us_market.py"
@@ -23,49 +30,105 @@ permissions:
 
 concurrency:
   group: us-market-daily-data
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 30
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Skip if the latest US session is already published
+        id: gate
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from datetime import datetime, timedelta
+          from zoneinfo import ZoneInfo
+          now = datetime.now(ZoneInfo("America/New_York"))
+          d = now.date() if now.hour * 60 + now.minute >= 16 * 60 + 30 else now.date() - timedelta(days=1)
+          while d.weekday() >= 5:
+              d -= timedelta(days=1)
+          def asof(p):
+              try:
+                  return json.load(open(p, encoding="utf-8"))["meta"]["as_of"]
+              except Exception:
+                  return None
+          done = asof("data/us-market.json") == d.isoformat() and asof("data/us-fundamentals.json") == d.isoformat()
+          skip = done and os.environ.get("GITHUB_EVENT_NAME") == "schedule"
+          print("expected session", d, "published", done, "skip", skip)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"skip={'true' if skip else 'false'}\n")
+          PY
       - uses: actions/setup-python@v5
+        if: steps.gate.outputs.skip != 'true'
         with:
           python-version: "3.12"
-      - run: pip install -r scripts/requirements.txt
-      - name: Check US fundamental model offline
-        run: python scripts/test_us_fundamental.py
+      - if: steps.gate.outputs.skip != 'true'
+        run: pip install -r scripts/requirements.txt
+      - name: Check US fundamental models offline
+        if: steps.gate.outputs.skip != 'true'
+        run: |
+          python scripts/test_us_fundamental.py
+          python scripts/test_us_fundamentals_v3.py
       - name: Refresh US index members and dated market closes
+        if: steps.gate.outputs.skip != 'true'
         env:
           US_SEC_USER_AGENT: ${{ secrets.US_SEC_USER_AGENT }}
           US_SEC_LIMIT: "120"
           US_WORKERS: "12"
           US_MAX_CHARTS: "950"
         run: python scripts/update_us_market.py
+      - name: Refresh US fundamentals (Yahoo consensus, KR v3 model)
+        if: steps.gate.outputs.skip != 'true'
+        continue-on-error: true
+        timeout-minutes: 12
+        env:
+          US_FUND_WORKERS: "5"
+          US_FUND_TIME_BUDGET: "540"
+        run: python scripts/update_us_fundamentals.py
       - name: Validate US 44-sector dataset
+        if: steps.gate.outputs.skip != 'true'
         run: python scripts/validate_us_market.py
       - name: Commit verified US snapshot
+        if: steps.gate.outputs.skip != 'true'
         run: |
           git config user.name "stock-research-bot"
           git config user.email "stock-research-bot@users.noreply.github.com"
           git add data/us-market.json
+          for f in data/us-fundamentals.json data/us-fundamentals-raw.json; do
+            if [ -f "$f" ]; then git add "$f"; fi
+          done
           if git diff --cached --quiet; then
             echo "US snapshot unchanged"
           else
-            git commit -m "data: refresh US market close [skip ci]"
+            git commit -m "data: refresh US market close + fundamentals [skip ci]"
             git pull --rebase origin main
             git push origin HEAD:main
           fi
       - uses: actions/configure-pages@v5
+        if: steps.gate.outputs.skip != 'true'
         with:
           enablement: true
       - uses: actions/upload-pages-artifact@v3
+        if: steps.gate.outputs.skip != 'true'
         with:
           path: "."
+      # deploy-pages sometimes reports "No artifacts named github-pages" right after upload,
+      # or collides with a KR deployment. Wait, then retry once.
+      - name: Wait for Pages artifact to be listed
+        if: steps.gate.outputs.skip != 'true'
+        run: sleep 20
       - id: deployment
+        if: steps.gate.outputs.skip != 'true'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Retry delay
+        if: steps.gate.outputs.skip != 'true' && steps.deployment.outcome == 'failure'
+        run: sleep 45
+      - id: deployment_retry
+        if: steps.gate.outputs.skip != 'true' && steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
