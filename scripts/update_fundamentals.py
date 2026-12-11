@@ -46,6 +46,12 @@ THEME_PATH = ROOT / "config" / "fundamental_themes.json"
 UNIVERSE_PATH = ROOT / "stock-universe.json"
 SECTOR_CLOSE_PATH = ROOT / "data" / "sector-closes.json"
 OUT_PATH = ROOT / "data" / "fundamentals.json"
+FIN_PATH = ROOT / "data" / "fin-summary.json"
+RESEARCH_PATH = ROOT / "data" / "analyst-research-cache.json"
+HIST_PATH = ROOT / "data" / "fundamentals-history.json"
+HIST_KEEP = 70
+# TOP20 eligibility: estimates must exist and the company must be investable in size.
+MIN_MCAP_TOP20 = 1000e8
 KST = timezone(timedelta(hours=9))
 FIXTURE_DIR = os.environ.get("FUND_FIXTURE_DIR")
 WORKERS = int(os.environ.get("FUND_WORKERS", "8"))
@@ -56,7 +62,7 @@ TIME_BUDGET = float(os.environ.get("FUND_TIME_BUDGET", "900"))
 _DEADLINE = [None]
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 
-MODEL_VERSION = "fundamental-v3-20261211"
+MODEL_VERSION = "fundamental-v3.1-20261211"
 
 # --------------------------------------------------------------------------
 # HTTP / fixtures
@@ -214,6 +220,9 @@ def parse_integration(j):
         "recomm": num(cons.get("recommMean")),
         "cons_date": cons.get("createDate"),
         "industry_code": j.get("industryCode"),
+        "peers": [[str(x.get("itemCode") or ""), str(x.get("stockName") or "")]
+                  for x in (j.get("industryCompareInfo") or [])
+                  if x.get("itemCode") and x.get("itemCode") != j.get("itemCode")][:6],
     }
 
 
@@ -485,8 +494,10 @@ BANDS = {
     "norm_per": [(3, 1), (6, .85), (10, .65), (15, .45), (25, .2), (40, 0)],
     "revision_3m": [(-15, 0), (-5, .2), (0, .45), (3, .6), (8, .8), (15, 1)],
     "revision_1m": [(-8, 0), (-3, .2), (0, .45), (1.5, .6), (4, .8), (8, 1)],
-    # Target-price upside is capped at +50%: a falling price inflates it mechanically.
-    "upside": [(-10, 0), (0, .2), (10, .4), (20, .6), (35, .8), (50, 1)],
+    # Target-price upside is capped at +30%: a falling price (and stale targets) inflate it mechanically.
+    "upside": [(-10, 0), (0, .2), (10, .5), (20, .8), (30, 1)],
+    # Average change of each broker's target over the last 3 months (direction of analyst conviction).
+    "target_trend": [(-15, 0), (-5, .2), (0, .45), (5, .7), (10, .85), (20, 1)],
     "debt_ratio": [(30, 1), (60, .85), (100, .65), (150, .45), (200, .25), (300, 0)],
     "quick_ratio": [(50, .1), (80, .35), (100, .55), (150, .8), (200, 1)],
     "consistency": [(0, 0), (1, 1)],
@@ -505,16 +516,19 @@ LABELS = {
     "book_yield": "ROE/PBR(장부 수익률)", "div_yield": "배당수익률", "psr": "PSR",
     "pbr": "PBR", "norm_per": "정상화 PER(다년 평균 EPS)",
     "revision_3m": "영업이익 추정치 Revision 3M", "revision_1m": "영업이익 추정치 Revision 1M",
-    "revision": "영업이익 추정치 Revision", "upside": "목표주가 상승여력(50% 상한)", "recomm": "투자의견",
+    "revision": "영업이익 추정치 Revision", "upside": "목표주가 상승여력(30% 상한)", "recomm": "투자의견",
+    "target_trend": "목표주가 추이(증권사별 3M 변경)",
     "debt_ratio": "부채비율", "quick_ratio": "당좌비율", "consistency": "이익 일관성",
 }
 GROUPS = {
     "growth": "성장성", "profitability": "수익성", "valuation": "밸류에이션",
     "estimates": "실적 전망·Revision", "stability": "재무안정성",
 }
-# Estimate block shared by every model: Revision 15 (3M 10 + 1M 5) + capped upside 5.
+# Estimate block shared by every model: Revision 14 (3M 10 + 1M 4) + target-price trend 3 + capped upside 3.
 # Analyst rating (recomm) is no longer scored: 94% of covered stocks are rated 4.0 (Buy).
-_EST = [("estimates", "revision_3m", 10), ("estimates", "revision_1m", 5), ("estimates", "upside", 5)]
+# Thin coverage (0~1 broker in 3M) shrinks the whole block halfway toward neutral.
+_EST = [("estimates", "revision_3m", 10), ("estimates", "revision_1m", 4),
+        ("estimates", "target_trend", 3), ("estimates", "upside", 3)]
 _STAB = [("stability", "debt_ratio", 4), ("stability", "quick_ratio", 3), ("stability", "consistency", 3)]
 MODELS = {
     "default": {"label": "제조·서비스 표준모델", "items": [
@@ -557,7 +571,141 @@ MODEL_BY_SECTOR = {"finance": "financial", "insurance": "financial", "bio": "bio
 # pulling the result toward 50 in proportion to the missing weight (coverage shrinkage).
 NEUTRAL = 0.5
 # Cyclical stocks whose current margin is far above their own recent peak: profitability capped.
+# 50% when the cycle already shows fatigue (FY+2 decline or 3M estimate cuts); 75% while estimates
+# are still rising and FY+2 still grows (up-cycle confirmed by consensus).
 PEAK_CAP = 0.5
+PEAK_CAP_RISING = 0.75
+EST_KEYS = {"revision_3m", "revision_1m", "target_trend", "upside"}
+NON_OPERATING_MODELS = {"financial"}
+
+
+def peak_cap_for(m):
+    if (m.get("revision_3m") or 0) > 0 and (m.get("op_growth_fwd2") is not None and m["op_growth_fwd2"] > 0):
+        return PEAK_CAP_RISING
+    return PEAK_CAP
+
+
+def _q_end_from_label(label):
+    mm = re.match(r"(\d{4})Q(\d)", str(label or ""))
+    if not mm:
+        return None
+    y, q = int(mm.group(1)), int(mm.group(2))
+    return period_end(y, q * 3)
+
+
+def derive_fin(it, fin_item, research_rows, asof):
+    """Cash-flow quality, valuation band, leverage, shareholder return/dilution and analyst
+    coverage from data/fin-summary.json + data/analyst-research-cache.json."""
+    m = it.get("metrics")
+    if m is None:
+        return
+    price, mcap = it.get("price"), it.get("marketcap")
+    f = {}
+    if fin_item and fin_item.get("periods"):
+        per_, est, rows = fin_item["periods"], fin_item.get("est") or [], fin_item.get("rows") or {}
+        idx_a = [i for i, e in enumerate(est) if not e]
+        last3 = idx_a[-3:]
+
+        def col(key, idxs):
+            vals = rows.get(key) or []
+            return [vals[i] if i < len(vals) else None for i in idxs]
+        years = [per_[i] for i in last3]
+        ocf, npo, fcf, capex = col("ocf", last3), col("np_owner", last3), col("fcf", last3), col("capex", last3)
+        npo = [a if a is not None else b for a, b in zip(npo, col("np", last3))]
+        f["years"] = years
+        f["ocf"], f["np"], f["fcf"], f["capex"] = ocf, npo, fcf, capex
+        ratios, bad = [], 0
+        for o, n in zip(ocf, npo):
+            if o is None or n is None or n <= 0:
+                ratios.append(None)
+                continue
+            r = o / n
+            ratios.append(round(r, 2))
+            if r < 0.5:
+                bad += 1
+        f["ocf_ni"] = ratios
+        f["ocf_ni_bad"] = bad
+        f["fcf_neg_years"] = sum(1 for x in fcf if x is not None and x < 0)
+        f["fcf_3y"] = sum(x for x in fcf if x is not None) if any(x is not None for x in fcf) else None
+        last_fcf = next((x for x in reversed(fcf) if x is not None), None)
+        f["fcf_yield"] = (last_fcf * 1e8 / mcap * 100) if (last_fcf is not None and mcap) else None
+        # Leverage: interest-bearing debt vs operating profit / equity (latest actual year)
+        la = idx_a[-1] if idx_a else None
+        if la is not None:
+            d = (rows.get("debt_int") or [None] * len(per_))[la]
+            op_ = (rows.get("op") or [None] * len(per_))[la]
+            if op_ is None:
+                op_ = (rows.get("op_reported") or [None] * len(per_))[la]
+            eq = (rows.get("equity") or [None] * len(per_))[la]
+            f["debt_int"] = d
+            f["debt_op"] = (d / op_) if (d is not None and op_ and op_ > 0) else None
+            f["debt_equity"] = (d / eq * 100) if (d is not None and eq and eq > 0) else None
+            f["payout"] = (rows.get("payout") or [None] * len(per_))[la]
+            f["dps"] = (rows.get("dps") or [None] * len(per_))[la]
+            f["last_year"] = per_[la]
+        # Dilution / buy-back proxy over 3 years. Raw share counts jump on bonus issues and splits,
+        # so the scored value uses implied average shares = net income / EPS (EPS is restated
+        # for splits and bonus issues); the raw count is kept for display only.
+        sh = [x for x in col("shares", idx_a[-4:]) if x]
+        f["shares_raw_chg_3y"] = ((sh[-1] / sh[0] - 1) * 100) if len(sh) >= 2 and sh[0] > 0 else None
+        imp = []
+        for n_, e_ in zip(col("np_owner", idx_a[-4:]), col("eps", idx_a[-4:])):
+            imp.append(n_ * 1e8 / e_ if (n_ and e_ and n_ > 0 and e_ > 0) else None)
+        imp = [x for x in imp if x]
+        f["shares_chg_3y"] = ((imp[-1] / imp[0] - 1) * 100) if len(imp) >= 2 else None
+        # Dividend trend (DPS growth over actual years)
+        dps_a = [x for x in col("dps", idx_a[-4:]) if x is not None]
+        f["dps_trend"] = ((dps_a[-1] / dps_a[0] - 1) * 100) if len(dps_a) >= 2 and dps_a[0] > 0 else None
+        # Valuation band from year-end PER/PBR of the actual years (up to 5)
+        for key, cur, label in (("per", m.get("fper") or m.get("per"), "fwd" if m.get("fper") else "ttm"),
+                                ("pbr", m.get("pbr"), "cur")):
+            hist = [x for x in col(key, idx_a[-5:]) if x is not None and x > 0 and (key != "per" or x < 300)]
+            if len(hist) >= 3:
+                hs = sorted(hist)
+                band_ = {"min": hs[0], "med": hs[len(hs) // 2], "max": hs[-1], "n": len(hs), "cur": cur, "basis": label}
+                if cur is not None and hs[-1] > hs[0]:
+                    band_["pos"] = max(0.0, min(1.0, (cur - hs[0]) / (hs[-1] - hs[0])))
+                    band_["vs_med"] = (cur / band_["med"] - 1) * 100 if band_["med"] else None
+                f[key + "_band"] = band_
+        f["fetched_at"] = fin_item.get("fetched_at")
+    it["fin"] = f or None
+    # ----- analyst coverage + target-price trend from the 3M research cache -----
+    if research_rows is None:  # cache unavailable: unknown coverage, never treat as thin
+        for k in ("n_reports_3m", "n_brokers_3m", "tp_up", "tp_down", "tp_revised", "target_trend",
+                  "report_mean_target", "last_report"):
+            m[k] = None
+        research_rows = []
+        skip_research = True
+    else:
+        skip_research = False
+    cutoff = (asof - timedelta(days=92)).isoformat()
+    rows3 = [r for r in research_rows or [] if str(r.get("date") or "") >= cutoff]
+    brokers = {}
+    for r in sorted(rows3, key=lambda r: str(r.get("date") or "")):
+        tp = r.get("targetPrice")
+        b = str(r.get("broker") or "").strip()
+        if b:
+            brokers.setdefault(b, [])
+            if tp:
+                brokers[b].append(float(tp))
+    changes = [(v[-1] / v[0] - 1) * 100 for v in brokers.values() if len(v) >= 2 and v[0] > 0]
+    if not skip_research:
+        m["n_reports_3m"] = len(rows3)
+        m["n_brokers_3m"] = len(brokers)
+        m["tp_up"] = sum(1 for c in changes if c > 0.5)
+        m["tp_down"] = sum(1 for c in changes if c < -0.5)
+        m["tp_revised"] = len(changes)
+        m["target_trend"] = (sum(changes) / len(changes)) if changes else None
+        latest_tps = [v[-1] for v in brokers.values() if v]
+        m["report_mean_target"] = (sum(latest_tps) / len(latest_tps)) if latest_tps else None
+        m["last_report"] = max((str(r.get("date")) for r in rows3), default=None)
+    # ----- next earnings filing deadline (KRX: quarter +45 days, fiscal year-end +90 days) -----
+    qe = _q_end_from_label(m.get("latest_q"))
+    if qe:
+        nq = period_end(qe.year + (1 if qe.month == 12 else 0), 3 if qe.month == 12 else qe.month + 3)
+        due = nq + timedelta(days=90 if nq.month == 12 else 45)
+        m["next_report_q"] = q_label(nq.year, nq.month)
+        m["next_report_due"] = due.isoformat()
 
 
 def derive_extra(it):
@@ -631,8 +779,11 @@ def fmt_reason(key, m, note=None):
     if key == "revision":
         return f"{v:+.1f}%"
     if key == "upside":
-        cap = " (50% 상한 적용)" if v > 50 else ""
-        return f"{v:+.1f}% · 목표가 {m.get('target') or 0:,.0f}원{cap}"
+        cap = " (30% 상한 적용)" if v > 30 else ""
+        return f"{v:+.1f}% · Consensus 목표가 {m.get('target') or 0:,.0f}원{cap}"
+    if key == "target_trend":
+        return (f"{v:+.1f}% · 3M 내 목표가 변경 증권사 {m.get('tp_revised') or 0}곳 "
+                f"(상향 {m.get('tp_up') or 0} · 하향 {m.get('tp_down') or 0})")
     if key == "recomm":
         return f"{v:.2f} / 5"
     if key in ("debt_ratio", "quick_ratio"):
@@ -667,9 +818,12 @@ def metric_value_for_score(key, m):
     return v, None
 
 
-def score_item(code, m, model_key, peer_values, all_values):
+def score_item(code, m, model_key, peer_values, all_values, fin=None):
     model = MODELS[model_key]
     peak_margin = model_key == "cyclical" and bool(m.get("peak_margin"))
+    cap = peak_cap_for(m)
+    nb = m.get("n_brokers_3m")
+    thin = nb is not None and nb <= 1
     detail, groups = [], {g: {"earned": 0.0, "max": 0.0, "label": GROUPS[g]} for g in GROUPS}
     available = 0.0
     total_w = 0.0
@@ -695,9 +849,14 @@ def score_item(code, m, model_key, peer_values, all_values):
                     p = percentile(all_values.get(key) or [], v, key in LOWER_BETTER)
                 if p is not None:
                     s = 0.5 * s + 0.5 * p
-            if peak_margin and key in ("roe", "opm_ttm", "opm_delta") and s > PEAK_CAP:
-                s = PEAK_CAP
-                reason = fmt_reason(key, m) + f" · 최근 3년 최고 마진 {m.get('opm_hist_max') or 0:.0f}% 크게 초과 → 경기민감 상한 50%"
+            if peak_margin and key in ("roe", "opm_ttm", "opm_delta") and s > cap:
+                s = cap
+                why = ("추정치 상향·내후년 성장 지속 → 완화 상한 75%" if cap > PEAK_CAP
+                       else "내후년 둔화 또는 추정치 하향 → 상한 50%")
+                reason = fmt_reason(key, m) + f" · 최근 3년 최고 마진 {m.get('opm_hist_max') or 0:.0f}% 크게 초과 · {why}"
+            if thin and key in EST_KEYS:
+                s = NEUTRAL + (s - NEUTRAL) * 0.5
+                reason = fmt_reason(key, m) + f" · 3M 커버 증권사 {nb}곳 → 중립 쪽 50% 축소"
         if has:
             available += weight
         earned = round(weight * max(0.0, min(1.0, s)), 2)
@@ -722,6 +881,14 @@ def score_item(code, m, model_key, peer_values, all_values):
     g1, g2 = m.get("op_growth_fwd"), m.get("op_growth_fwd2")
     if model_key == "cyclical" and g1 is not None and g2 is not None and g1 >= 15 and g2 <= g1 / 3 and g2 < 15:
         pen.append((3, f"이익 정점 신호: {m.get('fy2') or 'FY+2'} 영업이익 {g2:+.1f}% (내년 {g1:+.1f}%의 1/3 이하)"))
+    fin = fin or {}
+    if model_key not in NON_OPERATING_MODELS:
+        if (fin.get("ocf_ni_bad") or 0) >= 2:
+            pen.append((2, f"이익의 질: 최근 3년 중 {fin['ocf_ni_bad']}년 영업현금흐름 < 순이익의 50%"))
+        if (fin.get("fcf_neg_years") or 0) >= 3 and (fin.get("debt_equity") or 0) > 100:
+            pen.append((1, f"FCF 3년 연속 적자 + 차입금/자본 {fin['debt_equity']:.0f}%"))
+    if fin.get("shares_chg_3y") is not None and fin["shares_chg_3y"] > 10:
+        pen.append((2, f"주식 희석: 발행주식수 3년 {fin['shares_chg_3y']:+.1f}%"))
     penalty = min(15, sum(p for p, _ in pen))
     total = max(0.0, base - penalty)
     coverage = available / total_w if total_w else 0
@@ -736,9 +903,30 @@ def score_item(code, m, model_key, peer_values, all_values):
         "groups": {g: [round(v["earned"], 1), v["max"]] for g, v in groups.items() if v["max"]},
         "detail": [[d["group"], d["key"], d["weight"], d["earned"], 1 if d["has"] else 0, d["reason"]] for d in detail],
     }
+    flags = []
     if peak_margin:
-        out["flags"] = ["peak_margin"]
+        flags.append("peak_margin")
+        out["peak_cap"] = cap
+    if thin:
+        flags.append("thin_coverage")
+    if flags:
+        out["flags"] = flags
     return out
+
+
+def top20_eligibility(it):
+    """Reasons a scored stock is kept out of TOP20 lists (still shown, ranked after eligible names)."""
+    m, sc = it.get("metrics") or {}, it.get("score") or {}
+    why = []
+    if not m.get("has_consensus"):
+        why.append("컨센서스 없음")
+    elif m.get("revision_3m") is None and m.get("target") is None:
+        why.append("추정치 추이·목표가 없음")
+    if (it.get("marketcap") or 0) < MIN_MCAP_TOP20:
+        why.append(f"시총 {(it.get('marketcap') or 0) / 1e8:,.0f}억 (1,000억 미만)")
+    if sc.get("status") != "OK":
+        why.append("데이터 Coverage 부족")
+    return why
 
 
 def grade(total, status):
@@ -829,7 +1017,7 @@ SECTOR_WEIGHTS = [
     ("val1", "밸류에이션 ① 합산 Fwd PER (경기민감: PBR)", 10),
     ("val2", "밸류에이션 ② PEG (경기민감: 정상화 PER)", 10),
     ("quality", "Fundamental 65점+ 종목 비율", 15),
-    ("structural", "구조적 성장(수동 설정)", 10),
+    ("structural", "구조적 성장(3년 매출 CAGR 중앙값 · 실적)", 10),
 ]
 assert sum(w for _, _, w in SECTOR_WEIGHTS) == 100
 SECTOR_MISSING = 0.4
@@ -914,7 +1102,10 @@ def build_sector_rank(items, sectors, closes, asof_s):
         r60 = _median([_ret((q_items.get(it["code"]) or {}).get("rows"), 60) for it in mem])
         raw.append({
             "key": key, "label": s.get("label"), "cyclical": cyc, "semi_chain": key in SEMI_CHAIN,
-            "structural_base": float(s.get("structural_base") or 70),
+            # Structural growth is measured, not hand-set: median 3-year actual sales CAGR of members.
+            "structural_base": _median([it["metrics"].get("sales_cagr3") for it in mem]),
+            "n_structural": sum(1 for it in mem if it["metrics"].get("sales_cagr3") is not None),
+            "structural_manual": s.get("structural_base"),
             "n_members": len(codes), "n_scored": len(mem), "n_ranked": len(ranked), "n_growth": len(full),
             "n_rev": len(rev3), "n_rev1": len(rev1),
             "n_consensus": sum(1 for it in mem if it["metrics"].get("has_consensus")),
@@ -944,7 +1135,7 @@ def build_sector_rank(items, sectors, closes, asof_s):
             "growth1": (r["g1"], pct(col["g1"], r["g1"]), r["n_growth"]),
             "growth2": (r["g2"], pct(col["g2"], r["g2"]), r["n_growth"]),
             "quality": (r["quality"], pct(col["quality"], r["quality"]), r["n_ranked"]),
-            "structural": (r["structural_base"], pct(col["structural_base"], r["structural_base"]), 6),
+            "structural": (r["structural_base"], pct(col["structural_base"], r["structural_base"]), r["n_structural"]),
         }
         if r["cyclical"]:
             vals["val1"] = (r["agg_pbr"], pct(col["agg_pbr"], r["agg_pbr"], True), r["n_scored"])
@@ -1033,7 +1224,7 @@ def build_sector_rank(items, sectors, closes, asof_s):
         "as_of": asof_s,
         "years": years,
         "method": "Sector 투자점수 100 = 영업이익 Revision 3M 20 + 추정치 상향 순비율 10 + 합산 영업이익 성장 FY+1 15 + FY+2 10 "
-                  "+ 밸류에이션 20(합산 Fwd PER·PEG / 경기민감은 PBR·정상화 PER) + Fundamental 65점+ 종목 비율 15 + 구조적 성장 10(수동). "
+                  "+ 밸류에이션 20(합산 Fwd PER·PEG / 경기민감은 PBR·정상화 PER) + Fundamental 65점+ 종목 비율 15 + 구조적 성장 10(소속 종목 3년 매출 CAGR 중앙값, 실적 기준). "
                   "각 항목은 36개 Sector 내 백분위로 환산하고, 데이터 종목 수가 6개 미만이면 중립 쪽으로 축소합니다. "
                   "주가 수익률(20D/60D)은 참고용이며 점수에 넣지 않습니다.",
         "weights": [[k, label, w] for k, label, w in SECTOR_WEIGHTS],
@@ -1156,6 +1347,7 @@ def main():
                 "price": price, "price_date": price_date, "price_source": price_src,
                 "marketcap": raw.get("marketcap"),
                 "summary": (raw.get("summary") or "")[:420],
+                "peers_naver": (raw.get("integration") or {}).get("peers") or (prev_items.get(code) or {}).get("peers_naver") or [],
                 "metrics": metrics, "annual": tables["annual"], "quarters": tables["quarters"],
                 "data_date": asof_s,
             }
@@ -1167,9 +1359,23 @@ def main():
             print(f"WARNING: only {ok_ratio:.0%} collected; keeping previous fundamentals.json")
             return 0
 
+    # ----- price basis: a run before the 15:30 close carries intraday prices, not closes -----
+    price_basis = "close" if _collected_after_close(asof_s, collected_at) else "intraday"
+    if price_basis == "intraday":
+        hhmm = str(collected_at)[11:16]
+        for it in items.values():
+            if it.get("price_date") == asof_s and str(it.get("price_source") or "").startswith("KRX"):
+                it["price_source"] = f"KRX 장중 시세({hhmm} 수집)"
+
+    # ----- external annual summary (cash flow, band, leverage) + 3M analyst research -----
+    fin_all = (load_json(FIN_PATH, {}) or {}).get("items") or {}
+    research = load_json(RESEARCH_PATH, None)
+    research_items = (research or {}).get("items") if research else None
+
     # ----- derived metrics + scoring with sector-relative percentiles -----
-    for it in items.values():
+    for code, it in items.items():
         derive_extra(it)
+        derive_fin(it, fin_all.get(code), None if research_items is None else (research_items.get(code) or []), asof)
     rel_keys = list(RELATIVE)
     peers, everything = {}, {k: [] for k in rel_keys}
     for code, it in items.items():
@@ -1188,14 +1394,18 @@ def main():
         if not it.get("metrics"):
             continue
         model_key = MODEL_BY_SECTOR.get(it["primary_sector"], "default")
-        sc = score_item(code, it["metrics"], model_key, peers.get(it["primary_sector"], {}), everything)
+        sc = score_item(code, it["metrics"], model_key, peers.get(it["primary_sector"], {}), everything, it.get("fin"))
         sc["grade"] = grade(sc["total"], sc["status"])
         it["score"] = sc
+        why = top20_eligibility(it)
+        sc["eligible"] = not why
+        if why:
+            sc["excluded"] = why
 
-    # ----- rankings -----
+    # ----- rankings: TOP20-eligible names first, then the rest (shown with the exclusion reason) -----
     def rank_key(c):
         it = items[c]
-        return (-(it["score"]["total"]), -(it.get("marketcap") or 0))
+        return (0 if it["score"].get("eligible") else 1, -(it["score"]["total"]), -(it.get("marketcap") or 0))
 
     sector_out = {}
     for s in sectors:
@@ -1217,6 +1427,33 @@ def main():
     all_ranked = sorted([c for c, it in items.items() if it.get("score") and it["score"]["status"] != "INSUFFICIENT"], key=rank_key)
     sector_rank = build_sector_rank(items, sectors, closes, asof_s)
 
+    # ----- score history: daily [score, overall rank] for trend / new-entry badges -----
+    hist = load_json(HIST_PATH, {}) or {}
+    by_date = hist.get("by_date") or {}
+    today = {c: [items[c]["score"]["total"], i + 1] for i, c in enumerate(all_ranked)}
+    past_dates = sorted(d for d in by_date if d < asof_s)
+    prev_d = past_dates[-1] if past_dates else None
+    month_ago = (asof - timedelta(days=28)).isoformat()
+    base_d = next((d for d in reversed(past_dates) if d <= month_ago), past_dates[0] if past_dates else None)
+    for c, (sc_, rk) in today.items():
+        tr = {"rank": rk}
+        for tag, d in (("1d", prev_d), ("4w", base_d)):
+            old = (by_date.get(d) or {}).get(c) if d else None
+            if old:
+                tr["d_score_" + tag] = round(sc_ - old[0], 1)
+                tr["prev_rank_" + tag] = old[1]
+                tr["date_" + tag] = d
+        tr["new_top20"] = bool(prev_d and rk <= 20 and (tr.get("prev_rank_1d") or 999) > 20)
+        items[c]["trend"] = tr
+    if price_basis == "close":
+        by_date[asof_s] = today
+        keep = sorted(by_date)[-HIST_KEEP:]
+        HIST_PATH.write_text(json.dumps({"meta": {"updated_at": datetime.now(KST).isoformat(timespec="seconds"),
+                                                   "note": "일별 [Fundamental 점수, 전체 순위] · 장마감 후 수집분만 기록",
+                                                   "model_version": MODEL_VERSION},
+                                          "by_date": {d: by_date[d] for d in keep}},
+                                         ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
     cons_cov = sum(1 for it in items.values() if (it.get("metrics") or {}).get("has_consensus"))
     rev_cov = sum(1 for it in items.values() if (it.get("metrics") or {}).get("revision_3m") is not None)
     out = {
@@ -1224,6 +1461,12 @@ def main():
             "as_of": asof_s,
             "generated_at": datetime.now(KST).isoformat(timespec="seconds"),
             "collected_at": collected_at,
+            "price_basis": price_basis,
+            "history_dates": {"prev": prev_d, "base_4w": base_d},
+            "top20_rule": "TOP20은 컨센서스(추정치 추이 또는 목표가)가 있고 시총 1,000억 이상인 데이터 Coverage OK 종목만 우선 배치합니다. 제외 종목은 사유와 함께 뒤에 표시합니다.",
+            "fin_summary": {"generated_at": ((load_json(FIN_PATH, {}) or {}).get("meta") or {}).get("generated_at"),
+                            "coverage": sum(1 for it in items.values() if it.get("fin"))},
+            "research_coverage": sum(1 for it in items.values() if (it.get("metrics") or {}).get("n_brokers_3m")),
             "model_version": MODEL_VERSION,
             "universe": len(codes), "collected": len(codes) - len(fetch_fail),
             "stale": stale, "failed": fetch_fail[:50],
@@ -1232,12 +1475,16 @@ def main():
                 "Naver Stock 재무(연간·분기)·투자지표·목표주가 Consensus",
                 "WiseReport(FnGuide) 연간 실적·컨센서스(FY0E~FY2E)·추정치 추이(1W/1M/3M/1Y)",
                 "KRX 일봉 종가(data/sector-closes.json)",
+                "WiseReport(FnGuide) 주요재무정보(현금흐름·CAPEX·FCF·이자발생부채·PER/PBR 5년·배당성향·발행주식수, data/fin-summary.json)",
+                "Naver Stock Research 3개월 리포트(커버 증권사 수·증권사별 목표가 변경, data/analyst-research-cache.json)",
             ],
             "method": "Sector별 100점 Fundamental 모델 = 성장성 25 + 수익성 20 + 밸류에이션 25 + 실적 전망·Revision 20 + 재무안정성 10 − Risk Penalty(최대 15). "
                       "차트·기술지표·단기수급은 점수에 넣지 않습니다. 결측 항목은 중립(50%)으로 처리해 데이터가 적을수록 50점 쪽으로 수렴하고, "
                       "Coverage가 40% 미만이면 순위에서 제외합니다. 컨센서스가 없으면 Forward PER 대신 TTM PER을 씁니다. "
                       "경기민감 업종(메모리·화학·철강·비철·조선·해운·정유·디스플레이)은 PBR·정상화 PER로 평가하고, "
-                      "마진이 최근 3년 최고치를 크게 넘으면 수익성 점수를 50%로 제한하며 내후년 이익 성장이 급둔화하면 감점합니다.",
+                      "마진이 최근 3년 최고치를 크게 넘으면 수익성 점수를 제한(추정치 상향·내후년 성장 지속 시 75%, 그 외 50%)하며 내후년 이익 성장이 급둔화하면 감점합니다. "
+                      "실적 전망 20점 = Revision 3M 10 + 1M 4 + 목표가 추이 3 + 상승여력(30% 상한) 3이며, 3개월 커버 증권사가 1곳 이하면 이 영역을 중립 쪽으로 50% 축소합니다. "
+                      "이익의 질(영업현금흐름 < 순이익 50%가 3년 중 2년 이상)·주식 희석(3년 +10% 초과)·FCF 3년 적자+고차입은 Risk Penalty로 반영합니다.",
             "models": {k: {"label": v["label"], "weights": [[GROUPS[g], LABELS[key], w] for g, key, w in v["items"]]} for k, v in MODELS.items()},
             "grade_rule": "85+ Best · 75+ 매력 · 65+ 관심 · 55+ 중립 · 45+ 주의 · 35+ 경고 · 35 미만 위험",
             "labels": LABELS, "groups": GROUPS,
