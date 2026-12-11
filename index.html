@@ -780,44 +780,45 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
   <div class="section-head">
     <div>
       <h2 class="section-title">② 유망 Sector TOP 10</h2>
-      <p class="section-desc">산업의 <b>실제 Cycle</b>과 투자자 관점의 <b>Cycle Attractiveness</b>를 분리합니다. Cycle Score는 수요·공급/재고·가격/Margin·CAPEX/수주·Earnings Revision·구조적 성장·정책/Catalyst를 100점으로 평가하며, 각 항목은 <b>Level 40% + Momentum 60%</b>로 계산합니다.</p>
+      <p class="section-desc">Sector 순위는 <b>소속 종목의 Fundamental을 합산</b>해 매깁니다(36개 Sector · 582개 종목 · data/fundamentals.json). 이익 추정치 변화와 합산 영업이익 성장이 핵심이고, 각 항목은 36개 Sector 안의 백분위로 환산합니다. <b>주가 수익률은 참고로만 표시하고 점수에 넣지 않습니다.</b></p>
     </div>
   </div>
   <div class="sector-cycle-legend" aria-label="Sector Cycle 매력도 7단계">
-    <span class="cycle-legend-scale">Cycle Score</span>
-    <span class="cycle-legend-item cycle-strong">최상위 성장 88~100</span>
+    <span class="cycle-legend-scale">투자점수</span>
+    <span class="cycle-legend-item cycle-strong">매우 우호 80~100</span>
     <span class="cycle-legend-sep">·</span>
-    <span class="cycle-legend-item cycle-growth">성장 78~87</span>
+    <span class="cycle-legend-item cycle-growth">우호 70~79</span>
     <span class="cycle-legend-sep">·</span>
-    <span class="cycle-legend-item cycle-expansion">우호적 확장 68~77</span>
+    <span class="cycle-legend-item cycle-expansion">관심 60~69</span>
     <span class="cycle-legend-sep">·</span>
-    <span class="cycle-legend-item cycle-neutral">중립 55~67</span>
+    <span class="cycle-legend-item cycle-neutral">중립 50~59</span>
     <span class="cycle-legend-sep">·</span>
-    <span class="cycle-legend-item cycle-slow">둔화 42~54</span>
+    <span class="cycle-legend-item cycle-slow">둔화 40~49</span>
     <span class="cycle-legend-sep">·</span>
-    <span class="cycle-legend-item cycle-down">하강 28~41</span>
+    <span class="cycle-legend-item cycle-down">약세 30~39</span>
     <span class="cycle-legend-sep">·</span>
-    <span class="cycle-legend-item cycle-recession">침체 0~27</span>
+    <span class="cycle-legend-item cycle-recession">회피 0~29</span>
   </div>
   <div class="sector-factor-strip">
-    <span>수요 20</span><span>공급/재고 15</span><span>ASP/Margin 15</span><span>CAPEX/수주 15</span><span>Revision 15</span><span>구조적 성장 10</span><span>정책/Catalyst 10</span>
+    <span>영업이익 Revision 3M 20</span><span>추정치 상향 순비율 1M 10</span><span>합산 영업이익 성장 FY+1 15</span><span>FY+2 성장 지속 10</span><span>밸류에이션 20 (Fwd PER·PEG / 경기민감: PBR·정상화 PER)</span><span>65점+ 종목 비율 15</span><span>구조적 성장 10 (수동)</span>
   </div>
   <div class="sector-universe-head"><b>Sector Universe · Fundamental Sector 연동</b><span id="sectorUpdateStatus">36개 Sector 데이터 확인 중...</span></div>
   <div id="sectorUniverseList" class="sector-universe-grid"></div>
   <div class="table-wrap sector-ranking-wrap">
     <table class="table sector-ranking-table">
-      <thead><tr><th>순위</th><th>Sector</th><th>Sub-sector</th><th>실제 Cycle</th><th>Cycle 매력도</th><th>Cycle Score</th><th>투자점수</th><th>핵심 근거</th><th>1~3년 성장동력</th></tr></thead>
-      <tbody id="sectorTop10Body"><tr><td colspan="9">Sector Cycle을 계산하는 중입니다...</td></tr></tbody>
+      <thead><tr><th>순위</th><th>Sector</th><th>Sub-sector</th><th>이익 Cycle</th><th>매력도</th><th>이익 모멘텀</th><th>투자점수</th><th>핵심 근거 · Fundamental 상위 종목</th><th>1~3년 성장동력</th></tr></thead>
+      <tbody id="sectorTop10Body"><tr><td colspan="9">Sector 점수를 불러오는 중입니다...</td></tr></tbody>
     </table>
   </div>
-  <p class="note sector-method-note"><b>Sector Investment Score</b> = Cycle Attractiveness 65% + Valuation 15% + 수급/Relative Strength 10% + Catalyst 10%. <b>Cycle과 Valuation은 혼합하지 않고 각각 별도 산출</b>한 뒤 투자점수 단계에서만 결합합니다. 현재 절대수준보다 변화 방향을 더 중요하게 반영합니다.</p>
+  <p class="note sector-method-note"><b>Sector 투자점수(100)</b> = 영업이익 Revision 3M(중앙값) 20 + 추정치 상향 순비율 1M 10 + 합산 영업이익 성장 FY+1 15 + FY+2 10 + 밸류에이션 20 + Fundamental 65점+ 종목 비율 15 + 구조적 성장 10(수동 설정). <b>이익 모멘텀</b>은 앞의 네 항목(55점)을 100점으로 환산한 값입니다. 데이터가 있는 종목이 6개 미만인 항목은 중립 쪽으로 축소합니다. <b>Peak 경계</b> = 내후년 합산 영업이익 성장이 내년 성장의 1/3 이하이면서 15% 미만. <b>반도체 계열</b>(메모리·소재·부품·장비·PCB·전자부품)은 TOP10에 최대 3개만 넣습니다.</p>
+  <p class="note" id="sectorCapNote" style="margin:6px 2px 0"></p>
 </section>
 
 <section id="screening" class="section-track" data-name="SCREENING">
   <div class="section-head">
     <div>
       <h2 class="section-title">③ 종목 선정 · Fundamental</h2>
-      <p class="section-desc">종목 선정은 <b>Fundamental만</b> 사용합니다. 36개 Sector · 582개 종목을 매일 서버에서 수집해 <b>성장성 30 · 수익성 25 · 밸류에이션 20 · 실적 전망·Revision 15 · 재무안정성 10</b>의 100점으로 평가하고, 금융·보험·바이오·지주는 업종 전용 모델을 적용합니다. 기본점수에서 Fundamental Risk Penalty(적자·역성장·고부채·추정치 급락 등)만 최대 15점 감점하며, 차트·기술지표·단기 수급은 점수에 넣지 않습니다.</p>
+      <p class="section-desc">종목 선정은 <b>Fundamental만</b> 사용합니다. 36개 Sector · 582개 종목을 매일 서버에서 수집해 <b>성장성 25 · 수익성 20 · 밸류에이션 25 · 실적 전망·Revision 20 · 재무안정성 10</b>의 100점으로 평가하고, 금융·보험·바이오·지주와 경기민감 업종(메모리·화학·철강·비철·조선·해운·정유·디스플레이)은 업종 전용 모델을 적용합니다. 기본점수에서 Fundamental Risk Penalty(적자·고부채·자본잠식·유동성·이익 연속 감소·경기민감 이익 정점)만 최대 15점 감점하며, 차트·기술지표·단기 수급은 점수에 넣지 않습니다.</p>
     </div>
   </div>
 
@@ -869,7 +870,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
     <div class="card">
       <h3 class="subhead" id="fundThemeTop10Title">② 반도체 / 메모리 / AI Chip · Fundamental TOP 20</h3>
       <div class="table-wrap"><table class="table fund-top10-table"><thead><tr><th>순위</th><th>종목 / 종가</th><th>최종점수</th><th>영역별 점수 · 100</th><th>핵심 지표</th><th>투자매력</th></tr></thead><tbody id="fundTop10Body"><tr><td colspan="6">Fundamental 데이터를 불러오는 중입니다...</td></tr></tbody></table></div>
-      <p class="note" style="margin:10px 2px 0"><b>최종점수 = 기본점수(100) − Risk Penalty(최대 15)</b>. 항목별 점수는 실제 값(Forward PER·ROE·영업이익 성장률·추정치 Revision 등)을 업종 기준 구간으로 환산합니다. 결측 항목은 배점의 40%로 처리하고, 데이터 Coverage 45% 미만 종목은 순위에서 제외합니다. 종목을 누르면 아래 상세분석으로 이동합니다.</p>
+      <p class="note" style="margin:10px 2px 0"><b>최종점수 = 기본점수(100) − Risk Penalty(최대 15)</b>. 항목별 점수는 실제 값(Forward PER·ROE·영업이익 성장률·추정치 Revision 등)을 업종 기준 구간으로 환산합니다. 결측 항목은 중립(배점의 50%)으로 처리해 데이터가 적을수록 50점 쪽으로 수렴하고, 데이터 Coverage 40% 미만 종목은 순위에서 제외합니다. 컨센서스가 없으면 Forward PER 대신 TTM PER을 씁니다. 목표주가 상승여력은 50%까지만 인정하고 투자의견은 점수에 넣지 않습니다. 종목을 누르면 아래 상세분석으로 이동합니다.</p>
     </div>
   </div>
 </section>
@@ -1218,7 +1219,7 @@ function srRenderFundamentalDetail(profile){
       '<div class="fund-score-expanded">'+
         '<div class="fund-group-bars">'+groupBars+'</div>'+
         '<div class="table-wrap"><table class="fund-score-table"><thead><tr><th>영역</th><th>평가항목</th><th>배점</th><th>획득</th><th>근거 (실제 값)</th></tr></thead><tbody>'+rows+
-        '<tr><td colspan="2"><b>기본 Fundamental Score</b></td><td><b>100</b></td><td><b>'+Number(f.base).toFixed(1)+'</b></td><td>5개 영역 합계 · 결측 항목은 배점의 40%로 처리(회색)</td></tr>'+
+        '<tr><td colspan="2"><b>기본 Fundamental Score</b></td><td><b>100</b></td><td><b>'+Number(f.base).toFixed(1)+'</b></td><td>5개 영역 합계 · 결측 항목은 배점의 50%(중립)로 처리(회색)</td></tr>'+
         '<tr><td colspan="2">Risk Penalty</td><td>최대 -15</td><td><b>-'+Number(f.riskPenalty||0).toFixed(0)+'</b></td><td>'+srEsc((f.riskReasons||[]).map(x=>x.label+' -'+x.pts).join(' · ')||'해당 없음')+'</td></tr>'+
         '<tr><td colspan="2"><b>최종 Fundamental Score</b></td><td><b>100</b></td><td><b>'+score+'</b></td><td><b>'+grade+'</b> · 차트·기술지표·단기수급 미반영</td></tr></tbody></table></div>'+
         '<div class="fund-factor-grid">'+
@@ -2165,13 +2166,15 @@ const SR_FUND_UP_COND={
   op_yoy_q:'다음 분기 영업이익 전년동기 대비 증가 확인',np_yoy_q:'다음 분기 순이익 전년동기 대비 증가 확인',roe:'ROE 개선(이익 증가·자본효율)',
   opm_ttm:'영업이익률 상승',opm_delta:'영업이익률 전년동기 대비 개선',fper:'이익 증가로 Forward PER 하락',peg:'성장률 대비 PER 부담 완화',
   book_yield:'ROE 개선 또는 PBR 부담 완화',div_yield:'배당 확대',psr:'매출 증가로 PSR 부담 완화',revision:'영업이익 추정치 상향 전환',
-  upside:'목표주가 상향',recomm:'투자의견 상향',debt_ratio:'부채비율 축소',quick_ratio:'단기 유동성 개선',consistency:'흑자 분기 누적'
+  upside:'목표주가 상향',recomm:'투자의견 상향',debt_ratio:'부채비율 축소',quick_ratio:'단기 유동성 개선',consistency:'흑자 분기 누적',
+  op_growth_fwd2:'내후년 영업이익 성장 지속 확인',revision_3m:'영업이익 추정치 3M 상향 전환',revision_1m:'최근 1M 추정치 상향',pbr:'ROE 개선 또는 PBR 부담 완화',norm_per:'다년 평균 이익 증가(정상화 PER 하락)'
 };
 const SR_FUND_DOWN_COND={
   op_growth_fwd:'차기 영업이익 Consensus 하향 시',eps_growth_fwd:'차기 EPS Consensus 하향 시',sales_growth_fwd:'매출 성장 둔화 시',
   op_yoy_q:'분기 영업이익 역성장 시',np_yoy_q:'분기 순이익 역성장 시',roe:'ROE 하락 시',opm_ttm:'마진 하락 시',opm_delta:'마진 개선 둔화 시',
   fper:'주가 급등으로 Forward PER 상승 시',peg:'성장률 둔화로 PEG 상승 시',book_yield:'PBR 상승 대비 ROE 정체 시',div_yield:'배당 축소 시',
   psr:'PSR 상승 시',revision:'추정치 하향 전환 시',upside:'목표주가 하향/주가 선반영 시',recomm:'투자의견 하향 시',
+  op_growth_fwd2:'내후년 이익 성장 둔화 시',revision_3m:'3M 추정치 하향 전환 시',revision_1m:'1M 추정치 하향 시',pbr:'PBR 상승 시',norm_per:'정상화 PER 상승 시',
   debt_ratio:'차입 확대 시',quick_ratio:'유동성 악화 시',consistency:'적자 분기 발생 시'
 };
 function srFundFromServer(fi){
@@ -2891,6 +2894,8 @@ function srSectorCycleLabel(score){
   return'침체';
 }
 function srSectorCycleClass(label){
+  const fundCls={'매우 우호':'cycle-strong','우호':'cycle-growth','관심':'cycle-expansion','중립':'cycle-neutral','둔화':'cycle-slow','약세':'cycle-down','회피':'cycle-recession'};
+  if(fundCls[label])return fundCls[label];
   if(label==='최상위 성장')return'cycle-strong';
   if(label==='성장')return'cycle-growth';
   if(label==='우호적 확장')return'cycle-expansion';
@@ -2914,7 +2919,12 @@ function srSectorFlags(row){
   if(recovery)out.push({label:'EARLY RECOVERY',cls:'recovery',title:recoverySignals.join(' · ')||'회복 조건 3개 이상'});
   return out;
 }
+function srSectorFundBreakdown(row,keys){
+  const f=row.factors||{};
+  return (keys||Object.keys(f)).filter(k=>f[k]).map(k=>f[k].label+' '+Number(f[k].pts||0).toFixed(1)+'/'+f[k].max+(f[k].value!=null&&Number.isFinite(Number(f[k].value))?' (값 '+Number(f[k].value).toFixed(1)+')':'')).join(' · ');
+}
 function srSectorBreakdownTitle(row){
+  if(row.fund)return srSectorFundBreakdown(row,['revision','breadth','growth1','growth2']);
   const names={demand:'수요',supply:'공급/재고',price:'ASP/Margin',capex:'CAPEX/수주',revision:'Revision',structural:'구조적 성장',catalyst:'정책/Catalyst'};
   return Object.keys(SECTOR_CYCLE_WEIGHTS).map(k=>{
     const f=row.factors?.[k];
@@ -2924,7 +2934,22 @@ function srSectorBreakdownTitle(row){
     return names[k]+' '+score.toFixed(1)+' (L '+level.toFixed(0)+' / M '+momentum.toFixed(0)+')';
   }).join(' · ');
 }
+function srSectorFundRows(){
+  const sr=SR_FUND?.sector_rank;
+  if(!sr||!Array.isArray(sr.rows)||!sr.rows.length)return null;
+  return sr.rows.map(x=>{
+    const t=(FUNDAMENTAL_THEMES||[]).find(t=>t.key===x.key)||{};
+    return{key:x.key,name:x.label||t.label||x.key,actualCycle:x.cycle||'확인 필요',attractiveness:x.attractiveness||'',
+      cycleScore:Number(x.earnings_score)||0,investmentScore:Number(x.score)||0,
+      factors:x.factors||{},reason:x.reason||'',growth:t.growth||'구조적 성장동력 확인',
+      subsectors:Array.isArray(t.subsectors)?t.subsectors:[],themes:Array.isArray(t.themes)?t.themes:[],
+      peakWarning:!!x.peak_warning,peakSignals:x.peak_signals||[],earlyRecovery:!!x.early_recovery,recoverySignals:x.recovery_signals||[],
+      reps:Array.isArray(x.reps)?x.reps:[],r20:x.r20,r60:x.r60,rank:x.rank,top10Rank:x.top10_rank||null,capped:!!x.capped,semiChain:!!x.semi_chain,fund:true};
+  });
+}
 function srSectorFreshRows(){
+  const fundRows=srSectorFundRows();
+  if(fundRows)return fundRows;
   const live=autoData?.sector_cycle?.sectors;
   if(Array.isArray(live)&&live.length){
     return live.map(x=>({
@@ -2939,7 +2964,8 @@ function srSectorFreshRows(){
       subsectors:Array.isArray(x.subsectors)?x.subsectors:[],
       themes:Array.isArray(x.themes)?x.themes:[],
       peakWarning:!!x.peak_warning,peakSignals:x.peak_signals||[],
-      earlyRecovery:!!x.early_recovery,recoverySignals:x.recovery_signals||[]
+      earlyRecovery:!!x.early_recovery,recoverySignals:x.recovery_signals||[],
+      top10Rank:x.top10_rank||null,capped:!!x.capped,reps:Array.isArray(x.representatives)?x.representatives.filter(r=>r&&r.score!=null):[]
     }));
   }
   const fallbackMap=new Map((SECTOR_CYCLE_DATA||[]).map(x=>[x.name,x]));
@@ -2954,24 +2980,40 @@ function srRenderSectorUniverse(topKeys=[]){
   el.innerHTML=FUNDAMENTAL_THEMES.map((t,i)=>'<div class="sector-universe-item '+(top.has(t.key)?'active-top10':'')+'" title="Sub-sector: '+srEsc((t.subsectors||[]).join(' · '))+' | Theme: '+srEsc((t.themes||[]).join(' · '))+'">'+String(i+1).padStart(2,'0')+' · '+srEsc(t.label)+'</div>').join('');
   const status=document.getElementById('sectorUpdateStatus');
   if(status){
+    const fsr=SR_FUND?.sector_rank;
     const sc=autoData?.sector_cycle||{};
-    const count=Array.isArray(sc.sectors)?sc.sectors.length:FUNDAMENTAL_THEMES.length;
-    status.textContent=count+'개 Sector Universe · '+(sc.as_of?'기준 '+sc.as_of+' · ':'')+(sc.generated_at?'Daily 자동갱신':'Fallback');
+    if(fsr&&Array.isArray(fsr.rows)&&fsr.rows.length){
+      status.textContent=fsr.rows.length+'개 Sector Universe · 재무 기준 '+(fsr.as_of||'—')+' · 소속 종목 Fundamental 합산 (주가 미반영)';
+    }else{
+      const count=Array.isArray(sc.sectors)?sc.sectors.length:FUNDAMENTAL_THEMES.length;
+      status.textContent=count+'개 Sector Universe · '+(sc.as_of?'기준 '+sc.as_of+' · ':'')+(sc.generated_at?'Daily 자동갱신':'Fallback');
+    }
   }
 }
 function srRenderSectorRanking(){
   const body=document.getElementById('sectorTop10Body');if(!body)return;
   const all=srSectorFreshRows().map(row=>{
+    if(row.fund)return row;
     const cycleScore=srSectorCycleScore(row);
     const investmentScore=srSectorInvestmentScore(row,cycleScore);
     return{...row,cycleScore,investmentScore,attractiveness:row.attractiveness||srSectorCycleLabel(cycleScore)};
   });
-  const ranked=all.sort((a,b)=>b.investmentScore-a.investmentScore).slice(0,10);
+  const ranked=all.some(x=>x.top10Rank)
+    ?all.filter(x=>x.top10Rank).sort((a,b)=>a.top10Rank-b.top10Rank).slice(0,10)
+    :all.sort((a,b)=>b.investmentScore-a.investmentScore).slice(0,10);
   srRenderSectorUniverse(ranked.map(x=>x.key));
+  const capNote=document.getElementById('sectorCapNote');
+  if(capNote){
+    const capped=all.filter(x=>x.capped).sort((a,b)=>(a.rank||99)-(b.rank||99));
+    capNote.innerHTML=capped.length?'<b>반도체 계열 상한으로 TOP10에서 제외</b>: '+capped.map(x=>srEsc(x.name)+' '+Number(x.investmentScore).toFixed(1)+'점(전체 '+(x.rank||'—')+'위)').join(' · '):'';
+  }
   body.innerHTML=ranked.map((x,i)=>{
     const flags=srSectorFlags(x).map(f=>'<span class="sector-flag '+f.cls+'" title="'+srEsc(f.title)+'">['+f.label+']</span>').join('');
     const cls=srSectorCycleClass(x.attractiveness);
-    const invTitle='Cycle '+x.cycleScore.toFixed(1)+'×65% · Valuation '+Number(x.valuation||0).toFixed(0)+'×15% · RS '+Number(x.relativeStrength||0).toFixed(0)+'×10% · Catalyst '+Number(x.catalystScore||0).toFixed(0)+'×10%';
+    const invTitle=x.fund?srSectorFundBreakdown(x):'Cycle '+x.cycleScore.toFixed(1)+'×65% · Valuation '+Number(x.valuation||0).toFixed(0)+'×15% · RS '+Number(x.relativeStrength||0).toFixed(0)+'×10% · Catalyst '+Number(x.catalystScore||0).toFixed(0)+'×10%';
+    const pcs=v=>(v>=0?'+':'')+Number(v).toFixed(1)+'%';
+    const repsHtml=(x.reps||[]).length?'<div class="sector-reason" style="margin-top:4px;color:#475467">상위: '+x.reps.map(r=>srEsc(r.name)+' '+Number(r.score).toFixed(1)).join(' · ')+'</div>':'';
+    const pxHtml=(x.r20!=null&&Number.isFinite(Number(x.r20)))?'<div class="sector-reason" style="margin-top:2px;color:#98A2B3">주가 20D '+pcs(x.r20)+(x.r60!=null&&Number.isFinite(Number(x.r60))?' · 60D '+pcs(x.r60):'')+' (참고 · 점수 미반영)</div>':'';
     return '<tr>'+
       '<td class="rank">'+(i+1)+'</td>'+
       '<td><div class="sector-name-wrap"><b>'+srEsc(x.name)+'</b>'+flags+'</div></td>'+
@@ -2980,7 +3022,7 @@ function srRenderSectorRanking(){
       '<td><span class="tag cycle-status '+cls+'">'+srEsc(x.attractiveness)+'</span></td>'+
       '<td title="'+srEsc(srSectorBreakdownTitle(x))+'"><span class="sector-score-main">'+x.cycleScore.toFixed(1)+'</span><span class="sector-score-sub">/100</span></td>'+
       '<td title="'+srEsc(invTitle)+'"><span class="sector-invest-score">'+x.investmentScore.toFixed(1)+'</span><span class="sector-score-sub">/100</span></td>'+
-      '<td><div class="sector-reason">'+srEsc(x.reason)+'</div></td>'+
+      '<td><div class="sector-reason">'+srEsc(x.reason)+'</div>'+repsHtml+pxHtml+'</td>'+
       '<td><div class="sector-growth">'+srEsc(x.growth)+'</div></td>'+
     '</tr>';
   }).join('');
