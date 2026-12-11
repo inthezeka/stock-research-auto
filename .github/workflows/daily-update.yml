@@ -4,6 +4,8 @@ on:
   schedule:
     - cron: "0 22 * * *" # 07:00 KST · overnight refresh
     - cron: "45 6 * * 1-5" # 15:45 KST · collect 15:30 Korea market closing prices
+    - cron: "40 7 * * 1-5" # 16:40 KST · backup slot (GitHub schedules often start late)
+    - cron: "10 9 * * 1-5" # 18:10 KST · second backup slot; same-day post-close data is skipped
     - cron: "30 11 * * 1-5" # 20:30 KST · refresh final five-day investor flows
     - cron: "15 22 1 * *" # 07:15 KST on the 1st · monthly theme refresh using prior month close
   workflow_dispatch:
@@ -25,7 +27,8 @@ permissions:
 
 concurrency:
   group: stock-research-daily
-  cancel-in-progress: true
+  # Never let a code push cancel a scheduled data run (that is how the 15:45 close run was lost).
+  cancel-in-progress: false
 
 jobs:
   update-and-deploy:
@@ -71,6 +74,17 @@ jobs:
         continue-on-error: true
         run: python scripts/update_sector_closes.py
 
+      - name: Refresh 3-month analyst research cache (coverage + target-price trend input)
+        if: github.event_name != 'push'
+        continue-on-error: true
+        run: python scripts/update_analyst_research_cache.py
+
+      - name: Update annual financial summary (cash flow, CAPEX, FCF, debt, PER/PBR history)
+        if: github.event_name != 'push'
+        continue-on-error: true
+        timeout-minutes: 8
+        run: python scripts/update_fin_summary.py
+
       - name: Update Fundamental scores (server-side Naver/WiseReport collection)
         if: github.event_name != 'push'
         continue-on-error: true
@@ -82,10 +96,6 @@ jobs:
         continue-on-error: true
         run: python scripts/update_investor_flow.py
 
-      - name: Refresh 3-month analyst research cache
-        if: github.event_name != 'push'
-        continue-on-error: true
-        run: python scripts/update_analyst_research_cache.py
 
       - name: Quarantine anomalous dated closing prices
         continue-on-error: true
@@ -118,15 +128,16 @@ jobs:
               python scripts/refresh_sector_membership.py || true
               python scripts/update_data.py || true
               python scripts/update_sector_closes.py || true
+              python scripts/update_analyst_research_cache.py || true
+              FIN_TIME_BUDGET=120 python scripts/update_fin_summary.py || true
               FUND_TIME_BUDGET=300 python scripts/update_fundamentals.py || true
               python scripts/update_investor_flow.py || true
-              python scripts/update_analyst_research_cache.py || true
               python scripts/embed_fallback.py
               python scripts/validate_project.py
             fi
           fi
 
-          git add config/fundamental_themes.json data/market-data.json data/sector-closes.json data/verified-stock-bars.json data/fundamentals.json data/investor-flow.json data/analyst-research-cache.json stock-universe.json index.html QA_REPORT.md
+          git add config/fundamental_themes.json data/market-data.json data/sector-closes.json data/verified-stock-bars.json data/fundamentals.json data/investor-flow.json data/analyst-research-cache.json data/fin-summary.json data/fundamentals-history.json stock-universe.json index.html QA_REPORT.md
           if git diff --cached --quiet; then
             echo "No verified changes"
           else
