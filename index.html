@@ -1609,7 +1609,7 @@ function renderSentiment(s){
   try{
     const kstHM=ts=>{const d=new Date(ts);if(isNaN(d))return'';const k=new Date(d.getTime()+9*3600e3);return String(k.getUTCMonth()+1).padStart(2,'0')+'-'+String(k.getUTCDate()).padStart(2,'0')+' '+String(k.getUTCHours()).padStart(2,'0')+':'+String(k.getUTCMinutes()).padStart(2,'0')};
     const ub=document.getElementById('usSentFresh');
-    if(ub&&us.score!=null){const t=us.timestamp?kstHM(us.timestamp):'';ub.textContent=(us.fresh===false?'지연':'최신')+(t?' · '+t+' KST':'');ub.title='CNN 산출 시각 기준. 미국장 마감 전이면 직전 거래일 종가 기준 값입니다.'+(us.fallback_reason?' (대체: '+us.fallback_reason+')':'')}
+    if(ub&&us.score!=null){const t=us.timestamp?kstHM(us.timestamp):'';ub.textContent=(us.fresh===false?'지연':'최신')+(t?' · '+t+' KST':'');ub.title='CNN 산출 시각(KST) 기준 값입니다. CNN 지수는 미국장 중에도 갱신되므로 미국 정규장(23:30~06:00 KST) 시간대 값은 장중 값입니다.'+(us.fallback_reason?' (대체: '+us.fallback_reason+')':'')}
     const srcEl=document.getElementById('usSentSource');if(srcEl&&us.source)srcEl.textContent=us.source+(us.fresh===false?' · 이전 값 유지':'');
     [['kospi',kospi],['kosdaq',kosdaq]].forEach(([p,o])=>{
       const b=document.getElementById(p+'SentFresh');if(!b||o.score==null)return;
