@@ -1,18 +1,21 @@
-/* MY Stock Room US MASTER v2: independent US fundamental, cycle, theme and trading. */
+/* MY Stock Room US v3 (2026-12-11): fundamental-only US page. KR fundamental-v3 structure applied to US index members. */
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const valid=v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v));
 const number=(v,d=2)=>valid(v)?Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
 const pct=v=>valid(v)?(Number(v)>0?'+':'')+number(v,2)+'%':'—';
+const pct1=v=>valid(v)?(Number(v)>0?'+':'')+number(v,1)+'%':'—';
 const css=v=>!valid(v)?'muted':Number(v)>0?'pos':Number(v)<0?'neg':'muted';
 const usd=v=>valid(v)&&Number(v)>0?'$'+number(v):'—';
-const billions=v=>valid(v)?'$'+number(Number(v)/1e9,2)+'B':'—';
+const times=v=>valid(v)?number(v,1)+'배':'—';
 const marketCapUSD=v=>!valid(v)||Number(v)<=0?'—':Number(v)>=1e12?'$'+number(Number(v)/1e12,2)+'T':Number(v)>=1e9?'$'+number(Number(v)/1e9,2)+'B':'$'+number(Number(v)/1e6,1)+'M';
-const confidence=v=>['HIGH','MEDIUM','LOW','INSUFFICIENT'].includes(v)?v:'INSUFFICIENT';
 const chip=(txt,extra='')=>'<span class="status-chip '+extra+'">'+esc(txt)+'</span>';
+const gradeClass=g=>['Best','매력'].includes(g)?'good':['주의','경고','위험','데이터 부족'].includes(g)?'low':'';
+const sectorClass=a=>['매우 우호','우호'].includes(a)?'good':['둔화','약세','회피'].includes(a)?'low':'';
 let data={meta:{},indices:{},sectors:[],items:[],sector_cycles:[],theme_popularity:[]};
-let byTicker=new Map(), selectedIndex='INDEX3', sectorKey='ALL', query='', selected=null, activeUsMode='trading', tradingShown=30;
+let fund={meta:{},items:{},sector_rank:{rows:[],top10:[]}},fundError='';
+let byTicker=new Map(), selectedIndex='INDEX3', sectorKey='ALL', query='', selected=null;
 
 function inIndexScope(t){return selectedIndex==='ALL'||(selectedIndex==='INDEX3'?(t.indices||[]).length>0:(t.indices||[]).includes(selectedIndex))}
 function scope(t){return inIndexScope(t)&&
@@ -30,36 +33,24 @@ function listenRows(){
   tr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select()}});
  });
 }
-
-function setUsMode(mode,scroll=false){
- activeUsMode=mode==='fundamental'?'fundamental':'trading';
- // When sector controls become hidden they may not silently restrict Trading.
- if(activeUsMode==='trading'&&sectorKey!=='ALL'){
-   sectorKey='ALL';renderSectors();
+// Attach us-fundamentals.json scores to the market items (one object per ticker).
+function attachFund(){
+ for(const t of data.items){
+  const f=(fund.items||{})[t.ticker]||null;
+  t.fund=f;
+  const s=f&&f.score;
+  t.fundamental_score=s&&s.status!=='INSUFFICIENT'?s.total:null;
+  t.fundamental_confidence=s?s.status:'INSUFFICIENT';
+  t.fundamental_coverage=s?s.coverage:0;
+  t.fundamental_grade=f?f.grade:null;
  }
- document.body.classList.toggle('us-trading-selected',activeUsMode==='trading');
- for(const btn of document.querySelectorAll('[data-us-mode]')){
-   const on=btn.dataset.usMode===activeUsMode;
-   btn.classList.toggle('active',on);btn.setAttribute('aria-selected',on?'true':'false');
-   btn.tabIndex=on?0:-1;
- }
- for(const pane of document.querySelectorAll('.us-mode-panel')){
-   const on=pane.id===(activeUsMode==='fundamental'?'usFundamentalPanel':'usTradingPanel');
-   pane.classList.toggle('active',on);
-   pane.setAttribute('aria-hidden',on?'false':'true');
- }
- const meta=data.meta||{};
- const u=new URL(window.location.href);u.searchParams.set('mode',activeUsMode);history.replaceState(null,'',u.pathname+u.search+u.hash);
- const focus=activeUsMode==='trading'
-   ?'MY Trading · 현재 종가 기반 '+data.items.filter(t=>valid(t.trading_score)).length+'개 기술지표 분석 / Long Only 후보만 TOP10 표기'
-   :'Fundamental · 발행된 SEC 점수 '+data.items.filter(t=>valid(t.fundamental_score)).length+
-     '개 / 미확인 시 임의점수 미발행';
- $('usModeStatus').textContent=focus+' · 선택한 분석만 표시합니다.';
- $('sectorFilterTitle').textContent=activeUsMode==='trading'?'MY Trading 종목검색·지수 선택':'Fundamental Sector별 종목검색';
+}
+function confident(t){return valid(t.fundamental_score)&&t.fundamental_confidence==='OK'}
+// The page has a single analysis mode (Fundamental). Kept as a function so nav links re-render.
+function setUsMode(_mode,scroll=false){
  renderAll();
  if(scroll)$('us-analysis').scrollIntoView({behavior:'smooth',block:'start'});
 }
-
 function indexCards(){
  const names=[['NASDAQ100','NASDAQ-100'],['SP500','S&P 500'],['DOW30','DOW 30'],['NASDAQCOMP','NASDAQ Composite']];
  $('indexCards').innerHTML=names.map(([key,label])=>{
@@ -82,122 +73,102 @@ function renderSectors(){
 function fundamentalOrder(rows){
  return rows.slice().sort((a,b)=>
   (Number(b.fundamental_score||0)-Number(a.fundamental_score||0)) ||
-  Number(b.fundamental_coverage||0)-Number(a.fundamental_coverage||0) ||
+  Number(b.fund?.metrics?.mcap||0)-Number(a.fund?.metrics?.mcap||0) ||
   a.ticker.localeCompare(b.ticker));
 }
-function confident(t){return valid(t.fundamental_score)&&['HIGH','MEDIUM'].includes(t.fundamental_confidence)}
+function gradeCell(t){
+ const g=t.fundamental_grade||'데이터 부족';
+ const s=t.fund?.score||{};
+ return chip(g,gradeClass(g))+(s.penalty?'<small>감점 −'+number(s.penalty,0)+'</small>':'')+
+  ((s.flags||[]).includes('peak_margin')?'<small>피크 마진 상한</small>':'');
+}
+function growthCell(m){
+ return '<span class="'+css(m.eps_growth_fwd)+'">'+pct1(m.eps_growth_fwd)+'</span> / <span class="'+css(m.eps_growth_fwd2)+'">'+pct1(m.eps_growth_fwd2)+'</span>'+
+  '<small>EPS 올해 / 내년 · 매출 '+pct1(m.sales_growth_fwd)+'</small>';
+}
+function profitCell(m){return (valid(m.roe)?'ROE '+number(m.roe,1)+'%':'ROE —')+'<small>영업이익률 '+(valid(m.opm_ttm)?number(m.opm_ttm,1)+'%':'—')+'</small>'}
+function valueCell(m){return (valid(m.fper)?number(m.fper,1)+'배':(m.fwd_eps_negative?'적자':'—'))+'<small>PEG '+(valid(m.peg)?number(m.peg,2):'—')+' · PBR '+(valid(m.pbr)?number(m.pbr,2):'—')+'</small>'}
+function estCell(m){return '<span class="'+css(m.revision_3m)+'">'+pct1(m.revision_3m)+'</span><small>1M '+pct1(m.revision_1m)+' · 목표가 '+pct1(m.upside)+'</small>'}
 function renderFundamental(){
  const rows=relevant();
  const rated=fundamentalOrder(rows.filter(confident));
  const low=fundamentalOrder(rows.filter(x=>x.fundamental_confidence==='LOW'&&valid(x.fundamental_score)));
- const missing=rows.filter(x=>!valid(x.fundamental_score)||
-    !['HIGH','MEDIUM','LOW'].includes(x.fundamental_confidence)).sort((a,b)=>
+ const missing=rows.filter(x=>!x.fund||x.fundamental_confidence==='INSUFFICIENT').sort((a,b)=>
     Number((b.indices||[]).length>0)-Number((a.indices||[]).length>0)||
-    Number(b.close!=null)-Number(a.close!=null)||
-    Number(b.sector_key!=null)-Number(a.sector_key!=null)||
-    (Number(b.fundamental_coverage||0)-Number(a.fundamental_coverage||0))||
-    a.ticker.localeCompare(b.ticker));
- $('fundTitle').textContent=(sectorKey==='ALL'?'미국':(data.sectors.find(s=>s.key===sectorKey)?.label||'미국'))+' Fundamental TOP20';
- const met=(data.meta||{});
- const secSetup=$('usSecSetupBanner');
- if(secSetup)secSetup.style.display=(met.sec?.status==='not_configured'?'block':'none');
- const issued=rated.length;
- const denom=rows.length;
- $('fundNotice').textContent=(issued?('HIGH/MEDIUM 근거가 확보된 '+issued+'개 기업 중 상위 20개를 선정했습니다.'):
-  'HIGH/MEDIUM SEC 재무근거가 확보되지 않아 Fundamental TOP20은 아직 발행하지 않습니다.')+
-  ' · 현재 범위 '+denom.toLocaleString('ko-KR')+'종목 / 평가점수 '+(issued+low.length)+'종목'+
-  ' · NO_CONSENSUS_PROFILE은 Revision(R) 배점을 Growth(G)와 KPI(K)에 50%씩 재배분합니다. 미확인 요소는 근거를 공개합니다.'+
-  (met.full_us_market_fundamental_rank_verified?'':' · 전체 미국장 완전 커버리지 검증 전입니다.');
- const fmtConf=t=>{
-  const level=confidence(t.fundamental_confidence);
-  return chip(level,level==='HIGH'?'good':level==='LOW'?'low':'')+
-   '<div class="evidence"><i style="width:'+Math.min(100,Math.max(0,Number(t.fundamental_coverage||0)*100))+'%"></i></div>'+
-   '<small>'+number(Number(t.fundamental_coverage||0)*100,1)+'% 근거</small>';
- };
+    Number(b.screener_marketcap_usd||0)-Number(a.screener_marketcap_usd||0)||a.ticker.localeCompare(b.ticker));
+ const secLabel=sectorKey==='ALL'?'미국':(data.sectors.find(s=>s.key===sectorKey)?.label||'미국');
+ $('fundTitle').textContent=secLabel+' Fundamental TOP20';
+ const fm=fund.meta||{};
+ $('fundNotice').textContent=(fundError?'Fundamental 데이터 오류: '+fundError+' · ':'')+
+  (rated.length?('현재 범위 '+rows.length.toLocaleString('ko-KR')+'종목 중 점수 발행 '+rated.length+'종목 상위 20개'):'현재 범위에 점수가 발행된 종목이 없습니다.')+
+  ' · 기준일 '+(fm.as_of||'미확인')+' ET · '+(fm.method||'');
+ const sel=(fund.meta?.models)||{};
  $('fundRows').innerHTML=rated.slice(0,20).map((t,i)=>{
-   const f=t.financials||{},detail=f.score_detail||{},v=detail.valuation_context||{};
-   const kpis=(data.sectors||[]).find(s=>s.key===t.sector_key)?.kpis||[];
+   const m=t.fund.metrics||{},s=t.fund.score||{};
    return domRow(t,[i+1,'<b>'+esc(t.name)+'</b><small>'+esc(t.ticker)+'</small>',
-    '<span class="tiny">'+esc(t.sector_key)+'</span><br>'+esc(t.sector_label||'미분류'),
-    '<b class="mono">'+number(t.fundamental_score,1)+'</b>',fmtConf(t),
-    pct(f.revenue_growth),valid(f.operating_income)?billions(f.operating_income):'—',
-    valid(v.pe_fy)?number(v.pe_fy)+'× (FY)':'—',
-    kpis.slice(0,2).map(esc).join('<br>')||'—',
-    esc(detail.missing?.join(', ')||'자료 출처·기간 추가 확인')]);
- }).join('')||'<tr><td colspan="10">검증된 미국 Fundamental TOP20 미발행 · SEC/GUIDANCE/CONSENSUS 데이터 확보 대기</td></tr>';
-
- const watch=rows.filter(t=>valid(t.close)&&t.sector_key)
-  .sort((a,b)=>Number((b.indices||[]).length>0)-Number((a.indices||[]).length>0)||
-    Number(b.screener_marketcap_usd||0)-Number(a.screener_marketcap_usd||0)||
-    Number((b.indices||[]).length)-Number((a.indices||[]).length)||
-    a.ticker.localeCompare(b.ticker)).slice(0,30);
- $('fundWatchRows').innerHTML=watch.map(t=>domRow(t,[
-   '<b>'+esc(t.ticker)+'</b><small>'+esc(t.name)+'</small>',
-   esc(t.sector_label||'업종 검증 필요'),
-   usd(t.close)+'<small>확인일 '+esc(t.price_date||'미확인')+' · ET</small>',
-   marketCapUSD(t.screener_marketcap_usd)+
-    '<small>Nasdaq Screener · '+esc(t.screener_marketcap_date||'기준일 미확인')+'</small>',
-   '<span class="'+css(t.return5d)+'">'+pct(t.return5d)+'</span>',
-   chip(t.fundamental_confidence==='INSUFFICIENT'?'SEC/핵심 KPI 확인 필요':confidence(t.fundamental_confidence),'low')
- ])).join('')||'<tr><td colspan="6">현재 범위에서 종가와 업종이 함께 확인된 기업이 없습니다. 지수 필터를 전체로 변경하거나 검색어를 바꿔주세요.</td></tr>';
+    '<span class="tiny">'+esc(t.sector_key||'—')+'</span><br>'+esc(t.sector_label||'미분류'),
+    '<b class="mono">'+number(t.fundamental_score,1)+'</b>',gradeCell(t),
+    growthCell(m),profitCell(m),valueCell(m),estCell(m),
+    '<small>'+esc(sel[s.model]||s.model||'—')+'</small>']);
+ }).join('')||'<tr><td colspan="10">'+(fundError?'Fundamental 데이터를 불러오지 못했습니다.':'이 범위에는 점수가 발행된 종목이 없습니다.')+'</td></tr>';
+ $('fundWatchRows').innerHTML=rated.slice(20,50).map((t,i)=>{
+   const m=t.fund.metrics||{};
+   return domRow(t,[i+21,'<b>'+esc(t.ticker)+'</b><small>'+esc(t.name)+'</small>',esc(t.sector_label||'—'),
+    '<b class="mono">'+number(t.fundamental_score,1)+'</b>',gradeCell(t),valueCell(m),estCell(m),
+    marketCapUSD(m.mcap||t.screener_marketcap_usd)+'<small>'+(m.mcap?'Yahoo 기준':'Nasdaq Screener')+'</small>']);
+ }).join('')||'<tr><td colspan="8">21위 이하 종목이 없습니다.</td></tr>';
  $('fundPendingRows').innerHTML=[...low,...missing].slice(0,30).map(t=>{
-  const f=t.financials||{},d=f.score_detail||{},lv=confidence(t.fundamental_confidence);
+  const s=t.fund?.score||{};
   return domRow(t,['<b>'+esc(t.ticker)+'</b><small>'+esc(t.name)+'</small>',esc(t.sector_label||'업종 확인 필요'),
    valid(t.fundamental_score)?number(t.fundamental_score,1):'발행 보류',
-   chip(lv,lv==='LOW'?'low':'')+'<small>Coverage '+number(Number(t.fundamental_coverage||0)*100,1)+'%</small>',
-   usd(t.close),esc(d.reason||f.reason||'SEC·매출·산업 핵심 KPI 검증 미완료')]);
- }).join('')||'<tr><td colspan="6">현재 해당 범위에서 검증 대기 종목이 없습니다.</td></tr>';
+   chip(t.fundamental_confidence||'INSUFFICIENT','low')+'<small>Coverage '+number(Number(t.fundamental_coverage||0)*100,0)+'%</small>',
+   usd(t.close),esc(t.fund?(s.status==='LOW'?'컨센서스·재무 항목 일부 누락 (중립 50% 처리 비중 큼)':'핵심 데이터 부족'):((t.indices||[]).length?'Yahoo 수집 실패 또는 대기':'3대 지수 외 종목 · 평가 범위 밖'))]);
+ }).join('')||'<tr><td colspan="6">현재 범위에서 데이터 부족 종목이 없습니다.</td></tr>';
 }
-function renderTechnicalUniverse(){
- const rows=relevant().filter(t=>valid(t.close)&&valid(t.trading_score))
-  .sort((a,b)=>Number(b.trading_score)-Number(a.trading_score)||
-   Number(b.screener_marketcap_usd||0)-Number(a.screener_marketcap_usd||0)||a.ticker.localeCompare(b.ticker));
- const display=rows.slice(0,tradingShown);
- $('tradeCoverageInfo').textContent='필터 내 '+relevant().length+'개 종목 중 가격 및 Trading Score 확인 '+rows.length+
- '개 · LONG ONLY TOP10 선정과 데이터 조회는 별도입니다. 가격 미확인 종목에는 점수를 생성하지 않습니다.';
- $('tradeUniverseRows').innerHTML=display.map(t=>domRow(t,[
-  '<b>'+esc(t.ticker)+'</b><small>'+esc(t.name)+'</small>',usd(t.close),
-  '<span class="'+css(t.return5d)+'">'+pct(t.return5d)+'</span>',
-  number(t.trading_score,0),number(t.rsi,1),esc(t.trend||'미확인'),
-  chip(t.entry_quality||'C'),esc(t.price_date||'미확인')
- ])).join('')||'<tr><td colspan="8">이 필터에는 검증된 종가·기술지표 종목이 없습니다. 3대 지수 통합 또는 미국 전체를 선택해 확인하세요.</td></tr>';
- $('tradeMore').disabled=rows.length<=tradingShown;
- $('tradeMoreStatus').textContent='표시 '+Math.min(rows.length,tradingShown)+' / '+rows.length+'개';
+function factorTitle(r){
+ return Object.values(r.factors||{}).map(f=>f.label+' '+number(f.pts,1)+'/'+f.max).join('\n');
 }
-function renderTrading(){
- const eligible=relevant().filter(t=>valid(t.trading_score)&&valid(t.close)&&
- ['상승','상승초기'].includes(t.trend) && Number(t.rsi||0)<78)
- .sort((a,b)=>Number(b.trading_score)-Number(a.trading_score)||
-  Number(b.return5d||0)-Number(a.return5d||0)).slice(0,10);
- renderTechnicalUniverse();
- $('tradeRows').innerHTML=eligible.map((t,i)=>domRow(t,[i+1,'<b>'+esc(t.ticker)+'</b><small>'+esc(t.name)+'</small>',
-  usd(t.close),'<b class="mono">'+number(t.trading_score,0)+'</b>',
-  chip((t.entry_quality||'C')+' · 가격구조 후보',t.entry_quality==='S'?'good':''),
-  number(t.rsi,1),'<span class="'+css(t.return20d)+'">'+pct(t.return20d)+'</span> / <span class="'+css(t.return60d)+'">'+pct(t.return60d)+'</span>',
-  esc(t.data_confidence||'LOW')])).join('')||
-  '<tr><td colspan="8">검증된 Long Only 가격구조 후보가 없습니다.</td></tr>';
+function renderSectorRank(){
+ const sr=fund.sector_rank||{},rows=sr.rows||[];
+ const top=(sr.top10||[]).map(k=>rows.find(r=>r.key===k)).filter(Boolean);
+ const capped=rows.filter(r=>r.capped);
+ $('cycleTitle').textContent='미국 Sector TOP10 · 펀더멘털 기준';
+ $('cycleNotice').innerHTML=esc(sr.method||'Sector 순위 데이터를 불러오는 중입니다.')+
+  (capped.length?'<br><b>반도체 체인 상한 '+esc(sr.semi_cap||3)+'개</b> · 점수상 TOP10이지만 제외: '+capped.map(r=>esc(r.key+' '+r.label)+' ('+number(r.score,1)+')').join(', '):'');
+ const repBtns=r=>(r.reps||[]).map(x=>'<button class="btn" data-choose="'+esc(x.ticker)+'" title="'+esc(x.name)+' '+number(x.score,1)+'">'+esc(x.ticker)+'</button>').join(' ')||'—';
+ $('cycleRows').innerHTML=top.map(r=>'<tr title="'+esc(factorTitle(r))+'"><td>'+r.top10_rank+'</td>'+
+   '<td><b>'+esc(r.key)+' · '+esc(r.label)+'</b><small>평가 '+number(r.n_ranked,0)+' / '+number(r.n_members,0)+'종목'+(r.cyclical?' · 경기민감':'')+'</small></td>'+
+   '<td><b class="mono">'+number(r.score,1)+'</b></td><td>'+chip(r.attractiveness,sectorClass(r.attractiveness))+'</td>'+
+   '<td>'+esc(r.cycle)+((r.peak_signals||[]).length?'<small>'+esc(r.peak_signals.join(' · '))+'</small>':'')+((r.recovery_signals||[]).length?'<small>'+esc(r.recovery_signals.join(' · '))+'</small>':'')+'</td>'+
+   '<td><small>'+esc(r.reason||'—')+'</small></td><td>'+repBtns(r)+'</td>'+
+   '<td><span class="'+css(r.r20)+'">'+pct1(r.r20)+'</span> / <span class="'+css(r.r60)+'">'+pct1(r.r60)+'</span></td></tr>').join('')||
+   '<tr><td colspan="8">'+(fundError?'Sector 순위 데이터를 불러오지 못했습니다.':'Sector 순위 계산 대기 중입니다.')+'</td></tr>';
+ const all=rows.filter(r=>r.n_members>0);
+ $('sectorAllRows').innerHTML=all.map(r=>'<tr><td>'+r.rank+(r.top10_rank?'':(r.capped?' '+chip('상한 제외','low'):''))+'</td>'+
+   '<td><b>'+esc(r.key)+' · '+esc(r.label)+'</b></td><td>'+number(r.n_ranked,0)+'/'+number(r.n_members,0)+'</td>'+
+   '<td><b class="mono">'+number(r.score,1)+'</b></td><td>'+chip(r.attractiveness,sectorClass(r.attractiveness))+'</td><td>'+esc(r.cycle)+'</td>'+
+   ['revision','breadth','growth1','growth2','val1','val2','quality','surprise'].map(k=>'<td class="mono">'+number((r.factors||{})[k]?.pts,1)+'</td>').join('')+'</tr>').join('')||
+   '<tr><td colspan="14">데이터 없음</td></tr>';
 }
-function renderCycles(){
- const cycles=(data.sector_cycles||[]).filter(c=>Number(c.count||0)>0);
- const scored=cycles.filter(c=>valid(c.cycle_score));
- const tracked=cycles.sort((a,b)=>{
-   const sc=Number(b.cycle_score??-1)-Number(a.cycle_score??-1);
-   return sc||Number(b.median_20d??-999)-Number(a.median_20d??-999);
- }).slice(0,10);
- $('cycleTitle').textContent=scored.length?'미국 Sector Cycle TOP10':'미국 Sector 가격 모니터링 10';
- $('cycleNotice').textContent=scored.length?
-   '검증된 업종별 Cycle 7개 요인 평가점수를 우선 정렬합니다. 점수가 없는 섹터는 근거 확보 대기입니다.':
-   '정식 Cycle Score는 현재 검증되지 않았습니다. 표시된 순서는 최근 20거래일 업종별 중앙값 가격 변동 기준이며 투자 매력도 순위가 아닙니다. 매출·수주·재고/Guidance 근거가 확보되면 별도 점수를 발표합니다.';
- $('cycleRows').innerHTML=tracked.map((t,i)=>{
-   const br=valid(t.positive_breadth)?number(Number(t.positive_breadth)*100,1)+'%':'—';
-   return '<tr><td>'+(scored.length&&valid(t.cycle_score)?i+1:chip('관찰'))+'</td>'+
-     '<td><b>'+esc(t.key)+' · '+esc(t.label)+'</b></td>'+
-     '<td>'+number(t.count,0)+'</td><td>'+number(t.verified_quotes,0)+'</td>'+
-     '<td class="'+css(t.median_20d)+'">'+pct(t.median_20d)+'</td><td>'+br+'</td>'+
-     '<td>'+esc(t.actual_cycle||'미판정')+'</td>'+
-     '<td>'+(valid(t.cycle_score)?number(t.cycle_score,1):chip('근거 부족'))+'</td>'+
-     '<td><small>'+esc(t.note||'근거 검증 중')+'</small></td></tr>';
- }).join('')||'<tr><td colspan="9">Sector 분류와 가격 자료 확인 중입니다.</td></tr>';
+function renderSectorTop3(){
+ const inScope=data.items.filter(x=>inIndexScope(x)&&
+   (!query||(x.ticker+' '+x.name).toLowerCase().includes(query)));
+ const rank=new Map(((fund.sector_rank||{}).rows||[]).map(r=>[r.key,r]));
+ const rows=[];let present=0;
+ const secs=(data.sectors||[]).slice().sort((a,b)=>(rank.get(a.key)?.rank||99)-(rank.get(b.key)?.rank||99));
+ for(const sec of secs){
+  const candidates=fundamentalOrder(inScope.filter(x=>x.sector_key===sec.key&&confident(x)));
+  if(!candidates.length)continue;
+  present++;
+  const top=candidates.slice(0,3);
+  const cells=top.map(t=>'<button class="btn" data-choose="'+esc(t.ticker)+'" title="'+esc(t.name)+'">'+esc(t.ticker)+' '+number(t.fundamental_score,1)+'</button>');
+  while(cells.length<3)cells.push('<span class="score-missing">해당 없음</span>');
+  const r=rank.get(sec.key);
+  rows.push('<tr><td><b>'+esc(sec.key)+' · '+esc(sec.label)+'</b><small>점수 발행 '+candidates.length+'종목</small></td>'+
+   cells.map(c=>'<td>'+c+'</td>').join('')+'<td>'+(r?chip('#'+r.rank+' · '+number(r.score,1)+' '+r.attractiveness,sectorClass(r.attractiveness)):'—')+'</td></tr>');
+ }
+ $('sectorTop3Rows').innerHTML=rows.join('')||'<tr><td colspan="5">현재 필터에는 점수가 발행된 Sector별 후보가 없습니다.</td></tr>';
+ $('sectorTop3Status').textContent='미국 전용 44개 Sector 중 점수 발행 종목이 있는 '+present+'개 Sector를 Sector 순위 순으로 표시합니다. 종목 옆 숫자는 Fundamental 점수입니다.';
 }
 function renderThemes(){
  const themes=(data.theme_popularity||[]).filter(t=>Number(t.members||0)>0);
@@ -221,31 +192,6 @@ function renderThemes(){
     '<td>'+(valid(t.popularity_score)?number(t.popularity_score,1):chip('미발행'))+'</td>'+
     '<td>'+chip(t.monetization_stage||'NARRATIVE ONLY')+'</td></tr>';
  }).join('')||'<tr><td colspan="9">Theme 가격 확인 대상이 없습니다.</td></tr>';
-}
-function renderSectorTop3(){
- const inScope=data.items.filter(x=>inIndexScope(x)&&
-   (!query||(x.ticker+' '+x.name).toLowerCase().includes(query)));
- const rows=[];let present=0;
- for(const sec of data.sectors||[]){
-  const candidates=inScope.filter(x=>x.sector_key===sec.key);
-  candidates.sort((a,b)=>Number(confident(b))-Number(confident(a))||
-   Number(valid(b.fundamental_score))-Number(valid(a.fundamental_score))||
-   Number(b.fundamental_score||0)-Number(a.fundamental_score||0)||
-   Number(b.close!=null)-Number(a.close!=null)||
-   Number((b.indices||[]).length)-Number((a.indices||[]).length)||
-   a.ticker.localeCompare(b.ticker));
-  const top=candidates.slice(0,3);
-  if(top.length===0)continue;
-  present++;
-  const rated=top.filter(confident).length;
-  const cells=top.map(t=>'<button class="btn" data-choose="'+esc(t.ticker)+'" title="'+esc(t.name)+'">'+esc(t.ticker)+'</button>');
-  while(cells.length<3)cells.push('<span class="score-missing">후보 미확인</span>');
-  rows.push('<tr><td><b>'+esc(sec.key)+' · '+esc(sec.label)+'</b><small>분류 후보 '+candidates.length+'개</small></td>'+
-   cells.map(c=>'<td>'+c+'</td>').join('')+'<td>'+
-   (rated===3?chip('HIGH/MEDIUM','good'):chip('추가적인 분석 필요','low'))+'</td></tr>');
- }
- $('sectorTop3Rows').innerHTML=rows.join('')||'<tr><td colspan="5">현재 필터에는 검증된 Sector별 후보가 없습니다.</td></tr>';
- $('sectorTop3Status').textContent='미국 전용 44개 Sector 중 분류 후보가 있는 '+present+'개 Sector 표시. 후보 순서는 업종·지수 포함 여부 기준이며 점수 미발행 종목은 투자 순위로 해석하지 않습니다.';
 }
 function renderThemeTop3(){
  const byName=new Map();
@@ -286,19 +232,13 @@ function renderInvestment(){
   '<tr><td colspan="6">Fundamental 60 + Valuation/RR 20 + Catalyst 10 + Technical 5 + Liquidity 5의 검증이 완료되지 않아 BEST5를 발행하지 않습니다.</td></tr>';
 }
 function renderAll(){
- const scopeRows=relevant(),met=data.meta||{},fund=scopeRows.filter(t=>valid(t.fundamental_score));
- $('universeInfo').textContent=(selectedIndex==='INDEX3'?'3대 대표지수 통합 · ':selectedIndex==='ALL'?'미국 전체 (부분 스캔) · ':'선택 지수 · ')+
+ const scopeRows=relevant(),fundRows=scopeRows.filter(t=>valid(t.fundamental_score));
+ $('universeInfo').textContent=(selectedIndex==='INDEX3'?'3대 대표지수 통합 · ':selectedIndex==='ALL'?'미국 전체 (지수 외 종목은 점수 없음) · ':'선택 지수 · ')+
   '현재 '+scopeRows.length.toLocaleString('ko-KR')+
   '개 / 동일 거래일 종가 '+scopeRows.filter(t=>valid(t.close)).length+
-  '개 / 기술점수 '+scopeRows.filter(t=>valid(t.trading_score)).length+
-  '개 / SEC Fundamental 점수 '+fund.length+
-  '개 · 미확인 값은 계산하지 않습니다.';
- if(activeUsMode==='fundamental'){
-  renderFundamental();renderCycles();renderThemes();
-  renderSectorTop3();renderThemeTop3();renderInvestment();
- }else{
-  renderTrading();
- }
+  '개 / Fundamental 점수 '+fundRows.length+'개';
+ renderSectorRank();renderFundamental();renderThemes();
+ renderSectorTop3();renderThemeTop3();renderInvestment();
  listenRows();
  document.querySelectorAll('[data-choose]').forEach(btn=>btn.addEventListener('click',()=>choose(btn.dataset.choose)));
 }
@@ -318,52 +258,48 @@ function facts(rows){
  return '<div class="facts">'+rows.map(([name,value])=>'<div class="fact"><small>'+esc(name)+'</small><strong>'+value+'</strong></div>').join('')+'</div>';
 }
 function details(t){
- const f=t.financials||{},d=f.score_detail||{},v=d.valuation_context||{};
- const sec=data.sectors.find(x=>x.key===t.sector_key)||{};
+ const f=t.fund||{},m=f.metrics||{},s=f.score||{},meta=fund.meta||{};
+ const labels=meta.labels||{},groupNames=meta.groups||{},models=meta.models||{};
  const score=valid(t.fundamental_score)?number(t.fundamental_score,1):'미발행';
- const grade=confidence(t.fundamental_confidence);
- const model=f.score_detail?.model||sec.model||'미분류';
- const account=f.accounting_standard||(t.foreign_issuer?'20-F / IFRS 확인 필요':'SEC 검증 필요');
+ const g=t.fundamental_grade||'데이터 부족';
  const themeHtml=(t.primary_themes||[]).map(x=>chip(x.theme+' · '+x.status)).join(' ');
- const weights=d.effective_weights||sec.score_weights||{};
- const comp=d.components||{};
- const components=['G','Q','B','V','K','R'].map(k=>{
-  const c=comp[k]||{},w=weights[k]??0;
-  return '<div><small>'+esc(k)+' · '+w+'점</small><strong>'+(valid(c.value_0_5)?number(c.value_0_5,1)+'/5':'—')+'</strong><small>근거 '+number(Number(c.coverage||0)*100,0)+'%</small></div>';
- }).join('');
- const caution=d.neutral_imputation||[];
- $('stockDetail').innerHTML='<div class="dhead"><div><span class="eyebrow">'+esc(t.exchange||'US EXCHANGE')+' · '+esc((t.indices||[]).join(' / '))+'</span>'+
+ const groupHtml=Object.entries(s.groups||{}).map(([k,v])=>{
+   const w=v[1]?Math.max(0,Math.min(100,v[0]/v[1]*100)):0;
+   return '<div><small>'+esc(groupNames[k]||k)+'</small><strong>'+number(v[0],1)+'<span class="tiny"> / '+number(v[1],0)+'</span></strong>'+
+    '<div class="evidence"><i style="width:'+w.toFixed(0)+'%"></i></div></div>';
+ }).join('')||'<div><small>점수</small><strong>—</strong></div>';
+ const detailRows=(s.detail||[]).map(d=>'<tr><td>'+esc(groupNames[d[0]]||d[0])+'</td><td>'+esc(labels[d[1]]||d[1])+'</td>'+
+   '<td class="mono">'+number(d[3],1)+' / '+number(d[2],0)+'</td><td>'+(d[4]?'':chip('중립 50%','low')+' ')+'<small>'+esc(d[5]||'')+'</small></td></tr>').join('');
+ const pens=(s.penalties||[]).map(p=>chip('−'+p[0]+' '+p[1],'low')).join(' ');
+ $('stockDetail').innerHTML='<div class="dhead"><div><span class="eyebrow">'+esc(t.exchange||'US EXCHANGE')+' · '+esc((t.indices||[]).join(' / ')||'지수 외')+'</span>'+
   '<h3>'+esc(t.name)+' <span class="muted">('+esc(t.ticker)+')</span></h3>'+
-  '<small>'+esc(t.sector_key||'—')+' · '+esc(t.sector_label||'업종 확인 필요')+' · '+esc(t.sector_classification||'Internal Sector Classification')+
-  ' · '+esc(t.classification_method||'UNCLASSIFIED')+'</small></div>'+
-  chip(grade,grade==='HIGH'?'good':grade==='LOW'?'low':'')+'</div>'+
-  '<div class="principal">US 전용 모델: <b>'+esc(model)+'</b> · 점수 '+score+' / 100 · Evidence Coverage '+number(Number(t.fundamental_coverage||0)*100,1)+
-  '% · '+esc(d.profile||'NO_CONSENSUS_PROFILE 검증 전')+'. 리포트와 Guidance가 없다고 Revision을 임의 산출하지 않습니다.</div>'+
-  facts([['현재 종가',usd(t.close)],['Fundamental Score',score],['Trading Score',number(t.trading_score,0)],['Nasdaq 시가총액',marketCapUSD(t.screener_marketcap_usd)],['FY 매출',billions(f.revenue)],
-   ['FY 매출 성장',pct(f.revenue_growth)],['영업이익률',pct(f.opm)],['FY EPS',usd(f.eps_fy)],['FY P/E',valid(v.pe_fy)?number(v.pe_fy)+'×':'—']])+
+  '<small>'+esc(t.sector_key||'—')+' · '+esc(t.sector_label||'업종 확인 필요')+' · '+esc(t.industry||'')+'</small></div>'+
+  chip(g+(f.rank?' · 전체 '+f.rank+'위':''),gradeClass(g))+'</div>'+
+  '<div class="principal">'+(t.fund?'모델: <b>'+esc(models[s.model]||s.model||'—')+'</b> · 점수 '+score+' / 100 (기본 '+number(s.base,1)+(s.penalty?' − 감점 '+number(s.penalty,0):'')+') · 데이터 Coverage '+number(Number(s.coverage||0)*100,0)+'% · 기준 '+esc(meta.as_of||'—')+' ET · 수집 '+esc(String(f.fetched_at||'').slice(0,10)||'—'):
+   '이 종목은 Fundamental 평가 범위(3대 지수 구성종목)에 없거나 데이터 수집에 실패했습니다.')+
+  (pens?'<br>'+pens:'')+'</div>'+
+  facts([['현재 종가',usd(t.close||f.price)],['Fundamental',score],['시가총액',marketCapUSD(m.mcap||t.screener_marketcap_usd)],
+   ['12M Forward PER',valid(m.fper)?number(m.fper,1)+'배':(m.fwd_eps_negative?'적자':'—')],['PEG',valid(m.peg)?number(m.peg,2):'—'],
+   ['EPS 성장 올해 / 내년',pct1(m.eps_growth_fwd)+' / '+pct1(m.eps_growth_fwd2)],['매출 성장(올해 컨센서스)',pct1(m.sales_growth_fwd)],
+   ['ROE · 영업이익률',(valid(m.roe)?number(m.roe,1)+'%':'—')+' · '+(valid(m.opm_ttm)?number(m.opm_ttm,1)+'%':'—')],
+   ['EPS Revision 3M / 1M',pct1(m.revision_3m)+' / '+pct1(m.revision_1m)],['평균 목표가 · 상승여력',usd(m.target)+' · '+pct1(m.upside)],
+   ['배당수익률',valid(m.div_yield)?number(m.div_yield,2)+'%':'—'],['순차입금/EBITDA',m.debt_ebitda===-1?'순현금':m.debt_ebitda===99?'EBITDA 적자':times(m.debt_ebitda)]])+
   '<div class="twocol section-spacing"><div><h3>최근 일봉 · 가격 추이</h3>'+chart(t.chart||[])+
-  '<p class="detail-note">USD 종가 · '+esc(t.price_date||'거래일 미확인')+' · '+esc(t.price_source||'검증 소스 미확인')+'. Chart/M’s Trading은 Fundamental에 혼합하지 않습니다.</p></div>'+
-  '<div><h3>업종별 Fundamental 6개 영역</h3><div class="score-dash">'+components+'</div>'+
-  '<p class="detail-note">G 성장 · Q 수익성 · B 재무/FCF · V Valuation · K 업종 KPI · R Revision. 미확인 데이터는 0점 처리하지 않으며, 검증범위 50% 미만은 점수 미발행. 미확인 배점의 중립 가정은 근거와 함께 표시합니다.</p>'+
-  '<p class="detail-note">보수적 중립대체: '+esc(caution.map(x=>x.component+' '+number(x.weight_points,1)+'점').join(' · ')||'없음')+'</p></div></div>'+
-  '<h3 class="section-spacing">주요 업종 KPI · 확인 필요 항목</h3><div class="detail-kpi">'+(sec.kpis||[]).map(x=>chip(x)).join(' ')+'</div>'+
-  '<h3 class="section-spacing">Theme 후보 · 수익화 단계</h3><div class="detail-kpi">'+(themeHtml||chip('테마 관련성 검증 필요'))+'</div>'+
-  '<p class="detail-note">Theme는 Sector와 별도로 관리하며 후보 연결만으로 VERIFIED REVENUE를 표시하지 않습니다.</p>'+
-  '<div class="principal">회계 기준 '+esc(account)+' · FY 종료일 '+esc(f.fiscal_year_end||'미확인')+' · SEC 제출 '+esc(f.filing_date||'미확인')+
-  ' · Source Basis '+esc(f.source_basis||'자료 미확인')+' · Foreign Issuer '+(t.foreign_issuer?'ADR 확인 필요':'표시 없음')+
-  '. 회사 Guidance: 미연동 / Licensed Analyst Consensus: 미연동 / AI Scenario: 사용 안 함.</div>';
+  '<p class="detail-note">USD 종가 · '+esc(t.price_date||'거래일 미확인')+' · '+esc(t.price_source||'검증 소스 미확인')+'. 가격·차트는 Fundamental 점수에 넣지 않습니다.</p></div>'+
+  '<div><h3>Fundamental 5개 영역</h3><div class="score-dash">'+groupHtml+'</div>'+
+  '<p class="detail-note">성장 25 · 수익성 20 · 밸류에이션 25 · 실적 전망 20 · 재무안정성 10 (업종 모델별 배점 차이). 데이터가 없는 항목은 0점이 아니라 중립 50%로 계산합니다.</p></div></div>'+
+  (detailRows?'<h3 class="section-spacing">항목별 점수 · 근거</h3><div class="scroll"><table class="tbl us-table-compact"><thead><tr><th>영역</th><th>항목</th><th>점수</th><th>근거</th></tr></thead><tbody>'+detailRows+'</tbody></table></div>':'')+
+  '<h3 class="section-spacing">Theme 후보 · 수익화 단계</h3><div class="detail-kpi">'+(themeHtml||chip('테마 관련성 검증 필요'))+'</div>';
  $('volumeFlow').innerHTML='<h3>'+esc(t.ticker)+' · 최근 5거래일 거래량</h3>'+
   facts([['5D 가격 변화',pct(t.return5d)],['상대거래량',valid(t.volume_ratio)?number(t.volume_ratio)+'×':'—'],
    ['5D OBV 방향',esc((t.flow5d||{}).obv_trend||'미확인')],['5D 거래량',(t.flow5d||{}).volume==null?'—':number(t.flow5d.volume,0)+'주']])+
-  '<p class="detail-note">단기 거래량·OBV는 미국장 매매 압력의 간접 참고 지표이며, 한국처럼 외국인·기관·개인별 순매수로 식별할 수 없습니다. [AI]</p>';
- const linkTicker=encodeURIComponent(t.ticker||'');
- const cik=String(f.cik||'').padStart(10,'0');
- const secCik=f.cik?'<a class="btn" target="_blank" rel="noopener noreferrer" href="https://data.sec.gov/api/xbrl/companyfacts/CIK'+encodeURIComponent(cik)+'.json">Company Facts 원자료 ↗</a>':'';
- $('researchLinks').innerHTML='<h3>'+esc(t.ticker)+' · SEC / Nasdaq 원문 확인</h3>'+
-  '<p class="desc">Historical SEC Facts, 회사 Guidance, 정식 Consensus, AI 시나리오는 서로 다른 자료입니다. 애널리스트 3개월 목표주가·Earnings Revision은 라이선스 데이터 확인 전 표시하지 않습니다.</p>'+
-  '<div class="links"><a class="btn" href="https://www.sec.gov/edgar/search/#/q='+linkTicker+'" rel="noopener noreferrer" target="_blank">SEC EDGAR 검색 ↗</a>'+
-  secCik+'<a class="btn" href="https://www.nasdaq.com/market-activity/stocks/'+encodeURIComponent(t.ticker.toLowerCase())+'" rel="noopener noreferrer" target="_blank">Nasdaq 시세 확인 ↗</a></div>'+
-  '<p class="detail-note">공시 Risk: 유상증자·전환증권·Stock Based Compensation·Diluted Shares·ADR 비율은 SEC 문서와 단위가 확인된 경우에만 확정합니다.</p>';
+  '<p class="detail-note">단기 거래량·OBV는 미국장 매매 압력의 간접 참고 지표이며, 한국처럼 외국인·기관·개인별 순매수로 식별할 수 없습니다.</p>';
+ const lt=encodeURIComponent(t.ticker||'');
+ $('researchLinks').innerHTML='<h3>'+esc(t.ticker)+' · 컨센서스 / 공시 원문 확인</h3>'+
+  '<p class="desc">점수에 쓴 컨센서스(EPS·매출 추정치, 30/90일 추정 변화, 목표주가)는 Yahoo Finance 기준입니다. 원문은 아래에서 확인하세요.</p>'+
+  '<div class="links"><a class="btn" href="https://finance.yahoo.com/quote/'+lt+'/analysis/" rel="noopener noreferrer" target="_blank">Yahoo 애널리스트 추정 ↗</a>'+
+  '<a class="btn" href="https://www.nasdaq.com/market-activity/stocks/'+encodeURIComponent(String(t.ticker||'').toLowerCase())+'/earnings" rel="noopener noreferrer" target="_blank">Nasdaq 실적·서프라이즈 ↗</a>'+
+  '<a class="btn" href="https://www.sec.gov/edgar/search/#/q='+lt+'" rel="noopener noreferrer" target="_blank">SEC EDGAR 공시 ↗</a></div>';
  document.title=t.ticker+' | US Stock Research · MY Stock Room';
 }
 function choose(ticker){
@@ -382,37 +318,39 @@ function search(){
 }
 async function boot(){
  try{
-  const response=await fetch('./data/us-market.json?v='+Date.now(),{cache:'no-store'});
+  const [response,fres]=await Promise.all([
+   fetch('./data/us-market.json?v='+Date.now(),{cache:'no-store'}),
+   fetch('./data/us-fundamentals.json?v='+Date.now(),{cache:'no-store'}).catch(e=>({ok:false,status:e.message}))]);
   if(!response.ok)throw new Error('HTTP '+response.status);
   const payload=await response.json();if(!payload||!Array.isArray(payload.items))throw new Error('Invalid US market payload');
   data=payload;byTicker=new Map(data.items.map(t=>[t.ticker,t]));
-  const meta=data.meta||{},stats=data.items.filter(t=>valid(t.close)).length;
+  try{
+   if(!fres.ok)throw new Error('HTTP '+fres.status);
+   const fp=await fres.json();if(!fp||!fp.items)throw new Error('invalid payload');
+   fund=fp;
+  }catch(e){fundError=e.message||String(e)}
+  attachFund();
+  const meta=data.meta||{},fm=fund.meta||{},stats=data.items.filter(t=>valid(t.close)).length;
+  const scored=data.items.filter(t=>valid(t.fundamental_score)).length;
   $('usUniverseCount').textContent=number(data.items.length,0);
   $('usQuoteCount').textContent=number(stats,0);
-  $('usSectorCount').textContent=number(data.items.filter(t=>t.sector_key),0);
-  $('usFundCount').textContent=number(data.items.filter(t=>valid(t.fundamental_score)).length,0);
-  $('updated').textContent='미국장 기준 '+(meta.as_of||'미확인')+' ET · '+(meta.status||'unknown');
-  $('marketNotice').textContent='미국 상장 후보 '+data.items.length+'개 / 일봉 확보 '+stats+'개 / SEC Fundamental 점수 '+(meta.fundamental_scored_count||0)+
-   '개. US Investment Sector 44개는 독립적인 내부 투자분류이며, 공식 GICS 검증 여부를 구분합니다. '+
-   (meta.sec?.status==='not_configured'?'SEC 미연결: GitHub Secret US_SEC_USER_AGENT 설정 필요. ':'')+
-   '가격은 USD, 거래일은 ET. 전체 미국시장 Fundamental 100% 탐색·평가가 완료됐다고 해석하지 마세요.';
-  if((data.sectors||[]).length!==44){
-   $('marketNotice').textContent+=' · 이전 데이터 구조가 표시 중입니다. 신규 44개 Sector 배포 데이터를 확인하세요.';
-  }
+  $('usSectorCount').textContent=number(data.items.filter(t=>t.sector_key).length,0);
+  $('usFundCount').textContent=number(scored,0);
+  $('updated').textContent='종가 '+(meta.as_of||'미확인')+' ET · Fundamental '+(fm.as_of||'미확인')+' ET';
+  $('marketNotice').textContent='미국 상장 후보 '+data.items.length.toLocaleString('ko-KR')+'개 / 동일 거래일 종가 '+stats+'개 / Fundamental 점수 '+scored+'개 ('+(fm.universe||'3대 지수 구성종목')+'). '+
+   'Fundamental은 '+(fm.source||'Yahoo Finance 컨센서스')+' 기준이며, KR 페이지와 같은 성장·수익·밸류·실적 전망·안정 5개 영역 100점 모델입니다. '+
+   'US Investment Sector 44개는 내부 투자분류(공식 GICS 아님)입니다. 가격은 USD, 거래일은 ET.'+
+   (fundError?' · Fundamental 데이터 오류: '+fundError:'');
   indexCards();renderSectors();
-  const mode=new URLSearchParams(location.search).get('mode');
-  setUsMode(mode==='fundamental'?'fundamental':'trading',false);
+  setUsMode('fundamental',false);
   if(!data.items.length)$('stockDetail').textContent='미국장 검증 대상이 없습니다.';
  }catch(e){
   $('updated').textContent='미국장 데이터 확인 실패';
   $('marketNotice').textContent='미국장 데이터 오류: '+e.message+' · 임의 종가/점수 생성 없이 이전 페이지를 유지합니다.';
   $('universeInfo').textContent='수집 실패';$('fundRows').innerHTML='<tr><td colspan="10">검증된 자료가 없습니다.</td></tr>';
-  $('tradeRows').innerHTML='<tr><td colspan="8">일봉 데이터가 없습니다.</td></tr>';
  }
 }
-document.querySelectorAll('[data-us-mode]').forEach(btn=>btn.addEventListener('click',()=>setUsMode(btn.dataset.usMode,true)));
-$('tradeMore').addEventListener('click',()=>{tradingShown+=20;renderTechnicalUniverse();listenRows()});
-document.querySelectorAll('[data-nav-mode]').forEach(btn=>btn.addEventListener('click',()=>setUsMode(btn.dataset.navMode,false)));
+document.querySelectorAll('[data-nav-mode]').forEach(btn=>btn.addEventListener('click',()=>setUsMode('fundamental',false)));
 document.querySelectorAll('[data-index]').forEach(btn=>btn.addEventListener('click',()=>{
  selectedIndex=btn.dataset.index;sectorKey='ALL';
  document.querySelectorAll('[data-index]').forEach(x=>x.classList.toggle('active',x===btn));

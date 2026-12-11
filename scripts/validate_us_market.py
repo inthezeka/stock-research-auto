@@ -90,20 +90,50 @@ assert "EMBEDDED_FALLBACK_DATA" in (ROOT/"index.html").read_text(encoding="utf-8
 # The first US landing tab must contain the three heavily covered reference indexes.
 # Full exchange-wide scanning is clearly marked as partial.
 assert 'data-index="INDEX3"' in us and 'data-index="ALL"' in us, "three-index default / optional full market filter absent"
-assert 'data-us-mode="fundamental"' in us and 'data-us-mode="trading"' in us, "two-mode US selector missing"
-assert 'id="usFundamentalPanel"' in us and 'id="usTradingPanel"' in us, "independent US screening panels absent"
-assert "function setUsMode(" in ui and "renderAll();" in ui, "mode switch does not trigger rendering"
+# 2026-12-11: MY Trading removed; the US page is fundamental-only (same as KR).
+assert 'id="usFundamentalPanel"' in us and 'id="usTradingPanel"' not in us, "US page must be fundamental-only"
+assert "data/us-fundamentals.json" in ui and "renderSectorRank" in ui, "US fundamental v3 rendering missing"
+assert "function setUsMode(" in ui and "renderAll();" in ui, "render entry point missing"
 assert "selectedIndex='INDEX3'" in ui and "function inIndexScope(" in ui, "3-index default scope absent"
 for name in ("fundWatchRows","usUniverseCount","usQuoteCount","usSectorCount","usFundCount",
              "sectorTop3Rows","themeTop3Rows","best5Rows"):
     assert 'id="'+name+'"' in us and "'"+name+"'" in ui, "missing US UI data field: "+name
-assert "valid(t.fundamental_score)" in ui and "valid(t.trading_score)" in ui, "score null handling absent"
+assert "valid(t.fundamental_score)" in ui, "score null handling absent"
 assert "marketCapUSD(" in ui and 'Nasdaq Screener' in ui, "Nasdaq cap context missing from page"
 idx=[r for r in items if r.get("indices")]
 if data["meta"].get("source_member_counts",{}).get("SP500",0)>=480 and idx:
     assert len(idx)>=480, "index membership incomplete despite index status"
     assert len([r for r in idx if r.get("close") is not None])>=max(350,int(.7*len(idx))), "3-index default close coverage too low"
 
-print(json.dumps({"status":"OK","stocks":len(items),"dated_quotes":quoted,
+# ---- US fundamental v3 (data/us-fundamentals.json) ----
+fpath=ROOT/"data/us-fundamentals.json"
+fund_count=None
+if fpath.exists():
+    fd=json.loads(fpath.read_text(encoding="utf-8"))
+    fm=fd.get("meta") or {}
+    assert str(fm.get("model_version","")).startswith("us-fundamental-v3"), "unexpected US fundamental model"
+    fitems=fd.get("items") or {}
+    assert isinstance(fitems,dict) and fitems, "empty US fundamentals"
+    weights=fm.get("weights") or {}
+    assert weights and all(sum(w for _,_,w in v)==100 for v in weights.values()), "US model weights must sum to 100"
+    ok=0
+    for t,it in fitems.items():
+        sc=it.get("score") or {}
+        assert sc.get("status") in ("OK","LOW","INSUFFICIENT"), t
+        assert 0<=float(sc.get("total",0))<=100, t
+        assert 0<=float(sc.get("coverage",0))<=1, t
+        assert sum(g[1] for g in (sc.get("groups") or {}).values())==100, t
+        assert it.get("sector_key") in (None,*required), t
+        assert "raw" not in it, "raw fetch payload must stay in the cache file"
+        ok+=sc.get("status")=="OK"
+    assert ok==fm.get("scored_count"), "US fundamental scored count mismatch"
+    sr=fd.get("sector_rank") or {}
+    top=sr.get("top10") or []
+    assert len(top)<=10 and len(set(top))==len(top)
+    assert sum(1 for k in top if k in (sr.get("semi_chain") or []))<=int(sr.get("semi_cap") or 3), "semiconductor chain cap violated"
+    assert all(k in required for k in top)
+    fund_count=ok
+
+print(json.dumps({"status":"OK","stocks":len(items),"dated_quotes":quoted,"us_fundamental_v3":fund_count,
                   "fundamental_scores":scored,"sectors":len(sectors),
                   "themes":len(cfg["themes"]),"universe_status":data["meta"]["status"]},ensure_ascii=False))
