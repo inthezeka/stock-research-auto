@@ -69,22 +69,26 @@ class Yahoo:
         self.crumb = None
         self.lock = threading.Lock()
 
-    def init_crumb(self):
+    def init_crumb(self, rounds=3):
+        # Yahoo occasionally throttles a runner IP for a minute: retry a few rounds before giving up.
         with self.lock:
-            for warm in ("https://fc.yahoo.com", "https://finance.yahoo.com/quote/AAPL/"):
-                try:
-                    self.s.get(warm, timeout=12, allow_redirects=True)
-                except Exception:
-                    pass
-                for host in ("query2", "query1"):
+            for attempt in range(rounds):
+                if attempt:
+                    time.sleep(10 * attempt)
+                for warm in ("https://fc.yahoo.com", "https://finance.yahoo.com/quote/AAPL/"):
                     try:
-                        r = self.s.get(f"https://{host}.finance.yahoo.com/v1/test/getcrumb", timeout=12)
-                        txt = (r.text or "").strip()
-                        if r.status_code == 200 and txt and "<" not in txt and len(txt) < 40:
-                            self.crumb = txt
-                            return True
+                        self.s.get(warm, timeout=12, allow_redirects=True)
                     except Exception:
                         pass
+                    for host in ("query2", "query1"):
+                        try:
+                            r = self.s.get(f"https://{host}.finance.yahoo.com/v1/test/getcrumb", timeout=12)
+                            txt = (r.text or "").strip()
+                            if r.status_code == 200 and txt and "<" not in txt and len(txt) < 40:
+                                self.crumb = txt
+                                return True
+                        except Exception:
+                            pass
             return False
 
     def fx(self, ccy):
@@ -113,7 +117,7 @@ class Yahoo:
                     continue
                 if r.status_code == 401 and "crumb" in params:
                     last = 401
-                    self.init_crumb()
+                    self.init_crumb(rounds=1)
                     continue
                 if r.status_code != 200:
                     return None, r.status_code
