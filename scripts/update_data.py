@@ -1711,6 +1711,35 @@ def add_kr_history(kr, previous, market):
     kr['history'] = history
 
 
+def save_kr_close_log(kr, previous, market):
+    """Append only completed KRX composites, independent of forecasts and regime.
+
+    The dashboard seeds 2017-01-02 to 2026-12-11 from a dated replay. Each
+    subsequent close is keyed by session, so repeats replace rather than age it.
+    Null marks a missing bar's score; it must never count as a 0-point reading.
+    """
+    booked = dict(previous.get('close_log') or {})
+    for snapshot in (previous, kr):
+        for row in snapshot.get('history') or []:
+            day = _kr_day(row.get('date'))
+            score = n(row.get('score'))
+            if not day:
+                continue
+            if score is not None and 0 <= score <= 100:
+                booked[day] = score
+            else:
+                booked.setdefault(day, None)
+    # Preserve gaps if the collector was unavailable for more than 5 sessions.
+    last = kr.get('last_date')
+    if last and booked:
+        start = min(booked)
+        for row in (market.get('kospi') or {}).get('rows') or []:
+            day = _kr_day(row.get('date'))
+            if start < day < last:
+                booked.setdefault(day, None)
+    kr['close_log'] = dict(sorted(booked.items()))
+
+
 def build_sentiment(us, kr):
     us_score = n((us or {}).get("score"))
     kr_score = n((kr or {}).get("score"))
@@ -3551,6 +3580,7 @@ def main():
     us_sentiment = fetch_us_sentiment(previous_sentiment.get("us"))
     kr_sentiment = compute_korea_sentiment(market)
     add_kr_history(kr_sentiment, previous_sentiment.get("kr") or {}, market)
+    save_kr_close_log(kr_sentiment, previous_sentiment.get("kr") or {}, market)
     sentiment = build_sentiment(us_sentiment, kr_sentiment)
     d["sentiment"] = sentiment
     if sentiment.get("regime"):
