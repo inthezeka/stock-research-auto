@@ -61,11 +61,33 @@
       '<div class="fr-basis"><b>연속 '+k+'일째 · 과거 평균 순수익률</b><small>익일 시가 매수 · 수익/완료 회차</small></div>'+items+'</div>'+
       (k>=4?'<small class="fr-few">완료 사례가 1~3회뿐입니다. 해석에 주의하세요.</small>':'');
   }
+  // KR_Fear_Weekday_Drop_20261211: first occurrence per episode, all stocks.
+  // Close weekday, profitable and completed periods, mean net return and worst drawdown (bp).
+  const weekdayStudy = [
+    ["월",12,14,464,-1787],
+    ["화",7,13,103,-1839],
+    ["수",6,12,-123,-3095],
+    ["목",7,11,161,-2099],
+    ["금",6,8,21,-2161]
+  ];
+  function weekdayReturns(r) {
+    if (!r.streak) return '';
+    const row = weekdayStudy[new Date(r.date+'T00:00:00Z').getUTCDay()-1];
+    if (!row) return '';
+    const [dayName,w,n,net,dd] = row;
+    const rate = bp => (bp>0?'+':'')+(bp/100).toFixed(2)+'%';
+    const tip = '2017.01.02~2026.12.11 기존 연구 · 종합 25점 미만 연속 구간에서 해당 요일의 첫 마감 기준. 다음 거래일 시가 매수, 7거래일째 종가 청산. 국내 전 종목 동일금액, 왕복 비용 0.20%p 차감. 중복·미만기 제외. 연속 일수와 별도로 집계한 과거 성과입니다.';
+    return '<div class="fr-return fr-weekday" role="group" aria-label="'+dayName+'요일 공포 확인 시 과거 7거래일 성과" title="'+tip+'">'+
+      '<div class="fr-basis"><b>'+dayName+'요일 공포 확인 · 7거래일 보유</b><small>공포 구간 내 첫 '+dayName+'요일 · 익일 시가 매수</small></div>'+
+      '<div class="fr-hold"><span>승률</span> <b>'+dec(w/n*100)+'%</b> <small aria-label="'+n+'회 중 '+w+'회 수익">'+w+'/'+n+'회</small></div>'+
+      '<div class="fr-hold"><span>평균 순수익</span> <b class="'+(net<0?'fr-loss':'fr-gain')+'">'+rate(net)+'</b></div>'+
+      '<div class="fr-hold"><span>최대 낙폭</span> <b class="fr-loss">'+rate(dd)+'</b></div></div>';
+  }
   function render(kr){
     const root=document.getElementById('krFearResearch');if(!root)return;
     const r=readState(kr);
     root.innerHTML='<div class="fr-heading"><h3>종합 25점 기준</h3><small>'+(r?r.date.replaceAll('-','.')+' 마감 기준'+(r.provisional?' · 장중 값 제외':''):'마감 자료 확인 중')+'</small></div>'+
-      (r?metrics(r)+streakReturns(r.streak):'');
+      (r?metrics(r)+streakReturns(r.streak)+weekdayReturns(r):'');
   }
   window.renderKrFearResearch=render;
 })();
