@@ -7119,69 +7119,69 @@
       },
       "components": [],
       "errors": [],
-        "history": [
-          {
-            "date": "2026-12-04",
-            "reconstructed": true,
-            "kospi": 45.4,
-            "kosdaq": 45.7,
-            "score": 45.5
-          },
-          {
-            "date": "2026-12-07",
-            "reconstructed": true,
-            "kospi": 39.8,
-            "kosdaq": 42.6,
-            "score": 41.2
-          },
-          {
-            "date": "2026-12-08",
-            "reconstructed": true,
-            "kospi": 42.9,
-            "kosdaq": 53.2,
-            "score": 48
-          },
-          {
-            "date": "2026-12-09",
-            "reconstructed": true,
-            "kospi": 33.8,
-            "kosdaq": 44.4,
-            "score": 39.1
-          },
-          {
-            "date": "2026-12-10",
-            "reconstructed": true,
-            "kospi": 38.2,
-            "kosdaq": 44.4,
-            "score": 41.3
-          },
-          {
-            "date": "2026-12-11",
-            "kospi": 16,
-            "kosdaq": 32.2,
-            "score": 24.1
-          }
-        ],
-        "forecast": {
-          "as_of": "2026-12-11",
-          "horizon_sessions": 1,
-          "model": "v3-ar6-2024",
-          "validation": {
-            "from": "2025-01-02",
-            "to": "2026-12-11",
-            "sessions": 474,
-            "mae": {
-              "kospi": 7.6,
-              "kosdaq": 6,
-              "score": 6.2
-            }
-          },
-          "kospi": 22.3,
-          "kosdaq": 34.4,
-          "score": 28.4
+      "history": [
+        {
+          "date": "2026-12-04",
+          "reconstructed": true,
+          "kospi": 45.4,
+          "kosdaq": 45.7,
+          "score": 45.5
         },
-        "last_date": "2026-12-11",
-        "intraday": false
+        {
+          "date": "2026-12-07",
+          "reconstructed": true,
+          "kospi": 39.8,
+          "kosdaq": 42.6,
+          "score": 41.2
+        },
+        {
+          "date": "2026-12-08",
+          "reconstructed": true,
+          "kospi": 42.9,
+          "kosdaq": 53.2,
+          "score": 48
+        },
+        {
+          "date": "2026-12-09",
+          "reconstructed": true,
+          "kospi": 33.8,
+          "kosdaq": 44.4,
+          "score": 39.1
+        },
+        {
+          "date": "2026-12-10",
+          "reconstructed": true,
+          "kospi": 38.2,
+          "kosdaq": 44.4,
+          "score": 41.3
+        },
+        {
+          "date": "2026-12-11",
+          "kospi": 16,
+          "kosdaq": 32.2,
+          "score": 24.1
+        }
+      ],
+      "forecast": {
+        "as_of": "2026-12-11",
+        "horizon_sessions": 1,
+        "model": "v3-ar6-2024",
+        "validation": {
+          "from": "2025-01-02",
+          "to": "2026-12-11",
+          "sessions": 474,
+          "mae": {
+            "kospi": 7.6,
+            "kosdaq": 6,
+            "score": 6.2
+          }
+        },
+        "kospi": 22.3,
+        "kosdaq": 34.4,
+        "score": 28.4
+      },
+      "last_date": "2026-12-11",
+      "intraday": false
     },
     "blended_score": 24.3,
     "blended_rating": "극단적 공포",
