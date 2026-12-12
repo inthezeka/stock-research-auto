@@ -1608,6 +1608,109 @@ def compute_korea_sentiment(market):
     }
 
 
+def _kr_day(value):
+    """Use the exchange bar date (not the collector's local calendar day)."""
+    try:
+        d = datetime.strptime(str(value or '')[:10].replace('-', ''), '%Y%m%d').date()
+        return d.isoformat() if d.weekday() < 5 else ''
+    except ValueError:
+        return ''
+
+
+def _kr_replay_missing(missing, asof):
+    """Only on a missed close: replay v3 using the information for each past session."""
+    if not missing:
+        return {}
+    symbol = CFG['settings']['market_symbols']['usdkrw']
+    fx, _ = yahoo_chart(symbol, '2y')
+    result = {d: {'date': d, 'reconstructed': True} for d in missing}
+    for key in ('kospi', 'kosdaq'):
+        code = key.upper()
+        text = req(f'https://fchart.stock.naver.com/sise.nhn?symbol={code}&timeframe=day&count=805&requestType=0').text
+        closes = {}
+        for item in re.findall(r'<item data="([^"]+)"', text):
+            fields = item.split('|')
+            if len(fields) >= 5 and n(fields[4]) is not None:
+                closes[_kr_day(fields[0])] = n(fields[4])
+        url = ('https://stock.naver.com/api/domestic/market/trend/daily?tradeType=KRX'
+               f'&marketType={code}&bizdate={asof.replace("-", "")}&startIdx=0&pageSize=20')
+        flows = {}
+        for row in req(url).json().get('content') or []:
+            amounts = {str(x.get('investorGubun')): n(x.get('diffValue')) for x in row.get('netAmounts') or []}
+            groups = ('1000', '2000', '3000', '3100', '4000', '5000', '6000', '7000')
+            if any(amounts.get(i) is None for i in ('9000', '9001') + groups):
+                continue
+            flows[_kr_day(row.get('bizdate'))] = {
+                'foreign': round((amounts['9000'] + amounts['9001']) / 1e8),
+                'institution': round(sum(amounts[i] for i in groups) / 1e8),
+            }
+        for d in missing:
+            bars = [{'date': x, 'close': closes[x]} for x in sorted(closes) if x and x <= d][-800:]
+            first = str(int(d[:4]) - 1) + d[4:]
+            rates = [r for r in fx if first <= r['date'] <= d]
+            if d not in flows or len(bars) < 800 or bars[-1]['date'] != d or len(rates) < 200:
+                continue
+            sample = {key: {'rows': bars, 'flow': flows[d]}, 'usdkrw': {'rows': rates}}
+            result[d][key] = _compute_index_sentiment(sample, key, code)['score']
+    for row in result.values():
+        if 'kospi' in row and 'kosdaq' in row:
+            row['score'] = round(statistics.mean([row['kospi'], row['kosdaq']]), 1)
+    return {d: row for d, row in result.items() if 'score' in row}
+
+
+def _kr_estimate(rows):
+    # OLS on daily v3 replays, training targets 2017-2024. Inputs newest first,
+    # centered at 50. Never feed a forecast back into a score, regime or history.
+    params = {
+        'kospi': (0.753743, 0.856485, 0.087141, -0.011067, 0.033049, -0.246966, 0.164965),
+        'kosdaq': (0.406070, 0.942653, 0.068806, -0.055436, -0.008700, -0.239366, 0.198460),
+    }
+    if len(rows) != 6 or any(n(r.get(k)) is None for r in rows for k in params):
+        return None
+    est = {'as_of': rows[-1]['date'], 'horizon_sessions': 1, 'model': 'v3-ar6-2024',
+           'validation': {'from': '2025-01-02', 'to': '2026-12-11', 'sessions': 474,
+                          'mae': {'kospi': 7.6, 'kosdaq': 6.0, 'score': 6.2}}}
+    for key, (bias, *weights) in params.items():
+        pred = 50 + bias + sum(w * (r[key] - 50) for w, r in zip(weights, reversed(rows)))
+        est[key] = round(clamp(pred), 1)
+    est['score'] = round(statistics.mean([est['kospi'], est['kosdaq']]), 1)
+    return est
+
+
+def add_kr_history(kr, previous, market):
+    """Store five distinct prior KRX sessions plus the latest completed session."""
+    keys = ('kospi', 'kosdaq')
+    prev = {row['date']: row for row in previous.get('history') or [] if row.get('date')}
+    kr.update(history=list(prev.values()), forecast=None, last_date=None)
+    dates = [_kr_day(kr[k].get('last_date')) for k in keys]
+    d = dates[0]
+    if not d or d != dates[1] or any(n(kr[k].get('score')) is None for k in keys):
+        return
+    if prev and d < max(prev):
+        return  # provider regressed; do not erase more recent closes
+    kr['last_date'] = d
+    kr['intraday'] = any(kr[k].get('intraday') for k in keys)
+    # Actual index bars account for weekends and exchange holidays. Missing
+    # observations keep their own date rather than shifting an older value up.
+    sessions = sorted({_kr_day(r.get('date')) for r in market['kospi']['rows'][-12:]} - {''})
+    earlier = [s for s in sessions if s < d][-5:]
+    missing = [s for s in earlier if n(prev.get(s, {}).get('score')) is None]
+    if missing:
+        try:
+            prev.update(_kr_replay_missing(missing, d))
+        except Exception as e:
+            print('KR history backfill deferred:', str(e)[:160])
+    history = [prev.get(s, {'date': s}) for s in earlier]
+    current = {'date': d, 'kospi': kr['kospi']['score'], 'kosdaq': kr['kosdaq']['score'], 'score': kr['score']}
+    kr['forecast'] = _kr_estimate(history + [current])
+    # An intraday observation can drive a provisional estimate but is not a close.
+    if not kr['intraday']:
+        history.append(current)
+    elif d in prev:
+        history.append(prev[d])
+    kr['history'] = history
+
+
 def build_sentiment(us, kr):
     us_score = n((us or {}).get("score"))
     kr_score = n((kr or {}).get("score"))
@@ -3447,6 +3550,7 @@ def main():
     previous_sentiment = d.get("sentiment") or {}
     us_sentiment = fetch_us_sentiment(previous_sentiment.get("us"))
     kr_sentiment = compute_korea_sentiment(market)
+    add_kr_history(kr_sentiment, previous_sentiment.get("kr") or {}, market)
     sentiment = build_sentiment(us_sentiment, kr_sentiment)
     d["sentiment"] = sentiment
     if sentiment.get("regime"):
