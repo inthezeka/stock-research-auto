@@ -35,11 +35,37 @@
       badge('하위 '+dec(r.rank)+'%','최대 10년 · '+r.count.toLocaleString('ko-KR')+'거래일')+
       badge(both,'시장별 25점 미만 여부')+'</div>';
   }
+  // KR_Fear_Streak_20261211: original research scores, not the live replay.
+  // Rows = exact close streak 1..9; columns = 5/20/60 sessions [net bp, wins, completed].
+  const returnsByStreak = [
+    [[80,11,21],[437,9,13],[948,10,11]],
+    [[291,11,18],[892,8,11],[1366,8,9]],
+    [[158,8,12],[480,6,8],[1580,7,7]],
+    [[-490,1,3],[1328,3,3],[2974,2,2]],
+    [[-596,0,2],[1218,2,2],[3420,1,1]],
+    [[-220,0,2],[1631,2,2],[4845,1,1]],
+    [[1967,1,1],[5381,1,1],[7576,1,1]],
+    [[2083,1,1],[5423,1,1],[7662,1,1]],
+    [[2278,1,1],[4824,1,1],[7297,1,1]]
+  ];
+  function streakReturns(k) {
+    if (!k) return '';
+    const row = returnsByStreak[k-1];
+    if (!row) return '<small class="fr-nohistory">연속 '+k+'일째 · 해당 일수의 과거 보유 성과 없음</small>';
+    const desc = '2017.01.02~2026.12.11 기존 연구 기준. 25점 미만 연속 마감 후 다음 거래일 시가 매수, 만기 종가 청산. 왕복 비용 0.20%p 차감. 중복·미만기 제외. 현재 웹 점수와 연구 점수는 일부 다를 수 있습니다.';
+    const items = row.map(([bp,w,n],i)=>{
+      const rate = (bp>0?'+':'')+(bp/100).toFixed(2)+'%';
+      return '<div class="fr-hold"><span>'+[5,20,60][i]+'일 보유</span> <b class="'+(bp<0?'fr-loss':'fr-gain')+'">'+rate+'</b> <small aria-label="'+n+'회 중 '+w+'회 수익">'+w+'/'+n+'회</small></div>';
+    }).join('');
+    return '<div class="fr-return" role="group" aria-label="연속 '+k+'일째 보유기간별 과거 평균 순수익률" title="'+desc+'">'+
+      '<div class="fr-basis"><b>연속 '+k+'일째 · 과거 평균 순수익률</b><small>익일 시가 매수 · 수익/완료 회차</small></div>'+items+'</div>'+
+      (k>=4?'<small class="fr-few">완료 사례가 1~3회뿐입니다. 해석에 주의하세요.</small>':'');
+  }
   function render(kr){
     const root=document.getElementById('krFearResearch');if(!root)return;
     const r=readState(kr);
     root.innerHTML='<div class="fr-heading"><h3>종합 25점 기준</h3><small>'+(r?r.date.replaceAll('-','.')+' 마감 기준'+(r.provisional?' · 장중 값 제외':''):'마감 자료 확인 중')+'</small></div>'+
-      (r?metrics(r):'');
+      (r?metrics(r)+streakReturns(r.streak):'');
   }
   window.renderKrFearResearch=render;
 })();
