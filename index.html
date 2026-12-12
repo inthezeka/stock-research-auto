@@ -735,100 +735,28 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 /* keep wide tables scrolling inside their own wrapper instead of widening the page */
 .app>main.content{min-width:0}
 .table-wrap{max-width:100%}
-/* Korea fear: market-close state and explicitly dated study */
+/* Korea fear: market-close summary */
 #krFearResearch{margin-top:14px;padding:20px 22px;color:var(--navy);font-variant-numeric:tabular-nums;word-break:keep-all}
 #krFearResearch:empty{display:none}
-#krFearResearch .fr-heading,#krFearResearch .fr-caption,#krFearResearch .fr-subtop{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 14px}
-#krFearResearch h3,#krFearResearch h4{font-weight:850;margin:0;line-height:1.4;letter-spacing:-.035em;font-size:19px}
-#krFearResearch small,#krFearResearch .fr-muted,#krFearResearch .fr-caption,#krFearResearch .fr-subtop span,#krFearResearch p{line-height:1.5;color:#5c6e84;font-size:12px;font-weight:500}
+#krFearResearch .fr-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 14px}
+#krFearResearch h3{font-weight:850;margin:0;line-height:1.4;letter-spacing:-.035em;font-size:19px}
+#krFearResearch small{line-height:1.5;color:#5c6e84;font-size:12px;font-weight:500}
 #krFearResearch small{display:block}
-#krFearResearch .fr-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:17px 0 12px;border-radius:10px;background:#f5f8fc;padding:15px 0;row-gap:14px}
+#krFearResearch .fr-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:17px 0 0;border-radius:10px;background:#f5f8fc;padding:15px 0;row-gap:14px}
 #krFearResearch .fr-metric{display:flex;flex-direction:column-reverse;gap:4px;justify-content:flex-end;padding:0 18px;border-left:1px solid #dce5ef}
 #krFearResearch .fr-metric:first-child{border:0}
 #krFearResearch .fr-metric b{font-size:20px;letter-spacing:-.03em;line-height:1.35}
-#krFearResearch .fr-caption{margin:17px 0 7px}
-#krFearResearch table{width:100%;font-size:13px;line-height:1.4;table-layout:auto;border-collapse:collapse;text-align:right}
-#krFearResearch th,#krFearResearch td{padding:10px;border:0;border-bottom:1px solid #e5ebf3;vertical-align:middle;color:inherit;text-align:right;white-space:normal;background:transparent}
-#krFearResearch th:first-child{text-align:left}
-#krFearResearch thead th{background:#f8fafd;color:#52657e;font-weight:700;font-size:12px}
-#krFearResearch td b,#krFearResearch td strong{font-size:14px;letter-spacing:-.015em}
-#krFearResearch td small{font-size:11px;margin-top:2px}
-#krFearResearch .fr-strategies .fr-focus{background:#edf5ff}
-#krFearResearch button{appearance:none;cursor:pointer;padding:7px 11px;border:1px solid #d5e2f1;border-radius:8px;font-weight:750;color:#224d82;background:white;font-size:12px;line-height:1.4}
-#krFearResearch [data-pick]{min-width:56px;font-size:13px}
-#krFearResearch [aria-pressed=true]{color:#fff;background:#195cc0;border-color:#195cc0}
-#krFearResearch button:hover{border-color:#397cdf}
-#krFearResearch :focus-visible{outline:2px solid #427ed4;outline-offset:2px}
-#krFearResearch .fr-minus{color:#ac3029}#krFearResearch .fr-plus{color:#09705b}
-#krFearResearch .fr-breakdown{display:grid;grid-template-columns:minmax(235px,30%) minmax(0,1fr);gap:24px;margin-top:18px}
-#krFearResearch .fr-lows,#krFearResearch .fr-industries{min-width:0}
-#krFearResearch .fr-lows{padding-right:22px;border-right:1px solid #e5ebf3}
-#krFearResearch .fr-subtop{min-height:33px;margin-bottom:8px}
-#krFearResearch h4{font-size:16px}
-#krFearResearch .fr-low{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:4px 0 7px}
-#krFearResearch .fr-low b{font-size:20px;letter-spacing:-.035em}
-#krFearResearch .fr-low strong{color:#185abc;font-size:13px}
-#krFearResearch .fr-bin{display:grid;grid-template-columns:58px 1fr 32px;align-items:center;font-size:11px;line-height:1.7;gap:8px;color:#4d6178}
-#krFearResearch .fr-bin b{text-align:right;color:#203e61}
-#krFearResearch .fr-bin>div{height:6px;background:#eef2f8;border-radius:4px;overflow:hidden}
-#krFearResearch .fr-bin i{display:block;background:#4a83db;border-radius:4px;height:100%}
-#krFearResearch .fr-muted{margin-top:9px;font-size:11.5px}
-#krFearResearch summary{cursor:pointer;color:#275588;font-size:12px;font-weight:700;line-height:1.6}
-#krFearResearch .fr-detail{margin-top:9px}
-#krFearResearch .fr-past>div{display:grid;grid-template-columns:1.45fr .95fr .8fr 1fr;gap:4px;padding:5px 0;font-size:11px;border-bottom:1px solid #eef1f7}
-#krFearResearch .fr-past span:last-child{text-align:right}
-#krFearResearch .fr-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:0 0 8px;font-size:12px}
-#krFearResearch input[type=search],#krFearResearch select{font-size:12px;padding:8px;border:1px solid #cfddec;border-radius:7px;color:var(--navy);background:#fff;max-width:100%}
-#krFearResearch input[type=search]{width:168px}#krFearResearch input[type=checkbox]{vertical-align:middle}
-#krFearResearch .fr-results{max-height:396px;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
-#krFearResearch .fr-results thead th{position:sticky;top:0;z-index:1}
-#krFearResearch .fr-results th,#krFearResearch .fr-results td{padding:13px 8px;white-space:nowrap;font-size:12px}
-#krFearResearch .fr-results tbody th:first-child{white-space:normal;overflow-wrap:anywhere;min-width:110px;max-width:210px;font-size:13px;line-height:1.4}
-#krFearResearch .fr-results tbody th small{font-size:10.5px}
-#krFearResearch .fr-results tbody tr:hover{background:#f4f8fe}
-#krFearResearch .fr-results td b{font-size:13px}
-#krFearResearch .fr-method{border-top:1px solid #e4ebf2;margin-top:16px;padding-top:11px}
-#krFearResearch .fr-method summary{color:#586c85;font-weight:600}
-#krFearResearch p{margin:6px 0}
 @container fg (max-width:1000px){
- #krFearResearch{padding:16px}#krFearResearch .fr-breakdown{grid-template-columns:1fr;gap:16px}
- #krFearResearch .fr-lows{border:none;border-bottom:1px solid #e4ebf2;padding:0 0 14px}
+ #krFearResearch{padding:16px}
  #krFearResearch .fr-metric{padding:0 12px}#krFearResearch .fr-metric b{font-size:18px}
- #krFearResearch th,#krFearResearch td{padding:8px 5px}
- #krFearResearch .fr-strategies td b,#krFearResearch .fr-strategies td strong{font-size:13px}
- #krFearResearch .fr-strategies thead th{font-size:11px}
 }
 @container fg (max-width:740px){
  #krFearResearch{padding:14px}#krFearResearch .fr-metrics{grid-template-columns:1fr 1fr;gap:14px 0}
  #krFearResearch .fr-metric:nth-child(odd){border:none}#krFearResearch .fr-metric b{font-size:17px}
  #krFearResearch .fr-metric small{font-size:10.5px}
- #krFearResearch .fr-strategies,#krFearResearch .fr-strategies tbody{display:block}
- #krFearResearch .fr-strategies thead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
- #krFearResearch .fr-strategies tbody tr{display:grid;grid-template-columns:62px repeat(4,minmax(0,1fr));padding:10px 8px;gap:9px 4px;align-items:center;border:1px solid #e2eaf4;border-radius:10px;margin-bottom:8px}
- #krFearResearch .fr-strategies tbody th,#krFearResearch .fr-strategies tbody td{padding:0;border:none;min-width:0;text-align:left}
- #krFearResearch .fr-strategies td:before{display:block;font-size:10.5px;color:#52677f;margin-bottom:3px;content:attr(data-label)}
- #krFearResearch .fr-strategies td small{font-size:10px}
- #krFearResearch .fr-strategies td:nth-child(3) small,#krFearResearch .fr-strategies td:nth-child(4) small{display:none}
- #krFearResearch .fr-strategies td b{font-size:12px;white-space:nowrap}
- #krFearResearch .fr-caption{font-size:11px}#krFearResearch .fr-tools{gap:6px}#krFearResearch input[type=search]{width:120px}
- #krFearResearch .fr-results:not(.fr-spread) table,#krFearResearch .fr-results:not(.fr-spread) tbody{display:block}
- #krFearResearch .fr-results:not(.fr-spread) thead{display:none}
- #krFearResearch .fr-results:not(.fr-spread) tr{display:grid;grid-template-columns:1.03fr 1.1fr 1.14fr 1fr;gap:6px 2px;padding:8px 0;border-bottom:1px solid #e4ebf2}
- #krFearResearch .fr-results:not(.fr-spread) tbody tr>*{border:none;padding:0;text-align:left;font-size:11.5px}
- #krFearResearch .fr-results:not(.fr-spread) tbody th:first-child{grid-column:1/-1;max-width:none;font-size:13px}
- #krFearResearch .fr-results:not(.fr-spread) tbody td:before{display:block;content:attr(data-label);color:#65778d;font-size:10px}
- #krFearResearch .fr-results:not(.fr-spread) td b{font-size:12px}
- #krFearResearch .fr-results.fr-spread tbody th:first-child{position:sticky;left:0;background:white;z-index:1}
- #krFearResearch .fr-results.fr-spread thead th:first-child{left:0;z-index:2}
-}
-@container fg (max-width:480px){
- #krFearResearch .fr-strategies tbody tr{grid-template-columns:62px repeat(2,minmax(0,1fr));gap:9px 6px}
- #krFearResearch .fr-strategies tbody th{grid-row:1/3}
- #krFearResearch .fr-strategies td:nth-child(3) small,#krFearResearch .fr-strategies td:nth-child(4) small{display:block}
 }
 @container fg (max-width:335px){
  #krFearResearch{padding:10px}
- #krFearResearch .fr-results:not(.fr-spread) tr{grid-template-columns:1fr 1fr}
 }
 
 </style>
@@ -977,7 +905,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
     </div>
   </div>
   <div class="card fg-record" id="krSentHistory" aria-label="국내 지수별 최근 5거래일 점수와 다음 거래일 추정치"></div>
-  <div class="card" id="krFearResearch" aria-label="국내 종합 공포지수 현황 및 과거 성과"></div>
+  <div class="card" id="krFearResearch" aria-label="국내 종합 공포지수 현황"></div>
 </section>
 
 <section id="sector" class="section-track" data-name="SECTOR">
@@ -1221,7 +1149,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 </div>
 
 <script src="scripts/investor-flow-ui.js?v=20261022-5d-final"></script>
-<script src="scripts/kr-fear-panel.js?v=20261212-r2"></script>
+<script src="scripts/kr-fear-panel.js?v=20261212-r3"></script>
 <script>
 const TEXT_KEY='stock-research-auto-overrides-v4';
 const INPUT_KEY='stock-research-auto-inputs-v4';
