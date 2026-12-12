@@ -844,10 +844,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
     <div class="card kpi"><div class="label">USD/KRW 환율</div><div class="value" data-edit data-key="fx">1,351</div><div class="delta up" data-edit data-key="fxDelta">-7.8원 · 원화 강세</div></div>
     <div class="card kpi"><div class="label">US 10Y</div><div class="value" data-edit data-key="us10y">5.3%</div><div class="delta down" data-edit data-key="us10yDelta">고금리 부담 지속</div></div>
   </div>
-  <div class="grid-2" style="margin-top:14px">
-    <div class="card"><h3 class="subhead">핵심 이유 3줄</h3><div class="reason-list"><div class="reason"><i>1</i><div data-edit data-key="marketReason1">KOSPI는 7,003.74로 7,000선을 회복했고 Nasdaq은 27,477.31로 +1.05% 상승해 위험자산 선호가 회복됐습니다.</div></div><div class="reason"><i>2</i><div data-edit data-key="marketReason2">반면 미 10년물 금리가 약 5.27%로 높은 수준이고 KOSPI 외국인은 1,367억원 순매도해 전면적 Risk-On으로 보기는 어렵습니다.</div></div><div class="reason"><i>3</i><div data-edit data-key="marketReason3">한국 증시는 3분기 큰 조정을 거친 뒤 변동성이 높은 상태여서 실적 상향·수주·CAPEX가 확인되는 종목의 눌림 매수가 유리합니다.</div></div></div></div>
-    <div class="card"><h3 class="subhead">추천 종목에 미치는 영향</h3><p class="section-desc" style="margin:0" data-edit data-key="marketImpact">시장·Fundamental 데이터를 불러오는 중입니다.</p><p class="note" id="marketFundContext" style="margin:8px 0 0"></p><div style="margin-top:14px"><span class="tag green" id="marketTag1">Nasdaq 확인 중</span><span class="tag amber" id="marketTag2">환율·금리 확인 중</span><span class="tag purple" id="marketTag3">Fundamental 우선</span></div></div>
-  </div>
 </section>
 
 
@@ -3405,26 +3401,6 @@ function srRenderFundExtras(profile){
   srApplyFxTips(el);
   el.querySelectorAll('.fx-peer tr[data-code]').forEach(tr=>{const go=()=>{if(tr.dataset.code!==fi.code)srOpenScreeningStock(tr.dataset.code,'fundamentalScanStatus')};tr.addEventListener('click',go);tr.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}})});
 }
-function srRenderMarketFundContext(){
-  const meta=SR_FUND?.meta||{},items=Object.values(SR_FUND?.items||{}).filter(x=>x.score&&x.score.status!=='INSUFFICIENT');
-  const ms=autoData?.meta?.market_sources||{};
-  const fmtN=(v,d=0)=>v==null?'—':Number(v).toLocaleString('ko-KR',{maximumFractionDigits:d,minimumFractionDigits:d});
-  const t1=document.getElementById('marketTag1'),t2=document.getElementById('marketTag2'),t3=document.getElementById('marketTag3');
-  if(t1&&ms.nasdaq)t1.textContent='Nasdaq '+fmtN(ms.nasdaq.value)+' ('+srPc(ms.nasdaq.change_pct,2)+' · '+String(ms.nasdaq.date||'').slice(5)+')';
-  if(t2&&(ms.usdkrw||ms.us10y))t2.textContent='USD/KRW '+fmtN(ms.usdkrw?.value,1)+' · US10Y '+fmtN(ms.us10y?.value,2)+'%';
-  srMarkIntraday(autoData);
-  if(!items.length)return;
-  const r3=items.map(x=>x.metrics?.revision_3m).filter(v=>v!=null);
-  const up=r3.filter(v=>v>0.5).length,dn=r3.filter(v=>v<-0.5).length,net=r3.length?(up-dn)/r3.length*100:0;
-  const med=a=>{a=a.filter(v=>v!=null&&Number.isFinite(v)).sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:null};
-  const medPe=med(items.map(x=>x.metrics?.fper).filter(v=>v>0)),medG=med(items.map(x=>x.metrics?.op_growth_fwd));
-  if(t3)t3.textContent='3M 추정치 상향 '+up+' · 하향 '+dn;
-  const impact=document.querySelector('#market [data-key="marketImpact"]');
-  const tone=net>=15?'이익 추정치 상향이 우세해 실적 모멘텀은 유지되고 있습니다. 지수 급락 구간에서는 추정치가 오르는데 주가가 빠진 종목(Fwd PER 하락)을 먼저 점검하고, 이익의 질과 재무 레버리지로 걸러냅니다.':(net<=-15?'추정치 하향이 우세합니다. 밸류에이션이 싸 보여도 이익이 줄면 PER이 다시 오르므로, 하향이 멈춘 업종과 현금흐름·재무가 튼튼한 종목 위주로 방어적으로 봅니다.':'추정치 상향·하향이 엇비슷합니다. 업종별로 Revision 방향이 갈리므로 Sector TOP10의 추정치 흐름과 종목별 이익의 질을 함께 확인합니다.');
-  if(impact)impact.textContent=tone;
-  const ctx=document.getElementById('marketFundContext');
-  if(ctx)ctx.textContent='Fundamental 유니버스 '+items.length+'개 · 3M 영업이익 추정치 상향 '+up+'개 / 하향 '+dn+'개(순상향 '+srPc(net,0)+') · 12M Fwd PER 중앙값 '+(medPe?medPe.toFixed(1)+'배':'—')+' · 내년 영업이익 성장 중앙값 '+srPc(medG,0)+' · 재무 기준 '+(meta.as_of||'—')+(meta.price_basis==='intraday'?' (장중 가격)':'');
-}
 function srMarkIntraday(d){
   const meta=d?.meta||{},g=meta.generated_at?new Date(meta.generated_at):null;if(!g||isNaN(g))return;
   const kst=new Date(g.getTime()+9*3600e3),ymd=kst.toISOString().slice(0,10),hm=kst.getUTCHours()*60+kst.getUTCMinutes(),wd=kst.getUTCDay();
@@ -3432,7 +3408,7 @@ function srMarkIntraday(d){
   const tag=' · 장중('+String(kst.getUTCHours()).padStart(2,'0')+':'+String(kst.getUTCMinutes()).padStart(2,'0')+')';
   ['kospiDelta','kosdaqDelta','fxDelta'].forEach(k=>document.querySelectorAll('#market [data-key="'+k+'"]').forEach(el=>{const base=el.textContent.replace(/\s*· 장중\(\d{2}:\d{2}\)$/,'');el.textContent=intraday?base+tag:base}));
 }
-(function(){const orig=applyAutoData;applyAutoData=function(d){const r=orig.apply(this,arguments);try{if(SR_FUND)srRenderMarketFundContext();else srMarkIntraday(d)}catch(e){console.warn('market context',e)}return r}})();
+(function(){const orig=applyAutoData;applyAutoData=function(d){const r=orig.apply(this,arguments);try{srMarkIntraday(d)}catch(e){console.warn('market context',e)}return r}})();
 function srRenderFundTop20Rows(list){
   const el=document.getElementById('fundTop10Body');if(!el)return;
   const showSector=activeFundThemeKey===SR_FUND_ALL_KEY;
@@ -3475,7 +3451,7 @@ async function runAutomaticScreenings(){
     await srLoadFundamentals();
     const fundamentalTop20=await srRunFundTheme(activeFundThemeKey,fStatus);
     if(fundamentalTop20?.[0])await srApplyFundamentalTopPick(fundamentalTop20[0]);
-    try{srRenderMarketFundContext()}catch(e){console.warn('market context failed',e)}
+    try{srMarkIntraday(autoData)}catch(e){console.warn('market context failed',e)}
   }catch(e){
     console.error('automatic screening failed',e);
     if(fStatus)fStatus.textContent='자동 조회 실패 · 새로고침 버튼으로 재시도: '+e.message;
