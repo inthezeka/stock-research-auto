@@ -25,21 +25,7 @@
     const recent=rows.slice(-60), minimum=recent.length===60 && recent.every(([,v])=>good(v)) ? recent.reduce((a,r)=>a[1]<r[1]?a:r) : null;
     let streak=0;
     for(let j=last;j>=0 && good(rows[j][1]) && rows[j][1]<25;j--)streak++;
-    const missing=rows.some(([,v])=>!good(v));
-    const plans={};
-    for(const h of [5,20,60]){
-      let signal=-1,repeat=0;
-      for(let j=1;j<=last;j++){
-        const a=rows[j-1][1],b=rows[j][1];
-        if(!good(a)||!good(b)||a<25||b>=25)continue;
-        if(signal>=0 && j<signal+h){repeat++;continue}
-        signal=j;repeat=0;
-      }
-      const elapsed=signal<0?null:last-signal, active=signal>=0&&elapsed>0&&elapsed<h;
-      const status=missing?'이력 확인':elapsed===0?'신규 신호':active?'모의 보유':elapsed===h?'만기 도달':'신호 대기';
-      plans[h]={status,entry:signal<0||elapsed===0?null:rows[signal+1][0],signal:signal<0?null:rows[signal][0],elapsed,active,repeat};
-    }
-    return {date,score,rank,count:sample.length,minimum,streak,missing,plans,both:bar.kospi<25&&bar.kosdaq<25,pi:bar.kospi<25,q:bar.kosdaq<25,provisional:!!kr.intraday};
+    return {date,score,rank,count:sample.length,minimum,streak,both:bar.kospi<25&&bar.kosdaq<25,pi:bar.kospi<25,q:bar.kosdaq<25,provisional:!!kr.intraday};
   }
   const dec=(n,k=1)=>Number(n).toFixed(k), pct=(v,k=2)=>(v>0?'+':'')+dec(100*v,k)+'%', md=d=>d.slice(5).replace('-','/');
   const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -55,14 +41,9 @@
       badge('하위 '+dec(r.rank)+'%','최대 10년 · '+r.count.toLocaleString('ko-KR')+'거래일')+
       badge(both,'시장별 25점 미만 여부')+'</div>';
   }
-  function planRow(r,h){
-    const p=r?.plans[h],s=STUDY[h];
-    const live=p&&!r.missing;
-    const tag=live?p.status:'확인 보류';
-    const detail=!live?'마감 이력 확인 중':p.elapsed===0?'다음 거래일 시가':p.active?md(p.entry)+' 진입 · '+p.elapsed+'/'+h+'일 · '+(h-p.elapsed)+'일 남음':p.elapsed===h?'종가 평가 완료':'새 하향 돌파 대기';
-    const extra=live&&p.active&&p.repeat?' · 중복 '+p.repeat+'회':'';
+  function historyRow(h){
+    const s=STUDY[h];
     return '<tr data-h="'+h+'" class="'+(h===horizon?'fr-focus':'')+'"><th scope="row"><button type="button" aria-pressed="'+(h===horizon)+'" data-pick="'+h+'" aria-label="'+h+'거래일 저점과 업종 성과 보기">'+h+'일</button></th>'+
-      '<td class="fr-status"><strong class="'+(live&&p.elapsed===0?'fr-new':'')+'">'+tag+'</strong><small>'+detail+extra+'</small></td>'+
       '<td><b>'+dec(s.w/s.n*100)+'%</b><small>'+s.w+'/'+s.n+'회 수익</small></td>'+
       '<td class="'+tone(s.avg)+'"><b>'+pct(s.avg)+'</b><small>중앙값 '+pct(s.med)+'</small></td>'+
       '<td class="fr-minus"><b>'+pct(s.mdd)+'</b><small>최악 만기 '+pct(s.min)+'</small></td>'+
@@ -83,7 +64,7 @@
     if(expanded&&order==='trim')items.sort((a,b)=>b[8]-a[8]);
     const show=expanded?items:items.slice(0,3);
     const table=root.querySelector('.fr-results');table.classList.toggle('fr-spread',expanded);table.scrollTop=0;table.scrollLeft=0;
-    table.innerHTML='<table aria-label="'+horizon+'거래일 업종별 모의 수익률"><thead><tr><th scope="col">업종</th><th scope="col">수익 회차</th><th scope="col">평균 순수익</th><th scope="col">시장 대비</th><th scope="col">최대 낙폭</th>'+(expanded?'<th scope="col">저점 평균</th><th scope="col">최고 회차 제외</th>':'')+'</tr></thead><tbody>'+
+    table.innerHTML='<table aria-label="'+horizon+'거래일 업종별 과거 수익률"><thead><tr><th scope="col">업종</th><th scope="col">수익 회차</th><th scope="col">평균 순수익</th><th scope="col">시장 대비</th><th scope="col">최대 낙폭</th>'+(expanded?'<th scope="col">저점 평균</th><th scope="col">최고 회차 제외</th>':'')+'</tr></thead><tbody>'+
       show.map(([name,n,w,a,x,dd,t,num,trim])=>'<tr><th scope="row">'+esc(name)+(expanded?'<small>회차당 최소 '+num+'종목'+(num<10||n<s.n?' · 소표본':'')+'</small>':'')+'</th><td>'+w+'/'+n+'</td><td class="'+tone(a)+'"><b>'+pct(a)+'</b></td><td class="'+tone(x)+'">'+(x>0?'+':'')+dec(x*100,2)+'%p</td><td class="fr-minus">'+pct(dd)+'</td>'+(expanded?'<td>'+fmtDay(t)+'</td><td>'+pct(trim)+'</td>':'')+'</tr>').join('')+'</tbody></table>'+(items.length?'':'<p class="fr-empty">일치하는 업종이 없습니다.</p>');
     table.querySelectorAll('tbody tr').forEach(row=>Array.from(row.cells).forEach((cell,i)=>{if(i)cell.dataset.label=table.querySelector('thead tr').cells[i].textContent}));
     root.querySelector('.fr-count').textContent=expanded?items.length+'개 표시 / '+s.top.length+'개 업종':'매회 10종목 이상인 '+sorted.length+'개 업종 중 평균 순수익 상위 3개';
@@ -103,20 +84,19 @@
   function render(kr){
     const root=document.getElementById('krFearResearch');if(!root)return;
     const r=readState(kr);
-    root.innerHTML='<div class="fr-heading"><h3>종합 25점 기준 <span>모의매매</span></h3><small>'+(r?r.date.replaceAll('-','.')+' 마감 기준'+(r.provisional?' · 장중 값 제외':''):'마감 자료 확인 중')+'</small></div>'+
+    root.innerHTML='<div class="fr-heading"><h3>종합 25점 기준</h3><small>'+(r?r.date.replaceAll('-','.')+' 마감 기준'+(r.provisional?' · 장중 값 제외':''):'마감 자료 확인 중')+'</small></div>'+
       (r?metrics(r):'')+
-      '<div class="fr-guide">종합이 25점 이상에서 25점 미만으로 마감하면 다음 거래일 시가에 진입합니다. 보유 중 중복 신호는 제외합니다.</div>'+
       '<div class="fr-caption"><span>5일·20일·60일을 눌러 저점과 업종을 비교하세요.</span><span>과거 검증 · 2017.01.02~2026.12.11</span></div>'+
-      '<table class="fr-strategies" aria-label="보유 기간별 모의 신호 및 과거 성과"><thead><tr><th>보유</th><th>현재 모의 상태</th><th>과거 승률</th><th>평균 순수익</th><th>보유 중 최대 낙폭</th><th>평균 저점일</th></tr></thead><tbody>'+[5,20,60].map(h=>planRow(r,h)).join('')+'</tbody></table>'+
+      '<table class="fr-strategies" aria-label="보유 기간별 과거 성과"><thead><tr><th>보유 기간</th><th>과거 승률</th><th>평균 순수익</th><th>보유 중 최대 낙폭</th><th>평균 저점일</th></tr></thead><tbody>'+[5,20,60].map(historyRow).join('')+'</tbody></table>'+
       '<div class="fr-breakdown"><div class="fr-lows"></div><div class="fr-industries"></div></div>'+
       '<details class="fr-method"><summary>검증 기준 및 한계 · 국내 2,770종목 · 왕복 0.20%p · 미만기 제외</summary>'+
-      '<p>신호와 백분위는 추정치를 제외한 마감 점수로 갱신합니다. 백분위는 2017년 1월부터 최대 10년간 오늘 점수 이하의 비율입니다. 초기 이력은 웹 산식 복원값이며 확정 이력이 없으면 신호를 보류합니다.</p>'+
-      '<p>성과와 업종은 2026.12.11까지의 별도 고정 연구입니다. TradingView 정규장 분할조정 일봉과 당시 확정 가능한 환율로 복원한 종합 점수를 썼습니다. 각 보유 기간은 독립적이며 매수일을 1일로 세고 만기 종가에 청산합니다. 거래정지 시 마지막 종가 평가, 배당 제외, 최대 낙폭은 회차 내 전고점 대비 최악의 일별 종가 하락입니다.</p>'+
-      '<p class="fr-footnote"></p><p>현재 상장 종목과 현재 네이버 업종을 과거에 적용해 상장폐지 종목이 빠지고 분류가 달라질 수 있습니다. 표본이 적으며 과거 순위나 최저점은 미래 수익과 진입 시점을 보장하지 않습니다. 실제 계좌 또는 ICT 매수 신호가 아닙니다.</p></details>';
+      '<p>연속일 수와 백분위는 장중 점수와 추정치를 제외한 마감 점수로 계산합니다. 백분위는 2017년 1월부터 최대 10년간 기준일 점수 이하였던 거래일의 비율입니다. 초기 이력은 웹 산식으로 복원했습니다.</p>'+
+      '<p>과거 성과는 2026.12.11까지 국내 종합이 25점 이상에서 25점 미만으로 마감한 뒤 다음 거래일 시가부터 계산했습니다. 같은 보유 기간에 겹치는 사례는 제외했습니다. TradingView 정규장 분할조정 일봉과 당시 확정 가능한 환율로 복원한 종합 점수를 썼습니다. 각 보유 기간은 독립적으로 비교하며 첫 거래일을 1일로 세고 만기 종가로 평가했습니다. 거래정지 시 마지막 종가 평가, 배당 제외, 최대 낙폭은 회차 내 전고점 대비 최악의 일별 종가 하락입니다.</p>'+
+      '<p class="fr-footnote"></p><p>현재 상장 종목과 현재 네이버 업종을 과거에 적용해 상장폐지 종목이 빠지고 분류가 달라질 수 있습니다. 표본이 적으며 과거 순위나 최저점은 미래 수익과 진입 시점을 보장하지 않습니다. 실제 계좌의 수익률이 아닙니다.</p></details>';
     root.onclick=e=>{const target=e.target.closest('[data-pick],[data-full]');if(!target)return;if(target.hasAttribute('data-pick')){horizon=Number(target.dataset.pick)}else{expanded=!expanded;keyword='';includeSmall=expanded;order='avg'}research(root)};
     root.oninput=e=>{if(e.target.type==='search'){keyword=e.target.value;rankRows(root)}};
     root.onchange=e=>{if(e.target.type==='checkbox')includeSmall=e.target.checked;else if(e.target.tagName==='SELECT')order=e.target.value;else return;rankRows(root)};
-    root.querySelectorAll('.fr-strategies tbody tr').forEach(tr=>['승률','평균 순수익','최대 낙폭','평균 저점'].forEach((t,i)=>{tr.cells[i+2].dataset.label=t}));
+    root.querySelectorAll('.fr-strategies tbody tr').forEach(tr=>['승률','평균 순수익','최대 낙폭','평균 저점'].forEach((t,i)=>{tr.cells[i+1].dataset.label=t}));
     research(root);
   }
   window.renderKrFearResearch=render;
