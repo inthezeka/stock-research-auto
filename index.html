@@ -896,6 +896,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 @media(max-width:540px){#flow05{padding:13px}#flow05 .f5-box{padding:11px}#flow05 .f5-top{gap:5px;margin-bottom:9px}#flow05 .f5-bar{gap:6px}#flow05 .f5-by b{font-size:15px}#flow05 .f5-extra b{font-size:14px}}
 @container(max-width:350px){#flow05 .f5-row{font-size:12px;grid-template-columns:.68fr 1fr 1.1fr 1.25fr}#flow05 .f5-row.hd,#flow05 .f5-row .run{font-size:11px}#flow05 .f5-extra{grid-template-columns:1fr 1fr}#flow05 .f5-extra b{font-size:13px}#flow05 .f5-extra small{font-size:10px}}
 </style>
+<style id="daily-stock-cash-style">
+#deepdive .top-pick-head{flex-wrap:wrap;gap:10px 16px}
+#deepdive .top-pick-head>div:first-child{min-width:0;flex:1 1 680px}
+#deepdive .stock-title-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:8px 0 5px}
+#deepdive .stock-title-line .company-name{margin:0;overflow-wrap:anywhere}
+#stockDayCash{display:flex;gap:6px;align-items:center;flex-wrap:wrap;max-width:100%;font-size:13px;line-height:1.45;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#stockDayCash .day-asof{color:#53647a;font-weight:600;font-size:12px;margin-right:3px}
+#stockDayCash .day-chip{display:inline-flex;align-items:baseline;gap:5px;padding:6px 9px;border-radius:8px;white-space:nowrap;background:#eff3f8;color:#324561}
+#stockDayCash .day-chip b{font-weight:800}
+#stockDayCash .day-in{background:#fff0f1}#stockDayCash .day-in b{color:#ba293d}
+#stockDayCash .day-out{background:#eaf2ff}#stockDayCash .day-out b{color:#175bc1}
+@media(max-width:820px){#deepdive .stock-title-line{display:block}#stockDayCash{margin:5px 0 8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}#stockDayCash .day-asof{grid-column:1/-1}#stockDayCash .day-chip{flex-direction:column;align-items:flex-start;gap:1px;white-space:normal;padding:6px;font-size:11px;word-break:keep-all}#stockDayCash .day-chip b{font-size:12px;overflow-wrap:anywhere}#deepdive .top-pick-head>div:first-child{flex-basis:100%}}
+</style>
 </head>
 <body>
 <!-- BUILD: stock-room-deepdive-earnings-chart-v45-20261017 -->
@@ -1219,7 +1232,7 @@ sel.addEventListener('change',show);show();
   <div class="note" style="margin-bottom:12px">상단 Fundamental TOP 20 또는 종목검색에서 종목을 선택하면 이 영역의 상세분석이 해당 종목 기준으로 변경됩니다.</div>
   <div id="fundamentalScoreDetail" class="card fund-score-detail" style="display:none;margin-bottom:14px"></div>
   <div class="card top-pick">
-    <div class="top-pick-head"><div><span class="medal" id="selectedPickBadge">분석 종목</span><div class="company-name" data-edit data-key="topPickName">삼성전기</div><div class="ticker" data-edit data-key="topPickTicker">009150 · KOSPI · 기준일 2026.10.02</div></div><div><span class="score-pill fund-score-interest" id="topFundScorePill" data-edit data-key="topPickScore">92 / Strong Buy</span></div></div>
+    <div class="top-pick-head"><div><span class="medal" id="selectedPickBadge">분석 종목</span><div class="stock-title-line"><div class="company-name" data-edit data-key="topPickName">삼성전기</div><div id="stockDayCash" aria-label="종목 일별 투자자 수급" aria-live="polite"></div></div><div class="ticker" data-edit data-key="topPickTicker">009150 · KOSPI · 기준일 2026.10.02</div></div><div><span class="score-pill fund-score-interest" id="topFundScorePill" data-edit data-key="topPickScore">92 / Strong Buy</span></div></div>
     <div class="metrics">
       <div class="metric"><div class="m-label">현재가</div><div class="m-val" data-edit data-key="currentPriceText">시세 확인 중</div><div class="m-help">최근 기준 종가 · 목표가와 비교 기준</div></div>
       <div class="metric"><div class="m-label">증권사 목표가</div><div class="m-val up m-target-line"><span data-edit data-key="fairPriceText">목표가 확인 중</span><small id="fairPriceBasis" class="m-basis"></small></div><div class="m-help">최근 3개월 리포트 평균/Consensus</div></div>
@@ -1792,6 +1805,28 @@ function srApplyFundScoreColor(profile){
   el.classList.add(srFundScoreClass(score));
 }
 
+const SR_DAY_KRW={"222800":["2026-12-11",26923720300,-4124025450,-22933821050],"353200":["2026-12-11",10297608100,-39480996950,29210741450],"356860":["2026-12-11",10094546200,-5247566400,-4938420450],"005930":["2026-12-11",1062042336100,-897572699850,-202495743750],"000660":["2026-12-11",389272862500,-946592283000,-238143726500],"009150":["2026-12-11",173272269000,-88506673000,-84475730500]};
+function srDisplayStockDay(profile){
+ const el=document.getElementById('stockDayCash');if(!el)return;
+ el.replaceChildren();el.removeAttribute('title');
+ const code=String(profile?.stock_code||profile?.code||'').split('.')[0].padStart(6,'0');
+ const row=SR_DAY_KRW[code];
+ const dateLabel=document.createElement('span');dateLabel.className='day-asof';el.append(dateLabel);
+ const ref=String(profile?.text?.topPickTicker||'').match(/20[0-9]{2}[-.][0-9]{2}[-.][0-9]{2}/)?.[0]?.replaceAll('.','-')||profile?.fundItem?.price_date||stockUniverseMeta?.as_of;
+ const lag=Array.isArray(row)&&ref?(Date.parse(ref)-Date.parse(row[0]))/86400000:NaN;
+ if(!Array.isArray(row)||row.length!==4||!row.slice(1).every(Number.isSafeInteger)||!Number.isFinite(lag)||lag<0||lag>7){dateLabel.textContent='일별 수급 미확인';return}
+ const day=row[0];dateLabel.textContent=day.slice(5).replace('-','.')+(lag?' 이전 수급':' 수급');
+ el.title=day+' · 알파스퀘어 투자자별 일별 순매수대금 (원화)';
+ ['개인','외국인','기관'].forEach((label,i)=>{
+   const net=row[i+1],abs=Math.abs(net),v=abs/100000000;
+   const amount=abs===0?'0원':v<0.01?'0.01억 미만':v.toLocaleString('ko-KR',{maximumFractionDigits:v<1?2:1})+'억';
+   const side=net>0?'순매수':net<0?'순매도':'보합';
+   const item=document.createElement('span');item.className='day-chip'+(net>0?' day-in':net<0?' day-out':'');
+   item.title=day+' · '+label+' '+abs.toLocaleString('ko-KR')+'원 '+side+' · 알파스퀘어';
+   const value=document.createElement('b');value.textContent=amount+' '+side;
+   item.append(label+' ',value);el.append(item);
+ });
+}
 function applyProfileText(profile){
   if(!profile)return;
   const t=profile.text||{};
@@ -1816,6 +1851,7 @@ function applyProfileText(profile){
   }
   const inp=profile.inputs||{};
   tradeIds.forEach(id=>{if(inp[id]!=null)setTradeValue(id,inp[id])});
+  srDisplayStockDay(profile);
   updateProfileLinks(profile);srApplyFundScoreColor(profile);calcRR();applyTradingStateColors();srApplyRiskLevelClasses(document.getElementById('catalyst')||document);srRenderFundamentalDetail(profile);srRenderEarningsTrend(profile);srRefreshMarginCards(profile);srRenderAnalystResearch(profile);srLoadCapitalDisclosureRisk(profile);srRenderDeepDiveInvestorFlow(profile);srRenderAnnualConsensus(profile.fundItem||srFundItem(profile.stock_code));srRenderFundExtras(profile);
 }
 function updateProfileLinks(profile){
