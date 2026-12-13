@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import html as htmllib
 import io
+import gzip
 import json
 import os
 import re
@@ -76,6 +77,8 @@ def get(url: str, *, binary: bool = False, headers: dict | None = None, timeout:
             req = urllib.request.Request(url, headers=h)
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 data = r.read()
+                if r.headers.get("Content-Encoding", "").lower() == "gzip":
+                    data = gzip.decompress(data)
             return data if binary else data.decode("utf-8", "replace")
         except Exception as e:  # noqa: BLE001
             last = e
@@ -463,7 +466,7 @@ def update_capex(prev: dict) -> dict:
         for tag in ("PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets"):
             url = f"https://data.sec.gov/api/xbrl/companyconcept/CIK{c['cik']}/us-gaap/{tag}.json"
             try:
-                cand = quarters_from_concept(json.loads(get(url, headers={"User-Agent": SEC_UA, "Accept": "application/json", "Accept-Encoding": "identity"}, tries=2)))
+                cand = quarters_from_concept(json.loads(get(url, headers={"User-Agent": SEC_UA, "Accept": "application/json", "Accept-Encoding": "gzip, deflate", "Host": "data.sec.gov"}, tries=2)))
             except Exception as e:  # noqa: BLE001
                 why.append(f"{tag}: {str(e)[-90:]}")
                 continue
