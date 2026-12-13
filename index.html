@@ -1261,7 +1261,7 @@ sel.addEventListener('change',show);show();
         <div><b>Sub-sector</b><div id="fundSubsectorList" class="taxonomy-chip-list"></div></div>
         <div><b>Theme</b><div id="fundPrimaryThemeList" class="taxonomy-chip-list"></div></div>
       </div>
-      <details id="krMembers" hidden><summary>편입 종목 보기</summary><p>연관: 대표 업종이 다른 종목입니다. 종목을 누르면 상세분석으로 이동합니다.</p><div></div></details>
+      <details id="krMembers" hidden><summary>편입 종목 보기</summary><p>연관: 대표 업종이 다른 종목 · 순위 제외: 재무 자료 미수집 또는 평가 기준 미달. 종목을 누르면 상세분석으로 이동합니다.</p><div></div></details>
     </div>
     <div class="scan-toolbar">
       <button type="button" class="btn dark" id="fundamentalScanBtn">최신 데이터 새로고침</button>
@@ -3270,7 +3270,7 @@ function srShowPeerMembers(theme){
   const byCode=new Map((universe||[]).map(it=>[it.code,it]));
   const rows=theme.codes.map(code=>{
     const fi=SR_FUND?.items?.[code],info=fi||byCode.get(code)||{};
-    const primary=FUNDAMENTAL_THEMES.find(t=>t.key===fi?.primary_sector);
+    const primary=FUNDAMENTAL_THEMES.find(t=>t.key===fi?.primary_sector)||FUNDAMENTAL_THEMES.find(t=>t.codes.includes(code));
     return {code,name:info.name||code,market:info.market,main:primary?.key===theme.key,primary:primary?.label||'확인 중',ranked:!!fi?.score&&fi.score.status!=='INSUFFICIENT'};
   }).filter(it=>activeFundMarket==='ALL'||it.market===activeFundMarket).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
   if(box.dataset.key!==theme.key)box.open=false;box.dataset.key=theme.key;
@@ -3324,7 +3324,7 @@ async function srRunFundTheme(themeKey,status){
   const meta=SR_FUND?.meta||{};
   const sec=SR_FUND?.sectors?.[theme.key];
   const exN=top20.filter(x=>x.fi?.score?.eligible===false).length;
-  if(status)status.textContent=(theme.key==='reits'?'리츠·인프라는 금융 모델로 비교하며 배당가능이익·순자산가치 전용 평가가 아닙니다. · ':'')+theme.label+' · '+reports.length+'개 평가 → TOP '+top20.length+(exN?' (자격 미달 '+exN+'개 포함·뒤쪽 표시)':'')+(meta.price_basis==='intraday'?' · ⚠ 장중 수집 가격':'')+(srFundSectorMedianText(sec)?' · '+srFundSectorMedianText(sec):'')+' · 재무 기준 '+(meta.as_of||'—')+' · 갱신 '+String(meta.generated_at||'').replace('T',' ').slice(0,16);
+  if(status)status.textContent=(theme.key==='reits'?'리츠·인프라: 금융 모델 기준 (배당가능이익·순자산가치 전용 평가 아님) · ':'')+theme.label+' · '+reports.length+'개 평가 → TOP '+top20.length+(exN?' (자격 미달 '+exN+'개 포함·뒤쪽 표시)':'')+(meta.price_basis==='intraday'?' · ⚠ 장중 수집 가격':'')+(srFundSectorMedianText(sec)?' · '+srFundSectorMedianText(sec):'')+' · 재무 기준 '+(meta.as_of||'—')+' · 갱신 '+String(meta.generated_at||'').replace('T',' ').slice(0,16);
   return top20;
 }
 function srFindFundamentalResultByCode(code){
