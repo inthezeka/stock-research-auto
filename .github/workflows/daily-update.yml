@@ -34,7 +34,7 @@ concurrency:
 jobs:
   update-and-deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 80
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
@@ -69,11 +69,17 @@ jobs:
           old = fund['sectors']
           sectors = cfg['sectors']
           rebuild = set(old) != {s['key'] for s in sectors}
+          collected = set(fund['items'])
           for s in sectors:
               bucket = old.get(s['key'], {})
               members = set(bucket.get('ranked', [])) | set(bucket.get('insufficient', []))
-              rebuild |= (s['label'] != bucket.get('label') or set(s['codes']) != members)
-          rebuild |= any(fund['items'].get(c, {}).get('primary_sector') != k for c, k in cfg.get('primary_overrides', {}).items())
+              rebuild |= (s['label'] != bucket.get('label') or len(s['codes']) != bucket.get('count') or (set(s['codes']) & collected) != members)
+          rebuild |= any(fund['items'].get(c, {}).get('primary_sector') != k for c, k in cfg.get('primary_overrides', {}).items() if c in collected)
+          # A large expansion may run past the first collection budget. Retry deferred rows only.
+          fin = json.loads(Path('data/fin-summary.json').read_text(encoding='utf-8'))
+          missing = {c for s in sectors for c in s['codes']} - set(fin.get('items') or {})
+          rebuild |= bool(missing and fin.get('meta', {}).get('deferred'))
+          rebuild |= any(set(it.get('sectors') or []) != {s['key'] for s in sectors if c in s['codes']} for c, it in fund['items'].items())
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
               print('rebuild=' + str(rebuild).lower(), file=f)
           PY
@@ -105,6 +111,9 @@ jobs:
         if: github.event_name != 'push' || steps.peer_check.outputs.rebuild == 'true'
         continue-on-error: true
         timeout-minutes: 8
+        env:
+          FIN_TIME_BUDGET: ${{ github.event_name == 'push' && '390' || '240' }}
+          FIN_REFRESH_DAYS: ${{ github.event_name == 'push' && '36500' || '0.9' }}
         run: python scripts/update_fin_summary.py
 
       - name: Update ROIC (WiseReport invest indicators, display only)
@@ -142,7 +151,9 @@ jobs:
       - name: Update Fundamental scores (server-side Naver/WiseReport collection)
         if: github.event_name != 'push' || steps.peer_check.outputs.rebuild == 'true'
         continue-on-error: true
-        timeout-minutes: 20
+        timeout-minutes: 46
+        env:
+          FUND_TIME_BUDGET: "2520"
         run: python scripts/update_fundamentals.py
 
       - name: Update fair multiple model (research view, uses fundamentals + fin summary)
