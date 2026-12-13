@@ -98,6 +98,12 @@ jobs:
         timeout-minutes: 5
         run: python scripts/update_fin_quarter.py
 
+      - name: Update productivity inputs (headcount, payroll, separate P&L; display only)
+        if: github.event_name != 'push'
+        continue-on-error: true
+        timeout-minutes: 4
+        run: python scripts/update_productivity.py
+
       - name: Update Fundamental scores (server-side Naver/WiseReport collection)
         if: github.event_name != 'push'
         continue-on-error: true
@@ -162,6 +168,7 @@ jobs:
               FIN_TIME_BUDGET=120 python scripts/update_fin_summary.py || true
               ROIC_TIME_BUDGET=90 python scripts/update_roic.py || true
               FINQ_TIME_BUDGET=120 python scripts/update_fin_quarter.py || true
+              PROD_TIME_BUDGET=90 python scripts/update_productivity.py || true
               FUND_TIME_BUDGET=300 python scripts/update_fundamentals.py || true
               python scripts/update_fair_multiple.py || true
               python scripts/update_investor_flow.py || true
@@ -171,7 +178,7 @@ jobs:
             fi
           fi
 
-          git add config/fundamental_themes.json data/market-data.json data/sector-closes.json data/verified-stock-bars.json data/fundamentals.json data/investor-flow.json data/analyst-research-cache.json data/fin-summary.json data/roic.json data/fin-quarter.json data/fundamentals-history.json data/leading-indicators.json data/fair-multiple.json stock-universe.json index.html QA_REPORT.md
+          git add config/fundamental_themes.json data/market-data.json data/sector-closes.json data/verified-stock-bars.json data/fundamentals.json data/investor-flow.json data/analyst-research-cache.json data/fin-summary.json data/roic.json data/fin-quarter.json data/productivity.json data/fundamentals-history.json data/leading-indicators.json data/fair-multiple.json stock-universe.json index.html QA_REPORT.md
           if git diff --cached --quiet; then
             echo "No verified changes"
           else
