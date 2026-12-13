@@ -16,6 +16,7 @@ on:
       - "index.html"
       - "markets.html"
       - "us.html"
+      - "leading.html"
       - "data/**"
       - ".github/workflows/daily-update.yml"
       - ".nojekyll"
@@ -96,6 +97,13 @@ jobs:
         continue-on-error: true
         run: python scripts/update_investor_flow.py
 
+      - name: Update leading indicators (memory spot, Taiwan substrate revenue, customs exports, hyperscaler capex)
+        continue-on-error: true
+        timeout-minutes: 8
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: python scripts/update_leading.py
+
 
       - name: Quarantine anomalous dated closing prices
         continue-on-error: true
@@ -110,6 +118,7 @@ jobs:
       - name: Commit verified data
         env:
           THEME_MONTHLY_REFRESH: ${{ github.event.schedule == '15 22 1 * *' && '1' || '0' }}
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
         run: |
           git config user.name "stock-research-bot"
           git config user.email "stock-research-bot@users.noreply.github.com"
@@ -122,6 +131,7 @@ jobs:
             echo "main advanced during data generation; regenerating on latest main"
             git reset --hard origin/main
             if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+              python scripts/update_leading.py || true
               python scripts/embed_fallback.py
               python scripts/validate_project.py
             else
@@ -132,12 +142,13 @@ jobs:
               FIN_TIME_BUDGET=120 python scripts/update_fin_summary.py || true
               FUND_TIME_BUDGET=300 python scripts/update_fundamentals.py || true
               python scripts/update_investor_flow.py || true
+              python scripts/update_leading.py || true
               python scripts/embed_fallback.py
               python scripts/validate_project.py
             fi
           fi
 
-          git add config/fundamental_themes.json data/market-data.json data/sector-closes.json data/verified-stock-bars.json data/fundamentals.json data/investor-flow.json data/analyst-research-cache.json data/fin-summary.json data/fundamentals-history.json stock-universe.json index.html QA_REPORT.md
+          git add config/fundamental_themes.json data/market-data.json data/sector-closes.json data/verified-stock-bars.json data/fundamentals.json data/investor-flow.json data/analyst-research-cache.json data/fin-summary.json data/fundamentals-history.json data/leading-indicators.json stock-universe.json index.html QA_REPORT.md
           if git diff --cached --quiet; then
             echo "No verified changes"
           else

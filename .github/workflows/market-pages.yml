@@ -5,6 +5,8 @@ on:
     paths:
       - "markets.html"
       - "us.html"
+      - "leading.html"
+      - "data/leading-indicators.json"
       - "index.html"
       - "scripts/us-market-ui.js"
       - "scripts/update_us_market.py"
