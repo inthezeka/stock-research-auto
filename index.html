@@ -1092,6 +1092,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
     <div class="note" style="margin-top:10px" data-edit data-key="metricSource">네이버증권 연계 FnGuide · Forward PER/EV·EBITDA: Fwd.12M · ROE: 2026E · 확인 2026-10-02</div>
   </div>
 
+  <div id="fairMultipleCard" class="card fm-card" style="margin-top:14px" aria-label="적정 멀티플"></div>
+
   <div id="fundExtras" class="card fund-extras" style="margin-top:14px;display:none"></div>
   <div class="grid-2" style="margin-top:14px">
     <div class="card"><h3 class="subhead">기업개요 / 경쟁우위</h3><div class="facts"><div class="fact-row"><span>주요 사업</span><b data-edit data-key="business">MLCC · FCBGA/패키지기판 · 카메라모듈</b></div><div class="fact-row"><span>주요 고객</span><b data-edit data-key="customers">글로벌 CSP/Big Tech · 모바일 · 전장 고객 (일부 비공개)</b></div><div class="fact-row"><span>경쟁사</span><b data-edit data-key="competitors">Murata · Taiyo Yuden · TDK · 글로벌 FCBGA 업체</b></div><div class="fact-row"><span>경쟁우위</span><b data-edit data-key="moat">AI 서버용 고사양 MLCC LTA + 고부가 FCBGA 동시 확대</b></div><div class="fact-row"><span>진입장벽</span><b data-edit data-key="barrier">고신뢰성 품질·고객 Qualification·대규모 CAPEX·공정 Know-how</b></div></div></div>
@@ -1217,6 +1219,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 
 <script src="scripts/investor-flow-ui.js?v=20261022-5d-final"></script>
 <script src="scripts/kr-fear-panel.js?v=20261212-r5"></script>
+<script src="scripts/fair-multiple-ui.js?v=20261213-dd1"></script>
 <script>
 const TEXT_KEY='stock-research-auto-overrides-v4';
 const INPUT_KEY='stock-research-auto-inputs-v4';
@@ -1686,7 +1689,6 @@ function selectStockProfile(index,scrollToDetail=false){
   document.querySelectorAll('.stock-pick-row').forEach((r,i)=>r.classList.toggle('active',activeProfileMarket==='KOSPI'&&i===index));
   const note=document.getElementById('selectedStockNote');if(note)note.textContent=activeProfileMarket+' · TOP '+(index+1)+' · '+(profile.name||'SELECTED');
   const badge=document.getElementById('selectedPickBadge');if(badge)badge.textContent=index===0?'🥇 '+activeProfileMarket+' TOP PICK':activeProfileMarket+' TOP '+(index+1)+' · SELECTED';
-  document.title=(profile.name||'종목')+' | Stock Research';
   if(scrollToDetail)document.getElementById('deepdive')?.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function bindTop5TableRows(){
@@ -2764,7 +2766,6 @@ async function analyzeSearchItem(item,status,box){
     if(note)note.textContent=(p.market||'')+' · SEARCH · '+p.name+fsTxt;
     document.getElementById('stockSearchBadge')?.classList.add('show');
     status.textContent=p.name+' 분석 완료'+fsTxt+' · 데이터 기준 '+(p.text.sourceMarketDate||SR_FUND?.meta?.as_of||'최신');
-    document.title=p.name+' | Stock Research';
     document.getElementById('deepdive')?.scrollIntoView({behavior:'smooth',block:'start'});
   }catch(e){
     console.error(e);
@@ -3030,7 +3031,6 @@ async function srApplyFundamentalTopPick(result){
     applyProfileText(p);
     const badge=document.getElementById('selectedPickBadge');if(badge)badge.textContent='🏅 FUNDAMENTAL TOP 1';
     const note=document.getElementById('selectedStockNote');if(note)note.textContent='Fundamental · '+srFundThemeByKey(activeFundThemeKey).label+' · TOP 1 · '+result.item.name;
-    document.title=(result.item.name||'종목')+' | Stock Research';
   }catch(e){
     console.warn('Fundamental TOP1 Deep Dive 연결 실패',e);
   }
