@@ -830,6 +830,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .roic-chip.best{background:#F4EBFF;color:#6941C6;box-shadow:inset 0 0 0 1px #D9D6FE}.roic-chip.good{background:#ECFDF3;color:#067647}.roic-chip.ok{background:#EFF8FF;color:#175CD3}.roic-chip.warn{background:#FFF6ED;color:#B54708}.roic-chip.bad{background:#FEF3F2;color:#B42318}
 
 .fx-cf-flow td{color:#475467}.fx-cf-flow td:first-child{padding-left:14px}
+
+.fx-cf-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.fx-cf-head h4{margin:0}
+.fx-cf-toggle{display:inline-flex;border:1px solid #D0D5DD;border-radius:8px;overflow:hidden;flex:none}.fx-cf-toggle button{border:0;background:#fff;color:#475467;font-size:12px;font-weight:700;padding:4px 11px;cursor:pointer}.fx-cf-toggle button+button{border-left:1px solid #D0D5DD}.fx-cf-toggle button.on{background:#1D2939;color:#fff}
 </style>
 <style id="fund-extras-css">
 .fund-row-badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
@@ -3539,6 +3542,15 @@ function srFxCashFlows(fi,profile){
   }
   return{icf:null,fin:null,loading:!SR_FINSUM};
 }
+let SR_FINQ=null,srFinQLoading=null;
+function srFxQuarter(fi){
+  if(SR_FINQ)return{item:SR_FINQ.items?.[fi.code]||null};
+  if(!srFinQLoading){
+    srFinQLoading=fetch('data/fin-quarter.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{SR_FINQ=j||{items:{}};const p=window.__srFxLastProfile;if(p)srRenderFundExtras(p)});
+  }
+  return{item:null,loading:true};
+}
+if(!window.__srCfToggleBound){window.__srCfToggleBound=true;document.addEventListener('click',e=>{const b=e.target.closest?.('.fx-cf-toggle button');if(!b)return;e.preventDefault();window.__srCfMode=b.dataset.cf;const p=window.__srFxLastProfile;if(p)srRenderFundExtras(p)})}
 function srRenderFundExtras(profile){
   window.__srFxLastProfile=profile;
   const el=document.getElementById('fundExtras');if(!el)return;
@@ -3555,18 +3567,33 @@ function srRenderFundExtras(profile){
   (s.flags||[]).forEach(fl=>{if(fl==='peak_margin')badges.push('<span class="frb frb-warn">경기민감 이익률 상한 '+Math.round((s.peak_cap||0.5)*100)+'%</span>');if(fl==='thin_coverage')badges.push('<span class="frb frb-warn">3M 커버 증권사 '+(m.n_brokers_3m??0)+'곳 → 전망 점수 50% 축소</span>')});
   (s.penalties||[]).forEach(p=>badges.push('<span class="frb frb-down">-'+p[0]+' '+srEsc(p[1])+'</span>'));
   const yrs=f.years||[];
-  const cfx=srFxCashFlows(fi,profile);
+  const cfMode=window.__srCfMode==='Q'?'Q':'Y';
   const sgn=v=>(v>0?'+':'')+won(v);
-  const netCf=yrs.map((_,i)=>{const a=(f.ocf||[])[i],b=(cfx.icf||[])[i],c=(cfx.fin||[])[i];return a!=null&&b!=null&&c!=null?a+b+c:null});
-  const cfRows=[['영업활동현금흐름',f.ocf,'plain'],['투자활동현금흐름',cfx.icf,'flow'],['재무활동현금흐름',cfx.fin,'flow'],['현금 증감(세 흐름 합계)',netCf,'flow'],['지배 순이익',f.np,'plain'],['영업CF ÷ 순이익',f.ocf_ni,'ratio'],['CAPEX',f.capex,'plain'],['FCF',f.fcf,'plain']];
-  const cfHtml=yrs.length?'<div class="table-wrap"><table class="table fx-table"><thead><tr><th>억원</th>'+yrs.map(y=>'<th>'+y+'A</th>').join('')+'</tr></thead><tbody>'+cfRows.map(([lab,arr,kind])=>'<tr'+(kind==='flow'?' class="fx-cf-flow"':'')+'><td>'+lab+'</td>'+yrs.map((_,i)=>{const v=(arr||[])[i];if(v==null)return'<td>'+(kind==='flow'&&cfx.loading?'…':'—')+'</td>';if(kind==='ratio')return'<td class="'+(v<0.5?'down':'')+'">'+Number(v).toFixed(2)+'x</td>';if(kind==='flow')return'<td>'+sgn(v)+'</td>';return'<td class="'+(v<0?'down':'')+'">'+won(v)+'</td>'}).join('')+'</tr>').join('')+'</tbody></table></div>':'<p class="note">현금흐름 데이터 수집 대기</p>';
+  let cols=[],C={},cfLoading=false,cfNote='';
+  if(cfMode==='Y'){
+    const cfx=srFxCashFlows(fi,profile);cfLoading=!!cfx.loading;
+    cols=yrs.map(y=>y+'A');C={ocf:f.ocf,icf:cfx.icf,fin:cfx.fin,np:f.np,ratio:f.ocf_ni,capex:f.capex,fcf:f.fcf};
+  }else{
+    const q=srFxQuarter(fi);cfLoading=!!q.loading;
+    if(q.item){
+      const P=q.item.periods.slice(-4),R=q.item.rows||{},off=q.item.periods.length-P.length,g=k=>P.map((_,i)=>{const v=(R[k]||[])[off+i];return v==null?null:Number(v)});
+      cols=P.map(p=>p.slice(2).replace('/','.'));
+      const np=g('np_owner').map((v,i)=>v!=null?v:g('np')[i]),ocf=g('ocf');
+      C={ocf,icf:g('icf'),fin:g('fcf_fin'),np,ratio:ocf.map((o,i)=>o!=null&&np[i]>0?Math.round(o/np[i]*100)/100:null),capex:g('capex'),fcf:g('fcf')};
+    }
+  }
+  const netCf=cols.map((_,i)=>{const a=(C.ocf||[])[i],b=(C.icf||[])[i],c=(C.fin||[])[i];return a!=null&&b!=null&&c!=null?a+b+c:null});
+  const cfRows=[['영업활동현금흐름',C.ocf,'plain'],['투자활동현금흐름',C.icf,'flow'],['재무활동현금흐름',C.fin,'flow'],['현금 증감(세 흐름 합계)',netCf,'flow'],['지배 순이익',C.np,'plain'],['영업CF ÷ 순이익',C.ratio,'ratio'],['CAPEX',C.capex,'plain'],['FCF',C.fcf,'plain']];
+  const cfToggle='<div class="fx-cf-toggle" role="group" aria-label="현금흐름 기간"><button type="button" data-cf="Y" class="'+(cfMode==='Y'?'on':'')+'">연간</button><button type="button" data-cf="Q" class="'+(cfMode==='Q'?'on':'')+'">분기</button></div>';
+  const cfHtml=cols.length?'<div class="table-wrap"><table class="table fx-table"><thead><tr><th>억원</th>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+cfRows.map(([lab,arr,kind])=>'<tr'+(kind==='flow'?' class="fx-cf-flow"':'')+'><td>'+lab+'</td>'+cols.map((_,i)=>{const v=(arr||[])[i];if(v==null)return'<td>'+(kind==='flow'&&cfLoading?'…':'—')+'</td>';if(kind==='ratio')return'<td class="'+(v<0.5?'down':'')+'">'+Number(v).toFixed(2)+'x</td>';if(kind==='flow')return'<td>'+sgn(v)+'</td>';return'<td class="'+(v<0?'down':'')+'">'+won(v)+'</td>'}).join('')+'</tr>').join('')+'</tbody></table></div>':'<p class="note">'+(cfLoading?'분기 현금흐름 불러오는 중…':(cfMode==='Q'?'분기 현금흐름 데이터 없음':'현금흐름 데이터 수집 대기'))+'</p>';
   let fundNote='';
-  {const L=yrs.length-1,o=(f.ocf||[])[L],iv=(cfx.icf||[])[L],fn=(cfx.fin||[])[L],nt=netCf[L];
+  {const L=cols.length-1,o=(C.ocf||[])[L],iv=(C.icf||[])[L],fn=(C.fin||[])[L],nt=netCf[L],lb=cfMode==='Y'?String(yrs[L]):cols[L]+' 분기';
    if(L>=0&&o!=null&&iv!=null&&fn!=null){
-     if(iv<0){const out=-iv,sh=o/out*100;fundNote=yrs[L]+' 투자 재원: 투자 유출 '+won(out)+'억 중 영업CF '+won(o)+'억('+(sh>=100?'100% 이상 자체 충당':sh.toFixed(0)+'%')+')'+(fn>0?' + 재무CF(차입·증자 등) +'+won(fn)+'억':' · 재무CF '+won(fn)+'억(상환·배당 등 유출)')+' · 현금 증감 '+sgn(nt)+'억'}
-     else fundNote=yrs[L]+' 투자활동이 순유입 '+sgn(iv)+'억(자산·금융상품 회수 등) · 재무CF '+sgn(fn)+'억 · 현금 증감 '+sgn(nt)+'억';
+     if(iv<0){const out=-iv,sh=o/out*100;fundNote=lb+' 투자 재원: 투자 유출 '+won(out)+'억 중 영업CF '+won(o)+'억('+(sh>=100?'100% 이상 자체 충당':sh<0?'영업CF 유출':sh.toFixed(0)+'%')+')'+(fn>0?' + 재무CF(차입·증자 등) +'+won(fn)+'억':' · 재무CF '+won(fn)+'억(상환·배당 등 유출)')+' · 현금 증감 '+sgn(nt)+'억'}
+     else fundNote=lb+' 투자활동이 순유입 '+sgn(iv)+'억(자산·금융상품 회수 등) · 재무CF '+sgn(fn)+'억 · 현금 증감 '+sgn(nt)+'억';
    }}
-  const cfNote=(fundNote?fundNote+' · ':'')+'FCF 3년 합계 '+(f.fcf_3y!=null?won(f.fcf_3y)+'억':'—')+' · 최근 FCF 수익률(FCF÷시총) '+num(f.fcf_yield,1,'%')+' · 영업CF가 순이익의 50% 미만인 해 '+(f.ocf_ni_bad??'—')+'/3 (2년 이상이면 -2점) · 현금 증감은 환율효과 제외 근사치';
+  if(cfMode==='Y')cfNote=(fundNote?fundNote+' · ':'')+'FCF 3년 합계 '+(f.fcf_3y!=null?won(f.fcf_3y)+'억':'—')+' · 최근 FCF 수익률(FCF÷시총) '+num(f.fcf_yield,1,'%')+' · 영업CF가 순이익의 50% 미만인 해 '+(f.ocf_ni_bad??'—')+'/3 (2년 이상이면 -2점) · 현금 증감은 환율효과 제외 근사치';
+  else{const s4=k=>{const a=(C[k]||[]).filter(v=>v!=null);return a.length===cols.length&&a.length?won(a.reduce((x,y)=>x+y,0))+'억':'—'};cfNote=(fundNote?fundNote+' · ':'')+(cols.length?'최근 '+cols.length+'개 분기 합계: 영업CF '+s4('ocf')+' · CAPEX '+s4('capex')+' · FCF '+s4('fcf')+' · ':'')+'분기 값은 해당 분기 단독 실적(누적 아님) · 현금 증감은 환율효과 제외 근사치 · 점수 산정은 연간 기준'}
   const lev=[['이자발생부채'+(f.last_year?' ('+f.last_year+')':''),f.debt_int!=null?won(f.debt_int)+'억':'—'],['차입금 ÷ 영업이익(상환 연수)',f.debt_op!=null?num(f.debt_op,1,'년'):(f.debt_int?'영업적자 · 산출 불가':'—')],['차입금 ÷ 자본',num(f.debt_equity,0,'%')],['부채비율',num(m.debt_ratio,0,'%')],['당좌비율',num(m.quick_ratio,0,'%')]];
   const ret=[['배당성향'+(f.last_year?' ('+f.last_year+')':''),num(f.payout,1,'%')],['주당배당금(DPS)',f.dps!=null?won(f.dps)+'원':'—'],['DPS 3년 변화',srPc(f.dps_trend,0)],['배당수익률',num(m.div_yield,2,'%')],['주식수 3년 변화(분할·무상 조정)',srPc(f.shares_chg_3y,1)],['발행주식수 3년 변화(원자료)',srPc(f.shares_raw_chg_3y,1)]];
   const ana=[['3M 리포트 / 증권사',(m.n_reports_3m??'—')+'건 / '+(m.n_brokers_3m??'—')+'곳'],['목표가 변경(상향/하향)',m.tp_revised?(m.tp_up+' / '+m.tp_down+' · 평균 '+srPc(m.target_trend,1)):'3M 내 같은 증권사 변경 없음'],['Consensus 목표가(점수 기준)',m.target?srFmt(m.target)+'원 · 상승여력 '+srPc(m.upside,1):'없음'],['리포트 평균 목표가',m.report_mean_target?srFmt(Math.round(m.report_mean_target))+'원':'—'],['최근 리포트',m.last_report||'—']];
@@ -3579,7 +3606,7 @@ function srRenderFundExtras(profile){
   const peerHtml='<table class="table fx-table fx-peer"><thead><tr><th>종목</th><th>점수</th><th>Fwd PER</th><th>PEG</th><th>PBR</th><th>OP성장</th><th>ROE</th><th>OPM</th><th>FCF수익률</th><th>시총</th></tr></thead><tbody>'+list.map(x=>{const q=x.metrics||{};return'<tr class="screening-stock-row'+(x.code===fi.code?' fx-self':'')+'" data-code="'+x.code+'" tabindex="0" role="button"><td>'+srEsc(x.name)+'</td><td>'+num(x.score?.total,1)+'</td><td>'+num(q.fper,1,'x')+'</td><td>'+num(q.peg,2)+'</td><td>'+num(q.pbr,2,'x')+'</td><td>'+srPc(q.op_growth_fwd,0)+'</td><td>'+num(q.roe,1,'%')+'</td><td>'+num(q.opm_ttm,1,'%')+'</td><td>'+num(x.fin?.fcf_yield,1,'%')+'</td><td>'+(x.marketcap?won(x.marketcap/1e8)+'억':'—')+'</td></tr>'}).join('')+'</tbody></table>';
   el.innerHTML='<h3 class="subhead">펀더멘탈 체크 · '+srEsc(fi.name)+' <small class="fx-tip-hint">점선 밑줄 항목에 마우스를 올리면 해석 방법이 나옵니다</small></h3><div class="fund-row-badges" style="margin-bottom:10px">'+badges.join('')+'</div>'+
     '<div class="fx-grid">'+
-    '<div class="fx-box"><h4>이익의 질 · 현금흐름</h4>'+cfHtml+'<p class="note">'+srEsc(cfNote)+'</p></div>'+
+    '<div class="fx-box"><div class="fx-cf-head"><h4>이익의 질 · 현금흐름</h4>'+cfToggle+'</div>'+cfHtml+'<p class="note">'+srEsc(cfNote)+'</p></div>'+
     '<div class="fx-box"><h4>밸류에이션 밴드 (과거 대비)</h4>'+srBandBar(f.per_band,'PER')+srBandBar(f.pbr_band,'PBR')+'<p class="note">현재 PER은 12M Forward(없으면 TTM), 과거는 연말 실적 PER입니다. 이익이 급증하는 해에는 Forward PER이 과거보다 낮게 보일 수 있습니다.</p></div>'+
     '<div class="fx-box"><h4>재무 레버리지</h4>'+facts(lev)+'</div>'+
     '<div class="fx-box"><h4>주주환원 · 희석</h4>'+facts(ret)+'</div>'+
