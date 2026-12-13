@@ -1148,6 +1148,41 @@ def naver_world_index_current_snapshot(reuters_code=".IXIC"):
     }
 
 
+def market_sparkline(key, quote, previous):
+    """Daily observations for the home card only; never change the analytics bars."""
+    value = n(quote.get('value'))
+    stamp = str(quote.get('date') or '')[:10]
+    if value is None or not re.fullmatch(r'\d{4}-\d{2}-\d{2}', stamp):
+        return []
+    day = stamp
+    rows = quote.get('rows') or []
+    try:
+        if key == 'usdkrw':
+            items = req('https://stock.naver.com/api/stockSecurity/exchange-rates/v2/USD/daily?bankType=hana&size=20', 1).json()['items']
+            rows = [{'date': x['date'], 'close': x['saleBaseRate']} for x in items]
+            # A late bank quote may be timestamped the next calendar day.
+            if items and items[0]['date'] <= stamp and (str(items[0].get('announcedAt'))[:10] == stamp or
+                    (not _kr_day(stamp) and n(items[0]['saleBaseRate']) == value)):
+                day = items[0]['date']
+        elif key == 'us10y':
+            items = req('https://stock.naver.com/api/securityService/marketindex/bond/US10YT%3DRR/prices?page=1&pageSize=20', 1).json()
+            rows = [{'date': x['localTradedAt'][:10], 'close': x['closePrice']} for x in items]
+    except Exception as exc:
+        print(f'{key} daily sparkline: {exc}; using cached and market bars')
+    points = {}
+    for date, close in previous.get('sparkline') or []:
+        if date <= day and n(close) is not None:
+            points[date] = n(close)
+    for row in rows[-45:]:
+        date, close = _kr_day(row.get('date')), n(row.get('close'))
+        if date and date <= day and close is not None:
+            points[date] = round(close, 4 if key == 'us10y' else 2)
+    if key == 'usdkrw' and not _kr_day(day) and points:
+        day = max(points)
+    points[day] = value
+    return [[date, points[date]] for date in sorted(points)[-6:]]
+
+
 def market_series():
     syms = CFG.get("settings", {}).get("market_symbols", {})
     out, errors = {}, []
@@ -3767,6 +3802,7 @@ def main():
     })
 
     meta.pop("nasdaq_refresh_note", None)
+    previous_sources = meta.get('market_sources') or {}
     meta["market_sources"] = {
         key: {
             "value": (market.get(key) or {}).get("value"),
@@ -3776,6 +3812,9 @@ def main():
         }
         for key in ("kospi", "kosdaq", "nasdaq", "usdkrw", "us10y")
     }
+
+    for key, source in meta['market_sources'].items():
+        source['sparkline'] = market_sparkline(key, market.get(key) or {}, previous_sources.get(key) or {})
 
     # Dated equity-index net purchases, in hundred-million KRW, separate from futures.
     for key in ('kospi', 'kosdaq'):
