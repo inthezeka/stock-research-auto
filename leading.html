@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0B1F3A"><title>선행지표 | MY Stock Room</title>
+<style>
+:root{--navy:#0b1f3a;--blue:#1769e0;--text:#18263a;--sub:#66768b;--bg:#f6f8fb;--border:#e1e7ef;--good:#078568;--bad:#c83949;--warn:#9e5e0a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 Pretendard,"Noto Sans KR",system-ui,sans-serif}a{color:var(--blue)}
+.layout{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:100vh}
+.side{position:fixed;inset:0 auto 0 0;width:245px;background:linear-gradient(180deg,#0b1f3a,#091526);padding:25px 16px;overflow:auto;color:#fff;z-index:10}
+.brand{font-size:20px;font-weight:900;margin:0 7px 5px}.side-label{font-size:11px;color:#91a6bf;margin:0 7px 25px}
+.navhead{font-size:10px;color:#7487a0;letter-spacing:.12em;font-weight:900;margin:20px 11px 7px}
+.side a{display:flex;align-items:center;gap:8px;border-radius:10px;padding:11px 12px;margin:3px 0;text-decoration:none;color:#cad5e2;font-weight:750}
+.side a:hover,.side a.active{background:#223d61;color:#fff}
+.main{grid-column:2;min-width:0;max-width:1500px;width:100%;margin:auto;padding:0 31px 70px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:15px;position:sticky;top:0;z-index:5;padding:15px 0;border-bottom:1px solid var(--border);background:rgba(246,248,251,.94);backdrop-filter:blur(10px)}
+.top strong{font-size:15px}.status{font-size:12px;color:var(--sub);display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+.btn{display:inline-flex;align-items:center;cursor:pointer;background:#fff;border:1px solid var(--border);padding:8px 12px;border-radius:9px;color:#33445b;text-decoration:none;font-weight:800;font-size:12px}
+section{padding:34px 0;scroll-margin-top:70px}.hero{padding:48px 0 18px}
+.eyebrow{color:#1554ad;font-size:12px;letter-spacing:.13em;font-weight:900}
+.hero h1{font-size:clamp(31px,4.4vw,52px);letter-spacing:-2px;line-height:1.15;margin:9px 0}
+.hero p{color:var(--sub);font-size:15px;line-height:1.7;max-width:820px;margin:0}
+.section-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:9px;margin-bottom:15px}
+h2{margin:0;font-size:25px;letter-spacing:-.7px}h3{margin:0 0 10px;font-size:16px}
+.desc{margin:5px 0 0;color:var(--sub);font-size:13px}
+.card{border:1px solid var(--border);background:#fff;border-radius:15px;box-shadow:0 4px 18px rgba(17,44,80,.025);padding:19px;min-width:0}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.kpi small{display:block;font-size:12px;font-weight:850;color:var(--sub)}
+.kpi strong{display:block;font-size:27px;letter-spacing:-.6px;margin:7px 0 2px;font-variant-numeric:tabular-nums;line-height:1.2}
+.kpi .line{font-size:12.5px;color:#3d4f66;margin-top:4px}.kpi .asof{font-size:11px;color:#8090a4;margin-top:9px}
+.chip{display:inline-flex;white-space:nowrap;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:850;border:1px solid #dce6ef;background:#f8fafc;color:#4e6076}
+.chip.up{color:#067a5d;background:#eafaf3;border-color:#b5e5d4}.chip.down{color:#b33340;background:#fdeef0;border-color:#f3c5cb}.chip.flat{color:#9e5e0a;background:#fff7e6;border-color:#f3dfb1}
+.chip.ok{color:#067a5d;background:#eafaf3;border-color:#b5e5d4}.chip.stale{color:#9e5e0a;background:#fff7e6;border-color:#f3dfb1}.chip.missing{color:#b33340;background:#fdeef0;border-color:#f3c5cb}
+.pos{color:var(--good)}.neg{color:var(--bad)}.muted{color:var(--sub)}
+.scroll{max-width:100%;overflow-x:auto;border:1px solid var(--border);border-radius:10px;background:#fff}
+.tbl{border-collapse:collapse;width:100%;min-width:640px;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{padding:10px 12px;border-bottom:1px solid #e8edf3;text-align:right;vertical-align:middle;font-size:13px;white-space:nowrap}
+.tbl th{background:#f7f9fc;color:#4a5b70;font-size:12px;font-weight:850;position:sticky;top:0}
+.tbl th:first-child,.tbl td:first-child{text-align:left}.tbl tr:last-child td{border-bottom:none}
+.tbl td small{display:block;color:#75849a;font-size:11px}
+.read{border-left:3px solid #1769e0;background:#f4f8ff;border-radius:5px;padding:12px 15px;font-size:12.5px;color:#41576d;margin-top:14px;line-height:1.75}
+.notice{border:1px solid #dce7f3;border-radius:11px;background:#f7faff;padding:12px 15px;color:#496077;font-size:12px;line-height:1.75;margin-top:12px}
+.chart{width:100%;height:auto;display:block}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--sub);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.cal td:first-child{font-weight:800}.cal td{text-align:left}
+.foot{margin:30px 0 0;border-top:1px solid var(--border);padding-top:20px;font-size:12px;color:var(--sub)}
+.err{color:var(--bad);font-weight:800}
+@media(max-width:1200px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:1fr}}
+@media(max-width:900px){.layout{display:block}.side{position:static;width:auto;padding:12px 16px;display:flex;align-items:center;gap:10px;overflow-x:auto}.brand{font-size:16px;white-space:nowrap}.side-label,.navhead{display:none}.side a{white-space:nowrap;padding:7px 9px;font-size:12px}.main{padding:0 16px 45px}.grid2{grid-template-columns:1fr}.top{flex-direction:column;align-items:flex-start}.status{justify-content:flex-start}}
+@media(max-width:560px){.grid4{grid-template-columns:1fr}.kpi strong{font-size:23px}h2{font-size:21px}}
+</style></head>
+<body><div class="layout">
+<nav class="side" aria-label="사이트 메뉴">
+  <div class="brand">MY Stock Room</div><div class="side-label">LEADING INDICATORS</div>
+  <div class="navhead">시장</div>
+  <a href="./markets.html">시장 선택</a>
+  <a href="./index.html?market=kr">국내주식</a>
+  <a href="./us.html">미국주식</a>
+  <a href="./leading.html" class="active">선행지표</a>
+  <div class="navhead">섹션</div>
+  <a href="#summary">요약</a>
+  <a href="#memory">메모리 현물가</a>
+  <a href="#taiwan">대만 기판사 월매출</a>
+  <a href="#exports">관세청 수출</a>
+  <a href="#capex">하이퍼스케일러 Capex</a>
+  <a href="#calendar">발표 일정</a>
+</nav>
+<main class="main">
+  <div class="top"><strong>선행지표 · 리포트보다 먼저 나오는 데이터</strong><div class="status" id="statusBar">불러오는 중…</div></div>
+
+  <section class="hero" id="summary">
+    <div class="eyebrow">LEADING INDICATORS</div>
+    <h1>애널리스트보다 한 발 먼저</h1>
+    <p>증권사 리포트는 데이터가 나온 뒤에 움직입니다. 메모리 가격, 대만 기판사 월매출, 관세청 수출 잠정치, 빅테크 설비투자를 직접 확인하고 리포트의 방향 전환을 먼저 가늠합니다.</p>
+    <div class="grid4" id="kpis" style="margin-top:24px"></div>
+  </section>
+
+  <section id="memory">
+    <div class="section-head"><div><h2>메모리 현물가</h2><p class="desc">DRAMeXchange 세션 평균가(USD). 현물가는 계약가보다 먼저 움직이는 경향이 있습니다.</p></div><span class="chip" id="memAsOf"></span></div>
+    <div class="grid2"><div class="card"><h3>DRAM 현물 (일간)</h3><div id="dramTbl"></div></div><div class="card"><h3>추이 · DDR5 16Gb / DDR4 16Gb</h3><div id="dramChart"></div></div></div>
+    <div class="grid2" style="margin-top:14px"><div class="card"><h3>NAND 웨이퍼 현물 (주간)</h3><div id="waferTbl"></div></div><div class="card"><h3>NAND 칩 현물</h3><div id="nandTbl"></div></div></div>
+    <div class="read"><b>읽는 법</b> · DDR5/DDR4 현물가 방향은 메모리 3사 실적과 서버 모듈 수요의 선행 신호입니다. 현물이 꺾이면 1~2개 분기 뒤 계약가와 모듈 기판(티엘비·심텍 등) 판가 협상에 부담이 될 수 있고, 반대로 현물 강세는 판가 인상 근거가 됩니다.</div>
+    <div class="notice" id="memNote"></div>
+  </section>
+
+  <section id="taiwan">
+    <div class="section-head"><div><h2>대만 기판사 월매출</h2><p class="desc">유니마이크론(3037)·난야PCB(8046)·킨서스(3189). 매월 10일까지 전월 매출 공시.</p></div><span class="chip" id="twAsOf"></span></div>
+    <div class="card"><h3>3사 합산 월매출(억 TWD)과 전년 대비</h3><div id="twChart"></div><div class="legend"><span><i style="background:#9db8e3"></i>합산 매출</span><span><i style="background:#c83949"></i>YoY %</span><span><i style="background:#078568"></i>3개월 합산 YoY %</span></div></div>
+    <div class="scroll" style="margin-top:14px" id="twTbl"></div>
+    <div class="read"><b>읽는 법</b> · ABF·BT 패키지 기판 수요와 판가를 가장 빨리 보여주는 숫자입니다. 3개월 합산 YoY가 가속하면 국내 기판주(삼성전기·대덕전자·심텍·티엘비) 실적 추정치 상향이 뒤따르는 경우가 많고, 감속이 2~3개월 이어지면 리포트 톤이 바뀌기 전 경고 신호로 봅니다.</div>
+  </section>
+
+  <section id="exports">
+    <div class="section-head"><div><h2>관세청 수출 (10일·20일·월간)</h2><p class="desc">관세청 보도자료 잠정치. 1~10일은 11일, 1~20일은 21일, 월간은 다음 달 1일 발표. 1~20일은 1일부터의 누계입니다.</p></div><span class="chip" id="exAsOf"></span></div>
+    <div class="grid2"><div class="card"><h3>반도체 수출 증가율 추이 (전년 동기 대비 %)</h3><div id="exChart"></div><div class="legend"><span><i style="background:#1769e0"></i>1~10일</span><span><i style="background:#7a5af5"></i>1~20일</span><span><i style="background:#078568"></i>월간 확정</span></div></div>
+    <div class="card"><h3>HS 코드 월간: 인쇄회로(8534)·메모리(8542.32)</h3><div id="hsBox"></div></div></div>
+    <div class="scroll" style="margin-top:14px" id="exTbl"></div>
+    <div class="read"><b>읽는 법</b> · 반도체 수출은 메모리 가격과 물량이 합쳐진 숫자입니다. 조업일수가 다르면 총액이 흔들리므로 일평균 증가율을 같이 봅니다. 컴퓨터주변기기는 SSD 수출이 대부분이라 NAND 업황의 보조지표가 됩니다.</div>
+  </section>
+
+  <section id="capex">
+    <div class="section-head"><div><h2>하이퍼스케일러 Capex</h2><p class="desc">SEC 공시 현금흐름표의 유형자산 취득액(분기) + 실적발표 가이던스.</p></div><span class="chip" id="cxAsOf"></span></div>
+    <div class="card"><h3>5사 합산 분기 Capex (십억 달러, 달력 분기)</h3><div id="cxChart"></div><div class="legend" id="cxLegend"></div></div>
+    <div class="scroll" style="margin-top:14px" id="cxTbl"></div><h3 style="margin:20px 0 10px">가이던스 (실적발표 기준)</h3><div class="scroll" id="gdTbl"></div>
+    <div class="read"><b>읽는 법</b> · AI 서버(→ 메모리·SoCAMM·기판·MLCC) 수요의 최상단 지표입니다. 가이던스 상향이 이어지는 동안은 부품 공급 부족 논리가 유지되고, 하향이나 '증가율 둔화' 언급이 나오면 국내 부품주 리포트의 피크아웃 논쟁이 커집니다.</div>
+    <div class="notice" id="cxNote"></div>
+  </section>
+
+  <section id="calendar">
+    <div class="section-head"><div><h2>발표 일정</h2><p class="desc">다음 데이터가 나오는 날. 리포트보다 먼저 확인할 시점입니다.</p></div></div>
+    <div class="scroll" id="calTbl"></div>
+  </section>
+
+  <div class="foot" id="foot">출처: DRAMeXchange(TrendForce), FinMind(TWSE·TPEx 월매출), 관세청 보도자료, SEC EDGAR XBRL, 각 사 실적발표. 잠정치는 정정될 수 있으며 투자 판단의 유일한 근거로 쓰지 마세요.</div>
+</main></div>
+
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=(v,d=1)=>v==null||isNaN(v)?'—':Number(v).toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sp=(v,d=1)=>v==null||isNaN(v)?'<span class="muted">—</span>':`<span class="${v>0?'pos':v<0?'neg':'muted'}">${v>0?'+':''}${fmt(v,d)}%</span>`;
+const sig=(v,up=0,down=0)=>v==null?'<span class="chip">데이터 축적 중</span>':v>up?'<span class="chip up">상승</span>':v<down?'<span class="chip down">하락</span>':'<span class="chip flat">보합</span>';
+
+function lineBarChart(opts){
+  // opts: labels[], bars[] (nullable), lines:[{values,color}] (percent axis right), barColor
+  const W=opts.W||760,H=opts.H||250,pl=48,pr=48,pt=14,pb=34;const n=opts.labels.length;if(!n)return'<p class="muted">데이터 없음</p>';
+  const iw=W-pl-pr,ih=H-pt-pb,bw=iw/n;
+  const bars=opts.bars||[];const bmax=Math.max(1,...bars.filter(v=>v!=null));
+  const lv=(opts.lines||[]).flatMap(l=>l.values.filter(v=>v!=null));
+  let lmin=Math.min(0,...lv),lmax=Math.max(10,...lv);const pad=(lmax-lmin)*.08;lmin-=pad;lmax+=pad;
+  const ly=v=>pt+ih-(v-lmin)/(lmax-lmin)*ih;
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.title||'chart')}">`;
+  for(let i=0;i<=4;i++){const y=pt+ih*i/4;s+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="#eef2f7"/>`;
+    if(bars.length)s+=`<text x="${pl-6}" y="${y+4}" font-size="10" text-anchor="end" fill="#8a98aa">${fmt(bmax*(1-i/4),0)}</text>`;
+    if(lv.length)s+=`<text x="${W-pr+6}" y="${y+4}" font-size="10" fill="#8a98aa">${fmt(lmax-(lmax-lmin)*i/4,0)}%</text>`;}
+  if(lv.length&&lmin<0&&lmax>0)s+=`<line x1="${pl}" x2="${W-pr}" y1="${ly(0)}" y2="${ly(0)}" stroke="#c6d0dc" stroke-dasharray="3 3"/>`;
+  bars.forEach((v,i)=>{if(v==null)return;const h=v/bmax*ih;s+=`<rect x="${pl+i*bw+bw*.15}" y="${pt+ih-h}" width="${bw*.7}" height="${h}" rx="2" fill="${opts.barColor||'#9db8e3'}"><title>${esc(opts.labels[i])}: ${fmt(v,1)}</title></rect>`;});
+  (opts.lines||[]).forEach(l=>{let d='';l.values.forEach((v,i)=>{if(v==null)return;const x=pl+i*bw+bw/2;d+=(d?'L':'M')+x.toFixed(1)+' '+ly(v).toFixed(1);});
+    s+=`<path d="${d}" fill="none" stroke="${l.color}" stroke-width="2.2"/>`;
+    l.values.forEach((v,i)=>{if(v==null)return;s+=`<circle cx="${pl+i*bw+bw/2}" cy="${ly(v)}" r="2.6" fill="${l.color}"><title>${esc(opts.labels[i])}: ${fmt(v,1)}%</title></circle>`;});});
+  const step=Math.max(1,Math.ceil(n/12));
+  opts.labels.forEach((t,i)=>{if(i%step&&i!==n-1)return;s+=`<text x="${pl+i*bw+bw/2}" y="${H-12}" font-size="10" text-anchor="middle" fill="#7d8b9d">${esc(t)}</text>`;});
+  return s+'</svg>';
+}
+function stackChart(labels,series,lineVals){
+  const W=760,H=260,pl=48,pr=48,pt=14,pb=34,n=labels.length;if(!n)return'';
+  const iw=W-pl-pr,ih=H-pt-pb,bw=iw/n;const tot=labels.map((_,i)=>series.reduce((a,s)=>a+(s.values[i]||0),0));const mx=Math.max(1,...tot);
+  const lv=lineVals.filter(v=>v!=null);let lmin=Math.min(0,...lv),lmax=Math.max(10,...lv);const ly=v=>pt+ih-(v-lmin)/(lmax-lmin)*ih;
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}">`;
+  for(let i=0;i<=4;i++){const y=pt+ih*i/4;s+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="#eef2f7"/><text x="${pl-6}" y="${y+4}" font-size="10" text-anchor="end" fill="#8a98aa">${fmt(mx*(1-i/4),0)}</text><text x="${W-pr+6}" y="${y+4}" font-size="10" fill="#8a98aa">${fmt(lmax-(lmax-lmin)*i/4,0)}%</text>`;}
+  labels.forEach((t,i)=>{let y=pt+ih;series.forEach(se=>{const v=se.values[i]||0;const h=v/mx*ih;y-=h;s+=`<rect x="${pl+i*bw+bw*.17}" y="${y}" width="${bw*.66}" height="${h}" fill="${se.color}"><title>${esc(t)} ${esc(se.name)}: ${fmt(v,1)}B</title></rect>`;});
+    s+=`<text x="${pl+i*bw+bw/2}" y="${pt+ih-tot[i]/mx*ih-5}" font-size="10" text-anchor="middle" fill="#33445b" font-weight="700">${fmt(tot[i],0)}</text><text x="${pl+i*bw+bw/2}" y="${H-12}" font-size="10" text-anchor="middle" fill="#7d8b9d">${esc(t)}</text>`;});
+  let d='';lineVals.forEach((v,i)=>{if(v==null)return;d+=(d?'L':'M')+(pl+i*bw+bw/2)+' '+ly(v);});
+  s+=`<path d="${d}" fill="none" stroke="#c83949" stroke-width="2.2"/>`;
+  lineVals.forEach((v,i)=>{if(v!=null)s+=`<circle cx="${pl+i*bw+bw/2}" cy="${ly(v)}" r="2.8" fill="#c83949"><title>YoY ${fmt(v,1)}%</title></circle>`;});
+  return s+'</svg>';
+}
+
+function spotTable(t,withHist){
+  if(!t||!t.rows)return'<p class="muted">데이터 없음</p>';
+  return `<div class="scroll"><table class="tbl"><thead><tr><th>품목</th><th>평균</th><th>세션 변화</th>${withHist?'<th>5회 전 대비</th><th>20회 전 대비</th>':''}<th>고 / 저</th></tr></thead><tbody>${t.rows.map(r=>`<tr><td>${esc(r.item)}</td><td><b>${fmt(r.avg,3)}</b></td><td>${sp(r.chg_pct,2)}</td>${withHist?`<td>${sp(r.chg_5)}</td><td>${sp(r.chg_20)}</td>`:''}<td>${fmt(r.session_high,2)} / ${fmt(r.session_low,2)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+function render(d){
+  const meta=d.meta||{},st=meta.status||{};
+  const names={memory:'메모리',taiwan_pcb:'대만 기판',kr_exports:'관세청',capex:'Capex'};
+  $('statusBar').innerHTML=`<span>갱신 ${esc((meta.generated_at||'').replace('T',' ').slice(0,16))} KST</span>`+Object.keys(names).map(k=>`<span class="chip ${st[k]||'missing'}">${names[k]} ${st[k]==='ok'?'정상':st[k]==='stale'?'이전값':'없음'}</span>`).join('')+` <a class="btn" href="#" id="reloadBtn">새로고침</a>`;
+  $('reloadBtn').onclick=e=>{e.preventDefault();load(true);};
+
+  // ---------- memory
+  const mem=d.memory||{},tb=mem.tables||{},dram=tb.dram,hist=mem.history||{};
+  const ddr5=dram&&dram.rows.find(r=>/DDR5 16Gb.*4800/.test(r.item)),ddr4=dram&&dram.rows.find(r=>/DDR4 16Gb.*3200/.test(r.item));
+  $('memAsOf').textContent=dram?`DRAM 기준일 ${dram.as_of}`:'';
+  $('dramTbl').innerHTML=spotTable(dram,true);$('waferTbl').innerHTML=spotTable(tb.wafer,false);$('nandTbl').innerHTML=spotTable(tb.nand,false);
+  const h5=hist['dram|'+(ddr5&&ddr5.item)]||[],h4=hist['dram|'+(ddr4&&ddr4.item)]||[];
+  if(h5.length>=2){const labs=h5.map(p=>p[0].slice(5));const base5=h5[0][1],m4=new Map(h4.map(p=>[p[0],p[1]])),base4=h4.length?h4[0][1]:null;
+    $('dramChart').innerHTML=lineBarChart({labels:labs,lines:[{values:h5.map(p=>(p[1]/base5-1)*100),color:'#1769e0'},{values:h5.map(p=>m4.has(p[0])&&base4?(m4.get(p[0])/base4-1)*100:null),color:'#7a5af5'}]})+`<div class="legend"><span><i style="background:#1769e0"></i>DDR5 16Gb (누적 시작일 대비 %)</span><span><i style="background:#7a5af5"></i>DDR4 16Gb</span></div>`;}
+  else $('dramChart').innerHTML=`<p class="muted">현물가 이력은 ${esc(mem.history_since||'오늘')}부터 매일 쌓입니다. 2회 이상 쌓이면 추이 그래프가 나타납니다.</p>`+(ddr5?`<p>DDR5 16Gb 오늘 세션 평균 <b>$${fmt(ddr5.avg,3)}</b> (${sp(ddr5.chg_pct,2)})</p>`:'');
+  $('memNote').textContent=(mem.note||'')+' 출처: '+(mem.source||'');
+
+  // ---------- taiwan
+  const tw=d.taiwan_pcb||{},agg=(tw.aggregate||[]).slice(-24);
+  const lastAgg=agg[agg.length-1]||{},prevAgg=agg[agg.length-2]||{};
+  $('twAsOf').textContent=lastAgg.ym?`최근 ${lastAgg.ym}`:'';
+  $('twChart').innerHTML=lineBarChart({labels:agg.map(a=>a.ym.slice(2)),bars:agg.map(a=>a.revenue/1e8),lines:[{values:agg.map(a=>a.yoy),color:'#c83949'},{values:agg.map(a=>a.yoy_3m),color:'#078568'}]});
+  $('twTbl').innerHTML=`<table class="tbl"><thead><tr><th>회사</th><th>최근월</th><th>매출(억 TWD)</th><th>YoY</th><th>MoM</th><th>직전 3개월 YoY</th><th>공시일</th></tr></thead><tbody>${(tw.companies||[]).map(c=>{const s=c.series||[],l=s[s.length-1]||{};const p3=s.slice(-4,-1).map(x=>x.yoy==null?'—':(x.yoy>0?'+':'')+fmt(x.yoy,0)+'%').join(' → ');
+    return `<tr><td><b>${esc(c.name_ko)}</b> ${esc(c.code)}<small>${esc(c.role)}</small></td><td>${esc(l.ym)}</td><td>${fmt(l.revenue/1e8,0)}</td><td>${sp(l.yoy)}</td><td>${sp(l.mom)}</td><td class="muted">${p3}</td><td>${esc(l.published||'')}</td></tr>`;}).join('')}
+    <tr><td><b>3사 합산</b></td><td>${esc(lastAgg.ym)}</td><td>${fmt(lastAgg.revenue/1e8,0)}</td><td>${sp(lastAgg.yoy)}</td><td>${sp(prevAgg.revenue?(lastAgg.revenue/prevAgg.revenue-1)*100:null)}</td><td>3개월 합산 ${sp(lastAgg.yoy_3m)}</td><td></td></tr></tbody></table>`;
+
+  // ---------- exports
+  const ex=d.kr_exports||{},rel=(ex.releases||[]).filter(r=>r.parsed_ok);
+  const latest=rel[0]||{};$('exAsOf').textContent=latest.label?`최근 ${latest.label} (발표 ${latest.posted||''})`:'';
+  const chron=rel.slice().reverse();
+  const months=[...new Set(chron.map(r=>`${r.year}-${String(r.month).padStart(2,'0')}`))].slice(-14);
+  const pick=(k,m)=>{const r=chron.find(x=>x.kind===k&&`${x.year}-${String(x.month).padStart(2,'0')}`===m);return r&&r.items&&r.items['반도체']?r.items['반도체'].yoy:null;};
+  $('exChart').innerHTML=lineBarChart({W:520,H:280,labels:months.map(m=>m.slice(2)),lines:[{values:months.map(m=>pick('10d',m)),color:'#1769e0'},{values:months.map(m=>pick('20d',m)),color:'#7a5af5'},{values:months.map(m=>pick('confirmed',m)),color:'#078568'}]});
+  $('exTbl').innerHTML=`<table class="tbl"><thead><tr><th>구간</th><th>발표</th><th>총수출(억$)</th><th>YoY</th><th>일평균 YoY</th><th>조업일수</th><th>반도체(억$)</th><th>반도체 YoY</th><th>반도체 비중</th><th>컴퓨터주변기기 YoY</th></tr></thead><tbody>${rel.slice(0,18).map(r=>{const se=(r.items||{})['반도체']||{},cp=(r.items||{})['컴퓨터주변기기']||{};
+    return `<tr><td><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.label)}</a></td><td>${esc(r.posted||'')}</td><td>${fmt((r.total||{}).amt_100m_usd,0)}</td><td>${sp((r.total||{}).yoy)}</td><td>${sp((r.daily_avg||{}).yoy)}</td><td>${r.workdays?fmt(r.workdays.cur,1)+' / '+fmt(r.workdays.prev,1):'—'}</td><td>${se.amt_musd!=null?fmt(se.amt_musd/100,1):'—'}</td><td>${sp(se.yoy)}</td><td>${r.semi_share!=null?fmt(r.semi_share,1)+'%':'—'}</td><td>${sp(cp.yoy)}</td></tr>`;}).join('')}</tbody></table>`;
+  const hs=ex.hs_monthly||{};
+  if(hs.enabled&&hs.series&&Object.keys(hs.series).length){$('hsBox').innerHTML=Object.values(hs.series).map(s=>{const p=(s.points||[]).slice(-13);return `<h3 style="margin-top:6px">${esc(s.label)}</h3>`+lineBarChart({W:520,H:220,labels:p.map(x=>x.ym.slice(2)),bars:p.map(x=>x.exp_usd/1e6),lines:[{values:p.map(x=>x.yoy),color:'#c83949'}]});}).join('')+'<div class="legend"><span><i style="background:#9db8e3"></i>수출액(백만$)</span><span><i style="background:#c83949"></i>YoY %</span></div>';}
+  else $('hsBox').innerHTML=`<p class="muted">${esc(hs.reason||'비활성')}</p><div class="notice">설정 방법: 공공데이터포털(data.go.kr)에서 '관세청_품목별 수출입실적(GW)' 활용신청(자동승인) → 발급된 일반 인증키를 GitHub 저장소 Settings › Secrets › Actions에 <b>DATA_GO_KR_KEY</b>로 등록하면 다음 갱신부터 PCB·메모리 HS 월간 수출이 표시됩니다.</div>`;
+
+  // ---------- capex
+  const cx=d.capex||{},comps=cx.companies||[],tot=(cx.total_by_cq||[]).slice(-10);
+  const colors=['#1769e0','#34a3d9','#f2a93b','#7a5af5','#e0566b'];
+  const lastT=tot[tot.length-1]||{};$('cxAsOf').textContent=lastT.cq?`최근 ${lastT.cq}`:'';
+  const series=comps.map((c,i)=>{const m=new Map((c.quarters||[]).map(q=>[q.cq,q.value/1e9]));return{name:c.ticker,color:colors[i%5],values:tot.map(t=>m.get(t.cq)||0)};});
+  $('cxChart').innerHTML=stackChart(tot.map(t=>t.cq.replace('20','')),series,tot.map(t=>t.yoy));
+  $('cxLegend').innerHTML=series.map(s=>`<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')+'<span><i style="background:#c83949"></i>합산 YoY %</span>';
+  $('cxTbl').innerHTML=`<table class="tbl"><thead><tr><th>회사</th><th>최근 분기</th><th>Capex($B)</th><th>YoY</th><th>최근 4분기($B)</th><th>4분기 YoY</th></tr></thead><tbody>${comps.map(c=>{const q=(c.quarters||[]).slice(-1)[0]||{};return `<tr><td><b>${esc(c.name)}</b><small>${esc(c.fy_note||'')}</small></td><td>${esc(q.end||'')}</td><td>${fmt(q.value/1e9,1)}</td><td>${sp(q.yoy)}</td><td>${fmt(c.ttm/1e9,1)}</td><td>${sp(c.ttm_yoy)}</td></tr>`;}).join('')}
+    <tr><td><b>5사 합산</b></td><td>${esc(lastT.cq||'')}</td><td>${fmt(lastT.value/1e9,1)}</td><td>${sp(lastT.yoy)}</td><td></td><td></td></tr></tbody></table>`;
+  const g=cx.guidance||{},gc=g.companies||[];
+  $('gdTbl').innerHTML=`<table class="tbl"><thead><tr><th>회사</th><th>최신 가이던스</th><th>다음 해 시그널</th><th>변화</th></tr></thead><tbody>${gc.map(c=>`<tr><td><b>${esc(c.name)}</b><small>${esc(c.given||'')}</small></td><td style="text-align:left;white-space:normal;min-width:180px">${esc(c.current)}<small>${esc(c.basis||'')}</small></td><td style="text-align:left;white-space:normal;min-width:160px">${esc(c.next_year||'')}</td><td style="text-align:left;white-space:normal;min-width:150px"><small>${(c.history||[]).map(h=>esc(h.date+' '+h.value)).join('<br>')||'—'}</small>${/^https?:/.test(c.source||'')?`<a href="${esc(c.source)}" target="_blank" rel="noopener">출처</a>`:`<small>${esc(c.source||'')}</small>`}</td></tr>`).join('')}
+    ${g.total_2026?`<tr><td><b>합계</b></td><td style="text-align:left;white-space:normal">${fmt(g.total_2026.low*10,0)}~${fmt(g.total_2026.high*10,0)}억 달러<small>${esc(g.total_2026.label)}</small></td><td></td><td></td></tr>`:''}</tbody></table>`;
+  $('cxNote').textContent=(cx.note||'')+' 가이던스 기준일: '+(g.as_of||'—')+'. '+(g.note||'');
+
+  // ---------- KPIs
+  const tq=tot.length>=2?tot[tot.length-2]:null;
+  const semi=(latest.items||{})['반도체']||{};
+  const prevSame=rel.find(r=>r!==latest&&r.kind===latest.kind);
+  const prevSemi=prevSame&&prevSame.items&&prevSame.items['반도체']?prevSame.items['반도체'].yoy:null;
+  $('kpis').innerHTML=[
+    `<div class="card kpi"><small>DRAM 현물 · DDR5 16Gb</small><strong>${ddr5?'$'+fmt(ddr5.avg,2):'—'}</strong>${ddr5?sig(ddr5.chg_20!=null?ddr5.chg_20:ddr5.chg_pct,0.5,-0.5):''}<div class="line">세션 ${ddr5?sp(ddr5.chg_pct,2):'—'} · 20회 전 대비 ${ddr5?sp(ddr5.chg_20):'—'}</div><div class="asof">기준 ${esc(dram&&dram.as_of||'—')} · DRAMeXchange</div></div>`,
+    `<div class="card kpi"><small>대만 기판 3사 합산 월매출</small><strong>${sp(lastAgg.yoy)}</strong>${sig(lastAgg.yoy_3m!=null&&prevAgg.yoy_3m!=null?lastAgg.yoy_3m-prevAgg.yoy_3m:null,1,-1).replace('상승','가속').replace('하락','감속')}<div class="line">${esc(lastAgg.ym||'')} YoY · 3개월 합산 ${sp(lastAgg.yoy_3m)} (전월 ${sp(prevAgg.yoy_3m)})</div><div class="asof">유니마이크론·난야PCB·킨서스</div></div>`,
+    `<div class="card kpi"><small>반도체 수출 · ${esc(latest.label||'')}</small><strong>${semi.amt_musd!=null?fmt(semi.amt_musd/100,1)+'억$':'—'}</strong>${sig(semi.yoy!=null&&prevSemi!=null?semi.yoy-prevSemi:null,5,-5).replace('상승','증가율 확대').replace('하락','증가율 축소')}<div class="line">YoY ${sp(semi.yoy)} · 직전 동일구간 ${sp(prevSemi)} · 비중 ${latest.semi_share!=null?fmt(latest.semi_share,1)+'%':'—'}</div><div class="asof">관세청 ${esc(latest.posted||'')} 발표</div></div>`,
+    `<div class="card kpi"><small>빅테크 5사 분기 Capex</small><strong>${lastT.value?'$'+fmt(lastT.value/1e9,1)+'B':'—'}</strong>${sig(lastT.yoy!=null&&tq&&tq.yoy!=null?lastT.yoy-tq.yoy:null,3,-3).replace('상승','증가율 확대').replace('하락','증가율 축소')}<div class="line">${esc(lastT.cq||'')} YoY ${sp(lastT.yoy)} · 4사 2026 가이던스 ${g.total_2026?'$'+g.total_2026.low+'~'+g.total_2026.high+'B':'—'}</div><div class="asof">SEC 공시 · 가이던스 ${esc(g.as_of||'')}</div></div>`
+  ].join('');
+
+  renderCalendar(d);
+  if((meta.errors||[]).length)$('foot').insertAdjacentHTML('beforeend',`<div class="err" style="margin-top:8px">수집 경고: ${esc(meta.errors.join(' / '))}</div>`);
+}
+
+function renderCalendar(d){
+  const now=new Date(Date.now()+9*3600e3);const y=now.getUTCFullYear(),m=now.getUTCMonth(),day=now.getUTCDate();
+  const ymd=(Y,M,D)=>{const t=new Date(Date.UTC(Y,M,D));return `${t.getUTCFullYear()}-${String(t.getUTCMonth()+1).padStart(2,'0')}-${String(t.getUTCDate()).padStart(2,'0')}`;};
+  const nextOf=days=>{for(const k of [0,1])for(const dd of days){const Y=y,M=m+k;if(k===0&&dd<=day)continue;return ymd(Y,M,dd);}return '';};
+  const tw=day<10?ymd(y,m,10):ymd(y,m+1,10);
+  const qMonths=[0,3,6,9];let ce='';for(const k of [0,1,2,3]){const mm=m+k;if(qMonths.includes(((mm%12)+12)%12)&&!(k===0&&day>28)){ce=ymd(y,mm,22)+' ~ '+ymd(y,mm+1,5);break;}}
+  const rows=[
+    ['DRAM 현물가','매 영업일 19:10 KST 전후 (대만 18:10)','이 사이트는 다음 수집 때 반영(평일 15:45/18:10/20:30, 매일 07:00)'],
+    ['NAND 칩·웨이퍼 현물가','주 1회 (최근 '+esc(((d.memory||{}).tables||{}).wafer?.as_of||'—')+')','주간 변화율 확인'],
+    ['대만 기판사 월매출','다음: '+tw+' 까지 (매월 10일 이전 공시)','유니마이크론은 보통 월초 5~8일에 먼저 공시'],
+    ['관세청 1~10일 수출','다음: '+nextOf([11])+' (매월 11일, 휴일이면 다음 영업일)','반도체 YoY·일평균 확인'],
+    ['관세청 1~20일 수출','다음: '+nextOf([21])+' (매월 21일)','1일부터 누계'],
+    ['관세청 월간 잠정','다음: '+nextOf([1])+' (매월 1일)','월 전체 잠정치'],
+    ['하이퍼스케일러 실적·가이던스','다음 실적 시즌: '+(ce||'1·4·7·10월 하순')+' (Oracle은 3·6·9·12월 중순)','가이던스 변경 시 config/leading_guidance.json 갱신'],
+  ];
+  $('calTbl').innerHTML=`<table class="tbl cal"><thead><tr><th>지표</th><th style="text-align:left">발표 시점</th><th style="text-align:left">메모</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="muted">${r[2]}</td></tr>`).join('')}</tbody></table>`;
+}
+
+function load(bust){
+  fetch('data/leading-indicators.json'+(bust?'?t='+Date.now():'?v='+Math.floor(Date.now()/600000)),{cache:bust?'no-store':'default'})
+    .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+    .then(render)
+    .catch(e=>{$('statusBar').innerHTML=`<span class="err">데이터를 불러오지 못했습니다: ${esc(e.message)}</span>`;});
+}
+load(false);
+})();
+</script>
+</body></html>
