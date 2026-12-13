@@ -80,6 +80,7 @@ section{padding:42px 0;scroll-margin-top:70px}.hero{display:grid;grid-template-c
 .fg-record .fg-now{background:#f2f5fa;color:#102c50;font-weight:850}
 .fg-record .fg-est{background:#edf5ff;color:#0c59be;font-weight:850;border-left:1px dashed #a9c7ed}
 .fg-record .fg-est .fg-time{color:#1e61b9;font-weight:700}
+#krSentHistory td.fg-low{color:#cf293b}
 .fg-record .fg-wide th:first-child{width:14%;text-align:left;padding-left:22px}
 .fg-record .fg-wide thead th:last-child{width:16%}
 .fg-record .fg-thin{display:none}
@@ -2013,10 +2014,15 @@ function renderKrTimeline(kr,kospi,kosdaq){
   periods.push([now,kr.intraday?'장중':'현재',short(day),'fg-now'],[next||{},'다음 거래일','추정','fg-est']);
   const stamp=([r,label,date])=>label+'<span class="fg-time">'+date+'</span>';
   const heading=label=>'<th scope="col">'+label+'</th>';
+  const scoreCell=(value,cls)=>{
+    const text=fmt(value);
+    const low=ok(value)&&Number(text)<25;
+    return '<td class="'+(cls+(low?' fg-low':'')).trim()+'">'+text+'</td>';
+  };
   const wide='<table class="fg-wide" aria-label="국내 공포탐욕지수 거래일별 비교"><thead><tr>'+heading('시장')+periods.map(p=>'<th scope="col" class="'+p[3]+'">'+stamp(p)+'</th>').join('')+'</tr></thead><tbody>'+markets.map(([key,name])=>
-    '<tr class="'+(key==='score'?'fg-total':'')+'"><th scope="row">'+name+'</th>'+periods.map(([r,,,cls])=>'<td class="'+cls+'">'+fmt(r[key])+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+    '<tr class="'+(key==='score'?'fg-total':'')+'"><th scope="row">'+name+'</th>'+periods.map(([r,,,cls])=>scoreCell(r[key],cls)).join('')+'</tr>').join('')+'</tbody></table>';
   const thin='<table class="fg-thin" aria-label="국내 공포탐욕지수 거래일별 비교"><thead><tr>'+heading('거래일')+markets.map(([,name])=>heading(name)).join('')+'</tr></thead><tbody>'+periods.slice().reverse().map(p=>
-    '<tr><th scope="row" class="'+p[3]+'">'+stamp(p)+'</th>'+markets.map(([key])=>'<td class="'+p[3]+(key==='score'?' fg-total':'')+'">'+fmt(p[0][key])+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+    '<tr><th scope="row" class="'+p[3]+'">'+stamp(p)+'</th>'+markets.map(([key])=>scoreCell(p[0][key],p[3]+(key==='score'?' fg-total':''))).join('')+'</tr>').join('')+'</tbody></table>';
   const root=document.getElementById('krSentHistory');
   root.innerHTML=wide+thin;
   const note=document.createElement('div');note.className='fg-accuracy';
