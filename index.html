@@ -1103,7 +1103,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
       <div class="metric"><div class="m-label">추정치 Revision</div><div class="m-val" data-edit data-key="revisionCard">—</div><div class="m-help">차기 영업이익 Consensus 변화 · 상향일수록 우수</div></div>
       <div class="metric"><div class="m-label">OPM</div><div class="m-val" data-edit data-key="opmCard">—</div><div class="m-help">영업이익률(최근 4분기) · 본업 수익성</div></div>
       <div class="metric"><div class="m-label">CAPEX</div><div class="m-val" data-edit data-key="capexCard">—</div><div class="m-help" data-edit data-key="capexHelp">유형자산 투자(연간 확정) · 매출 대비 비중</div></div>
-      <div class="metric roic-metric"><div class="roic-body"><div class="roic-main"><div class="m-label">ROIC <span class="roic-sub">투하자본이익률</span> <span data-key="roicBadge"></span></div><div class="m-val" data-edit data-key="roicCard">—</div><div class="m-help" data-edit data-key="roicHelp">세후영업이익 ÷ 영업투하자본</div><div class="m-help roic-trend" data-edit data-key="roicTrend"></div></div><div class="roic-explain"><b>ROIC란?</b> 본업에 묶인 돈(운전자본·설비 등 영업투하자본) 1원으로 세금을 낸 뒤 얼마를 버는지 보는 지표입니다.<br><b>계산식</b> ROIC = NOPLAT(영업이익 × (1 − 법인세율)) ÷ 영업투하자본(기초·기말 평균)<br><b>보는 법</b> 자본비용(국내 통상 8~12%)보다 높아야 성장할수록 기업가치가 늘어납니다. 부채 효과가 섞인 ROE와 달리 본업 실력만 봅니다. 한 해보다 3~5년 추세와 <b>증분 ROIC</b>(새로 투입한 자본의 수익률)를 함께 보세요.<br><span class="roic-scale">참고 기준: 15% 이상 우수 · 10~15% 양호 · 5~10% 자본비용 미달 가능 · 5% 미만 부진</span></div></div></div>
+      <div class="metric roic-metric"><div class="roic-body"><div class="roic-main"><div class="m-label">ROIC <span class="roic-sub">투하자본이익률</span> <span data-key="roicBadge"></span></div><div class="m-val" data-edit data-key="roicCard">—</div><div class="m-help" data-edit data-key="roicHelp">세후영업이익 ÷ 영업투하자본</div><div class="m-help roic-trend" data-edit data-key="roicTrend"></div></div><div class="roic-explain"><b>ROIC란?</b> 본업에 묶인 돈(운전자본·설비 등 영업투하자본) 1원으로 세금을 낸 뒤 얼마를 버는지 보는 지표입니다.<br><b>계산식</b> ROIC = NOPLAT(영업이익 × (1 − 법인세율)) ÷ 영업투하자본(기초·기말 평균)<br><b>보는 법</b> 자본비용(국내 통상 8~12%)보다 높아야 성장할수록 기업가치가 늘어납니다. 부채 효과가 섞인 ROE와 달리 본업 실력만 봅니다. 한 해보다 3~5년 추세와 <b>증분 ROIC</b>(새로 투입한 자본의 수익률)를 함께 보세요.<br><span class="roic-scale">참고 기준(연도별 표시): 15% 이상 우수 · 10~15% 양호 · 5~10% 자본비용 미달 가능 · 5% 미만 부진. A는 확정 실적, E는 컨센서스 추정치입니다.</span></div></div></div>
     </div>
     <div class="note" style="margin-top:10px" data-edit data-key="metricSource">네이버증권 연계 FnGuide · Forward PER/EV·EBITDA: Fwd.12M · ROE: 2026E · 확인 2026-10-02</div>
   </div>
@@ -2469,10 +2469,11 @@ function srRoicText(code){
   const e=V.findIndex((v,i)=>E[i]&&v!=null&&i>a);
   if(a<0&&e<0)return none;
   const k=a>=0?a:e,v=V[k];
-  const cls=v>=15?['good','우수']:v>=10?['ok','양호']:v>=5?['warn','자본비용 미달 가능']:['bad','부진'];
+  const grade=x=>x>=15?['good','우수']:x>=10?['ok','양호']:x>=5?['warn','자본비용 미달 가능']:['bad','부진'];
+  const chip=i=>{const g=grade(V[i]);return '<span class="roic-chip '+g[0]+'">'+"'"+String(P[i]).slice(2)+(E[i]?'E':'A')+' '+g[1]+'</span>'};
   const out={};
   out.roicCard=pct(v)+' · '+lab(k)+(a>=0&&e>=0?' → '+pct(V[e])+' · '+lab(e):'');
-  out.roicBadge='<span class="roic-chip '+cls[0]+'">'+cls[1]+'</span>';
+  out.roicBadge=chip(k)+(a>=0&&e>=0?chip(e):'');
   const help=[];
   if(a>=1&&N[a]!=null&&I[a]!=null&&I[a-1]!=null){
     const avg=(I[a]+I[a-1])/2;help.push(lab(a)+' NOPLAT '+eok(N[a])+' ÷ 평균 투하자본 '+eok(avg));
