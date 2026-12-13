@@ -36,7 +36,8 @@ OUT = ROOT / "data" / "leading-indicators.json"
 GUIDANCE = ROOT / "config" / "leading_guidance.json"
 KST = timezone(timedelta(hours=9))
 UA = "Mozilla/5.0 (compatible; stock-research-auto/1.0; +https://github.com/inthezeka/stock-research-auto)"
-SEC_UA = "stock-research-auto research bot (github.com/inthezeka/stock-research-auto)"
+# SEC fair-access policy rejects requests whose User-Agent lacks a "Name email" contact (HTTP 403).
+SEC_UA = os.environ.get("SEC_USER_AGENT") or "stock-research-auto inthezeka@users.noreply.github.com"
 FIXTURE = os.environ.get("LEADING_FIXTURE_DIR")
 errors: list[str] = []
 
@@ -455,19 +456,28 @@ def quarters_from_concept(js: dict) -> list[dict]:
 
 def update_capex(prev: dict) -> dict:
     comps = []
+    prev_comps = {x.get("ticker"): x for x in ((prev.get("capex") or {}).get("companies") or [])}
+    fresh = 0
     for c in CAPEX_COMPANIES:
-        qs, used = [], None
+        qs, used, why = [], None, []
         for tag in ("PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets"):
             url = f"https://data.sec.gov/api/xbrl/companyconcept/CIK{c['cik']}/us-gaap/{tag}.json"
             try:
-                cand = quarters_from_concept(json.loads(get(url, headers={"User-Agent": SEC_UA, "Accept": "application/json"}, tries=1)))
-            except Exception:  # noqa: BLE001
+                cand = quarters_from_concept(json.loads(get(url, headers={"User-Agent": SEC_UA, "Accept": "application/json", "Accept-Encoding": "identity"}, tries=2)))
+            except Exception as e:  # noqa: BLE001
+                why.append(f"{tag}: {str(e)[-90:]}")
                 continue
             if cand and (not qs or cand[-1]["end"] > qs[-1]["end"]):
                 qs, used = cand, tag
-            time.sleep(0.2)
+            time.sleep(0.3)
         if not qs:
-            raise ValueError(f"no quarterly capex for {c['ticker']}")
+            old = prev_comps.get(c["ticker"])
+            errors.append(f"capex {c['ticker']}: SEC fetch failed, kept previous ({'; '.join(why)[:200]})")
+            if not old:
+                raise ValueError(f"no quarterly capex for {c['ticker']}")
+            comps.append({**old, "stale": True})
+            continue
+        fresh += 1
         if (date.today() - date.fromisoformat(qs[-1]["end"])).days > 200:
             errors.append(f"capex {c['ticker']}: latest quarter {qs[-1]['end']} looks stale")
         last4 = qs[-4:]
@@ -483,6 +493,8 @@ def update_capex(prev: dict) -> dict:
             b = bucket.setdefault(x["cq"], {"cq": x["cq"], "value": 0.0, "n": 0})
             b["value"] += x["value"]
             b["n"] += 1
+    if not fresh:
+        raise ValueError("SEC unreachable for all companies")
     total = [b for b in sorted(bucket.values(), key=lambda b: b["cq"]) if b["n"] == len(comps)]
     for b in total:
         y, qn = b["cq"].split("Q")
