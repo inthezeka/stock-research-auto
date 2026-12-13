@@ -852,6 +852,37 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .fx-band-bar i{position:absolute;top:-4px;width:4px;height:16px;margin-left:-2px;border-radius:2px;background:#0B1F3A}
 .fx-band-scale{display:flex;justify-content:space-between;font-size:11px;color:#667085}.fx-band-note{font-size:11px;color:#667085}
 </style>
+<style id="flow05-style">
+#flow05{scroll-margin-top:80px;min-width:0;font-variant-numeric:tabular-nums;line-height:1.55;word-break:keep-all;color:var(--navy);font-size:14px}
+#flow05 .f5-top,#flow05 .f5-options,#flow05 .f5-links,#flow05 .f5-by{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
+#flow05 .f5-top{justify-content:space-between;margin-bottom:13px}
+#flow05 h2{font-size:clamp(20px,1.6vw,25px);letter-spacing:-.04em;line-height:1.35;margin:0}
+#flow05 h2 span{color:var(--blue);letter-spacing:.02em;margin-right:10px;font-size:.84em}
+#flow05 .f5-date{font-size:12px;font-weight:750;color:#465a78;background:#f2f5fa;border-radius:20px;padding:5px 11px}
+#flow05 .f5-rules,#flow05 .f5-pair,#flow05 .f5-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#flow05 .f5-rules{font-size:13px;color:#34465f;margin-bottom:15px}
+#flow05 .f5-rules b{display:inline-block;font-size:11px;line-height:1.5;background:#e9f2ff;color:#1556b4;border-radius:5px;padding:3px 7px;margin-right:6px}
+#flow05 .f5-options{gap:8px;margin:0 0 12px}
+#flow05 label{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#435671;font-weight:650}
+#flow05 select{font:inherit;max-width:100%;background:white;color:#173961;cursor:pointer;border:1px solid #d5dfeb;border-radius:8px;padding:7px 6px}
+#flow05 .f5-box{border-radius:12px;background:#f5f9ff;border:1px solid #dfeafa;padding:14px 16px;min-width:0}
+#flow05 .f5-box+div{background:#f7f6ff;border-color:#e5e1fb}
+#flow05 .f5-by{justify-content:space-between;gap:3px 10px;font-size:15px}
+#flow05 .f5-by span,#flow05 small{font-size:12px;color:#52647c}
+#flow05 dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0 0;gap:6px}
+#flow05 dt{font-size:12px;color:#536882}
+#flow05 dd{margin:2px 0 0;font-size:clamp(16px,1.38vw,21px);font-weight:850;letter-spacing:-.035em;line-height:1.35}
+#flow05 .f5-pos{color:#067553}#flow05 .f5-neg{color:#b43236}
+#flow05 p{margin:11px 0;color:#52647c;font-size:12px}
+#flow05 details{border-top:1px solid #e4eaf1;padding-top:12px;margin-top:12px}
+#flow05 summary{cursor:pointer;font-weight:750;color:#1456ad;font-size:13px}
+#flow05 .f5-links{gap:6px 14px;margin-top:5px}#flow05 a{font-size:13px;color:#154f9e;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#bad0ee}
+#flow05 a:hover{text-decoration-color:currentColor}#flow05 a:after{content:' ↗';font-size:11px}
+#flow05 .f5-groups{margin-top:10px}#flow05 .f5-groups b{font-size:12px;color:#536882}
+@media(max-width:1150px){#flow05 .f5-rules{grid-template-columns:1fr;gap:6px}#flow05 dl{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){#flow05{padding:14px}#flow05 .f5-pair,#flow05 .f5-groups{grid-template-columns:1fr;gap:9px}#flow05 .f5-box{padding:11px 12px}#flow05 .f5-options{gap:6px}#flow05 label{align-items:flex-start;flex-direction:column;gap:2px;font-size:11px}#flow05 .f5-rules{font-size:12px}#flow05 .f5-rules>div{display:flex;align-items:baseline}#flow05 .f5-rules b{flex-shrink:0}#flow05 .f5-by{font-size:14px}#flow05 select{padding:6px 3px}#flow05 dl{grid-template-columns:repeat(4,1fr);gap:4px}#flow05 dt{font-size:11px}#flow05 dd{font-size:clamp(13px,3.8vw,17px)}}
+@media(max-width:445px){#flow05 dl{grid-template-columns:repeat(2,1fr)}#flow05 dd{font-size:17px}}
+</style>
 </head>
 <body>
 <!-- BUILD: stock-room-deepdive-earnings-chart-v45-20261017 -->
@@ -899,6 +930,154 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
   </div>
 </section>
 
+
+<div class="card" id="flow05" role="region" aria-labelledby="flow05-title">
+  <div class="f5-top"><h2 id="flow05-title"><span>FLOW 05</span> 선물 수급 전략</h2><span class="f5-date">과거 모의매매 · 2026.12.11까지</span></div>
+  <div class="f5-rules"><div><b>필수 2개</b>5일 누적 개인 순매도 · 외국인 순매수</div><div><b>추가 조건</b><span>미결제약정(OI) 증가 · 베이시스 개선 · VKOSPI 하락</span></div></div>
+  <div class="f5-options"><label>검증 기간<select name="f5Period"><option value="0">2018~2026</option><option value="1">2018~2022</option><option value="2">2023~2026</option></select></label>
+  <label>보유 기간<select name="f5Days"><option value="1">1일</option><option value="3">3일</option><option value="5" selected>5일</option><option value="10">10일</option><option value="20">20일</option></select></label>
+  <label>추가 조건<select name="f5Extra"><option value="0">수급만</option><option value="1">1개 이상</option><option value="2" selected>2개 이상</option><option value="3">3개 모두</option></select></label></div>
+  <div class="f5-pair" aria-live="polite"></div>
+  <p>신호 다음 거래일 시가 매수 · 보유 마지막 날 종가 매도 · 왕복 비용 0.1% · 중복 보유 없음. 두 ETF 모두 코스피200 선물 수급을 사용합니다.</p>
+  <details><summary>연구 배경과 차트갤 원문 9편 보기</summary>
+    <p>차트갤러리 ‘갤질하는백수’의 지표 활용법과 메타 라벨링에서 착안해 국내 ETF용으로 별도 설계했습니다. 원문 작성자의 전략이나 실시간 매수 신호가 아닙니다.</p>
+    <div class="f5-groups"><div><b>지표와 검증 방법</b><div class="f5-links"><a target="_blank" rel="noopener noreferrer" href="https://gall.dcinside.com/mgallery/board/view/?id=chartanalysis&amp;no=5157566">승률과 수익 높이는 지표들</a>
+<a target="_blank" rel="noopener noreferrer" href="https://gall.dcinside.com/mgallery/board/view/?id=chartanalysis&amp;no=5159829">메타 라벨링</a>
+<a target="_blank" rel="noopener noreferrer" href="https://gall.dcinside.com/mgallery/board/view/?id=chartanalysis&amp;no=5149233">매개변수 고원 평가</a>
+<a target="_blank" rel="noopener noreferrer" href="https://gall.dcinside.com/mgallery/board/view/?id=chartanalysis&amp;no=5154261">칼마르 비율</a>
+<a target="_blank" rel="noopener noreferrer" href="https://gall.dcinside.com/mgallery/board/view/?id=chartanalysis&amp;no=5151905">매매법 검증 빠르게 하기</a></div></div><div><b>가상자산 전략 사례</b><div class="f5-links"><a target="_blank" rel="noopener noreferrer" href="https://gall.dcinside.com/mgallery/board/view/?id=chartanalysis&amp;no=5199375">롱 스퀴즈 추세 매매법</a>
+<a target="_blank" rel="noopener noreferrer" href="https://gall.dcinside.com/mgallery/board/view/?id=chartanalysis&amp;no=5198897">숏 트랩 매매법</a>
+<a target="_blank" rel="noopener noreferrer" href="https://gall.dcinside.com/mgallery/board/view/?id=chartanalysis&amp;no=5199084">리테일 다이버전스 매매법</a>
+<a target="_blank" rel="noopener noreferrer" href="https://gall.dcinside.com/mgallery/board/view/?id=chartanalysis&amp;no=5199093">컨센서스 역추세 매매법</a></div></div></div>
+    <p>각 시장의 선물 1·2차 연속월물 미결제약정 합계, 선물과 현물의 종가 차이(베이시스), VKOSPI를 전 거래일과 비교합니다. 순매수는 실제 보유 포지션이 아니며, 베이시스는 펀딩비와 다릅니다.</p>
+    <small>가격·OI: TradingView KRX · 수급: Npay 증권 · 변동성: KRED KRVKOSPI. 분기 만기 전후 각 2거래일과 만기일, 결측·수급 불일치 구간은 신호에서 제외했습니다. 분배금과 세금은 별도 반영하지 않았습니다.</small>
+  </details>
+<script>
+// FLOW 05: aggregate results only. Market, period, holding days, extra filters, trades, win %, mean %, return %, drawdown %, buy and hold %.
+(function(records){const panel=document.getElementById('flow05'),get=key=>+panel.querySelector('[name='+key+']').value;function draw(){const period=get('f5Period'),days=get('f5Days'),need=get('f5Extra');const show=x=>(x>0?'+':'')+x.toFixed(2)+'%',metric=(title,x,cls='')=>'<div><dt>'+title+'</dt><dd class="'+cls+'">'+x+'</dd></div>';panel.querySelector('.f5-pair').innerHTML=['KODEX 200','KODEX 코스닥150'].map((name,m)=>{const [,,,,n,win,avg,ret,dd,hold]=records.find(([a,b,c,d])=>a===m&&b===period&&c===days&&d===need);return '<div class="f5-box"><div class="f5-by"><strong>'+name+'</strong><span>'+n+'회 · 단순 보유 '+show(hold)+'</span></div><dl>'+metric('누적 수익률',show(ret),ret<0?'f5-neg':'f5-pos')+metric('최대 낙폭',show(dd),'f5-neg')+metric('승률',win.toFixed(1)+'%')+metric('거래당 평균',show(avg))+'</dl></div>'}).join('')};panel.addEventListener('change',draw);draw()})([
+  [0,0,1,0,709,47.67,-0.06,-37.94,-42.73,138.44],
+  [0,0,1,1,641,47.89,-0.06,-36.2,-38.74,138.44],
+  [0,0,1,2,399,48.37,-0.06,-23.92,-29.1,138.44],
+  [0,0,1,3,118,45.76,-0.13,-14.84,-17.53,138.44],
+  [0,0,3,0,328,51.22,0.09,22.19,-36.09,138.44],
+  [0,0,3,1,311,52.09,0.18,58.85,-28.39,138.44],
+  [0,0,3,2,250,52,0.13,29.43,-35.38,138.44],
+  [0,0,3,3,101,48.51,0.01,-3.92,-23.22,138.44],
+  [0,0,5,0,229,51.97,0.16,32.17,-31.41,138.44],
+  [0,0,5,1,223,51.57,0.14,25.42,-36.14,138.44],
+  [0,0,5,2,193,48.7,0.15,21.22,-40.46,138.44],
+  [0,0,5,3,92,44.57,-0.54,-42.98,-43.31,138.44],
+  [0,0,10,0,150,54.67,0.43,59.85,-47.22,138.44],
+  [0,0,10,1,148,56.08,0.47,72.59,-42.68,138.44],
+  [0,0,10,2,129,50.39,0.41,50.14,-39.7,138.44],
+  [0,0,10,3,82,53.66,0,-7.29,-42.94,138.44],
+  [0,0,20,0,93,53.76,1.18,135.89,-41.41,138.44],
+  [0,0,20,1,90,50,1.26,145.62,-41.41,138.44],
+  [0,0,20,2,83,50.6,1.48,167.56,-41.77,138.44],
+  [0,0,20,3,56,51.79,-0.14,-19.48,-43.23,138.44],
+  [0,1,1,0,419,47.26,-0.06,-24.77,-28.74,-10.61],
+  [0,1,1,1,375,47.73,-0.07,-24.84,-29.83,-10.61],
+  [0,1,1,2,233,46.78,-0.13,-26.7,-29.1,-10.61],
+  [0,1,1,3,74,40.54,-0.23,-16.24,-17.53,-10.61],
+  [0,1,3,0,194,51.55,0.02,0.28,-36.09,-10.61],
+  [0,1,3,1,181,52.49,0.14,23.39,-28.39,-10.61],
+  [0,1,3,2,145,48.97,-0.03,-7.6,-35.38,-10.61],
+  [0,1,3,3,62,50,0.12,5.48,-23.22,-10.61],
+  [0,1,5,0,134,49.25,0,-3.97,-31.41,-10.61],
+  [0,1,5,1,129,47.29,-0.06,-11.01,-36.14,-10.61],
+  [0,1,5,2,115,42.61,-0.3,-31.41,-40.46,-10.61],
+  [0,1,5,3,56,46.43,-0.31,-17.49,-30.04,-10.61],
+  [0,1,10,0,86,48.84,0.1,3.42,-32.62,-10.61],
+  [0,1,10,1,85,50.59,-0.01,-5.97,-33.39,-10.61],
+  [0,1,10,2,74,43.24,-0.38,-28.06,-38.16,-10.61],
+  [0,1,10,3,50,54,0.34,14.56,-25.54,-10.61],
+  [0,1,20,0,54,53.7,0.21,2.37,-33.4,-10.61],
+  [0,1,20,1,51,47.06,0.3,6.6,-33.03,-10.61],
+  [0,1,20,2,49,42.86,0.04,-7.63,-41.77,-10.61],
+  [0,1,20,3,34,50,-0.12,-8.24,-31.5,-10.61],
+  [0,2,1,0,290,48.28,-0.06,-17.5,-29.79,167.72],
+  [0,2,1,1,266,48.12,-0.05,-15.11,-26.27,167.72],
+  [0,2,1,2,166,50.6,0.03,3.79,-18.09,167.72],
+  [0,2,1,3,44,54.55,0.05,1.67,-7.3,167.72],
+  [0,2,3,0,133,51.13,0.22,25.85,-19.01,167.72],
+  [0,2,3,1,129,51.94,0.27,32.97,-17.34,167.72],
+  [0,2,3,2,104,56.73,0.4,44.67,-17.34,167.72],
+  [0,2,3,3,38,47.37,-0.1,-5.92,-19.5,167.72],
+  [0,2,5,0,94,56.38,0.44,42.41,-27.97,167.72],
+  [0,2,5,1,93,58.06,0.47,45.83,-27.97,167.72],
+  [0,2,5,2,77,58.44,0.83,78.76,-24.65,167.72],
+  [0,2,5,3,35,42.86,-0.9,-30.1,-39.21,167.72],
+  [0,2,10,0,63,63.49,0.94,60.85,-47.22,167.72],
+  [0,2,10,1,62,64.52,1.2,91.01,-42.68,167.72],
+  [0,2,10,2,54,61.11,1.57,117.18,-35.3,167.72],
+  [0,2,10,3,31,51.61,-0.66,-22.01,-42.94,167.72],
+  [0,2,20,0,38,52.63,2.37,112.53,-41.41,167.72],
+  [0,2,20,1,38,52.63,2.37,112.53,-41.41,167.72],
+  [0,2,20,2,33,60.61,3.38,164.6,-33.12,167.72],
+  [0,2,20,3,21,52.38,-0.63,-19.85,-43.23,167.72],
+  [1,0,1,0,698,47.13,-0.11,-59.18,-65.66,-22.81],
+  [1,0,1,1,608,48.52,-0.09,-48.41,-56.34,-22.81],
+  [1,0,1,2,395,49.37,-0.02,-12.01,-26.95,-22.81],
+  [1,0,1,3,142,43.66,-0.11,-17.09,-32.51,-22.81],
+  [1,0,3,0,325,50.15,0.09,9,-46.31,-22.81],
+  [1,0,3,1,309,51.46,0.17,39.02,-39.11,-22.81],
+  [1,0,3,2,238,50.42,0.25,57.35,-25.76,-22.81],
+  [1,0,3,3,122,44.26,-0.05,-11.28,-32.63,-22.81],
+  [1,0,5,0,228,51.32,0.18,26.69,-50.22,-22.81],
+  [1,0,5,1,220,50.45,0.18,22.84,-45.69,-22.81],
+  [1,0,5,2,194,52.58,0.21,28.79,-33.54,-22.81],
+  [1,0,5,3,107,46.73,0.21,13.91,-33.85,-22.81],
+  [1,0,10,0,149,55.7,0.4,41.88,-43.81,-22.81],
+  [1,0,10,1,146,54.11,0.33,29.9,-42.2,-22.81],
+  [1,0,10,2,132,53.79,0.38,34.3,-37.2,-22.81],
+  [1,0,10,3,94,54.26,0.17,3.34,-42.54,-22.81],
+  [1,0,20,0,93,55.91,0.67,35.04,-46.16,-22.81],
+  [1,0,20,1,89,56.18,0.76,45.57,-46.71,-22.81],
+  [1,0,20,2,84,53.57,0.12,-15.24,-52.42,-22.81],
+  [1,0,20,3,64,46.88,-0.16,-24.68,-51.91,-22.81],
+  [1,1,1,0,417,46.76,-0.13,-46.05,-48.03,-33.87],
+  [1,1,1,1,363,47.38,-0.14,-42.42,-43.83,-33.87],
+  [1,1,1,2,232,49.14,-0.03,-10.11,-16.87,-33.87],
+  [1,1,1,3,86,45.35,-0.21,-17.76,-18.64,-33.87],
+  [1,1,3,0,194,51.03,-0.03,-13.27,-46.31,-33.87],
+  [1,1,3,1,185,51.89,0.01,-6.17,-39.11,-33.87],
+  [1,1,3,2,139,51.8,0.2,24.8,-24.05,-33.87],
+  [1,1,3,3,75,46.67,-0.14,-11.84,-23.22,-33.87],
+  [1,1,5,0,134,49.25,-0.05,-12.64,-50.22,-33.87],
+  [1,1,5,1,129,48.06,-0.16,-23.93,-45.69,-33.87],
+  [1,1,5,2,111,51.35,-0.03,-8.59,-33.54,-33.87],
+  [1,1,5,3,65,52.31,0.28,14.73,-33.85,-33.87],
+  [1,1,10,0,86,55.81,0.19,3.97,-43.81,-33.87],
+  [1,1,10,1,85,55.29,0.14,-0.06,-42.2,-33.87],
+  [1,1,10,2,73,53.42,0.11,-2.48,-35.67,-33.87],
+  [1,1,10,3,58,58.62,0.36,14.87,-31.44,-33.87],
+  [1,1,20,0,54,53.7,0.16,-8.63,-46.16,-33.87],
+  [1,1,20,1,52,53.85,0.05,-11.63,-46.71,-33.87],
+  [1,1,20,2,49,53.06,-0.14,-19.62,-52.42,-33.87],
+  [1,1,20,3,39,48.72,0.19,-2.09,-31.28,-33.87],
+  [1,2,1,0,281,47.69,-0.08,-24.34,-40.43,17.09],
+  [1,2,1,1,245,50.2,-0.02,-10.41,-32.21,17.09],
+  [1,2,1,2,163,49.69,0.01,-2.11,-24.03,17.09],
+  [1,2,1,3,56,41.07,0.04,0.81,-19.77,17.09],
+  [1,2,3,0,130,49.23,0.3,31.86,-27.64,17.09],
+  [1,2,3,1,123,51.22,0.45,55.45,-25.34,17.09],
+  [1,2,3,2,98,48.98,0.37,32.28,-25.76,17.09],
+  [1,2,3,3,46,41.3,0.2,5.6,-23.79,17.09],
+  [1,2,5,0,93,54.84,0.56,51.22,-26.14,17.09],
+  [1,2,5,1,90,54.44,0.7,68.39,-25.34,17.09],
+  [1,2,5,2,82,54.88,0.57,46.92,-22.37,17.09],
+  [1,2,5,3,41,39.02,0.19,3.04,-24.9,17.09],
+  [1,2,10,0,62,56.45,0.77,42.72,-36.96,17.09],
+  [1,2,10,1,60,53.33,0.68,35.93,-37.38,17.09],
+  [1,2,10,2,58,55.17,0.82,44.03,-35.63,17.09],
+  [1,2,10,3,35,48.57,-0.14,-9.45,-40.4,17.09],
+  [1,2,20,0,38,57.89,1.33,43.77,-43.28,17.09],
+  [1,2,20,1,36,58.33,1.72,60.24,-43.28,17.09],
+  [1,2,20,2,34,52.94,0.43,2.74,-49.82,17.09],
+  [1,2,20,3,24,41.67,-0.85,-25.05,-48.34,17.09]
+]);
+</script>
+</div>
 
 <section id="sentiment" class="section-track" data-name="MARKET SENTIMENT">
   <div class="section-head">
