@@ -881,6 +881,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 #flow05 .f5-row>:first-child{text-align:left}#flow05 .f5-row.hd{font-size:12px;color:#536882;font-weight:600;padding:12px 0 6px}
 #flow05 .f5-row .run{font-size:12px;font-weight:650}#flow05 .buy{color:#c03543}#flow05 .sell{color:#185fc9}
 #flow05 .f5-median{margin:12px 0 10px;background:#ffffffdb;border:1px solid #dde6f2;border-radius:10px;padding:11px 13px}
+#flow05 .f5-meditem+.f5-meditem{border-top:1px solid #dee5f0;margin-top:10px;padding-top:10px}
 #flow05 .f5-medhead,#flow05 .f5-medvalues{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:5px 10px}
 #flow05 .f5-medhead{font-size:13px;font-weight:700;letter-spacing:-.025em}
 #flow05 .f5-medtag{background:#e7f1ff;color:#164f9e;border-radius:6px;padding:3px 8px;font-size:12px;font-weight:750}
@@ -947,7 +948,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
   <div class="f5-top"><h2 id="flow05-title"><span>FLOW 05</span> 주간 선물 수급</h2><span class="f5-date">장 마감 후 갱신 · 실시간 아님</span></div>
   <div class="f5-bar"><label>누적 기간 <select name="flow05N" aria-label="누적 거래일 수"><option value="2">2거래일</option><option value="3">3거래일</option><option value="4">4거래일</option><option value="5" selected>5거래일</option><option value="6">6거래일</option><option value="7">7거래일</option><option value="8">8거래일</option><option value="9">9거래일</option><option value="10">10거래일</option><option value="11">11거래일</option><option value="12">12거래일</option><option value="13">13거래일</option><option value="14">14거래일</option><option value="15">15거래일</option><option value="16">16거래일</option><option value="17">17거래일</option><option value="18">18거래일</option><option value="19">19거래일</option><option value="20">20거래일</option></select></label><small>단위: 억원 · <strong class="buy">+ 순매수</strong> / <strong class="sell">− 순매도</strong></small><div class="f5-vk"></div></div>
   <div class="f5-pair" aria-live="polite"></div>
-  <p class="f5-note"><strong>중앙값 기준</strong> · 각 시장의 최근 최대 50거래일에서 선택한 기간의 누적 수급이 개인 순매도·외국인 순매수인 날만 골라 외국인 순매수액의 중앙값을 계산합니다. 기준일도 조건에 맞으면 포함하며, 비율은 승률이 아닌 금액 비교입니다.</p>
+  <p class="f5-note"><strong>중앙값 기준</strong> · 각 시장의 최근 최대 50거래일에서 선택한 기간의 누적 수급이 개인 순매도·외국인 순매수인 날만 골라 개인 순매도액과 외국인 순매수액의 중앙값을 각각 계산합니다. 기준일도 조건에 맞으면 포함합니다. 비율은 현재 금액의 절댓값을 해당 중앙값의 절댓값과 비교한 값으로, 승률이 아닙니다.</p>
   <p class="f5-note">당일은 각 시장의 표시 기준일입니다. 누적은 해당일 포함, 연속은 같은 방향의 순매매가 이어진 거래일 수입니다. 휴장·집계 대기 중에는 최근 자료를 표시합니다.</p>
   <details><summary>지표 해석하기</summary>
     <div style="margin:14px 0 8px;font-size:14px;line-height:1.75"><strong>먼저 5일 누적 수급을 봅니다.</strong> 개인은 순매도(−), 외국인은 순매수(+)인 경우가 기본 조건입니다. 하루 수급이 반대여도 5일 합계로 판단하며, 5일 내내 같은 방향일 필요는 없습니다.</div>
@@ -979,23 +980,26 @@ const [vd,v,delta]=flow05Data.vk;
 el.querySelector('.f5-vk').innerHTML='<small>공통 · VKOSPI </small><b>'+fmt(v,2)+' ('+sign(delta,2)+')</b> <small>'+md(vd)+'</small>';
 // Compare like-for-like rolling totals for this index only, including the latest eligible date.
 function medianPanel(rows,n){
- const samples=[];
- let retail=0,foreign=0,current=0;
+ const samples=[[],[]];
+ let retail=0,foreign=0,current=[];
  for(let i=0;i<rows.length;i++){
    retail+=rows[i][1];foreign+=rows[i][2];
    if(i>=n){retail-=rows[i-n][1];foreign-=rows[i-n][2];}
    if(i<n-1)continue;
-   if(i===n-1)current=foreign;
-   if(retail<0&&foreign>0)samples.push(foreign);
+   if(i===n-1)current=[retail,foreign];
+   if(retail<0&&foreign>0){samples[0].push(-retail);samples[1].push(foreign);}
  }
- samples.sort((a,b)=>a-b);
- const count=samples.length,mid=Math.floor(count/2);
- const med=!count?null:count%2?samples[mid]:(samples[mid-1]+samples[mid])/2;
- const tag=current<0?'현재 순매도':current===0?'순매수 0원':!count?'비교 표본 없음':'중앙값의 '+fmt(100*current/med,1)+'%';
- const amount=med===null?'자료 없음':fmt(med,Number.isInteger(med)?0:1)+'억';
- return '<div class="f5-median"><div class="f5-medhead"><span>외국인 '+n+'일 누적</span><span class="f5-medtag">'+tag+'</span></div>'+
- '<div class="f5-medvalues"><div><small>현재</small><b class="'+tone(current)+'">'+sign(current)+'억</b></div><div><small>순매수 중앙값</small><b>'+amount+'</b></div></div>'+
- '<span class="f5-medbase">최근 '+rows.length+'거래일 · 조건 충족 '+count+'일 / 비교 가능 '+(rows.length-n+1)+'일</span></div>';
+ const count=samples[0].length,mid=Math.floor(count/2);
+ const sections=samples.map((values,i)=>{
+   const isRetail=i===0,amount=current[i],direction=isRetail?'순매도':'순매수';
+   values.sort((a,b)=>a-b);
+   const med=!count?null:count%2?values[mid]:(values[mid-1]+values[mid])/2;
+   const tag=amount===0?'순매매 0원':(isRetail?amount>0:amount<0)?(isRetail?'현재 순매수':'현재 순매도'):!count?'비교 표본 없음':'중앙값의 '+fmt(100*Math.abs(amount)/med,1)+'%';
+   const ref=med===null?'자료 없음':(isRetail?'−':'')+fmt(med,Number.isInteger(med)?0:1)+'억';
+   return '<div class="f5-meditem"><div class="f5-medhead"><span>'+(isRetail?'개인':'외국인')+' '+n+'일 누적</span><span class="f5-medtag">'+tag+'</span></div>'+
+   '<div class="f5-medvalues"><div><small>현재</small><b class="'+tone(amount)+'">'+sign(amount)+'억</b></div><div><small>'+direction+' 중앙값</small><b>'+ref+'</b></div></div></div>';
+ }).join('');
+ return '<div class="f5-median">'+sections+'<span class="f5-medbase">최근 '+rows.length+'거래일 · 조건 충족 '+count+'일 / 비교 가능 '+(rows.length-n+1)+'일</span></div>';
 }
 function show(){
  const n=Number(sel.value);
