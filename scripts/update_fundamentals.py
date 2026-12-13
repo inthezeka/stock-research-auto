@@ -614,6 +614,8 @@ def derive_fin(it, fin_item, research_rows, asof):
         npo = [a if a is not None else b for a, b in zip(npo, col("np", last3))]
         f["years"] = years
         f["ocf"], f["np"], f["fcf"], f["capex"] = ocf, npo, fcf, capex
+        # Investing / financing cash flow (display only): ocf + icf + fin_cf ~= change in cash
+        f["icf"], f["fin_cf"] = col("icf", last3), col("fcf_fin", last3)
         ratios, bad = [], 0
         for o, n in zip(ocf, npo):
             if o is None or n is None or n <= 0:
