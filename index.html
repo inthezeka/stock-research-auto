@@ -815,6 +815,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
  #krFearResearch{padding:10px}
 }
 
+
+@media(min-width:1381px){#deepdive .top-pick .metrics{grid-template-columns:repeat(5,minmax(0,1fr))}}
 </style>
 <style id="fund-extras-css">
 .fund-row-badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
@@ -1084,10 +1086,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
       <div class="metric"><div class="m-label">증권사 목표가</div><div class="m-val up m-target-line"><span data-edit data-key="fairPriceText">목표가 확인 중</span><small id="fairPriceBasis" class="m-basis"></small></div><div class="m-help">최근 3개월 리포트 평균/Consensus</div></div>
       <div class="metric"><div class="m-label">상승여력</div><div class="m-val up" data-edit data-key="upsideText">+44.2%</div><div class="m-help">목표가 ÷ 현재가 - 1 · 높을수록 여력↑</div></div>
       <div class="metric"><div class="m-label">Forward PER</div><div class="m-val" data-edit data-key="fper">43.94x</div><div class="m-help">현재가 ÷ 예상 EPS · 낮을수록 상대적 부담↓</div></div>
+      <div class="metric"><div class="m-label">EPS</div><div class="m-val" data-edit data-key="epsCard">—</div><div class="m-help" data-edit data-key="epsHelp">주당순이익 · 12M Fwd(Consensus) 우선</div></div>
       <div class="metric"><div class="m-label">PBR</div><div class="m-val" data-edit data-key="pbr">—</div><div class="m-help">주가 ÷ BPS · 낮을수록 자산대비 부담↓</div></div>
       <div class="metric"><div class="m-label">ROE</div><div class="m-val" data-edit data-key="roe">15.18% (2026E)</div><div class="m-help">자기자본 수익성 · 높고 지속될수록 우수</div></div>
       <div class="metric"><div class="m-label">추정치 Revision</div><div class="m-val" data-edit data-key="revisionCard">—</div><div class="m-help">차기 영업이익 Consensus 변화 · 상향일수록 우수</div></div>
       <div class="metric"><div class="m-label">OPM</div><div class="m-val" data-edit data-key="opmCard">—</div><div class="m-help">영업이익률(최근 4분기) · 본업 수익성</div></div>
+      <div class="metric"><div class="m-label">CAPEX</div><div class="m-val" data-edit data-key="capexCard">—</div><div class="m-help" data-edit data-key="capexHelp">유형자산 투자(연간 확정) · 매출 대비 비중</div></div>
     </div>
     <div class="note" style="margin-top:10px" data-edit data-key="metricSource">네이버증권 연계 FnGuide · Forward PER/EV·EBITDA: Fwd.12M · ROE: 2026E · 확인 2026-10-02</div>
   </div>
@@ -1283,7 +1287,7 @@ document.getElementById('helpModal').addEventListener('click',e=>{if(e.target.id
 function toggleEdit(){editMode=!editMode;document.body.classList.toggle('edit-mode',editMode);const eb=document.getElementById('editBtn');if(eb)eb.textContent=editMode?'편집 완료':'편집 모드';document.querySelectorAll('[data-edit]').forEach(el=>{el.contentEditable=editMode?'true':'false'});toast(editMode?'화면의 점선 문구를 직접 수정하세요.':'수정내용이 저장되었습니다.');if(!editMode)saveText()}
 function getTextData(){const o={};document.querySelectorAll('[data-edit]').forEach(el=>{o[el.dataset.key]=el.innerHTML});return o}
 function saveText(){localStorage.setItem(TEXT_KEY,JSON.stringify(getTextData()))}
-const AUTO_LOCKED_KEYS=new Set(['marketRegime','kospi','kospiDelta','kosdaq','kosdaqDelta','nasdaq','nasdaqDelta','fx','fxDelta','us10y','us10yDelta','flowState','flowDesc','topPickName','topPickTicker','topPickScore','currentPriceText','fairPriceText','upsideText','fper','roe','topRR','per','fper2','pbr','evebitda','metricSource','sourceConsensus']);
+const AUTO_LOCKED_KEYS=new Set(['marketRegime','kospi','kospiDelta','kosdaq','kosdaqDelta','nasdaq','nasdaqDelta','fx','fxDelta','us10y','us10yDelta','flowState','flowDesc','topPickName','topPickTicker','topPickScore','currentPriceText','fairPriceText','upsideText','fper','roe','topRR','per','fper2','pbr','evebitda','metricSource','sourceConsensus','epsCard','epsHelp','capexCard','capexHelp']);
 function loadText(){let o={};try{o=JSON.parse(localStorage.getItem(TEXT_KEY)||'{}')}catch(e){}document.querySelectorAll('[data-edit]').forEach(el=>{const k=el.dataset.key;if(!AUTO_LOCKED_KEYS.has(k)&&o[k]!=null)el.innerHTML=o[k]})}
 document.addEventListener('input',e=>{if(editMode&&e.target.matches('[data-edit]'))saveText()});
 
@@ -2534,6 +2538,25 @@ async function buildSearchProfile(item){
     t.roe=m.roe!=null?Number(m.roe).toFixed(1)+'% · '+(m.roe_basis||''):'N/A';
     t.opmCard=m.opm_ttm!=null?Number(m.opm_ttm).toFixed(1)+'% TTM':'N/A';
     t.revisionCard=[m.rev_op_1m!=null?'1M '+pc(m.rev_op_1m):'',m.rev_op_3m!=null?'3M '+pc(m.rev_op_3m):''].filter(Boolean).join(' · ')||'Consensus 없음';
+    {
+      const won=v=>Math.round(v).toLocaleString('ko-KR')+'원',ann=fi.annual||[],epsOf=k=>{const r=ann.find(a=>a.p===k);return r&&r.eps!=null?Number(r.eps):null};
+      const e0=epsOf(m.fy0),e1=epsOf(m.fy1),lastA=[...ann].reverse().find(a=>/A$/.test(a.p)&&a.eps!=null);
+      if(m.fwd_eps!=null){
+        t.epsCard=won(m.fwd_eps)+' · 12M Fwd';
+        t.epsHelp=[m.ttm_eps!=null?'TTM '+won(m.ttm_eps):'',e0!=null&&e1!=null?m.fy0+' '+won(e0)+' → '+m.fy1+' '+won(e1):'',m.eps_growth_fwd!=null?pc(m.eps_growth_fwd):''].filter(Boolean).join(' · ');
+      }else if(m.ttm_eps!=null){
+        t.epsCard=won(m.ttm_eps)+' · TTM';
+        t.epsHelp='Consensus 없음'+(lastA?' · '+lastA.p+' '+won(lastA.eps):'');
+      }else{t.epsCard='N/A';t.epsHelp='EPS 데이터 없음'}
+      const f=fi.fin||{},yrs=f.years||[],cx=f.capex||[];
+      const iLast=cx.map((v,i)=>v!=null?i:-1).filter(i=>i>=0).pop();
+      if(iLast!=null){
+        const y=yrs[iLast],rev=(ann.find(a=>a.p===y+'A')||{}).rev,v=Number(cx[iLast]);
+        const eok=n=>Math.abs(n)>=10000?(n/10000).toFixed(1)+'조':Math.round(n).toLocaleString('ko-KR')+'억';
+        t.capexCard=eok(v)+' · '+y+'A';
+        t.capexHelp=[rev>0?'매출 대비 '+(v/rev*100).toFixed(1)+'%':'',cx.length>1?yrs.map((yy,i)=>cx[i]!=null?"'"+String(yy).slice(2)+' '+eok(Number(cx[i])):'').filter(Boolean).join(' → '):''].filter(Boolean).join(' · ');
+      }else{t.capexCard='N/A';t.capexHelp='CAPEX 데이터 없음'}
+    }
     if(m.target!=null){
       p.fundamentalTargetPrice=m.target;
       t.fairPriceText=srFmt(m.target)+'원 Cons.';t.fairB=srFmt(m.target)+'원';
@@ -2554,6 +2577,7 @@ async function buildSearchProfile(item){
     t.metricSource='KRX 종가 '+(priceDate||'')+' · Naver Stock/FnGuide 재무·목표가 · WiseReport 추정치 추이 · Forward PER = 현재가 ÷ '+(m.fwd_basis||'Consensus EPS');
   }else{
     t.fper=t.fper2='N/A · 유니버스 외';t.per='N/A';t.pbr='N/A';t.roe='N/A';t.opmCard='N/A';t.revisionCard='—';
+    t.epsCard='N/A';t.epsHelp='유니버스 외 종목';t.capexCard='N/A';t.capexHelp='유니버스 외 종목';
     if(kb){
       for(const [k,v] of [['per',kb.metrics.per],['pbr',kb.metrics.pbr]])if(v!=null)t[k]=Number(v).toFixed(2)+'x';
       if(kb.metrics.roe!=null)t.roe=Number(kb.metrics.roe).toFixed(1)+'% TTM';
