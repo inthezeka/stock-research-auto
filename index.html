@@ -1814,15 +1814,16 @@ function srDisplayStockDay(profile){
  const dateLabel=document.createElement('span');dateLabel.className='day-asof';el.append(dateLabel);
  const ref=String(profile?.text?.topPickTicker||'').match(/20[0-9]{2}[-.][0-9]{2}[-.][0-9]{2}/)?.[0]?.replaceAll('.','-')||profile?.fundItem?.price_date||stockUniverseMeta?.as_of;
  const lag=Array.isArray(row)&&ref?(Date.parse(ref)-Date.parse(row[0]))/86400000:NaN;
- if(!Array.isArray(row)||row.length!==4||!row.slice(1).every(Number.isSafeInteger)||!Number.isFinite(lag)||lag<0||lag>7){dateLabel.textContent='일별 수급 미확인';return}
+ if(!Array.isArray(row)||!(row.length===4||(row.length===5&&row[4]==='AP'))||!row.slice(1,4).every(Number.isSafeInteger)||!Number.isFinite(lag)||lag<0||lag>7){dateLabel.textContent='일별 수급 미확인';return}
  const day=row[0];dateLabel.textContent=day.slice(5).replace('-','.')+(lag?' 이전 수급':' 수급');
- el.title=day+' · 알파스퀘어 투자자별 일별 순매수대금 (원화)';
+ const rounded=row[4]==='AP',src=rounded?'알파패스 KRX · 억원 단위 반올림':'알파스퀘어';
+ el.title=day+' · 투자자별 일별 순매수대금 · '+src;
  ['개인','외국인','기관'].forEach((label,i)=>{
    const net=row[i+1],abs=Math.abs(net),v=abs/100000000;
-   const amount=abs===0?'0원':v<0.01?'0.01억 미만':v.toLocaleString('ko-KR',{maximumFractionDigits:v<1?2:1})+'억';
-   const side=net>0?'순매수':net<0?'순매도':'보합';
+   const amount=abs===0?(rounded?'0억':'0원'):v<0.01?'0.01억 미만':v.toLocaleString('ko-KR',{maximumFractionDigits:v<1?2:1})+'억';
+   const side=net>0?'순매수':net<0?'순매도':rounded?'(반올림)':'보합';
    const item=document.createElement('span');item.className='day-chip'+(net>0?' day-in':net<0?' day-out':'');
-   item.title=day+' · '+label+' '+abs.toLocaleString('ko-KR')+'원 '+side+' · 알파스퀘어';
+   item.title=day+' · '+label+' '+(rounded?amount:abs.toLocaleString('ko-KR')+'원')+' '+side+' · '+src;
    const value=document.createElement('b');value.textContent=amount+' '+side;
    item.append(label+' ',value);el.append(item);
  });
