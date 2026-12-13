@@ -92,6 +92,12 @@ jobs:
         timeout-minutes: 20
         run: python scripts/update_fundamentals.py
 
+      - name: Update fair multiple model (research view, uses fundamentals + fin summary)
+        if: github.event_name != 'push'
+        continue-on-error: true
+        timeout-minutes: 3
+        run: python scripts/update_fair_multiple.py
+
       - name: Refresh five-day individual-stock investor net-buy quantities
         if: github.event_name != 'push'
         continue-on-error: true
@@ -143,6 +149,7 @@ jobs:
               python scripts/update_analyst_research_cache.py || true
               FIN_TIME_BUDGET=120 python scripts/update_fin_summary.py || true
               FUND_TIME_BUDGET=300 python scripts/update_fundamentals.py || true
+              python scripts/update_fair_multiple.py || true
               python scripts/update_investor_flow.py || true
               python scripts/update_leading.py || true
               python scripts/embed_fallback.py
@@ -150,7 +157,7 @@ jobs:
             fi
           fi
 
-          git add config/fundamental_themes.json data/market-data.json data/sector-closes.json data/verified-stock-bars.json data/fundamentals.json data/investor-flow.json data/analyst-research-cache.json data/fin-summary.json data/fundamentals-history.json data/leading-indicators.json stock-universe.json index.html QA_REPORT.md
+          git add config/fundamental_themes.json data/market-data.json data/sector-closes.json data/verified-stock-bars.json data/fundamentals.json data/investor-flow.json data/analyst-research-cache.json data/fin-summary.json data/fundamentals-history.json data/leading-indicators.json data/fair-multiple.json stock-universe.json index.html QA_REPORT.md
           if git diff --cached --quiet; then
             echo "No verified changes"
           else
