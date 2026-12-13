@@ -169,7 +169,17 @@ jobs:
           git fetch origin main
           if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
             echo "main advanced during data generation; regenerating on latest main"
+            # Deep Dive detail files do not depend on code; keep this run's collection across the reset.
+            rm -rf /tmp/detail-keep && mkdir -p /tmp/detail-keep
+            if [ "$GITHUB_EVENT_NAME" != "push" ]; then
+              cp -r data/detail /tmp/detail-keep/ 2>/dev/null || true
+              cp data/detail-index.json /tmp/detail-keep/ 2>/dev/null || true
+            fi
             git reset --hard origin/main
+            if [ -f /tmp/detail-keep/detail-index.json ]; then
+              cp -r /tmp/detail-keep/detail data/ 2>/dev/null || true
+              cp /tmp/detail-keep/detail-index.json data/
+            fi
             if [ "$GITHUB_EVENT_NAME" = "push" ]; then
               python scripts/update_leading.py || true
               python scripts/embed_fallback.py
