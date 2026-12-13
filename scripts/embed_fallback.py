@@ -120,3 +120,80 @@ try:
         html_path.write_text(synced,encoding='utf-8')
 except Exception as exc:
     print('FLOW 05 retained previous snapshot:',type(exc).__name__)
+
+# Daily cash equity flows in KRW. Keep separate from the 5D share-count series.
+def refresh_stock_cash(text):
+    from concurrent.futures import ThreadPoolExecutor
+    from datetime import date, datetime, timedelta, timezone
+    from threading import Event
+    from time import monotonic, sleep
+    import requests
+
+    match = re.search(r'^const SR_DAY_KRW=(.+);$', text, re.M)
+    if not match:
+        return text
+    previous = json.loads(match[1])
+    source = json.loads((ROOT/'data'/'investor-flow.json').read_text(encoding='utf-8'))
+    meta = source['meta']
+    cutoff = min(meta['market_date'],meta['published_cutoff'])
+    now = datetime.now(timezone(timedelta(hours=9)))
+    if date.fromisoformat(cutoff)>now.date() or (cutoff==now.date().isoformat() and (now.hour,now.minute)<(15,45)):
+        return text
+    codes = sorted({c for c in source['items'] if re.fullmatch(r'[0-9]{6}',c)} | {'356860'})
+    # Collect after closing, then allow a final revision in the evening run.
+    final_pass = cutoff==now.date().isoformat() and now.hour>=20
+    cache = {c:previous[c] for c in codes if c in previous and previous[c][0]<=cutoff}
+    need = [c for c in codes if final_pass or c not in cache or cache[c][0]!=cutoff]
+    if not need:
+        return text
+    need.sort(key=lambda c:c!='356860')
+    api = 'https://api.alphasquare.co.kr/data/'
+    stop = Event()
+    deadline = monotonic()+155
+    def read(url):
+        if stop.is_set() or monotonic()>=deadline:
+            return None
+        try:
+            r = requests.get(api+url,timeout=(3,7),headers={'Accept':'application/json'})
+            if r.status_code in (401,403,429):
+                stop.set()
+                print('Stock cash data provider unavailable:',r.status_code)
+            r.raise_for_status()
+            return r.json()
+        except (requests.RequestException,ValueError):
+            return None
+    ids = {}
+    for start in range(0,len(need),40):
+        batch = need[start:start+40]
+        info = read('v2/stock/details?code='+','.join(batch)) or {}
+        for code in batch:
+            detail = info.get(code) or {}
+            if detail.get('code')==code and detail.get('currency')=='KRW' and type(detail.get('id')) is int:
+                ids[code] = detail['id']
+    def one(code):
+        if stop.is_set() or monotonic()>=deadline:
+            return code,None
+        sleep(0.18)
+        data = read('v3/investor/net-volume-valued/history/'+str(ids[code])+'?offset=0&limit=5') or {}
+        for r in data.get('data') or []:
+            if r.get('dt')!=cutoff:
+                continue
+            vals = [r.get('net_vol_valued_'+k) for k in ('individual','foreigner','institutional','other_corporations')]
+            if all(type(x) is int and abs(x)<2**53 for x in vals) and sum(vals)==0 and any(vals):
+                return code,[cutoff,*vals[:3]]
+        return code,None
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for code,row in pool.map(one,ids):
+            if row:
+                cache[code]=row
+    print('Stock cash amounts (KRW)',cutoff,'matched',sum(v[0]==cutoff for v in cache.values()),'of',len(codes),'TLB',cache.get('356860'))
+    packed = json.dumps(cache,separators=(',',':'),sort_keys=True,allow_nan=False)
+    return text[:match.start(1)]+packed+text[match.end(1):]
+
+try:
+    page_text=html_path.read_text(encoding='utf-8')
+    with_cash=refresh_stock_cash(page_text)
+    if with_cash!=page_text:
+        html_path.write_text(with_cash,encoding='utf-8')
+except Exception as exc:
+    print('Retained previous stock cash data:',type(exc).__name__)
