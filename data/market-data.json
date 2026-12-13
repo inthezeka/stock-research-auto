@@ -51,13 +51,23 @@
         "value": 5064.32,
         "change_pct": -5.36,
         "date": "2026-12-11",
-        "source": "Naver Stock index basic"
+        "source": "Naver Stock index basic",
+        "cash_flow_100m": {
+          "individual": 23093,
+          "foreign": -26647,
+          "institution": -5203
+        }
       },
       "kosdaq": {
         "value": 707.88,
         "change_pct": -3.53,
         "date": "2026-12-11",
-        "source": "Naver Stock index basic"
+        "source": "Naver Stock index basic",
+        "cash_flow_100m": {
+          "individual": 3792,
+          "foreign": -2319,
+          "institution": -1309
+        }
       },
       "nasdaq": {
         "value": 23587.96,
