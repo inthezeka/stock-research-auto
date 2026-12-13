@@ -102,6 +102,7 @@ jobs:
         timeout-minutes: 8
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
         run: python scripts/update_leading.py
 
 
@@ -119,6 +120,7 @@ jobs:
         env:
           THEME_MONTHLY_REFRESH: ${{ github.event.schedule == '15 22 1 * *' && '1' || '0' }}
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
         run: |
           git config user.name "stock-research-bot"
           git config user.email "stock-research-bot@users.noreply.github.com"
