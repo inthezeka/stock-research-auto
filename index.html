@@ -1780,14 +1780,14 @@ function renderNewFear(kr,points){
   const date=days.filter(d=>scores.has(d)).at(-1),p=scores.get(date),score=p?.score??NaN;
   const rating=!p?'마감 자료 대기':score<25?'극단적 공포':score<45?'공포':score<=55?'중립':score<75?'탐욕':'극단적 탐욕';
   setSentGauge('newFear',{score,rating});
-  document.getElementById('newFearSentScore').textContent=p?score.toFixed(2):'–';
+  document.getElementById('newFearSentScore').textContent=p?score.toFixed(1):'–';
   const prior=!!p&&(date!==day||!!kr.intraday||kr.fresh===false);
   stamp.textContent=p?date.slice(5).replace('-','/')+(prior?' · 이전 마감':' · 마감'):'집계 대기';
   stamp.classList.toggle('is-prior',prior);
   card.title=p?date+' 마감 · 유효 '+p.eligible.toLocaleString('ko-KR')+'종목 중 5일선 미달 '+p.below.toLocaleString('ko-KR')+'개, 직전 5일 신저가 '+p.low.toLocaleString('ko-KR')+'개\n국내 종합 30% + 5일선 이상 비율 점수 40% + 신저가 점수 30% (신저가 비율 40% 이상은 0점)':'종합 점수와 전 종목 마감 자료가 모두 확인되면 표시합니다.';
   const recent=days.filter(d=>d<=date).slice(-6).map(d=>scores.get(d)?.score);
   while(recent.length<6)recent.unshift(null);
-  renderSentChange(change,'뉴 공포지수',recent,2);
+  renderSentChange(change,'뉴 공포지수',recent,1);
 }
 function renderKrTimeline(kr,kospi,kosdaq){
   const iso=v=>{const d=String(v||'').replace(/-/g,'');return /^\d{8}$/.test(d)?d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6):''};
