@@ -880,6 +880,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 #flow05 .f5-row{display:grid;grid-template-columns:.8fr 1fr 1.1fr 1.2fr;gap:3px;text-align:right;align-items:center;padding:9px 0;border-bottom:1px solid #dce5ef;line-height:1.45;font-size:clamp(13px,1.05vw,16px);font-weight:750;letter-spacing:-.02em}
 #flow05 .f5-row>:first-child{text-align:left}#flow05 .f5-row.hd{font-size:12px;color:#536882;font-weight:600;padding:12px 0 6px}
 #flow05 .f5-row .run{font-size:12px;font-weight:650}#flow05 .buy{color:#c03543}#flow05 .sell{color:#185fc9}
+#flow05 .f5-median{margin:12px 0 10px;background:#ffffffdb;border:1px solid #dde6f2;border-radius:10px;padding:11px 13px}
+#flow05 .f5-medhead,#flow05 .f5-medvalues{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:5px 10px}
+#flow05 .f5-medhead{font-size:13px;font-weight:700;letter-spacing:-.025em}
+#flow05 .f5-medtag{background:#e7f1ff;color:#164f9e;border-radius:6px;padding:3px 8px;font-size:12px;font-weight:750}
+#flow05 .f5-medvalues{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:0}
+#flow05 .f5-medvalues>div+div{border-left:1px solid #dee5f0;padding-left:14px}
+#flow05 .f5-medvalues b{display:block;font-size:18px;letter-spacing:-.025em;line-height:1.45}
+#flow05 .f5-medbase{display:block;margin-top:6px;font-size:11px;color:#536882}
+@container(max-width:395px){#flow05 .f5-median{padding:10px}#flow05 .f5-medhead{font-size:12px}#flow05 .f5-medtag{font-size:11px;padding:3px 5px}#flow05 .f5-medvalues b{font-size:15px}#flow05 .f5-medvalues>div+div{padding-left:9px}#flow05 .f5-medvalues small{font-size:11px}}
 #flow05 .f5-extra{display:grid;grid-template-columns:1.1fr 1fr;gap:5px;margin:12px 0 8px}#flow05 .f5-extra b{font-size:16px;display:block;line-height:1.7}#flow05 .f5-extra small{display:block;font-size:11px}
 #flow05 .f5-note{margin:10px 0 0}#flow05 .f5-by b{font-size:17px}#flow05 .f5-box{container-type:inline-size}
 @media(max-width:1000px){#flow05 .f5-pair,#flow05 .f5-groups{grid-template-columns:1fr;gap:10px}}
@@ -938,6 +947,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
   <div class="f5-top"><h2 id="flow05-title"><span>FLOW 05</span> 주간 선물 수급</h2><span class="f5-date">장 마감 후 갱신 · 실시간 아님</span></div>
   <div class="f5-bar"><label>누적 기간 <select name="flow05N" aria-label="누적 거래일 수"><option value="2">2거래일</option><option value="3">3거래일</option><option value="4">4거래일</option><option value="5" selected>5거래일</option><option value="6">6거래일</option><option value="7">7거래일</option><option value="8">8거래일</option><option value="9">9거래일</option><option value="10">10거래일</option><option value="11">11거래일</option><option value="12">12거래일</option><option value="13">13거래일</option><option value="14">14거래일</option><option value="15">15거래일</option><option value="16">16거래일</option><option value="17">17거래일</option><option value="18">18거래일</option><option value="19">19거래일</option><option value="20">20거래일</option></select></label><small>단위: 억원 · <strong class="buy">+ 순매수</strong> / <strong class="sell">− 순매도</strong></small><div class="f5-vk"></div></div>
   <div class="f5-pair" aria-live="polite"></div>
+  <p class="f5-note"><strong>중앙값 기준</strong> · 각 시장의 최근 최대 50거래일에서 선택한 기간의 누적 수급이 개인 순매도·외국인 순매수인 날만 골라 외국인 순매수액의 중앙값을 계산합니다. 기준일도 조건에 맞으면 포함하며, 비율은 승률이 아닌 금액 비교입니다.</p>
   <p class="f5-note">당일은 각 시장의 표시 기준일입니다. 누적은 해당일 포함, 연속은 같은 방향의 순매매가 이어진 거래일 수입니다. 휴장·집계 대기 중에는 최근 자료를 표시합니다.</p>
   <details><summary>지표 해석하기</summary>
     <div style="margin:14px 0 8px;font-size:14px;line-height:1.75"><strong>먼저 5일 누적 수급을 봅니다.</strong> 개인은 순매도(−), 외국인은 순매수(+)인 경우가 기본 조건입니다. 하루 수급이 반대여도 5일 합계로 판단하며, 5일 내내 같은 방향일 필요는 없습니다.</div>
@@ -959,7 +969,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
   </details>
 <script>
 (()=>{
-const flow05Data={"KS200":{"rows":[["2026-12-11",-4202,75,4130,773.6],["2026-12-10",224,-4084,3859,819.05],["2026-12-09",-697,-813,1512,810.1],["2026-12-08",343,-3658,3315,820.75],["2026-12-07",-728,-2215,2943,806.8],["2026-12-04",1814,14843,-16655,813.3],["2026-12-03",-276,-118,394,859],["2026-12-02",-1258,-144,1402,830.8],["2026-12-01",2422,3788,-6210,820.5],["2026-11-30",-1543,-4414,5957,808.2],["2026-11-27",-1586,-4485,6071,757.15],["2026-11-26",129,2226,-2354,726.75],["2026-11-25",-100,7452,-7352,724.75],["2026-11-24",347,6722,-7069,778.1],["2026-11-23",-327,3428,-3100,726.65],["2026-11-20",-1357,-5791,7150,752.75],["2026-11-19",-443,-753,1196,796],["2026-11-18",-51,1619,-1569,786.45],["2026-11-17",2312,3952,-6263,767.2],["2026-11-16",279,-1110,831,789.35],["2026-11-13",-567,2236,-1668,822.35],["2026-11-12",89,-234,144,827.5],["2026-11-11",834,-3987,3151,836.55],["2026-11-10",742,-51,-691,812.1],["2026-11-09",-159,5779,-5622,775.85],["2026-11-06",-2239,3352,-1109,782.95],["2026-11-05",442,3198,-3638,837.25],["2026-11-04",498,-2940,2441,889.85],["2026-11-03",-1933,-5065,6998,885.15],["2026-11-02",-2866,4465,-1597,918.65]],"at":"2026-12-13 21:03","spot":["2026-12-11",776.22],"oi":["2026-12-12 06:00",141275,789]},"KQ150":{"rows":[["2026-12-11",-704,2011,-1306,1136.1],["2026-12-10",150,-1633,1482,1198.6],["2026-12-09",-396,102,297,1185.8],["2026-12-08",-29,-1704,1734,1202.1],["2026-12-07",-1430,1434,-2,1151.8],["2026-12-04",1284,2463,-3749,1170],["2026-12-03",-396,-1327,1724,1264],["2026-12-02",-391,881,-490,1222],["2026-12-01",-443,2258,-1813,1223.8],["2026-11-30",494,-827,331,1250.1],["2026-11-27",245,-323,78,1200.3],["2026-11-26",42,264,-306,1095.7],["2026-11-25",147,993,-1142,1082.5],["2026-11-24",17,-150,134,1109],["2026-11-23",466,-729,265,1041.8],["2026-11-20",-450,1163,-712,1059.6],["2026-11-19",285,-2176,1891,1141.8],["2026-11-18",309,-749,438,1092],["2026-11-17",24,-396,372,1063.4],["2026-11-16",-226,1413,-1187,1089.3],["2026-11-13",135,859,-997,1152.4],["2026-11-12",-165,-24,190,1146.5],["2026-11-11",-301,-2531,2832,1170.8],["2026-11-10",348,-1832,1483,1092.4],["2026-11-09",-467,300,167,1034.4],["2026-11-06",-159,1203,-1042,1054.3],["2026-11-05",114,477,-592,1116.6],["2026-11-04",79,-988,907,1196],["2026-11-03",-141,-288,431,1168.3],["2026-11-02",96,-717,621,1229]],"at":"2026-12-13 21:03","spot":["2026-12-11",1137.94],"oi":["2026-12-12 06:00",394472,-609]},"vk":["2026-12-11",49.54,2.45]};
+const flow05Data={"KS200":{"rows":[["2026-12-11",-4202,75,4130,773.6],["2026-12-10",224,-4084,3859,819.05],["2026-12-09",-697,-813,1512,810.1],["2026-12-08",343,-3658,3315,820.75],["2026-12-07",-728,-2215,2943,806.8],["2026-12-04",1814,14843,-16655,813.3],["2026-12-03",-276,-118,394,859],["2026-12-02",-1258,-144,1402,830.8],["2026-12-01",2422,3788,-6210,820.5],["2026-11-30",-1543,-4414,5957,808.2],["2026-11-27",-1586,-4485,6071,757.15],["2026-11-26",129,2226,-2354,726.75],["2026-11-25",-100,7452,-7352,724.75],["2026-11-24",347,6722,-7069,778.1],["2026-11-23",-327,3428,-3100,726.65],["2026-11-20",-1357,-5791,7150,752.75],["2026-11-19",-443,-753,1196,796],["2026-11-18",-51,1619,-1569,786.45],["2026-11-17",2312,3952,-6263,767.2],["2026-11-16",279,-1110,831,789.35],["2026-11-13",-567,2236,-1668,822.35],["2026-11-12",89,-234,144,827.5],["2026-11-11",834,-3987,3151,836.55],["2026-11-10",742,-51,-691,812.1],["2026-11-09",-159,5779,-5622,775.85],["2026-11-06",-2239,3352,-1109,782.95],["2026-11-05",442,3198,-3638,837.25],["2026-11-04",498,-2940,2441,889.85],["2026-11-03",-1933,-5065,6998,885.15],["2026-11-02",-2866,4465,-1597,918.65],["2026-10-30",-466,6341,-5877,899.45],["2026-10-29",1350,303,-1654,935],["2026-10-28",4047,3195,-7244,945.8],["2026-10-27",769,2785,-3555,882.45],["2026-10-26",1344,5946,-7289,850],["2026-10-23",-3735,2828,907,863.3],["2026-10-22",-3446,-642,4090,857],["2026-10-21",5341,-7143,1801,893.05],["2026-10-20",421,-5282,4862,861.05],["2026-10-19",563,-695,132,893.25],["2026-10-16",-585,-11391,11973,881.05],["2026-10-15",1261,3280,-4539,861.3],["2026-10-14",-1522,5080,-3559,944.2],["2026-10-13",-413,-44,458,944.8],["2026-10-12",26,3773,-3798,1008.25],["2026-10-08",-2263,-14131,16396,1048.25],["2026-10-07",-1120,-6457,7574,1078.75],["2026-10-06",3487,-7206,3717,1103]],"at":"2026-12-13 21:30","spot":["2026-12-11",776.22],"oi":["2026-12-12 06:00",141275,789]},"KQ150":{"rows":[["2026-12-11",-704,2011,-1306,1136.1],["2026-12-10",150,-1633,1482,1198.6],["2026-12-09",-396,102,297,1185.8],["2026-12-08",-29,-1704,1734,1202.1],["2026-12-07",-1430,1434,-2,1151.8],["2026-12-04",1284,2463,-3749,1170],["2026-12-03",-396,-1327,1724,1264],["2026-12-02",-391,881,-490,1222],["2026-12-01",-443,2258,-1813,1223.8],["2026-11-30",494,-827,331,1250.1],["2026-11-27",245,-323,78,1200.3],["2026-11-26",42,264,-306,1095.7],["2026-11-25",147,993,-1142,1082.5],["2026-11-24",17,-150,134,1109],["2026-11-23",466,-729,265,1041.8],["2026-11-20",-450,1163,-712,1059.6],["2026-11-19",285,-2176,1891,1141.8],["2026-11-18",309,-749,438,1092],["2026-11-17",24,-396,372,1063.4],["2026-11-16",-226,1413,-1187,1089.3],["2026-11-13",135,859,-997,1152.4],["2026-11-12",-165,-24,190,1146.5],["2026-11-11",-301,-2531,2832,1170.8],["2026-11-10",348,-1832,1483,1092.4],["2026-11-09",-467,300,167,1034.4],["2026-11-06",-159,1203,-1042,1054.3],["2026-11-05",114,477,-592,1116.6],["2026-11-04",79,-988,907,1196],["2026-11-03",-141,-288,431,1168.3],["2026-11-02",96,-717,621,1229],["2026-10-30",-380,843,-465,1203.8],["2026-10-29",-65,-443,510,1253.8],["2026-10-28",332,-2492,2157,1295.6],["2026-10-27",67,132,-201,1241.1],["2026-10-26",-344,433,-90,1213.4],["2026-10-23",-275,101,175,1256.5],["2026-10-22",-147,936,-788,1285.3],["2026-10-21",282,303,-586,1349.5],["2026-10-20",-225,801,-574,1328],["2026-10-19",293,-410,115,1387.6],["2026-10-16",43,-1067,1023,1356.1],["2026-10-15",114,961,-1077,1282.6],["2026-10-14",-457,-999,1456,1405.1],["2026-10-13",-301,-1701,2004,1436],["2026-10-12",-119,707,-586,1452.5],["2026-10-08",-120,-523,643,1528.5],["2026-10-07",121,1255,-1376,1551.2],["2026-10-06",-440,300,139,1603.1]],"at":"2026-12-13 21:30","spot":["2026-12-11",1137.94],"oi":["2026-12-12 06:00",394472,-609]},"vk":["2026-12-11",49.54,2.45]};
 const el=document.getElementById('flow05'), sel=el.querySelector('select');
 const fmt=(v,k=0)=>v.toLocaleString('ko-KR',{minimumFractionDigits:k,maximumFractionDigits:k});
 const sign=(v,k=0)=>(v>0?'+':v<0?'−':'')+fmt(Math.abs(v),k);
@@ -967,6 +977,26 @@ const tone=v=>v>0?'buy':v<0?'sell':'';
 const md=x=>x.slice(5).replace('-','.');
 const [vd,v,delta]=flow05Data.vk;
 el.querySelector('.f5-vk').innerHTML='<small>공통 · VKOSPI </small><b>'+fmt(v,2)+' ('+sign(delta,2)+')</b> <small>'+md(vd)+'</small>';
+// Compare like-for-like rolling totals for this index only, including the latest eligible date.
+function medianPanel(rows,n){
+ const samples=[];
+ let retail=0,foreign=0,current=0;
+ for(let i=0;i<rows.length;i++){
+   retail+=rows[i][1];foreign+=rows[i][2];
+   if(i>=n){retail-=rows[i-n][1];foreign-=rows[i-n][2];}
+   if(i<n-1)continue;
+   if(i===n-1)current=foreign;
+   if(retail<0&&foreign>0)samples.push(foreign);
+ }
+ samples.sort((a,b)=>a-b);
+ const count=samples.length,mid=Math.floor(count/2);
+ const med=!count?null:count%2?samples[mid]:(samples[mid-1]+samples[mid])/2;
+ const tag=current<0?'현재 순매도':current===0?'순매수 0원':!count?'비교 표본 없음':'중앙값의 '+fmt(100*current/med,1)+'%';
+ const amount=med===null?'자료 없음':fmt(med,Number.isInteger(med)?0:1)+'억';
+ return '<div class="f5-median"><div class="f5-medhead"><span>외국인 '+n+'일 누적</span><span class="f5-medtag">'+tag+'</span></div>'+
+ '<div class="f5-medvalues"><div><small>현재</small><b class="'+tone(current)+'">'+sign(current)+'억</b></div><div><small>순매수 중앙값</small><b>'+amount+'</b></div></div>'+
+ '<span class="f5-medbase">최근 '+rows.length+'거래일 · 조건 충족 '+count+'일 / 비교 가능 '+(rows.length-n+1)+'일</span></div>';
+}
 function show(){
  const n=Number(sel.value);
  el.querySelector('.f5-pair').innerHTML=[['KS200','코스피200'],['KQ150','코스닥150']].map(([key,name])=>{
@@ -978,7 +1008,7 @@ function show(){
    return '<div class="f5-row"><span>'+label+'</span><strong class="'+tone(x)+'">'+sign(x)+'</strong><strong class="'+tone(sum)+'">'+sign(sum)+'</strong><span class="run '+tone(x)+'">'+streak+'</span></div>';
  }).join('');
  return '<div class="f5-box"><div class="f5-by"><b>'+name+'</b><span>'+day+' 기준</span></div>'+
- '<div class="f5-row hd"><span>투자자</span><span>당일</span><span>'+n+'일 누적</span><span>연속</span></div>'+lines+
+ '<div class="f5-row hd"><span>투자자</span><span>당일</span><span>'+n+'일 누적</span><span>연속</span></div>'+lines+medianPanel(rows,n)+
  '<div class="f5-extra"><div><small>야간 미결제약정 · 계약</small><b>'+fmt(oi[1])+' ('+sign(oi[2])+')</b><small>'+md(oi[0])+' KST</small></div>'+
  '<div><small>주간 베이시스 · pt</small><b>'+(same?sign(fut-spot[1],2):'집계 대기')+'</b><small>선물 '+fmt(fut,2)+(same?' − 현물 '+fmt(spot[1],2):'')+'</small></div></div>'+
  '<small>누적 '+md(rows[n-1][0])+'~'+md(day)+' · 수급 조회 '+md(at)+'</small></div>';
