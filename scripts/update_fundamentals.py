@@ -1291,6 +1291,7 @@ def main():
                 and prev_meta.get("as_of") == asof_s
                 and _collected_after_close(asof_s, prev_ts)
                 and set(codes) <= set(prev_items)
+                and not prev_meta.get('stale')
                 and int(prev_meta.get("collected") or 0) >= 0.9 * max(1, int(prev_meta.get("universe") or 0)))
     if os.environ.get("FUND_RESCORE_ONLY") == "1" and prev_items and set(codes) <= set(prev_items):
         same_day = True  # manual: re-score stored metrics, never re-collect
@@ -1299,12 +1300,14 @@ def main():
                      all(prev_items[c].get('sectors') == code_sectors[c] and
                          prev_items[c].get('primary_sector') == primary[c] for c in codes) and
                      all(previous['sectors'][s['key']].get('label') == s['label'] for s in sectors))
-    if same_day and membership_ok and prev_meta.get("model_version") == MODEL_VERSION and previous.get("sector_rank"):
+    fin_timestamp = (load_json(FIN_PATH, {}).get('meta') or {}).get('generated_at')
+    fin_unchanged = fin_timestamp == (prev_meta.get('fin_summary') or {}).get('generated_at')
+    if same_day and membership_ok and fin_unchanged and prev_meta.get("model_version") == MODEL_VERSION and previous.get("sector_rank"):
         print(f"fundamentals.json already collected for {asof_s} at {prev_meta.get('generated_at')}; skip (FUND_FORCE=1 to force)")
         return 0
 
     if same_day:
-        print(f"Model changed ({prev_meta.get('model_version')} -> {MODEL_VERSION}); re-scoring stored metrics without re-collection")
+        print('Re-scoring the same market session with current membership, financial summary and models')
         items = {}
         for c in codes:
             it = dict(prev_items[c])
@@ -1323,7 +1326,8 @@ def main():
         cached = {c for c in codes if reusable and c in prev_items and
                   prev_items[c].get('data_date') == asof_s and not prev_items[c].get('stale') and
                   prev_items[c].get('metrics')}
-        pending = [c for c in codes if c not in cached]
+        pending = sorted((c for c in codes if c not in cached),
+                         key=lambda c: ((prev_items.get(c) or {}).get('data_date') or '', c))
         print(f'Keeping {len(cached)} same-session fundamentals, collecting {len(pending)}')
         with ThreadPoolExecutor(max_workers=WORKERS) as ex:
             results = list(ex.map(lambda c: collect(c, ymd), pending))
