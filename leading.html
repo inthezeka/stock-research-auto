@@ -44,6 +44,11 @@ h2{margin:0;font-size:25px;letter-spacing:-.7px}h3{margin:0 0 10px;font-size:16p
 .cal td:first-child{font-weight:800}.cal td{text-align:left}
 .foot{margin:30px 0 0;border-top:1px solid var(--border);padding-top:20px;font-size:12px;color:var(--sub)}
 .err{color:var(--bad);font-weight:800}
+.chead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}.chead h3{margin:0}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:9px;overflow:hidden;background:#f7f9fc;flex:none}
+.seg button{border:0;background:transparent;padding:5px 12px;font:inherit;font-size:12px;font-weight:800;color:#5a6b80;cursor:pointer;line-height:1.5}
+.seg button+button{border-left:1px solid var(--border)}.seg button:hover{background:#eaf0f8}.seg button.on{background:#0b1f3a;color:#fff}
+.cnote{font-size:11.5px;color:var(--sub);margin-top:4px}
 @media(max-width:1200px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:1fr}}
 @media(max-width:900px){.layout{display:block}.side{position:static;width:auto;padding:12px 16px;display:flex;align-items:center;gap:10px;overflow-x:auto}.brand{font-size:16px;white-space:nowrap}.side-label,.navhead{display:none}.side a{white-space:nowrap;padding:7px 9px;font-size:12px}.main{padding:0 16px 45px}.grid2{grid-template-columns:1fr}.top{flex-direction:column;align-items:flex-start}.status{justify-content:flex-start}}
 @media(max-width:560px){.grid4{grid-template-columns:1fr}.kpi strong{font-size:23px}h2{font-size:21px}}
@@ -76,7 +81,7 @@ h2{margin:0;font-size:25px;letter-spacing:-.7px}h3{margin:0 0 10px;font-size:16p
 
   <section id="memory">
     <div class="section-head"><div><h2>메모리 현물가</h2><p class="desc">DRAMeXchange 세션 평균가(USD). 현물가는 계약가보다 먼저 움직이는 경향이 있습니다.</p></div><span class="chip" id="memAsOf"></span></div>
-    <div class="grid2"><div class="card"><h3>DRAM 현물 (일간)</h3><div id="dramTbl"></div></div><div class="card"><h3>추이 · DDR5 16Gb / DDR4 16Gb</h3><div id="dramChart"></div></div></div>
+    <div class="grid2"><div class="card"><h3>DRAM 현물 (일간)</h3><div id="dramTbl"></div></div><div class="card"><div class="chead"><h3>추이 · DDR5 16Gb / DDR4 16Gb</h3><div class="seg" id="dramMode"></div></div><div id="dramChart"></div></div></div>
     <div class="grid2" style="margin-top:14px"><div class="card"><h3>NAND 웨이퍼 현물 (주간)</h3><div id="waferTbl"></div></div><div class="card"><h3>NAND 칩 현물</h3><div id="nandTbl"></div></div></div>
     <div class="read"><b>읽는 법</b> · DDR5/DDR4 현물가 방향은 메모리 3사 실적과 서버 모듈 수요의 선행 신호입니다. 현물이 꺾이면 1~2개 분기 뒤 계약가와 모듈 기판(티엘비·심텍 등) 판가 협상에 부담이 될 수 있고, 반대로 현물 강세는 판가 인상 근거가 됩니다.</div>
     <div class="notice" id="memNote"></div>
@@ -84,14 +89,14 @@ h2{margin:0;font-size:25px;letter-spacing:-.7px}h3{margin:0 0 10px;font-size:16p
 
   <section id="taiwan">
     <div class="section-head"><div><h2>대만 기판사 월매출</h2><p class="desc">유니마이크론(3037)·난야PCB(8046)·킨서스(3189). 매월 10일까지 전월 매출 공시.</p></div><span class="chip" id="twAsOf"></span></div>
-    <div class="card"><h3>3사 합산 월매출(억 TWD)과 전년 대비</h3><div id="twChart"></div><div class="legend"><span><i style="background:#9db8e3"></i>합산 매출</span><span><i style="background:#c83949"></i>YoY %</span><span><i style="background:#078568"></i>3개월 합산 YoY %</span></div></div>
+    <div class="card"><div class="chead"><h3>대만 기판 3사 월매출</h3><div class="seg" id="twMode"></div></div><div id="twChart"></div></div>
     <div class="scroll" style="margin-top:14px" id="twTbl"></div>
     <div class="read"><b>읽는 법</b> · ABF·BT 패키지 기판 수요와 판가를 가장 빨리 보여주는 숫자입니다. 3개월 합산 YoY가 가속하면 국내 기판주(삼성전기·대덕전자·심텍·티엘비) 실적 추정치 상향이 뒤따르는 경우가 많고, 감속이 2~3개월 이어지면 리포트 톤이 바뀌기 전 경고 신호로 봅니다.</div>
   </section>
 
   <section id="exports">
     <div class="section-head"><div><h2>관세청 수출 (10일·20일·월간)</h2><p class="desc">관세청 보도자료 잠정치. 1~10일은 11일, 1~20일은 21일, 월간은 다음 달 1일 발표. 1~20일은 1일부터의 누계입니다.</p></div><span class="chip" id="exAsOf"></span></div>
-    <div class="grid2"><div class="card"><h3>반도체 수출 증가율 추이 (전년 동기 대비 %)</h3><div id="exChart"></div><div class="legend"><span><i style="background:#1769e0;opacity:.35"></i>1~10일 (잠정)</span><span><i style="background:#7a5af5;opacity:.35"></i>1~20일 (잠정)</span><span style="color:#078568;font-weight:800"><i style="background:#078568"></i>월간 확정</span></div></div>
+    <div class="grid2"><div class="card"><div class="chead"><h3>반도체 수출 추이</h3><div class="seg" id="exMode"></div></div><div id="exChart"></div></div>
     <div class="card"><h3>HS 코드 월간: 인쇄회로(8534)·메모리(8542.32)</h3><div id="hsBox"></div></div></div>
     <div class="scroll" style="margin-top:14px" id="exTbl"></div>
     <div class="read"><b>읽는 법</b> · 반도체 수출은 메모리 가격과 물량이 합쳐진 숫자입니다. 조업일수가 다르면 총액이 흔들리므로 일평균 증가율을 같이 봅니다. 컴퓨터주변기기는 SSD 수출이 대부분이라 NAND 업황의 보조지표가 됩니다.</div>
@@ -99,7 +104,7 @@ h2{margin:0;font-size:25px;letter-spacing:-.7px}h3{margin:0 0 10px;font-size:16p
 
   <section id="capex">
     <div class="section-head"><div><h2>하이퍼스케일러 Capex</h2><p class="desc">SEC 공시 현금흐름표의 유형자산 취득액(분기) + 실적발표 가이던스.</p></div><span class="chip" id="cxAsOf"></span></div>
-    <div class="card"><h3>5사 합산 분기 Capex (십억 달러, 달력 분기)</h3><div id="cxChart"></div><div class="legend" id="cxLegend"></div></div>
+    <div class="card"><div class="chead"><h3>빅테크 5사 분기 Capex (달력 분기)</h3><div class="seg" id="cxMode"></div></div><div id="cxChart"></div></div>
     <div class="scroll" style="margin-top:14px" id="cxTbl"></div><h3 style="margin:20px 0 10px">가이던스 (실적발표 기준)</h3><div class="scroll" id="gdTbl"></div>
     <div class="read"><b>읽는 법</b> · AI 서버(→ 메모리·SoCAMM·기판·MLCC) 수요의 최상단 지표입니다. 가이던스 상향이 이어지는 동안은 부품 공급 부족 논리가 유지되고, 하향이나 '증가율 둔화' 언급이 나오면 국내 부품주 리포트의 피크아웃 논쟁이 커집니다.</div>
     <div class="notice" id="cxNote"></div>
@@ -128,33 +133,49 @@ function lineBarChart(opts){
   const iw=W-pl-pr,ih=H-pt-pb,bw=iw/n;
   const bars=opts.bars||[];const bmax=Math.max(1,...bars.filter(v=>v!=null));
   const lv=(opts.lines||[]).flatMap(l=>l.values.filter(v=>v!=null));
-  let lmin=Math.min(0,...lv),lmax=Math.max(10,...lv);const pad=(lmax-lmin)*.08;lmin-=pad;lmax+=pad;
+  const U=opts.unit==null?'%':opts.unit,P=opts.pre||'',zero=opts.zero!==false,ad=opts.ad||0,td=opts.td==null?1:opts.td;let lmin=zero?Math.min(0,...lv):Math.min(...lv),lmax=zero?Math.max(U==='%'?10:0,...lv):Math.max(...lv);if(!lv.length){lmin=0;lmax=1;}if(lmax===lmin){lmax+=1;lmin-=1;}const pad=(lmax-lmin)*.08;lmin-=pad;lmax+=pad;
   const ly=v=>pt+ih-(v-lmin)/(lmax-lmin)*ih;
   let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.title||'chart')}">`;
   for(let i=0;i<=4;i++){const y=pt+ih*i/4;s+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="#eef2f7"/>`;
     if(bars.length)s+=`<text x="${pl-6}" y="${y+4}" font-size="10" text-anchor="end" fill="#8a98aa">${fmt(bmax*(1-i/4),0)}</text>`;
-    if(lv.length)s+=`<text x="${W-pr+6}" y="${y+4}" font-size="10" fill="#8a98aa">${fmt(lmax-(lmax-lmin)*i/4,0)}%</text>`;}
+    if(lv.length)s+=`<text x="${W-pr+6}" y="${y+4}" font-size="10" fill="#8a98aa">${P}${fmt(lmax-(lmax-lmin)*i/4,ad)}${U}</text>`;}
   if(lv.length&&lmin<0&&lmax>0)s+=`<line x1="${pl}" x2="${W-pr}" y1="${ly(0)}" y2="${ly(0)}" stroke="#c6d0dc" stroke-dasharray="3 3"/>`;
   bars.forEach((v,i)=>{if(v==null)return;const h=v/bmax*ih;s+=`<rect x="${pl+i*bw+bw*.15}" y="${pt+ih-h}" width="${bw*.7}" height="${h}" rx="2" fill="${opts.barColor||'#9db8e3'}"><title>${esc(opts.labels[i])}: ${fmt(v,1)}</title></rect>`;});
   (opts.lines||[]).forEach(l=>{let d='';l.values.forEach((v,i)=>{if(v==null)return;const x=pl+i*bw+bw/2;d+=(d?'L':'M')+x.toFixed(1)+' '+ly(v).toFixed(1);});
     const op=l.opacity==null?1:l.opacity,sw=l.width||2.2,rr=l.r||2.6;s+=`<path d="${d}" fill="none" stroke="${l.color}" stroke-width="${sw}" stroke-opacity="${op}"${l.dash?` stroke-dasharray="${l.dash}"`:''} stroke-linejoin="round"/>`;
-    l.values.forEach((v,i)=>{if(v==null)return;s+=`<circle cx="${pl+i*bw+bw/2}" cy="${ly(v)}" r="${rr}" fill="${l.color}" fill-opacity="${op}"><title>${esc(opts.labels[i])}: ${fmt(v,1)}%</title></circle>`;});});
+    l.values.forEach((v,i)=>{if(v==null)return;s+=`<circle cx="${pl+i*bw+bw/2}" cy="${ly(v)}" r="${rr}" fill="${l.color}" fill-opacity="${op}"><title>${esc(opts.labels[i])}: ${P}${fmt(v,td)}${U}</title></circle>`;});});
   const step=Math.max(1,Math.ceil(n/12));
   opts.labels.forEach((t,i)=>{if(i%step&&i!==n-1)return;s+=`<text x="${pl+i*bw+bw/2}" y="${H-12}" font-size="10" text-anchor="middle" fill="#7d8b9d">${esc(t)}</text>`;});
   return s+'</svg>';
 }
-function stackChart(labels,series,lineVals){
-  const W=760,H=260,pl=48,pr=48,pt=14,pb=34,n=labels.length;if(!n)return'';
-  const iw=W-pl-pr,ih=H-pt-pb,bw=iw/n;const tot=labels.map((_,i)=>series.reduce((a,s)=>a+(s.values[i]||0),0));const mx=Math.max(1,...tot);
-  const lv=lineVals.filter(v=>v!=null);let lmin=Math.min(0,...lv),lmax=Math.max(10,...lv);const ly=v=>pt+ih-(v-lmin)/(lmax-lmin)*ih;
+function stackChart(o){
+  const labels=o.labels,series=o.series,lineVals=o.line||[],U=o.lineUnit==null?'%':o.lineUnit,BU=o.barUnit||'';
+  const W=o.W||760,H=o.H||260,pl=52,pr=52,pt=18,pb=34,n=labels.length;if(!n)return'<p class="muted">데이터 없음</p>';
+  const iw=W-pl-pr,ih=H-pt-pb,bw=iw/n;const tot=labels.map((_,i)=>series.reduce((a,s)=>a+(s.values[i]||0),0));const mx=Math.max(1,...tot)*1.06;
+  const lv=lineVals.filter(v=>v!=null);let lmin=Math.min(0,...lv),lmax=Math.max(10,...lv);const pad=(lmax-lmin)*.08;if(lmin<0)lmin-=pad;lmax+=pad;const ly=v=>pt+ih-(v-lmin)/(lmax-lmin)*ih;
+  const step=Math.max(1,Math.ceil(n/12));
   let s=`<svg class="chart" viewBox="0 0 ${W} ${H}">`;
-  for(let i=0;i<=4;i++){const y=pt+ih*i/4;s+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="#eef2f7"/><text x="${pl-6}" y="${y+4}" font-size="10" text-anchor="end" fill="#8a98aa">${fmt(mx*(1-i/4),0)}</text><text x="${W-pr+6}" y="${y+4}" font-size="10" fill="#8a98aa">${fmt(lmax-(lmax-lmin)*i/4,0)}%</text>`;}
-  labels.forEach((t,i)=>{let y=pt+ih;series.forEach(se=>{const v=se.values[i]||0;const h=v/mx*ih;y-=h;s+=`<rect x="${pl+i*bw+bw*.17}" y="${y}" width="${bw*.66}" height="${h}" fill="${se.color}"><title>${esc(t)} ${esc(se.name)}: ${fmt(v,1)}B</title></rect>`;});
-    s+=`<text x="${pl+i*bw+bw/2}" y="${pt+ih-tot[i]/mx*ih-5}" font-size="10" text-anchor="middle" fill="#33445b" font-weight="700">${fmt(tot[i],0)}</text><text x="${pl+i*bw+bw/2}" y="${H-12}" font-size="10" text-anchor="middle" fill="#7d8b9d">${esc(t)}</text>`;});
-  let d='';lineVals.forEach((v,i)=>{if(v==null)return;d+=(d?'L':'M')+(pl+i*bw+bw/2)+' '+ly(v);});
-  s+=`<path d="${d}" fill="none" stroke="#c83949" stroke-width="2.2"/>`;
-  lineVals.forEach((v,i)=>{if(v!=null)s+=`<circle cx="${pl+i*bw+bw/2}" cy="${ly(v)}" r="2.8" fill="#c83949"><title>YoY ${fmt(v,1)}%</title></circle>`;});
+  for(let i=0;i<=4;i++){const y=pt+ih*i/4;s+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="#eef2f7"/><text x="${pl-6}" y="${y+4}" font-size="10" text-anchor="end" fill="#8a98aa">${fmt(mx*(1-i/4),0)}</text>`;if(lv.length)s+=`<text x="${W-pr+6}" y="${y+4}" font-size="10" fill="#8a98aa">${fmt(lmax-(lmax-lmin)*i/4,0)}${U}</text>`;}
+  if(lv.length&&lmin<0)s+=`<line x1="${pl}" x2="${W-pr}" y1="${ly(0)}" y2="${ly(0)}" stroke="#c6d0dc" stroke-dasharray="3 3"/>`;
+  labels.forEach((t,i)=>{let y=pt+ih;series.forEach(se=>{const v=se.values[i]||0;const h=v/mx*ih;y-=h;s+=`<rect x="${pl+i*bw+bw*.17}" y="${y}" width="${bw*.66}" height="${h}" fill="${se.color}"><title>${esc(t)} ${esc(se.name)}: ${fmt(v,1)}${BU}</title></rect>`;});
+    if(n<=16||i===n-1)s+=`<text x="${pl+i*bw+bw/2}" y="${pt+ih-tot[i]/mx*ih-5}" font-size="10" text-anchor="middle" fill="#33445b" font-weight="700">${fmt(tot[i],0)}</text>`;
+    if(!(i%step)||i===n-1)s+=`<text x="${pl+i*bw+bw/2}" y="${H-12}" font-size="10" text-anchor="middle" fill="#7d8b9d">${esc(t)}</text>`;});
+  if(lv.length){let d='';lineVals.forEach((v,i)=>{if(v==null)return;d+=(d?'L':'M')+(pl+i*bw+bw/2)+' '+ly(v);});
+    s+=`<path d="${d}" fill="none" stroke="#c83949" stroke-width="2.4"/>`;
+    lineVals.forEach((v,i)=>{if(v!=null)s+=`<circle cx="${pl+i*bw+bw/2}" cy="${ly(v)}" r="3" fill="#c83949"><title>${esc(labels[i])} ${fmt(v,1)}${U}</title></circle>`;});}
   return s+'</svg>';
+}
+const leg=items=>`<div class="legend">${items.map(([c,t,st])=>`<span${st?` style="${st}"`:''}><i style="background:${c}"></i>${t}</span>`).join('')}</div>`;
+const note=t=>`<div class="cnote">${t}</div>`;
+const pctChg=(a,b)=>a!=null&&b?(a/b-1)*100:null;
+const ymPrev=ym=>{const [y,m]=ym.split('-').map(Number);const t=new Date(Date.UTC(y,m-2,1));return `${t.getUTCFullYear()}-${String(t.getUTCMonth()+1).padStart(2,'0')}`;};
+function modeToggle(boxId,chartId,modes,draw,def){
+  const key='leadMode:'+chartId;let cur=null;try{cur=localStorage.getItem(key);}catch(_){}
+  if(!modes.some(m=>m[0]===cur))cur=def||modes[0][0];
+  const box=$(boxId);
+  const paint=()=>{box.innerHTML=modes.map(m=>`<button type="button" class="${m[0]===cur?'on':''}" data-m="${m[0]}" aria-pressed="${m[0]===cur}">${m[1]}</button>`).join('');$(chartId).innerHTML=draw(cur);};
+  box.onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.m;try{localStorage.setItem(key,cur);}catch(_){}paint();};
+  paint();
 }
 
 function spotTable(t,withHist){
@@ -174,8 +195,22 @@ function render(d){
   $('memAsOf').textContent=dram?`DRAM 기준일 ${dram.as_of}`:'';
   $('dramTbl').innerHTML=spotTable(dram,true);$('waferTbl').innerHTML=spotTable(tb.wafer,false);$('nandTbl').innerHTML=spotTable(tb.nand,false);
   const h5=hist['dram|'+(ddr5&&ddr5.item)]||[],h4=hist['dram|'+(ddr4&&ddr4.item)]||[];
-  if(h5.length>=2){const labs=h5.map(p=>p[0].slice(5));const base5=h5[0][1],m4=new Map(h4.map(p=>[p[0],p[1]])),base4=h4.length?h4[0][1]:null;
-    $('dramChart').innerHTML=lineBarChart({labels:labs,lines:[{values:h5.map(p=>(p[1]/base5-1)*100),color:'#1769e0'},{values:h5.map(p=>m4.has(p[0])&&base4?(m4.get(p[0])/base4-1)*100:null),color:'#7a5af5'}]})+`<div class="legend"><span><i style="background:#1769e0"></i>DDR5 16Gb (누적 시작일 대비 %)</span><span><i style="background:#7a5af5"></i>DDR4 16Gb</span></div>`;}
+  if(h5.length>=2){
+    const labs=h5.map(p=>p[0].slice(5)),m4=new Map(h4.map(p=>[p[0],p[1]]));
+    const v5=h5.map(p=>p[1]),v4=h5.map(p=>m4.has(p[0])?m4.get(p[0]):null);
+    const prevChg=a=>a.map((v,i)=>i?pctChg(v,a[i-1]):null);
+    const cum=a=>{const b=a.find(v=>v!=null);return a.map(v=>pctChg(v,b));};
+    const yoyOf=h=>{const mp=new Map(h.map(q=>[q[0],q[1]]));return h5.map(p=>{const t=Date.parse(p[0])-365*864e5;let b=null;for(const q of h){const dq=Date.parse(q[0]);if(dq<=t&&t-dq<=10*864e5)b=q;}return b&&mp.has(p[0])?pctChg(mp.get(p[0]),b[1]):null;});};
+    const L=[['#1769e0','DDR5 16Gb'],['#7a5af5','DDR4 16Gb']];
+    const ln=(a,b,o)=>lineBarChart({labels:labs,...(o||{}),lines:[{values:a,color:L[0][0]},{values:b,color:L[1][0]}]})+leg(L);
+    modeToggle('dramMode','dramChart',[['yoy','YoY'],['chg','직전 대비'],['level','수준'],['cum','누적']],m=>{
+      if(m==='level')return ln(v5,v4,{unit:'',pre:'$',zero:false,ad:1,td:3})+note('세션 평균가 (USD)');
+      if(m==='chg')return ln(prevChg(v5),prevChg(v4),{td:2})+note('직전 수집일 대비 변화율 %');
+      if(m==='cum')return ln(cum(v5),cum(v4))+note('이력 시작일 대비 누적 변화율 %');
+      const a=yoyOf(h5),b=yoyOf(h4);
+      if(!a.some(v=>v!=null))return `<p class="muted">전년 동기 비교는 현물가 이력이 1년 쌓인 뒤(${esc(String(+h5[0][0].slice(0,4)+1)+h5[0][0].slice(4))} 이후)부터 표시됩니다. 지금은 '직전 대비'·'수준'·'누적'을 보세요.</p>`;
+      return ln(a,b)+note('1년 전 같은 시기 대비 %');
+    },'chg');}
   else $('dramChart').innerHTML=`<p class="muted">현물가 이력은 ${esc(mem.history_since||'오늘')}부터 매일 쌓입니다. 2회 이상 쌓이면 추이 그래프가 나타납니다.</p>`+(ddr5?`<p>DDR5 16Gb 오늘 세션 평균 <b>$${fmt(ddr5.avg,3)}</b> (${sp(ddr5.chg_pct,2)})</p>`:'');
   $('memNote').textContent=(mem.note||'')+' 출처: '+(mem.source||'');
 
@@ -183,7 +218,22 @@ function render(d){
   const tw=d.taiwan_pcb||{},agg=(tw.aggregate||[]).slice(-24);
   const lastAgg=agg[agg.length-1]||{},prevAgg=agg[agg.length-2]||{};
   $('twAsOf').textContent=lastAgg.ym?`최근 ${lastAgg.ym}`:'';
-  $('twChart').innerHTML=lineBarChart({labels:agg.map(a=>a.ym.slice(2)),bars:agg.map(a=>a.revenue/1e8),lines:[{values:agg.map(a=>a.yoy),color:'#c83949'},{values:agg.map(a=>a.yoy_3m),color:'#078568'}]});
+  {const all=tw.aggregate||[],ix=new Map(all.map((a,i)=>[a.ym,i]));
+   const mom=agg.map(a=>{const i=ix.get(a.ym);return i>0?pctChg(a.revenue,all[i-1].revenue):null;});
+   const sum3=k=>all.slice(k-2,k+1).reduce((x,y)=>x+y.revenue,0);
+   const q3=agg.map(a=>{const i=ix.get(a.ym);return i>=5?pctChg(sum3(i),sum3(i-3)):null;});
+   const labs=agg.map(a=>a.ym.slice(2)),comps=tw.companies||[],cc=['#1769e0','#f2a93b','#7a5af5'];
+   const cmap=comps.map(c=>new Map((c.series||[]).map(x=>[x.ym,x])));
+   const cv=(k,a,f)=>{const x=cmap[k].get(a.ym);return x?f(x):null;};
+   modeToggle('twMode','twChart',[['yoy','YoY'],['mom','MoM'],['level','수준']],m=>{
+     if(m==='yoy')return lineBarChart({labels:labs,bars:agg.map(a=>a.revenue/1e8),lines:[{values:agg.map(a=>a.yoy),color:'#c83949'},{values:agg.map(a=>a.yoy_3m),color:'#078568',width:3}]})
+       +leg([['#9db8e3','합산 매출 (억 TWD, 왼쪽)'],['#c83949','월 YoY %'],['#078568','3개월 합산 YoY %']])+note('전년 같은 달 대비. 계절성은 제거되지만 작년 기저에 따라 흔들립니다.');
+     if(m==='mom')return lineBarChart({labels:labs,lines:[...comps.map((c,k)=>({values:agg.map(a=>cv(k,a,x=>x.mom)),color:cc[k],opacity:.3,width:1.4,r:1.8})),{values:mom,color:'#0b1f3a',width:2.4},{values:q3,color:'#078568',width:3.2,r:3.4}]})
+       +leg([['#0b1f3a','3사 합산 MoM %'],['#078568','3개월 합산 QoQ % (직전 3개월 대비)','color:#078568;font-weight:800'],...comps.map((c,k)=>[cc[k]+';opacity:.4',esc(c.name_ko)+' MoM'])])+note('월별 MoM은 춘절·영업일 영향이 커서, 추세는 3개월 합산 QoQ로 확인하세요.');
+     return stackChart({labels:labs,series:comps.map((c,k)=>({name:c.name_ko,color:cc[k],values:agg.map(a=>cv(k,a,x=>x.revenue/1e8)||0)})),barUnit:'억 TWD'})
+       +leg(comps.map((c,k)=>[cc[k],esc(c.name_ko)]))+note('월매출 수준 (억 TWD). 막대 위 숫자는 3사 합산입니다.');
+   },'yoy');}
+
   $('twTbl').innerHTML=`<table class="tbl"><thead><tr><th>회사</th><th>최근월</th><th>매출(억 TWD)</th><th>YoY</th><th>MoM</th><th>직전 3개월 YoY</th><th>공시일</th></tr></thead><tbody>${(tw.companies||[]).map(c=>{const s=c.series||[],l=s[s.length-1]||{};const p3=s.slice(-4,-1).map(x=>x.yoy==null?'—':(x.yoy>0?'+':'')+fmt(x.yoy,0)+'%').join(' → ');
     return `<tr><td><b>${esc(c.name_ko)}</b> ${esc(c.code)}<small>${esc(c.role)}</small></td><td>${esc(l.ym)}</td><td>${fmt(l.revenue/1e8,0)}</td><td>${sp(l.yoy)}</td><td>${sp(l.mom)}</td><td class="muted">${p3}</td><td>${esc(l.published||'')}</td></tr>`;}).join('')}
     <tr><td><b>3사 합산</b></td><td>${esc(lastAgg.ym)}</td><td>${fmt(lastAgg.revenue/1e8,0)}</td><td>${sp(lastAgg.yoy)}</td><td>${sp(prevAgg.revenue?(lastAgg.revenue/prevAgg.revenue-1)*100:null)}</td><td>3개월 합산 ${sp(lastAgg.yoy_3m)}</td><td></td></tr></tbody></table>`;
@@ -194,11 +244,33 @@ function render(d){
   const chron=rel.slice().reverse();
   const months=[...new Set(chron.map(r=>`${r.year}-${String(r.month).padStart(2,'0')}`))].slice(-14);
   const pick=(k,m)=>{const r=chron.find(x=>x.kind===k&&`${x.year}-${String(x.month).padStart(2,'0')}`===m);return r&&r.items&&r.items['반도체']?r.items['반도체'].yoy:null;};
-  $('exChart').innerHTML=lineBarChart({W:520,H:280,labels:months.map(m=>m.slice(2)),lines:[{values:months.map(m=>pick('10d',m)),color:'#1769e0',opacity:.28,width:1.5,r:2,dash:'4 3'},{values:months.map(m=>pick('20d',m)),color:'#7a5af5',opacity:.28,width:1.5,r:2,dash:'4 3'},{values:months.map(m=>pick('confirmed',m)),color:'#078568',width:3.4,r:4}]});
+  {const find=(k,m)=>chron.find(x=>x.kind===k&&`${x.year}-${String(x.month).padStart(2,'0')}`===m);
+   const semiOf=r=>r&&r.items&&r.items['반도체']?r.items['반도체']:null;
+   const wd=(k,m)=>{const r=find(k,m);if(r&&r.workdays&&r.workdays.cur)return r.workdays.cur;if(k==='confirmed'){const p=find('month',m);return p&&p.workdays?p.workdays.cur:null;}return null;};
+   const davg=(k,m)=>{const s=semiOf(find(k,m)),w=wd(k,m);return s&&s.amt_musd!=null&&w?s.amt_musd/100/w:null;};
+   const K=[['10d','#1769e0','1~10일'],['20d','#7a5af5','1~20일'],['confirmed','#078568','월간 확정']];
+   const sty=k=>k==='confirmed'?{width:3.4,r:4}:{opacity:.28,width:1.5,r:2,dash:'4 3'};
+   const L=K.map(([k,c,t])=>k==='confirmed'?[c,t,'color:#078568;font-weight:800']:[c+';opacity:.35',t+' (잠정)']);
+   const labs=months.map(m=>m.slice(2));
+   modeToggle('exMode','exChart',[['yoy','YoY'],['mom','MoM'],['level','수준']],md=>{
+     let vals,o={},nt;
+     if(md==='yoy'){vals=k=>months.map(m=>pick(k,m));nt='전년 같은 구간 대비 반도체 수출 증가율 (관세청 발표치)';}
+     else if(md==='mom'){vals=k=>months.map(m=>pctChg(davg(k,m),davg(k,ymPrev(m))));nt='직전 달 같은 구간 대비 %. 조업일수 차이를 없애려고 하루 평균 금액으로 계산했습니다.';}
+     else{vals=k=>months.map(m=>davg(k,m));o={unit:'억$',zero:false,ad:1,td:2};nt='하루 평균 반도체 수출액 (억 달러/조업일). 구간 길이가 달라도 같은 눈금으로 비교됩니다.';}
+     return lineBarChart({W:520,H:280,labels:labs,...o,lines:K.map(([k,c])=>({values:vals(k),color:c,...sty(k)}))})+leg(L)+note(nt);
+   },'yoy');}
+
   $('exTbl').innerHTML=`<table class="tbl"><thead><tr><th>구간</th><th>발표</th><th>총수출(억$)</th><th>YoY</th><th>일평균 YoY</th><th>조업일수</th><th>반도체(억$)</th><th>반도체 YoY</th><th>반도체 비중</th><th>컴퓨터주변기기 YoY</th></tr></thead><tbody>${rel.slice(0,18).map(r=>{const se=(r.items||{})['반도체']||{},cp=(r.items||{})['컴퓨터주변기기']||{};
     return `<tr><td><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.label)}</a></td><td>${esc(r.posted||'')}</td><td>${fmt((r.total||{}).amt_100m_usd,0)}</td><td>${sp((r.total||{}).yoy)}</td><td>${sp((r.daily_avg||{}).yoy)}</td><td>${r.workdays?fmt(r.workdays.cur,1)+' / '+fmt(r.workdays.prev,1):'—'}</td><td>${se.amt_musd!=null?fmt(se.amt_musd/100,1):'—'}</td><td>${sp(se.yoy)}</td><td>${r.semi_share!=null?fmt(r.semi_share,1)+'%':'—'}</td><td>${sp(cp.yoy)}</td></tr>`;}).join('')}</tbody></table>`;
   const hs=ex.hs_monthly||{};
-  if(hs.enabled&&hs.series&&Object.keys(hs.series).length){$('hsBox').innerHTML=Object.values(hs.series).map(s=>{const p=(s.points||[]).slice(-13);return `<h3 style="margin-top:6px">${esc(s.label)}</h3>`+lineBarChart({W:520,H:220,labels:p.map(x=>x.ym.slice(2)),bars:p.map(x=>x.exp_usd/1e6),lines:[{values:p.map(x=>x.yoy),color:'#c83949'}]});}).join('')+'<div class="legend"><span><i style="background:#9db8e3"></i>수출액(백만$)</span><span><i style="background:#c83949"></i>YoY %</span></div>';}
+  if(hs.enabled&&hs.series&&Object.keys(hs.series).length){const sl=Object.values(hs.series);
+    $('hsBox').innerHTML=sl.map((s,i)=>`<div class="chead" style="margin-top:6px"><h3>${esc(s.label)}</h3><div class="seg" id="hsMode${i}"></div></div><div id="hsChart${i}"></div>`).join('');
+    sl.forEach((s,i)=>{const all=s.points||[],p=all.slice(-13),off=all.length-p.length,labs=p.map(x=>x.ym.slice(2)),bars=p.map(x=>x.exp_usd/1e6);
+      const mom=p.map((x,j)=>off+j>0?pctChg(x.exp_usd,all[off+j-1].exp_usd):null);
+      modeToggle('hsMode'+i,'hsChart'+i,[['yoy','YoY'],['mom','MoM'],['level','수준']],m=>{
+        if(m==='level')return lineBarChart({W:520,H:220,labels:labs,bars})+leg([['#9db8e3','수출액 (백만$)']]);
+        return lineBarChart({W:520,H:220,labels:labs,bars,lines:[{values:m==='yoy'?p.map(x=>x.yoy):mom,color:'#c83949'}]})+leg([['#9db8e3','수출액 (백만$, 왼쪽)'],['#c83949',m==='yoy'?'YoY %':'MoM %']]);
+      },'yoy');});}
   else $('hsBox').innerHTML=`<p class="muted">${esc(hs.reason||'비활성')}</p><div class="notice">설정 방법: 공공데이터포털(data.go.kr)에서 '관세청_품목별 수출입실적(GW)' 활용신청(자동승인) → 발급된 일반 인증키를 GitHub 저장소 Settings › Secrets › Actions에 <b>DATA_GO_KR_KEY</b>로 등록하면 다음 갱신부터 PCB·메모리 HS 월간 수출이 표시됩니다.</div>`;
 
   // ---------- capex
@@ -206,8 +278,17 @@ function render(d){
   const colors=['#1769e0','#34a3d9','#f2a93b','#7a5af5','#e0566b'];
   const lastT=tot[tot.length-1]||{};$('cxAsOf').textContent=lastT.cq?`최근 ${lastT.cq}`:'';
   const series=comps.map((c,i)=>{const m=new Map((c.quarters||[]).map(q=>[q.cq,q.value/1e9]));return{name:c.ticker,color:colors[i%5],values:tot.map(t=>m.get(t.cq)||0)};});
-  $('cxChart').innerHTML=stackChart(tot.map(t=>t.cq.replace('20','')),series,tot.map(t=>t.yoy));
-  $('cxLegend').innerHTML=series.map(s=>`<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')+'<span><i style="background:#c83949"></i>합산 YoY %</span>';
+  {const prevQ=cq=>{let [y,q]=cq.split('Q').map(Number);q--;if(!q){q=4;y--;}return `${y}Q${q}`;};
+   const byQ=new Map((cx.total_by_cq||[]).map(t=>[t.cq,t.value]));
+   const qoq=tot.map(t=>pctChg(t.value,byQ.get(prevQ(t.cq))));
+   const labs=tot.map(t=>t.cq.replace('20','')),sv=series.map(s=>({...s,values:s.values}));
+   const L=series.map(s=>[s.color,esc(s.name)]);
+   modeToggle('cxMode','cxChart',[['yoy','YoY'],['qoq','QoQ'],['level','수준']],m=>{
+     if(m==='level')return stackChart({labels:labs,series:sv,barUnit:'B'})+leg(L)+note('분기 Capex 수준 (십억 달러). 막대 위 숫자는 5사 합산입니다.');
+     return stackChart({labels:labs,series:sv,line:m==='yoy'?tot.map(t=>t.yoy):qoq,barUnit:'B'})+leg([...L,['#c83949',m==='yoy'?'합산 YoY % (오른쪽)':'합산 QoQ % (오른쪽)']])
+       +note(m==='yoy'?'전년 같은 분기 대비 합산 증가율':'직전 분기 대비 합산 증가율. 집행 시점에 따라 분기별로 흔들림이 큽니다.');
+   },'yoy');}
+
   $('cxTbl').innerHTML=`<table class="tbl"><thead><tr><th>회사</th><th>최근 분기</th><th>Capex($B)</th><th>YoY</th><th>최근 4분기($B)</th><th>4분기 YoY</th></tr></thead><tbody>${comps.map(c=>{const q=(c.quarters||[]).slice(-1)[0]||{};return `<tr><td><b>${esc(c.name)}</b><small>${esc(c.fy_note||'')}</small></td><td>${esc(q.end||'')}</td><td>${fmt(q.value/1e9,1)}</td><td>${sp(q.yoy)}</td><td>${fmt(c.ttm/1e9,1)}</td><td>${sp(c.ttm_yoy)}</td></tr>`;}).join('')}
     <tr><td><b>5사 합산</b></td><td>${esc(lastT.cq||'')}</td><td>${fmt(lastT.value/1e9,1)}</td><td>${sp(lastT.yoy)}</td><td></td><td></td></tr></tbody></table>`;
   const g=cx.guidance||{},gc=g.companies||[];
