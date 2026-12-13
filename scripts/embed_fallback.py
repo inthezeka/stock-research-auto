@@ -47,7 +47,7 @@ def refresh_flow05(text):
     contracts = {'KS200':('코스피200','73'), 'KQ150':('코스닥150','31')}
     urls = {'quotes':api+'prices', 'vol':'https://dashboard.subwayyy.kr/api/vkospi'}
     for key,(_,code) in contracts.items():
-        urls[key] = api+'candles/daily?symbol=%5E'+key+'&limit=30'
+        urls[key] = api+'candles/daily?symbol=%5E'+key+'&limit=60'
         urls[key+'spot'] = 'https://stock.nett.kr/index/'+code+'/'
     with ThreadPoolExecutor(max_workers=4) as pool:
         res = dict(zip(urls,pool.map(read,urls.values())))
@@ -60,8 +60,14 @@ def refresh_flow05(text):
                 raise ValueError('unexpected instrument/session')
             flows = {x['date']:x for x in d['investor']}
             bars = sorted(d['rows'],key=lambda r:r['date'],reverse=True)
+            # Investor series includes some holidays. Only join to actual session bars.
+            # Keep previously verified older amounts when they leave the provider window.
+            history = {row[0]:row for row in prev['rows']}
+            oldest = min(flows)
             rows = []
             for b in bars:
+                if len(rows) == 50:
+                    break
                 day = b['date']
                 if day>today or (day==today and (now.hour,now.minute)<(15,45)):
                     continue
@@ -69,13 +75,15 @@ def refresh_flow05(text):
                     continue
                 a = flows.get(day,{})
                 vals = [a.get(j) for j in ('retail','foreign','instit')]
+                if day < oldest and day in history:
+                    vals = history[day][1:4]
                 if not all(map(num,vals)) or not num(b['close']) or b['close']<=0:
                     break
                 if rows and rows[-1][0]<=day:
                     break
                 date.fromisoformat(day)
                 rows.append([day,*vals,b['close']])
-            if len(rows)<20 or rows[0][0]<prev['rows'][0][0] or not any(rows[0][1:4]):
+            if len(rows)<max(20,len(prev['rows'])) or rows[0][0]<prev['rows'][0][0] or not any(rows[0][1:4]):
                 raise ValueError('incomplete/stale series')
             prev['rows'] = rows
             prev['at'] = now.strftime('%Y-%m-%d %H:%M')
