@@ -2463,8 +2463,46 @@ async function srLoadRoic(){
   })();
   return srRoicLoading;
 }
-function srRoicText(code){
-  const r=SR_ROIC?.items?.[String(code||'').replace(/\D/g,'').padStart(6,'0')];
+const SR_DETAIL={},SR_DETAIL_LOADING={};let SR_DETAIL_IDX=null;
+async function srLoadDetail(code){
+  code=String(code||'').replace(/\D/g,'').padStart(6,'0');
+  if(code in SR_DETAIL)return SR_DETAIL[code];
+  if(!SR_DETAIL_LOADING[code])SR_DETAIL_LOADING[code]=Promise.all([
+    fetch('data/detail/'+code+'.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
+    SR_DETAIL_IDX?Promise.resolve(SR_DETAIL_IDX):fetch('data/detail-index.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)
+  ]).then(([d,idx])=>{SR_DETAIL_IDX=idx||SR_DETAIL_IDX||{meta:{},items:{}};SR_DETAIL[code]=d;return d});
+  return SR_DETAIL_LOADING[code];
+}
+function srDetailFi(d,name,price){
+  const k=price&&d.price?price/d.price:1,cp=o=>o?JSON.parse(JSON.stringify(o)):o;
+  const m=cp(d.metrics)||{},f=cp(d.fin)||{};
+  if(k!==1){
+    if(m.per!=null)m.per=+(m.per*k).toFixed(2);if(m.pbr!=null)m.pbr=+(m.pbr*k).toFixed(2);if(f.fcf_yield!=null)f.fcf_yield=f.fcf_yield/k;
+    for(const b of [f.per_band,f.pbr_band]){if(!b||b.cur==null)continue;b.cur=b.cur*k;if(b.max>b.min)b.pos=Math.max(0,Math.min(1,(b.cur-b.min)/(b.max-b.min)));if(b.med)b.vs_med=(b.cur/b.med-1)*100}
+  }
+  return{price:price||d.price,marketcap:d.marketcap&&k?d.marketcap*k:d.marketcap,code:d.code,name:name||d.name,detail_only:true,metrics:m,fin:f,annual:d.annual||[],price_source:'네이버 시세(참고)',price_date:'',score:{},trend:{},_detail:d};
+}
+function srDetailEps(d){
+  const A=d.annual||[],E=A.filter(a=>/E$/.test(a.p)&&a.eps!=null),m=d.metrics||{};
+  const won=v=>Math.round(v).toLocaleString('ko-KR')+'원';
+  if(E.length>=2){
+    const y0=+E[0].p.slice(0,4),now=new Date(),end=new Date(y0,11,31);let w0=now.getFullYear()===y0?Math.max(0,Math.min(1,(end-now)/(365*864e5))):(now.getFullYear()<y0?1:0);
+    const f=w0*E[0].eps+(1-w0)*E[1].eps,g=m.eps_ttm>0?(f/m.eps_ttm-1)*100:null;
+    return{card:won(f)+' · 12M Fwd',help:[m.eps_ttm!=null?'TTM '+won(m.eps_ttm):'',E[0].p+' '+won(E[0].eps)+' → '+E[1].p+' '+won(E[1].eps),g!=null?(g>=0?'+':'')+g.toFixed(1)+'%':''].filter(Boolean).join(' · '),fwd:f,basis:'12M Fwd ('+E[0].p+' '+Math.round(w0*100)+'% · '+E[1].p+' '+Math.round((1-w0)*100)+'%)'};
+  }
+  const la=[...A].reverse().find(a=>/A$/.test(a.p)&&a.eps!=null);
+  if(m.eps_ttm!=null)return{card:won(m.eps_ttm)+' · TTM',help:'Consensus 없음'+(la?' · '+la.p+' '+won(la.eps):'')};
+  if(la)return{card:won(la.eps)+' · '+la.p,help:'Consensus 없음'};
+  return{card:'N/A',help:'EPS 데이터 없음'};
+}
+function srDetailStale(fi){
+  const idx=SR_DETAIL_IDX||{},meta=idx.meta||{},t=(idx.items||{})[fi.code]?.t,days=t?(Date.now()-new Date(t))/864e5:null;
+  if((meta.consecutive_failed_runs||0)>=3)return'상세 수집 지연 · 최근 '+meta.consecutive_failed_runs+'회 연속 실패'+(t?' · 마지막 수집 '+String(t).slice(0,10):'');
+  if(days!=null&&days>10)return'상세 수집 지연 · 마지막 수집 '+String(t).slice(0,10);
+  return'';
+}
+function srRoicText(code,alt){
+  const r=SR_ROIC?.items?.[String(code||'').replace(/\D/g,'').padStart(6,'0')]||alt;
   const none={roicCard:'N/A',roicBadge:'',roicHelp:'ROIC 데이터 없음 (금융업 등 미제공)',roicTrend:''};
   if(!r||!Array.isArray(r.roic))return none;
   const P=r.periods||[],E=r.est||[],V=r.roic,N=r.noplat||[],I=r.ic||[];
@@ -2574,6 +2612,7 @@ async function buildSearchProfile(item){
   srFillCustomersCompetitors(t,fi,code);
   const m=fi?.metrics||{};
   let price=srNum(fi?.price)??srNum(item.close)??srNum(item.referenceClose);
+  if(price==null&&!fi){const u=(typeof fullStockUniverse!=='undefined'?fullStockUniverse:[]).find(x=>x.code===String(code).padStart(6,'0'));price=srNum(u?.close)??srNum(u?.referenceClose)??srNum((await srLoadDetail(code))?.price)}
   const kb=(!fi&&report)?srKosaiBundle(report,price||srNum(report?.quant?.valuation?.price)):null;
   if(price==null&&kb)price=srNum(report?.quant?.valuation?.price);
   const priceDate=fi?.price_date||item.closeDate||stockUniverseMeta?.as_of||'';
@@ -2635,6 +2674,7 @@ async function buildSearchProfile(item){
   }else{
     t.fper=t.fper2='N/A · 유니버스 외';t.per='N/A';t.pbr='N/A';t.roe='N/A';t.opmCard='N/A';t.revisionCard='—';
     t.epsCard='N/A';t.epsHelp='유니버스 외 종목';t.capexCard='N/A';t.capexHelp='유니버스 외 종목';
+    const dj=await srLoadDetail(code);
     if(kb){
       for(const [k,v] of [['per',kb.metrics.per],['pbr',kb.metrics.pbr]])if(v!=null)t[k]=Number(v).toFixed(2)+'x';
       if(kb.metrics.roe!=null)t.roe=Number(kb.metrics.roe).toFixed(1)+'% TTM';
@@ -2647,8 +2687,20 @@ async function buildSearchProfile(item){
     }
     t.fairPriceText='목표가 확인 필요';t.upsideText='—';
     t.metricSource='유니버스 외 종목 · KOSAI/DART 보조 데이터';
+    if(dj){
+      p.detailItem=srDetailFi(dj,item.name,price);
+      const de=srDetailEps(dj),dm=dj.metrics||{};t.epsCard=de.card;t.epsHelp=de.help;
+      if(de.fwd>0&&price){t.fper=t.fper2=(price/de.fwd).toFixed(2)+'x · '+((dj.annual||[]).find(a=>/E$/.test(a.p))?.p||'Fwd')}
+      const sm=p.detailItem.metrics;if(sm.per!=null)t.per=Number(sm.per).toFixed(2)+'x TTM';
+      if(sm.pbr!=null)t.pbr=Number(sm.pbr).toFixed(2)+'x';
+      if(t.roe==='N/A'){const la=[...(dj.annual||[])].reverse().find(a=>/A$/.test(a.p)&&a.roe!=null);if(la)t.roe=Number(la.roe).toFixed(1)+'% · '+la.p}
+      const F=dj.fin||{},yrs=F.years||[],cx=F.capex||[],iL=cx.map((v,i)=>v!=null?i:-1).filter(i=>i>=0).pop();
+      if(iL!=null){const eok=n=>Math.abs(n)>=10000?(n/10000).toFixed(1)+'조':Math.round(n).toLocaleString('ko-KR')+'억',y=yrs[iL],rv=((dj.annual||[]).find(a=>a.p===y+'A')||{}).rev,v=Number(cx[iL]);
+        t.capexCard=eok(v)+' · '+y+'A';t.capexHelp=[rv>0?'매출 대비 '+(v/rv*100).toFixed(1)+'%':'',yrs.map((yy,i)=>cx[i]!=null?"'"+String(yy).slice(2)+' '+eok(Number(cx[i])):'').filter(Boolean).join(' → ')].filter(Boolean).join(' · ')}
+      t.metricSource='유니버스 외 종목(점수 미산출) · 상세: WiseReport(FnGuide) 재무·컨센서스 · KOSAI/DART 보조 데이터'+(de.basis?' · Forward PER = 현재가 ÷ '+de.basis:'');
+    }
   }
-  Object.assign(t,srRoicText(code));
+  Object.assign(t,srRoicText(code,p.detailItem?._detail?.roic));
   const cr=srDynamicCatalystRisk(report,fi,item,price);
   t.shortCat=cr.shortCat;t.midCat=cr.midCat;t.longCat=cr.longCat;
   cr.risks.slice(0,4).forEach((r,i)=>{const n=i+1;t['risk'+n]=r.text;t['risk'+n+'P']='가능성 '+r.p;t['risk'+n+'I']='영향 '+r.impact});
@@ -3559,7 +3611,7 @@ function srFxProd(fi,secLabel){
     return{loading:true};
   }
   const isFin=/은행|보험|증권|금융|지주|리츠/.test(secLabel||''),cons=srFxCons(fi,isFin);
-  const it=SR_PROD.items?.[fi.code];if(!it)return{none:'인원·별도 재무 데이터 없음',cons,fin:isFin};
+  const it=SR_PROD.items?.[fi.code]||fi._detail?.prod;if(!it)return{none:'인원·별도 재무 데이터 없음',cons,fin:isFin};
   const fm=it.fy_month||12,ann=(it.emp||[]).filter(e=>+e.p.slice(5)===fm&&e.pay&&e.emp).sort((a,b)=>a.p<b.p?1:-1);
   const F=it.fin||{},fidx=p=>(F.periods||[]).findIndex((x,i)=>x===p&&!(F.est||[])[i]);
   const A=ann.find(e=>fidx(e.p)>=0&&F.rev?.[fidx(e.p)]>0);if(!A)return{none:'연간 인원·급여 공시 없음',cons,fin:isFin};
@@ -3573,6 +3625,7 @@ function srFxProd(fi,secLabel){
 }
 let SR_FINQ=null,srFinQLoading=null;
 function srFxQuarter(fi){
+  if(fi._detail)return{item:fi._detail.quarter||null};
   if(SR_FINQ)return{item:SR_FINQ.items?.[fi.code]||null};
   if(!srFinQLoading){
     srFinQLoading=fetch('data/fin-quarter.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{SR_FINQ=j||{items:{}};const p=window.__srFxLastProfile;if(p)srRenderFundExtras(p)});
@@ -3583,16 +3636,19 @@ if(!window.__srCfToggleBound){window.__srCfToggleBound=true;document.addEventLis
 function srRenderFundExtras(profile){
   window.__srFxLastProfile=profile;
   const el=document.getElementById('fundExtras');if(!el)return;
-  const fi=profile?.fundItem||srFundItem(profile?.stock_code);
+  const fi=profile?.fundItem||srFundItem(profile?.stock_code)||profile?.detailItem;
   if(!fi||!fi.metrics){el.style.display='none';el.innerHTML='';return}
+  const isDetail=!!fi.detail_only;
   const m=fi.metrics,f=fi.fin||{},s=fi.score||{},tr=fi.trend||{},meta=SR_FUND?.meta||{};
   const num=(v,d=1,suf='')=>v==null||!Number.isFinite(Number(v))?'—':Number(v).toFixed(d)+suf;
   const won=v=>v==null||!Number.isFinite(Number(v))?'—':Math.round(v).toLocaleString('ko-KR');
   const badges=[];
   badges.push(/장중/.test(fi.price_source||'')?'<span class="frb frb-warn">가격: '+srEsc(fi.price_source)+'</span>':'<span class="frb frb-info">가격: '+srEsc((fi.price_source||'KRX 종가')+' '+(fi.price_date||''))+'</span>');
+  if(isDetail){badges.push('<span class="frb frb-info">유니버스 외 · 상세 전용(Fundamental 점수 미산출)</span>');const st=srDetailStale(fi);if(st)badges.push('<span class="frb frb-warn">'+srEsc(st)+'</span>')}
+  else if(f.fetched_at&&(Date.now()-new Date(f.fetched_at))/864e5>5)badges.push('<span class="frb frb-warn">재무 수집 지연 · 마지막 수집 '+srEsc(String(f.fetched_at).slice(0,10))+'</span>');
   if(s.eligible===false)badges.push('<span class="frb frb-ex">TOP20 제외: '+srEsc((s.excluded||[]).join(', '))+'</span>');
   if(tr.rank)badges.push('<span class="frb frb-info">전체 '+tr.rank+'위'+(tr.prev_rank_1d?' · 전일 '+tr.prev_rank_1d+'위':'')+(tr.d_score_1d!=null?' · 전일 대비 '+(tr.d_score_1d>=0?'+':'')+Number(tr.d_score_1d).toFixed(1)+'점':'')+(tr.d_score_4w!=null?' · 4주 '+(tr.d_score_4w>=0?'+':'')+Number(tr.d_score_4w).toFixed(1)+'점('+srEsc(tr.date_4w||'')+' 대비)':'')+'</span>');
-  if(tr.prev_rank_1d==null&&tr.d_score_4w==null)badges.push('<span class="frb frb-info">점수 이력은 2026-12-11부터 매일 누적</span>');
+  if(!isDetail&&tr.prev_rank_1d==null&&tr.d_score_4w==null)badges.push('<span class="frb frb-info">점수 이력은 2026-12-11부터 매일 누적</span>');
   (s.flags||[]).forEach(fl=>{if(fl==='peak_margin')badges.push('<span class="frb frb-warn">경기민감 이익률 상한 '+Math.round((s.peak_cap||0.5)*100)+'%</span>');if(fl==='thin_coverage')badges.push('<span class="frb frb-warn">3M 커버 증권사 '+(m.n_brokers_3m??0)+'곳 → 전망 점수 50% 축소</span>')});
   (s.penalties||[]).forEach(p=>badges.push('<span class="frb frb-down">-'+p[0]+' '+srEsc(p[1])+'</span>'));
   const yrs=f.years||[];
@@ -3668,9 +3724,9 @@ function srRenderFundExtras(profile){
     '<div class="fx-box"><h4>재무 레버리지</h4>'+facts(lev)+'</div>'+
     '<div class="fx-box"><h4>주주환원 · 희석</h4>'+facts(ret)+'</div>'+
     '<div class="fx-box"><h4>생산성 · 공헌이익</h4>'+facts(prodRows)+(prodNote?'<p class="note">'+srEsc(prodNote)+'</p>':'')+'</div>'+
-    '<div class="fx-box"><h4>애널리스트 커버리지 · 목표가 추이</h4>'+facts(ana)+'</div>'+
+    (isDetail?'':'<div class="fx-box"><h4>애널리스트 커버리지 · 목표가 추이</h4>'+facts(ana)+'</div>')+
     '<div class="fx-box"><h4>실적 일정</h4>'+facts(cal)+'</div>'+
-    '</div><h4 style="margin:14px 0 6px">Peer 비교 · '+srEsc(sec)+' (점수 상위 · 클릭 시 상세분석)</h4><div class="table-wrap">'+peerHtml+'</div>'+
+    '</div>'+(isDetail?'':'<h4 style="margin:14px 0 6px">Peer 비교 · '+srEsc(sec)+' (점수 상위 · 클릭 시 상세분석)</h4><div class="table-wrap">'+peerHtml+'</div>')+
     '<p class="note">출처: WiseReport(FnGuide) 주요재무정보(연간 IFRS 연결) · Naver Stock Research 3개월 리포트 · 재무 기준 '+srEsc(meta.as_of||'')+(f.fetched_at?' · 재무요약 수집 '+srEsc(String(f.fetched_at).slice(0,10)):'')+'</p>';
   el.style.display='';
   srApplyFxTips(el);
