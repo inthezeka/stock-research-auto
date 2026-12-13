@@ -49,6 +49,8 @@ h2{margin:0;font-size:25px;letter-spacing:-.7px}h3{margin:0 0 10px;font-size:16p
 .seg button{border:0;background:transparent;padding:5px 12px;font:inherit;font-size:12px;font-weight:800;color:#5a6b80;cursor:pointer;line-height:1.5}
 .seg button+button{border-left:1px solid var(--border)}.seg button:hover{background:#eaf0f8}.seg button.on{background:#0b1f3a;color:#fff}
 .cnote{font-size:11.5px;color:var(--sub);margin-top:4px}
+.fm-ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.fm-ctl input,.fm-ctl select{font:inherit;font-size:13px;border:1px solid var(--border);border-radius:9px;padding:7px 10px;background:#fff;color:var(--text);min-width:0}.fm-ctl input{width:230px;max-width:100%}
+#fmKpis .kpi strong{font-size:25px}#fmDetail .kpi strong{font-size:22px}#fmCoef .tbl td,#fmSector .tbl td{white-space:normal}
 @media(max-width:1200px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:1fr}}
 @media(max-width:900px){.layout{display:block}.side{position:static;width:auto;padding:12px 16px;display:flex;align-items:center;gap:10px;overflow-x:auto}.brand{font-size:16px;white-space:nowrap}.side-label,.navhead{display:none}.side a{white-space:nowrap;padding:7px 9px;font-size:12px}.main{padding:0 16px 45px}.grid2{grid-template-columns:1fr}.top{flex-direction:column;align-items:flex-start}.status{justify-content:flex-start}}
 @media(max-width:560px){.grid4{grid-template-columns:1fr}.kpi strong{font-size:23px}h2{font-size:21px}}
@@ -67,6 +69,7 @@ h2{margin:0;font-size:25px;letter-spacing:-.7px}h3{margin:0 0 10px;font-size:16p
   <a href="#taiwan">대만 기판사 월매출</a>
   <a href="#exports">관세청 수출</a>
   <a href="#capex">하이퍼스케일러 Capex</a>
+  <a href="#fairmult">적정 멀티플</a>
   <a href="#calendar">발표 일정</a>
 </nav>
 <main class="main">
@@ -108,6 +111,16 @@ h2{margin:0;font-size:25px;letter-spacing:-.7px}h3{margin:0 0 10px;font-size:16p
     <div class="scroll" style="margin-top:14px" id="cxTbl"></div><h3 style="margin:20px 0 10px">가이던스 (실적발표 기준)</h3><div class="scroll" id="gdTbl"></div>
     <div class="read"><b>읽는 법</b> · AI 서버(→ 메모리·SoCAMM·기판·MLCC) 수요의 최상단 지표입니다. 가이던스 상향이 이어지는 동안은 부품 공급 부족 논리가 유지되고, 하향이나 '증가율 둔화' 언급이 나오면 국내 부품주 리포트의 피크아웃 논쟁이 커집니다.</div>
     <div class="notice" id="cxNote"></div>
+  </section>
+
+  <section id="fairmult">
+    <div class="section-head"><div><h2>적정 멀티플</h2><p class="desc">매출 성장률·영업이익 증가율·영업이익률·ROE·부채비율·업종·규모로 기업별 적정 Forward PER과 PBR을 추정합니다. 매일 재무 데이터 갱신 후 다시 학습합니다.</p></div><span class="chip" id="fmAsOf"></span></div>
+    <div class="grid4" id="fmKpis"></div>
+    <div class="card" style="margin-top:14px"><div class="chead"><h3>종목별 적정 멀티플</h3><div class="fm-ctl"><input id="fmSearch" list="fmList" placeholder="종목명 또는 코드 검색" aria-label="종목 검색"><datalist id="fmList"></datalist></div></div><div id="fmDetail">불러오는 중…</div></div>
+    <div class="card" style="margin-top:14px"><div class="chead"><h3>적정가 대비 괴리 순위 <span class="muted" id="fmCount" style="font-size:12px;font-weight:600"></span></h3><div class="fm-ctl"><label style="font-size:12px;color:var(--sub);display:inline-flex;gap:4px;align-items:center"><input type="checkbox" id="fmLow" style="width:auto">신뢰도 낮음 포함</label><select id="fmSectorSel" aria-label="업종"></select><div class="seg" id="fmSide"></div></div></div><div class="scroll" id="fmTbl"></div><div class="cnote">행을 누르면 위 상세에서 해당 종목을 봅니다. 괴리 = 현재가 ÷ 종합 적정주가 − 1. 학습 범위 밖 입력값, PER·PBR 모델 차이 2배 초과, 괴리 60% 초과 종목은 신뢰도 낮음으로 분리합니다.</div></div>
+    <div class="grid2" style="margin-top:14px"><div class="card"><h3>변수 영향 (배수 변화율)</h3><div class="scroll" id="fmCoef"></div></div><div class="card"><h3>업종별 기준 배수</h3><div class="scroll" id="fmSector" style="max-height:420px"></div></div></div>
+    <div class="read"><b>계산 방법</b> · ln(적정 배수) = 업종 효과 + 매출 성장률 + 영업이익 증가율 + 영업이익률 + ROE + 부채비율 + 시가총액 규모 (+ 컨센서스 보유·적자 여부). Ridge 회귀로 업종 효과를 시장 평균 쪽으로 줄이고, 벌점은 5-fold 교차검증으로 고릅니다. Forward PER 모델은 컨센서스가 있는 종목, PBR 모델은 전 종목에 적용합니다. 적정주가 = 적정 Forward PER × 12개월 선행 EPS, 적정 PBR × BPS이며 종합값은 두 모델의 교차검증 오차로 가중한 평균입니다.</div>
+    <div class="notice" id="fmNote"></div>
   </section>
 
   <section id="calendar">
@@ -339,4 +352,5 @@ function load(bust){
 load(false);
 })();
 </script>
+<script src="scripts/fair-multiple-ui.js?v=20261213-1"></script>
 </body></html>
