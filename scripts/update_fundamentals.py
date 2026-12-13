@@ -62,7 +62,7 @@ TIME_BUDGET = float(os.environ.get("FUND_TIME_BUDGET", "900"))
 _DEADLINE = [None]
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 
-MODEL_VERSION = "fundamental-v3.1-20261211"
+MODEL_VERSION = "fundamental-v3.2-20261213"
 
 # --------------------------------------------------------------------------
 # HTTP / fixtures
@@ -564,8 +564,9 @@ for _k, _v in MODELS.items():
     assert sum(w for _, _, w in _v["items"]) == 100, f"model {_k} weights must sum to 100"
 # Cyclical sectors: earnings peak when margins look best, so PER/ROE flatter them at the top.
 CYCLICAL_SECTORS = {"semi_memory_ai", "materials", "nonferrous", "shipbuilding",
-                    "shipping_logistics", "energy_lng_refining", "display_oled"}
-MODEL_BY_SECTOR = {"finance": "financial", "insurance": "financial", "bio": "bio",
+                    "shipping_logistics", "energy_lng_refining", "display_oled", "petrochemical"}
+MODEL_BY_SECTOR = {"finance": "financial", "insurance": "financial", "securities": "financial",
+                   "reits": "financial", "drug_discovery": "bio", "cdmo": "bio", "bio": "bio",
                    "holding_conglomerate": "holding", **{k: "cyclical" for k in CYCLICAL_SECTORS}}
 # Missing data = neutral 50%. Equivalent to rescaling the available items to 100 and then
 # pulling the result toward 50 in proportion to the missing weight (coverage shrinkage).
@@ -1227,7 +1228,7 @@ def build_sector_rank(items, sectors, closes, asof_s):
         "years": years,
         "method": "Sector 투자점수 100 = 영업이익 Revision 3M 20 + 추정치 상향 순비율 10 + 합산 영업이익 성장 FY+1 15 + FY+2 10 "
                   "+ 밸류에이션 20(합산 Fwd PER·PEG / 경기민감은 PBR·정상화 PER) + Fundamental 65점+ 종목 비율 15 + 구조적 성장 10(소속 종목 3년 매출 CAGR 중앙값, 실적 기준). "
-                  "각 항목은 36개 Sector 내 백분위로 환산하고, 데이터 종목 수가 6개 미만이면 중립 쪽으로 축소합니다. "
+                  f"각 항목은 {len(sectors)}개 Sector 내 백분위로 환산하고, 데이터 종목 수가 6개 미만이면 중립 쪽으로 축소합니다. "
                   "주가 수익률(20D/60D)은 참고용이며 점수에 넣지 않습니다.",
         "weights": [[k, label, w] for k, label, w in SECTOR_WEIGHTS],
         "semi_chain": SEMI_CHAIN, "semi_cap": SEMI_CAP,
@@ -1273,6 +1274,9 @@ def main():
             if c in seeds and c not in primary:
                 primary[c] = s["key"]
     for c, keys in code_sectors.items():
+        preferred = (themes.get('primary_overrides') or {}).get(c)
+        if preferred in keys:
+            primary[c] = preferred
         primary.setdefault(c, keys[0])
     codes = sorted(code_sectors)
     print(f"Fundamental universe: {len(codes)} codes in {len(sectors)} sectors · as_of {asof_s}")
@@ -1290,7 +1294,12 @@ def main():
                 and int(prev_meta.get("collected") or 0) >= 0.9 * max(1, int(prev_meta.get("universe") or 0)))
     if os.environ.get("FUND_RESCORE_ONLY") == "1" and prev_items and set(codes) <= set(prev_items):
         same_day = True  # manual: re-score stored metrics, never re-collect
-    if same_day and prev_meta.get("model_version") == MODEL_VERSION and previous.get("sector_rank"):
+    membership_ok = (set(codes) == set(prev_items) and
+                     set(previous.get('sectors') or {}) == {s['key'] for s in sectors} and
+                     all(prev_items[c].get('sectors') == code_sectors[c] and
+                         prev_items[c].get('primary_sector') == primary[c] for c in codes) and
+                     all(previous['sectors'][s['key']].get('label') == s['label'] for s in sectors))
+    if same_day and membership_ok and prev_meta.get("model_version") == MODEL_VERSION and previous.get("sector_rank"):
         print(f"fundamentals.json already collected for {asof_s} at {prev_meta.get('generated_at')}; skip (FUND_FORCE=1 to force)")
         return 0
 
@@ -1308,12 +1317,22 @@ def main():
         t0 = time.time()
         if not FIXTURE_DIR:
             _DEADLINE[0] = t0 + TIME_BUDGET
+        # On a same-session expansion, preserve verified observations and fetch the delta only.
+        reusable = (not FIXTURE_DIR and os.environ.get('FUND_FORCE') != '1' and
+                    prev_meta.get('as_of') == asof_s and _collected_after_close(asof_s, prev_ts))
+        cached = {c for c in codes if reusable and c in prev_items and
+                  prev_items[c].get('data_date') == asof_s and not prev_items[c].get('stale') and
+                  prev_items[c].get('metrics')}
+        pending = [c for c in codes if c not in cached]
+        print(f'Keeping {len(cached)} same-session fundamentals, collecting {len(pending)}')
         with ThreadPoolExecutor(max_workers=WORKERS) as ex:
-            results = list(ex.map(lambda c: collect(c, ymd), codes))
+            results = list(ex.map(lambda c: collect(c, ymd), pending))
         print(f"Collected in {time.time()-t0:.0f}s")
         collected_at = datetime.now(KST).isoformat(timespec="seconds")
 
         items, fetch_fail, stale = {}, [], []
+        for c in sorted(cached):
+            items[c] = dict(prev_items[c], sectors=code_sectors[c], primary_sector=primary[c])
         for code, raw, errors in results:
             u = uni.get(code) or {}
             q = (closes.get("items") or {}).get(code) or {}
