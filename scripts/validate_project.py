@@ -46,13 +46,19 @@ sector_closes = load_json("data/sector-closes.json", required=False) or {}
 
 # ---- Sector taxonomy -------------------------------------------------------
 sectors = sector_cfg.get("sectors") or []
-if len(sectors) != 36:
-    fail(f"Sector taxonomy count={len(sectors)}; expected 36")
+expected = sector_cfg.get('sector_count')
+keys = {s['key'] for s in sectors}
+if not sectors or len(sectors) != expected or len(keys) != expected:
+    fail(f'Sector taxonomy count={len(sectors)}; expected {expected} unique keys')
+configured = {s['key']: set(s.get('codes') or []) for s in sectors}
+for code, key in (sector_cfg.get('primary_overrides') or {}).items():
+    if code not in configured.get(key, set()):
+        fail(f'Primary override outside sector: {code} / {key}')
 for s in sectors:
     if not s.get("key") or not s.get("label"):
         fail("Sector taxonomy missing key/label")
-    if not (s.get("codes") or []):
-        warn(f"{s.get('label', '?')} has no member codes")
+    if not s.get('codes') or len(set(s['codes'])) != len(s['codes']):
+        fail(f"{s['key']} empty or duplicate membership")
 
 # ---- Fundamentals (server-side scoring) ------------------------------------
 fmeta = fund.get("meta") or {}
@@ -67,8 +73,16 @@ else:
     elif universe_n and scored_n / universe_n < 0.9:
         warn(f"Fundamental scored coverage low: {scored_n}/{universe_n}")
     sec_out = fund.get("sectors") or {}
-    if len(sec_out) != 36:
-        warn(f"fundamentals.json sector count={len(sec_out)}; expected 36")
+    if set(sec_out) != keys or {r['key'] for r in fund['sector_rank']['rows']} != keys:
+        fail('Sector definitions and computed rankings differ')
+    for key, members in configured.items():
+        if sec_out.get(key, {}).get('count') != len(members):
+            fail(f'Wrong sector member count: {key}')
+    for c, item in items.items():
+        if set(item.get('sectors') or []) != {k for k, codes in configured.items() if c in codes}:
+            fail(f'Incorrect membership for {c}')
+        if item.get('primary_sector') not in (item.get('sectors') or []):
+            fail(f'Invalid primary sector for {c}')
     try:
         gen = datetime.fromisoformat(str(fmeta.get("generated_at")))
         age = datetime.now(KST) - gen
