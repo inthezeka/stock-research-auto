@@ -1,0 +1,78 @@
+{
+  "as_of": "2026-12-13",
+  "note": "회사 실적발표에서 나온 capex 가이던스(수동 관리). 실적 시즌(1·4·7·10월 말)마다 갱신하세요. 정의가 회사마다 달라 합계는 참고용입니다.",
+  "companies": [
+    {
+      "ticker": "AMZN",
+      "name": "Amazon",
+      "current": "2026년 현금 capex 약 2,200억 달러",
+      "basis": "Cash capital expenditures",
+      "next_year": "2027년 '의미 있게 증가(meaningfully increase)'",
+      "given": "2026-10-29",
+      "history": [
+        {"date": "2026-01", "value": "2,000억 달러"},
+        {"date": "2026-07", "value": "2,200억 달러"},
+        {"date": "2026-10", "value": "2,200억 달러 (유지)"}
+      ],
+      "low": 220, "high": 220,
+      "source": "https://ir.aboutamazon.com/news-release/news-release-details/2026/Amazon-com-Announces-Third-Quarter-Results/"
+    },
+    {
+      "ticker": "GOOGL",
+      "name": "Alphabet",
+      "current": "2026년 1,950~2,050억 달러",
+      "basis": "Purchases of property and equipment",
+      "next_year": "2027년 '크게 증가(increase significantly)', 세부는 4Q 콜에서",
+      "given": "2026-10-28",
+      "history": [
+        {"date": "2026-01", "value": "1,750~1,850억 달러"},
+        {"date": "2026-07", "value": "1,950~2,050억 달러"},
+        {"date": "2026-10", "value": "1,950~2,050억 달러 (유지)"}
+      ],
+      "low": 195, "high": 205,
+      "source": "https://abc.xyz/investor/events/event-details/2026/2026-Q3-Earnings-Call-2026-Ujou16CTw9/default.aspx"
+    },
+    {
+      "ticker": "MSFT",
+      "name": "Microsoft",
+      "current": "달력 2026년 약 1,700억 달러, 10~12월 분기 500억 달러 이상",
+      "basis": "Capex including finance leases",
+      "next_year": "FY27(2026.7~2027.6) 전년 대비 증가, 2027 상반기 가속",
+      "given": "2026-10-28",
+      "history": [
+        {"date": "2026-01", "value": "1,400억+ (시장 추정)"},
+        {"date": "2026-07", "value": "약 1,750억 달러"},
+        {"date": "2026-10", "value": "약 1,700억 달러 (3P 용량 지연으로 하향)"}
+      ],
+      "low": 170, "high": 170,
+      "source": "https://www.microsoft.com/en-us/investor/events/fy-2027/earnings-fy-2027-q1"
+    },
+    {
+      "ticker": "META",
+      "name": "Meta",
+      "current": "2026년 1,350~1,450억 달러 (금융리스 원금 포함)",
+      "basis": "Capex including principal payments on finance leases",
+      "next_year": "수치 없음, '공격적 투자 지속', 4Q 콜에서 2027 가이던스",
+      "given": "2026-10-21",
+      "history": [
+        {"date": "2026-01", "value": "1,150~1,350억 달러"},
+        {"date": "2026-07", "value": "1,300~1,450억 달러"},
+        {"date": "2026-10", "value": "1,350~1,450억 달러 (하단 상향)"}
+      ],
+      "low": 135, "high": 145,
+      "source": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066700/meta-09302026xexhibit991.htm"
+    },
+    {
+      "ticker": "ORCL",
+      "name": "Oracle",
+      "current": "FY27(2026.6~2027.5) 최대 약 950억 달러 (자체 약 700억)",
+      "basis": "Capital expenditures (보도 기준)",
+      "next_year": "capex 정점 FY27~FY28, FY29 감소 전망",
+      "given": "2026-06-10",
+      "history": [],
+      "low": null, "high": null,
+      "source": "Reuters 보도 (2026-06-10) · 최신 분기 실적에서 재확인 필요"
+    }
+  ],
+  "total_2026": {"low": 720, "high": 740, "label": "4사(AMZN·GOOGL·MSFT·META) 2026 가이던스 합계, 정의 혼재"}
+}
