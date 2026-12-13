@@ -186,6 +186,57 @@ def refresh_stock_cash(text):
         for code,row in pool.map(one,ids):
             if row:
                 cache[code]=row
+    # Secondary source: only the dated, completed KRX table, in rounded hundred-million KRW.
+    # Never mix sources within a stock/date, or infer value from shares and close.
+    from bs4 import BeautifulSoup
+    secondary_stop = Event()
+    def krx_close(code):
+        if secondary_stop.is_set() or monotonic()>=deadline:
+            return code,None
+        sleep(0.35)
+        try:
+            response = requests.get('https://www.alphapass.kr/stock/'+code+'/today',timeout=(3,7))
+            if response.status_code in (401,403,429):
+                secondary_stop.set()
+                print('Secondary cash source unavailable:',response.status_code)
+            response.raise_for_status()
+            doc = BeautifulSoup(response.content.decode('utf-8'),'html.parser')
+            stamp = doc.select_one('p.when time[datetime]')
+            fact = doc.select_one('p.fact')
+            if not stamp or stamp['datetime']!=cutoff or not fact or '('+code+')' not in fact.get_text():
+                return code,None
+            when = stamp.parent.get_text(strip=True)
+            if '마감' not in when or '장중' in when:
+                return code,None
+            table = doc.find('table')
+            if not table or '순매수' not in table.get_text() or 'KRX' not in doc.get_text():
+                return code,None
+            vals = {}
+            for line in table.select('tbody tr'):
+                name,amount = line.find('th'),line.find('td')
+                if not name or not amount:
+                    continue
+                val = amount.get_text(strip=True).replace(',','').replace('−','-')
+                if re.fullmatch(r'[+-]?\d+억',val):
+                    vals[name.get_text(strip=True)] = int(val[:-1])*100_000_000
+            data = [vals[x] for x in ('개인','외국인','기관')]
+            if not any(data):
+                return code,None
+            return code,[cutoff,*data,'AP']
+        except (requests.RequestException,ValueError,KeyError,TypeError,AttributeError):
+            return code,None
+    missing = [c for c in need if c not in cache or cache[c][0]!=cutoff or (final_pass and len(cache[c])==5)]
+    if missing:
+        # Validate availability on the featured stock first, including on the initial release.
+        _,featured = krx_close('356860')
+        print('Secondary KRX close check TLB',featured)
+        if featured and '356860' in missing:
+            cache['356860']=featured
+            missing.remove('356860')
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            for code,row in pool.map(krx_close,missing):
+                if row:
+                    cache[code]=row
     print('Stock cash amounts (KRW)',cutoff,'matched',sum(v[0]==cutoff for v in cache.values()),'of',len(codes),'TLB',cache.get('356860'))
     packed = json.dumps(cache,separators=(',',':'),sort_keys=True,allow_nan=False)
     return text[:match.start(1)]+packed+text[match.end(1):]
