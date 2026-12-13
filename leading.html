@@ -91,7 +91,7 @@ h2{margin:0;font-size:25px;letter-spacing:-.7px}h3{margin:0 0 10px;font-size:16p
 
   <section id="exports">
     <div class="section-head"><div><h2>관세청 수출 (10일·20일·월간)</h2><p class="desc">관세청 보도자료 잠정치. 1~10일은 11일, 1~20일은 21일, 월간은 다음 달 1일 발표. 1~20일은 1일부터의 누계입니다.</p></div><span class="chip" id="exAsOf"></span></div>
-    <div class="grid2"><div class="card"><h3>반도체 수출 증가율 추이 (전년 동기 대비 %)</h3><div id="exChart"></div><div class="legend"><span><i style="background:#1769e0"></i>1~10일</span><span><i style="background:#7a5af5"></i>1~20일</span><span><i style="background:#078568"></i>월간 확정</span></div></div>
+    <div class="grid2"><div class="card"><h3>반도체 수출 증가율 추이 (전년 동기 대비 %)</h3><div id="exChart"></div><div class="legend"><span><i style="background:#1769e0;opacity:.35"></i>1~10일 (잠정)</span><span><i style="background:#7a5af5;opacity:.35"></i>1~20일 (잠정)</span><span style="color:#078568;font-weight:800"><i style="background:#078568"></i>월간 확정</span></div></div>
     <div class="card"><h3>HS 코드 월간: 인쇄회로(8534)·메모리(8542.32)</h3><div id="hsBox"></div></div></div>
     <div class="scroll" style="margin-top:14px" id="exTbl"></div>
     <div class="read"><b>읽는 법</b> · 반도체 수출은 메모리 가격과 물량이 합쳐진 숫자입니다. 조업일수가 다르면 총액이 흔들리므로 일평균 증가율을 같이 봅니다. 컴퓨터주변기기는 SSD 수출이 대부분이라 NAND 업황의 보조지표가 됩니다.</div>
@@ -137,8 +137,8 @@ function lineBarChart(opts){
   if(lv.length&&lmin<0&&lmax>0)s+=`<line x1="${pl}" x2="${W-pr}" y1="${ly(0)}" y2="${ly(0)}" stroke="#c6d0dc" stroke-dasharray="3 3"/>`;
   bars.forEach((v,i)=>{if(v==null)return;const h=v/bmax*ih;s+=`<rect x="${pl+i*bw+bw*.15}" y="${pt+ih-h}" width="${bw*.7}" height="${h}" rx="2" fill="${opts.barColor||'#9db8e3'}"><title>${esc(opts.labels[i])}: ${fmt(v,1)}</title></rect>`;});
   (opts.lines||[]).forEach(l=>{let d='';l.values.forEach((v,i)=>{if(v==null)return;const x=pl+i*bw+bw/2;d+=(d?'L':'M')+x.toFixed(1)+' '+ly(v).toFixed(1);});
-    s+=`<path d="${d}" fill="none" stroke="${l.color}" stroke-width="2.2"/>`;
-    l.values.forEach((v,i)=>{if(v==null)return;s+=`<circle cx="${pl+i*bw+bw/2}" cy="${ly(v)}" r="2.6" fill="${l.color}"><title>${esc(opts.labels[i])}: ${fmt(v,1)}%</title></circle>`;});});
+    const op=l.opacity==null?1:l.opacity,sw=l.width||2.2,rr=l.r||2.6;s+=`<path d="${d}" fill="none" stroke="${l.color}" stroke-width="${sw}" stroke-opacity="${op}"${l.dash?` stroke-dasharray="${l.dash}"`:''} stroke-linejoin="round"/>`;
+    l.values.forEach((v,i)=>{if(v==null)return;s+=`<circle cx="${pl+i*bw+bw/2}" cy="${ly(v)}" r="${rr}" fill="${l.color}" fill-opacity="${op}"><title>${esc(opts.labels[i])}: ${fmt(v,1)}%</title></circle>`;});});
   const step=Math.max(1,Math.ceil(n/12));
   opts.labels.forEach((t,i)=>{if(i%step&&i!==n-1)return;s+=`<text x="${pl+i*bw+bw/2}" y="${H-12}" font-size="10" text-anchor="middle" fill="#7d8b9d">${esc(t)}</text>`;});
   return s+'</svg>';
@@ -194,7 +194,7 @@ function render(d){
   const chron=rel.slice().reverse();
   const months=[...new Set(chron.map(r=>`${r.year}-${String(r.month).padStart(2,'0')}`))].slice(-14);
   const pick=(k,m)=>{const r=chron.find(x=>x.kind===k&&`${x.year}-${String(x.month).padStart(2,'0')}`===m);return r&&r.items&&r.items['반도체']?r.items['반도체'].yoy:null;};
-  $('exChart').innerHTML=lineBarChart({W:520,H:280,labels:months.map(m=>m.slice(2)),lines:[{values:months.map(m=>pick('10d',m)),color:'#1769e0'},{values:months.map(m=>pick('20d',m)),color:'#7a5af5'},{values:months.map(m=>pick('confirmed',m)),color:'#078568'}]});
+  $('exChart').innerHTML=lineBarChart({W:520,H:280,labels:months.map(m=>m.slice(2)),lines:[{values:months.map(m=>pick('10d',m)),color:'#1769e0',opacity:.28,width:1.5,r:2,dash:'4 3'},{values:months.map(m=>pick('20d',m)),color:'#7a5af5',opacity:.28,width:1.5,r:2,dash:'4 3'},{values:months.map(m=>pick('confirmed',m)),color:'#078568',width:3.4,r:4}]});
   $('exTbl').innerHTML=`<table class="tbl"><thead><tr><th>구간</th><th>발표</th><th>총수출(억$)</th><th>YoY</th><th>일평균 YoY</th><th>조업일수</th><th>반도체(억$)</th><th>반도체 YoY</th><th>반도체 비중</th><th>컴퓨터주변기기 YoY</th></tr></thead><tbody>${rel.slice(0,18).map(r=>{const se=(r.items||{})['반도체']||{},cp=(r.items||{})['컴퓨터주변기기']||{};
     return `<tr><td><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.label)}</a></td><td>${esc(r.posted||'')}</td><td>${fmt((r.total||{}).amt_100m_usd,0)}</td><td>${sp((r.total||{}).yoy)}</td><td>${sp((r.daily_avg||{}).yoy)}</td><td>${r.workdays?fmt(r.workdays.cur,1)+' / '+fmt(r.workdays.prev,1):'—'}</td><td>${se.amt_musd!=null?fmt(se.amt_musd/100,1):'—'}</td><td>${sp(se.yoy)}</td><td>${r.semi_share!=null?fmt(r.semi_share,1)+'%':'—'}</td><td>${sp(cp.yoy)}</td></tr>`;}).join('')}</tbody></table>`;
   const hs=ex.hs_monthly||{};
