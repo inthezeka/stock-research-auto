@@ -178,7 +178,9 @@ def refresh_membership(force=False):
         seed_by_sector[sector.get("key")] = set(sector["seed_codes"])
         seed_codes.update(sector["seed_codes"])
 
-    candidates = candidate_universe(universe, seed_codes)
+    # Curated memberships are reviewed across sectors, not just within each seed list.
+    candidates = [x for x in candidate_universe(universe, seed_codes)
+                  if x.get('code') not in seed_codes and not re.search(r'스팩|우[BC]?$|우선주', x.get('name') or '')]
     profiles = []
     if candidates:
         with ThreadPoolExecutor(max_workers=min(24, len(candidates))) as ex:
@@ -206,12 +208,11 @@ def refresh_membership(force=False):
         second = ranked[1] if len(ranked) > 1 else (0, None, [])
 
         assigned = []
-        if top[0] >= 8.0 and (top[0] - second[0] >= 1.5 or top[0] >= 12.0):
+        # A mention in a risk note is not enough to assign an industry.
+        if (top[0] >= 12.0 and top[0] - second[0] >= 2 and
+                any(h.startswith('category:') for h in top[2]) and
+                any(not h.startswith('category:') for h in top[2])):
             assigned.append(top)
-            if second[0] >= 10.0 and second[0] >= top[0] * 0.85:
-                assigned.append(second)
-            if len(ranked) > 2 and ranked[2][0] >= 12.0 and ranked[2][0] >= top[0] * 0.90:
-                assigned.append(ranked[2])
 
         if assigned:
             for sc, key, hits in assigned[:3]:
@@ -228,6 +229,9 @@ def refresh_membership(force=False):
             unmatched.append(p)
 
     total_auto = 0
+    approved = sorted((x for group in sector_auto.values() for x in group),
+                      key=lambda x: (-x['score'], -x['marketcap'], x['code']))
+    allowed = {x['code'] for x in approved[:max(0, 1000 - len(seed_codes))]}
     for sector in sectors:
         key = sector.get("key")
         rows = sector_auto.get(key) or []
@@ -236,7 +240,9 @@ def refresh_membership(force=False):
         auto_detail = []
         seed = list(dict.fromkeys(sector.get("seed_codes") or []))
         for row in rows:
-            if row["code"] in seed or row["code"] in auto_codes:
+            if len(seed) + len(auto_codes) >= 60:
+                break
+            if row['code'] not in allowed or row["code"] in seed or row["code"] in auto_codes:
                 continue
             auto_codes.append(row["code"])
             auto_detail.append(row)
@@ -281,7 +287,7 @@ def refresh_membership(force=False):
             "member_count": len(members),
             "aggregate_marketcap": round(g["marketcap"], 0),
             "members": [{"code": x["code"], "name": x["name"]} for x in members[:10]],
-            "note": "기존 36개 Sector와 낮은 연관도로 분류된 KOSAI sector/category 군집. 신규 Sector 생성 전 사용자 승인 필요.",
+            "note": "현재 Sector와 낮은 연관도로 분류된 KOSAI sector/category 군집. 신규 Sector 생성 전 사용자 승인 필요.",
         })
     proposals.sort(key=lambda x: (-x["member_count"], -x["aggregate_marketcap"], x["label"]))
     cfg["new_sector_candidates"] = proposals[:12]
@@ -293,6 +299,7 @@ def refresh_membership(force=False):
         "policy": "Seed codes 유지 + KRX 상위 시총/거래대금 후보의 KOSAI 사업·산업·카테고리 텍스트 월 1회 재분류",
         "candidate_count": len(candidates),
         "profile_coverage": len(profiles),
+        "seed_count": len(seed_codes),
         "auto_member_count": total_auto,
         "new_sector_candidate_count": len(cfg["new_sector_candidates"]),
         "approval_policy": "기존 Sector 소속 auto_codes는 자동 반영. 신규 Sector 자체는 pending 후보만 생성하며 사용자 승인 전 자동 생성하지 않음.",
