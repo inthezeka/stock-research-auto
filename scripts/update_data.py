@@ -3777,6 +3777,13 @@ def main():
         for key in ("kospi", "kosdaq", "nasdaq", "usdkrw", "us10y")
     }
 
+    # Dated equity-index net purchases, in hundred-million KRW, separate from futures.
+    for key in ('kospi', 'kosdaq'):
+        flow = (market.get(key) or {}).get('flow') or {}
+        target = meta['market_sources'][key]
+        if flow.get('date') and flow['date'].replace('-', '') == str(target.get('date') or '').replace('-', ''):
+            target['cash_flow_100m'] = {k: flow.get(k) for k in ('individual','foreign','institution')}
+
     tmp = DATA_PATH.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
     json.loads(tmp.read_text(encoding="utf-8"))
