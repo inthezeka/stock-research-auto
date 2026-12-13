@@ -1,0 +1,133 @@
+"""Close-only KRX breadth. Never treat the discovery quote as a daily bar.
+
+Store rolling inputs separately from watchlist prices in stock-universe.json.
+The UI joins each aggregate to the same session's saved KR composite.
+"""
+from datetime import datetime, timezone
+from math import isfinite
+import re
+
+SCAN = 'https://scanner.tradingview.com/korea/scan'
+FIELDS = ['time', 'open', 'high', 'low', 'close', 'volume']
+COLUMNS = [k + suffix for suffix in ('', '[1]', '[2]') for k in FIELDS]
+
+
+def valid_close(values):
+    if not all(isinstance(x, (float, int)) and isfinite(x) for x in values):
+        raise ValueError('incomplete OHLCV')
+    o, h, l, c, v = values
+    if v <= 0 or (h == l and v <= 1):
+        return None
+    if not (0 < l <= min(o, c) <= max(o, c) <= h):
+        raise ValueError('inconsistent OHLC')
+    return c
+
+
+def summarize(day, rows):
+    eligible = below = low = 0
+    for v in rows.values():
+        if len(v) != 6 or not all(p is not None and p > 0 for p in v):
+            continue
+        eligible += 1
+        below += 4 * v[-1] < sum(v[1:5])  # strictly below SMA5 including today
+        low += v[-1] < min(v[:5])         # strictly below the previous five closes
+    if eligible < 0.90 * len(rows) or not eligible:
+        raise ValueError('six-session coverage insufficient')
+    return dict(date=day, universe=len(rows), eligible=eligible, below=below, low=low)
+
+
+def read_bars(session, listings, yahoo, day):
+    payload = {'columns': COLUMNS, 'symbols': {'tickers': ['KRX:' + c for c in listings]},
+               'range': [0, 5000]}
+    response = session.post(SCAN, json=payload, timeout=(4, 20))
+    response.raise_for_status()
+    result = response.json()
+    bars = {}
+    if result.get('totalCount') != len(result['data']):
+        raise ValueError('truncated regular-session response')
+    for item in result['data']:
+        symbol, d = item['s'], item['d']
+        code = symbol.removeprefix('KRX:')
+        if not symbol.startswith('KRX:') or code not in listings or code in bars or len(d) != 18:
+            raise ValueError('unexpected or duplicate symbol')
+        series = bars[code] = {}
+        for i in (0, 6, 12):
+            if d[i] is None:
+                continue
+            date = datetime.fromtimestamp(d[i], timezone.utc).date().isoformat()
+            if date > day or date in series:
+                raise ValueError('wrong session in scanner')
+            series[date] = d[i+1:i+6]
+    # Some letter-suffixed preferred issues have no scanner row. Only use
+    # dated unadjusted daily candles; never silently shrink the denominator.
+    missing = set(listings) - bars.keys()
+    if len(missing) > 8:
+        raise ValueError('incomplete scanner coverage')
+    for code in sorted(missing):
+        suffix = '.KS' if str(listings[code]['sosok']) == '0' else '.KQ'
+        candles, _ = yahoo(code + suffix, '3mo')
+        bars[code] = {r['date']: [r[k] for k in FIELDS[1:]] for r in candles[-8:]}
+        if any(date > day for date in bars[code]):
+            raise ValueError('different fallback session')
+    return bars
+
+
+def refresh(previous, page, market, asof, now, session, yahoo, kr_day):
+    calendars = [sorted({kr_day(row['date']) for row in market[k]['rows'][-12:]} - {''})[-6:]
+                 for k in ('kospi', 'kosdaq')]
+    dates = calendars[0]
+    if dates != calendars[1] or len(dates) != 6 or dates[-1] != kr_day(asof):
+        raise ValueError('index session mismatch')
+    day = dates[-1]
+    today = now.date().isoformat()
+    old_dates = previous.get('dates', [])
+    if (day > today or (day == today and (now.hour, now.minute) < (16, 0))
+            or (old_dates and day < old_dates[-1])):
+        return previous
+    if not page or len(page) >= 5000:
+        raise ValueError('unavailable or capped listing')
+    listings = {}
+    for x in page:
+        if str(x.get('sosok')) not in ('0', '1') or x.get('type') == 'PF':
+            continue
+        c = x['itemcode']
+        if (not re.fullmatch('[0-9A-Z]{6}', c) or c in listings or not x.get('type')
+                or x.get('marketStatus') != 'CLOSE' or x.get('tradeStopYn') not in ('N', 'Y')):
+            raise ValueError('non-final or invalid listing')
+        if kr_day(x.get('tradableStatusUpdatedAt')) != day:
+            raise ValueError('listing session mismatch')
+        listings[c] = x
+    old_rows = previous.get('rows', {})
+    if (len(listings) < 2500 or len(listings.keys() & old_rows.keys()) < .995 * len(old_rows)
+            or min(sum(str(x['sosok']) == m for x in listings.values()) for m in ('0', '1')) < 800):
+        raise ValueError('incomplete KOSPI/KOSDAQ universe')
+    bars = read_bars(session, listings, yahoo, day)
+    # Use exchange sessions, not previous available observations. Two prior
+    # scanner bars bridge missed jobs. After a longer gap rebuild the window
+    # while retaining the previous published aggregates, never forward-fill.
+    available = set(old_dates) | set(dates[-3:])
+    keep = [date for date in dates if date in available]
+    rows = {}
+    for c, x in listings.items():
+        history = dict(zip(old_dates, old_rows.get(c, [])))
+        listed = datetime.strptime(x['listedDate'], '%Y%m%d').date().isoformat()
+        for date in dates[-3:]:
+            if date < listed:
+                history[date] = None
+            elif date in bars[c]:
+                history[date] = valid_close(bars[c][date])
+                if date == day and history[date] is None and float(x.get('tradeVolume') or 0) > 1:
+                    raise ValueError('missing regular-session trade: ' + c)
+            elif date == day:
+                if x['tradeStopYn'] != 'Y':
+                    raise ValueError('missing current session: ' + c)
+                history[date] = None
+            elif date not in history:
+                history[date] = None  # no bar on this exchange session
+        rows[c] = [history.get(date) for date in keep]
+    if any(sum(v[i] is not None for v in rows.values()) < .90 * len(rows) for i in range(len(keep))):
+        raise ValueError('incomplete session coverage')
+    points = {p['date']: p for p in previous.get('points', [])}
+    if len(keep) == 6:
+        points[day] = summarize(day, rows)
+    return dict(dates=keep, rows=rows, points=[points[k] for k in sorted(points)[-6:]])

@@ -181,9 +181,11 @@ def _list_number(x, keys):
     return None
 
 
-def refresh_stock_universe():
+def refresh_stock_universe(breadth_page=None):
     """Refresh the KOSPI/KOSDAQ search/screening universe every workflow run."""
     base_page = _naver_universe_page("marketSum", 0, 5000)
+    if breadth_page is not None:
+        breadth_page.extend(base_page)
     if len(base_page) < 1500:
         sample_keys = sorted(list((base_page[0] if base_page else {}).keys()))[:30] if base_page else []
         raise RuntimeError(f"Naver stock universe incomplete: {len(base_page)} keys={sample_keys}")
@@ -305,6 +307,10 @@ def refresh_stock_universe():
         },
         "items": sorted(items, key=lambda x: (x["market"], x["name"], x["code"])),
     }
+    if UNIVERSE_PATH.exists():
+        stored = json.loads(UNIVERSE_PATH.read_text(encoding="utf-8"))
+        if stored.get("kr_breadth"):
+            payload["kr_breadth"] = stored["kr_breadth"]
     tmp = UNIVERSE_PATH.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     json.loads(tmp.read_text(encoding="utf-8"))
@@ -3523,9 +3529,11 @@ def main():
     live_by_code, errors = {}, []
 
     universe_meta = None
+    breadth_page = []
     try:
-        universe_meta = refresh_stock_universe()
+        universe_meta = refresh_stock_universe(breadth_page)
     except Exception as e:
+        breadth_page.clear()
         errors.append(f"stock universe refresh: {e}")
         try:
             universe_meta = json.loads(UNIVERSE_PATH.read_text(encoding="utf-8"))
@@ -3570,6 +3578,18 @@ def main():
             "errors": errors[:12],
         }, ensure_ascii=False))
         return 2
+
+    # Independent research gauge; failures cannot change the composite,
+    # watchlist, screening or market regime. Sync below persists the window.
+    if breadth_page and universe_meta:
+        try:
+            from kr_new_fear import refresh as refresh_breadth
+            universe_meta['kr_breadth'] = refresh_breadth(
+                universe_meta.get('kr_breadth') or {}, breadth_page, market,
+                universe_meta.get('as_of'), NOW, SESSION, yahoo_chart, _kr_day)
+        except Exception as e:
+            errors.append('KR breadth deferred: ' + str(e)[:160])
+            print(errors[-1])
 
     # Persist only a complete and current watchlist quote set.
     sync_watchlist_universe_prices(universe_meta, live_by_code)
