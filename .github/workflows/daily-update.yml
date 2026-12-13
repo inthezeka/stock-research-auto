@@ -57,6 +57,27 @@ jobs:
           python scripts/test_investor_flow_backfill.py
           python scripts/test_close_price_integrity.py
 
+      - name: Detect changes to the KR peer groups on code pushes
+        id: peer_check
+        if: github.event_name == 'push'
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          cfg = json.loads(Path('config/fundamental_themes.json').read_text(encoding='utf-8'))
+          fund = json.loads(Path('data/fundamentals.json').read_text(encoding='utf-8'))
+          old = fund['sectors']
+          sectors = cfg['sectors']
+          rebuild = set(old) != {s['key'] for s in sectors}
+          for s in sectors:
+              bucket = old.get(s['key'], {})
+              members = set(bucket.get('ranked', [])) | set(bucket.get('insufficient', []))
+              rebuild |= (s['label'] != bucket.get('label') or set(s['codes']) != members)
+          rebuild |= any(fund['items'].get(c, {}).get('primary_sector') != k for c, k in cfg.get('primary_overrides', {}).items())
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              print('rebuild=' + str(rebuild).lower(), file=f)
+          PY
+
       - name: Refresh sector membership
         if: github.event_name != 'push'
         env:
@@ -71,7 +92,7 @@ jobs:
         run: python scripts/update_data.py
 
       - name: Update sector closing prices
-        if: github.event_name != 'push'
+        if: github.event_name != 'push' || steps.peer_check.outputs.rebuild == 'true'
         continue-on-error: true
         run: python scripts/update_sector_closes.py
 
@@ -81,7 +102,7 @@ jobs:
         run: python scripts/update_analyst_research_cache.py
 
       - name: Update annual financial summary (cash flow, CAPEX, FCF, debt, PER/PBR history)
-        if: github.event_name != 'push'
+        if: github.event_name != 'push' || steps.peer_check.outputs.rebuild == 'true'
         continue-on-error: true
         timeout-minutes: 8
         run: python scripts/update_fin_summary.py
@@ -119,13 +140,13 @@ jobs:
         run: python scripts/update_detail.py
 
       - name: Update Fundamental scores (server-side Naver/WiseReport collection)
-        if: github.event_name != 'push'
+        if: github.event_name != 'push' || steps.peer_check.outputs.rebuild == 'true'
         continue-on-error: true
         timeout-minutes: 20
         run: python scripts/update_fundamentals.py
 
       - name: Update fair multiple model (research view, uses fundamentals + fin summary)
-        if: github.event_name != 'push'
+        if: github.event_name != 'push' || steps.peer_check.outputs.rebuild == 'true'
         continue-on-error: true
         timeout-minutes: 3
         run: python scripts/update_fair_multiple.py
@@ -147,6 +168,21 @@ jobs:
       - name: Quarantine anomalous dated closing prices
         continue-on-error: true
         run: python scripts/migrate_price_integrity.py
+
+      - name: Sync the sector snapshot after scoring
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import json
+          from pathlib import Path
+          from update_data import build_sector_cycle_snapshot
+          p = Path('data/market-data.json')
+          d = json.loads(p.read_text(encoding='utf-8'))
+          sc = build_sector_cycle_snapshot({})
+          if sc != d.get('sector_cycle'):
+              d['sector_cycle'] = sc
+              d['meta']['sector_cycle'] = {k: sc.get(k) for k in ('as_of', 'generated_at', 'sector_count', 'theme_count', 'method')}
+              p.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding='utf-8')
+          PY
 
       - name: Sync embedded fallback
         run: python scripts/embed_fallback.py
