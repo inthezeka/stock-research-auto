@@ -798,16 +798,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 }
 
 
-@media(min-width:1381px){#deepdive .top-pick .metrics{grid-template-columns:repeat(5,minmax(0,1fr))}}
 
-#deepdive .top-pick .metrics .roic-metric{grid-column:span 2}
-@media(min-width:1381px){#deepdive .top-pick .metrics .roic-metric{grid-column:1/-1}#deepdive .roic-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:18px;align-items:start}#deepdive .roic-explain{margin-top:0;border-top:0;border-left:1px solid #E4E7EC;padding:0 0 0 18px}}
-@media(max-width:430px){#deepdive .top-pick .metrics .roic-metric{grid-column:auto}}
-#deepdive .roic-sub{font-weight:600;color:#98A2B3;font-size:11px}
-#deepdive .roic-trend{margin-top:4px;color:#475467}
-#deepdive .roic-explain{margin-top:10px;padding-top:10px;border-top:1px solid #E4E7EC;font-size:12px;line-height:1.7;color:#475467}
-#deepdive .roic-explain b{color:#1D2939}
-#deepdive .roic-scale{color:#667085;font-size:11.5px}
 .roic-chip{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:800;vertical-align:1px}
 .roic-chip.best{background:#F4EBFF;color:#6941C6;box-shadow:inset 0 0 0 1px #D9D6FE}.roic-chip.good{background:#ECFDF3;color:#067647}.roic-chip.ok{background:#EFF8FF;color:#175CD3}.roic-chip.warn{background:#FFF6ED;color:#B54708}.roic-chip.bad{background:#FEF3F2;color:#B42318}
 
@@ -949,7 +940,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 @media(max-width:740px){.fund-theme-card{padding:14px}#krAllRank{margin-left:0;min-height:38px}#fundThemeList .kr-sector-tools{gap:8px}#fundThemeList .fund-market-btn{padding:7px 11px}.kr-sector-meta i:first-child{margin-left:0}.kr-sector-meta{font-size:11px}.kr-rank-shortcut{gap:4px}}
 @media(max-width:600px){.kr-sector-tools input{width:100%}#sectorUniverseList .sector-universe-item{font-size:11px;gap:4px}#sectorUniverseList .sector-universe-item small{display:none}}
 #deepdive .top-pick .metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
-#deepdive .top-pick .metrics .roic-metric{grid-column:1/-1}
+
 #deepdive .dd-ratio{background:#fafbfd;border-color:#dce4ef}
 #deepdive .dd-ratio.dd-estimate{background:#f2f7ff;border-color:#cddffb}
 #deepdive .dd-ratio .m-label{display:flex;align-items:center;gap:6px;color:#344760;font-size:13px;font-weight:800}
@@ -960,7 +951,30 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 #deepdive .dd-ratio .m-help{font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere}
 #deepdive .dd-ratio.no-ratio .m-val{color:#7a899e;font-size:20px}
 @media(max-width:1080px){#deepdive .top-pick .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){#deepdive .top-pick .metrics{gap:7px}#deepdive .top-pick .metrics>.metric:not(.roic-metric){padding:11px 9px}#deepdive .top-pick .metrics .m-val{font-size:17px;word-break:keep-all}#deepdive .top-pick .metrics .dd-ratio .m-val{font-size:21px}#deepdive .dd-ratio small{font-size:9px;padding:1px 4px}#deepdive .top-pick .metric .m-help{font-size:11px}#deepdive .top-pick .m-target-line{display:flex;flex-wrap:wrap;gap:3px}}
+@media(max-width:560px){#deepdive .top-pick .metrics{gap:7px}#deepdive .top-pick .metrics>.metric{padding:11px 9px}#deepdive .top-pick .metrics .m-val{font-size:17px;word-break:keep-all}#deepdive .top-pick .metrics .dd-ratio .m-val{font-size:21px}#deepdive .dd-ratio small{font-size:9px;padding:1px 4px}#deepdive .top-pick .metric .m-help{font-size:11px}#deepdive .top-pick .m-target-line{display:flex;flex-wrap:wrap;gap:3px}}
+#deepdive .top-pick .metrics{grid-auto-rows:1fr;align-items:stretch}
+#deepdive .top-pick .metrics>.metric{position:relative;min-width:0;box-sizing:border-box;cursor:help;min-height:120px;padding:14px;border-radius:14px;transition:border-color .14s,box-shadow .14s}
+#deepdive .top-pick .metrics>.metric:is(:focus-visible,.tip-open){outline:0;border-color:#6398e0;box-shadow:0 0 0 2px #2468d81c}
+#deepdive .top-pick .metrics>.metric .m-label{padding-right:22px;line-height:1.55}
+#deepdive .metric .dd-info{position:absolute;right:11px;top:12px;width:16px;height:16px;display:grid;place-items:center;border:1px solid #bfccdd;border-radius:50%;font:700 11px/1 Georgia,serif;color:#58708d;box-sizing:border-box}
+#deepdive .metric.tip-open .dd-info{background:#195aac;color:white;border-color:#195aac}
+#deepdive .top-pick .metrics>.metric .m-val{font-size:clamp(17px,1.36vw,22px);letter-spacing:-.55px;line-height:1.35;font-variant-numeric:tabular-nums;word-break:keep-all}
+#deepdive .top-pick .metrics>.metric.dd-ratio .m-val{font-size:clamp(21px,1.65vw,26px)}
+#deepdive .top-pick .metrics>.metric .m-help{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
+#deepdive .roic-metric .roic-chip{margin:2px 4px 0 0}
+#deepdive .top-pick .metrics>.roic-metric .m-help{display:flex;gap:3px;flex-wrap:wrap;overflow:visible}
+#deepdive .top-pick .metrics>.roic-metric .m-val{font-size:clamp(16px,1.35vw,22px)}
+@media(max-width:560px){#deepdive .top-pick .metrics>.roic-metric .m-val{font-size:15px;letter-spacing:-.8px}#deepdive .roic-metric .roic-chip{font-size:9.5px;margin-right:0;padding:2px 4px}}
+#deepdive .roic-sub{color:#62738b;font-weight:600;font-size:11px}
+#deepdive .dd-roic-series{grid-column:span 3;min-width:0;display:flex;justify-content:space-around;gap:6px;align-items:center;padding:10px 16px;color:#52647d}
+#deepdive .dd-roic-series[hidden]{display:none}
+.dd-roic-series>span{flex:1;min-width:0;font-size:12px;line-height:1.6;font-variant-numeric:tabular-nums}
+.dd-roic-series>span>b{display:block;color:#223955;font-size:14px}.dd-roic-series>span.est>b{color:#175bae}
+.dd-roic-series i{display:block;background:#e8edf5;height:5px;margin-top:6px;border-radius:6px;overflow:hidden}.dd-roic-series i::before{content:'';width:var(--len);height:100%;display:block;background:#6e8cb0;border-radius:6px}.dd-roic-series .est i::before{background:#2468d8}.dd-roic-series .negative i::before{background:#ce604d}
+#ddMetricTip{position:fixed;z-index:2147483000;box-sizing:border-box;width:min(362px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;pointer-events:auto;background:#142642;color:#edf3fd;border:1px solid #30496a;border-radius:14px;box-shadow:0 10px 30px #0b1f3b33;padding:16px 18px;font-size:13px;line-height:1.62;letter-spacing:-.15px;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere;text-align:left;user-select:text}
+#ddMetricTip[hidden]{display:none}#ddMetricTip strong{display:block;color:#fff;font-size:15px;line-height:1.45;margin-bottom:6px}#ddMetricTip p{margin:7px 0 0;color:#cfddf1}#ddMetricTip .tip-values{border-top:1px solid #ffffff30;padding-top:9px;margin-top:11px;color:#bcdbff;font-size:12px;font-variant-numeric:tabular-nums}
+@media(max-width:1080px){#deepdive .dd-roic-series{grid-column:span 1;padding:8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 9px}.dd-roic-series>span{font-size:10px}.dd-roic-series>span>b{font-size:12px}.dd-roic-series i{height:3px;margin-top:2px}}
+@media(max-width:560px){#deepdive .top-pick .metrics>.metric{padding:11px 9px;min-height:112px}#deepdive .metric .dd-info{right:7px;top:10px;width:14px;height:14px}#deepdive .top-pick .metrics>.metric .m-label{padding-right:13px;font-size:11px;gap:3px}#deepdive .top-pick .metrics>.metric .m-val{font-size:16px}#deepdive .top-pick .metrics>.metric.dd-ratio .m-val{font-size:20px}#deepdive .roic-sub{display:none}#deepdive .dd-roic-series{padding:3px;gap:4px;grid-template-columns:repeat(2,minmax(0,1fr))}.dd-roic-series i{display:none}.dd-roic-series>span>b{font-size:11px}#ddMetricTip{padding:13px 15px;font-size:12.5px}}
 </style>
 </head>
 <body>
@@ -1308,7 +1322,8 @@ sel.addEventListener('change',show);show();
       <div class="metric"><div class="m-label">추정치 Revision</div><div class="m-val" data-edit data-key="revisionCard">—</div><div class="m-help">차기 영업이익 Consensus 변화 · 상향일수록 우수</div></div>
       <div class="metric"><div class="m-label">OPM</div><div class="m-val" data-edit data-key="opmCard">—</div><div class="m-help">영업이익률(최근 4분기) · 본업 수익성</div></div>
       <div class="metric"><div class="m-label">CAPEX</div><div class="m-val" data-edit data-key="capexCard">—</div><div class="m-help" data-edit data-key="capexHelp">유형자산 투자(연간 확정) · 매출 대비 비중</div></div>
-      <div class="metric roic-metric"><div class="roic-body"><div class="roic-main"><div class="m-label">ROIC <span class="roic-sub">투하자본이익률</span> <span data-key="roicBadge"></span></div><div class="m-val" data-edit data-key="roicCard">—</div><div class="m-help" data-edit data-key="roicHelp">세후영업이익 ÷ 영업투하자본</div><div class="m-help roic-trend" data-edit data-key="roicTrend"></div></div><div class="roic-explain"><b>ROIC란?</b> 본업에 묶인 돈(운전자본·설비 등 영업투하자본) 1원으로 세금을 낸 뒤 얼마를 버는지 보는 지표입니다.<br><b>계산식</b> ROIC = NOPLAT(영업이익 × (1 − 법인세율)) ÷ 영업투하자본(기초·기말 평균)<br><b>보는 법</b> 자본비용(국내 통상 8~12%)보다 높아야 성장할수록 기업가치가 늘어납니다. 부채 효과가 섞인 ROE와 달리 본업 실력만 봅니다. 한 해보다 3~5년 추세와 <b>증분 ROIC</b>(새로 투입한 자본의 수익률)를 함께 보세요.<br><span class="roic-scale">참고 기준(연도별 표시): 30% 이상 최우수 · 15~30% 우수 · 10~15% 양호 · 5~10% 자본비용 미달 가능 · 5% 미만 부진. A는 확정 실적, E는 컨센서스 추정치입니다.</span></div></div></div>
+      <div class="metric roic-metric"><div class="m-label">ROIC <span class="roic-sub">투하자본이익률</span></div><div class="m-val" data-key="roicCard">-</div><div class="m-help" data-key="roicBadge"></div><div hidden data-key="roicHelp"></div><div hidden data-key="roicTrend"></div></div>
+      <div class="dd-roic-series" id="ddRoicSeries" aria-label="ROIC 연도별 추이"></div>
     </div>
     <div class="note" style="margin-top:10px" data-edit data-key="metricSource">네이버증권 연계 FnGuide · Forward PER/EV·EBITDA: Fwd.12M · ROE: 2026E · 확인 2026-10-02</div>
   </div>
@@ -1939,7 +1954,7 @@ function srDisplayValuations(profile){
     card.querySelector('small').textContent=basis;
     card.querySelector('.m-val').textContent=ok?value.toFixed(2)+'x':empty;
     card.querySelector('.m-help').textContent=help;
-    card.title=note||help;
+    card.dataset.valuationNote=note||help;
   };
   const eps=m.ttm_eps??m.eps_ttm,bps=m.bps;
   const fwd=fi?.detail_only?srDetailEps(fi._detail):null;
@@ -1958,6 +1973,138 @@ function srDisplayValuations(profile){
     paint('fpbr',price/book.bps,book.basis,'예상 BPS '+won(book.bps),'현재가 ÷ 예상 BPS · '+book.note+' · WiseReport(FnGuide) '+String(info.fetched_at||'').slice(0,10));
   });
 }
+const ddMetricGlossary={
+  "currentPriceText": [
+    "현재가",
+    "이 화면에서 배수와 상승여력을 계산할 때 쓰는 주식 한 주의 가격입니다.",
+    "종목명 아래의 기준일을 확인하세요. 최근 정규장 종가는 실시간 시세나 장후 체결가와 다를 수 있습니다."
+  ],
+  "fairPriceText": [
+    "증권사 목표가",
+    "해당 종목을 분석한 증권사들의 목표주가를 모은 값입니다.",
+    "Consensus는 여러 증권사의 추정치를 종합한 값입니다. 목표가에 도달한다는 뜻은 아닙니다."
+  ],
+  "upsideText": [
+    "상승여력",
+    "현재가에서 증권사 평균 목표가까지의 차이를 비율로 나타냅니다.",
+    "(목표가 ÷ 현재가 − 1) × 100\n양수이면 목표가가 현재가보다 높고, 음수이면 낮습니다. 예상 수익률을 보장하지 않습니다."
+  ],
+  "epsCard": [
+    "EPS · 주당순이익",
+    "한 주에 해당하는 순이익입니다. 원 단위로 표시하지만, 주식 한 주를 사고파는 가격은 아닙니다.",
+    "보통주 귀속 순이익 ÷ 가중평균 유통주식 수\nTTM은 최근 4분기 실적, 12M Fwd는 향후 12개월 예상치입니다. 2026E의 E는 추정치이며, 두 연도 옆의 증감률은 예상 EPS의 변화율입니다."
+  ],
+  "per": [
+    "PER · 주가수익비율",
+    "주가가 최근 1년간 주당순이익의 몇 배인지 나타냅니다.",
+    "현재가 ÷ 최근 4분기 EPS(TTM)\n예를 들어 5배면 주가가 연간 주당순이익의 5배입니다. 순이익이 0이거나 적자면 배수로 비교하기 어렵습니다."
+  ],
+  "fper": [
+    "FPER · 예상 주가수익비율",
+    "실제 이익 대신 증권사 예상 이익으로 계산한 PER입니다.",
+    "현재가 ÷ 예상 EPS\n12M Fwd는 향후 12개월 기준입니다. PER보다 낮다면 이익 증가가 예상된다는 뜻이지만, 실적이 달라지면 배수도 달라집니다."
+  ],
+  "pbr": [
+    "PBR · 주가순자산비율",
+    "주가가 최근 공시된 주당순자산의 몇 배인지 나타냅니다.",
+    "현재가 ÷ 최근 BPS(주당순자산)\n1배는 주가와 주당 장부가치가 같다는 뜻입니다. 1배 미만이라고 반드시 저평가된 것은 아닙니다."
+  ],
+  "fpbr": [
+    "FPBR · 예상 주가순자산비율",
+    "예상 주당순자산을 기준으로 계산한 PBR입니다.",
+    "현재가 ÷ 예상 BPS\n12M Fwd는 두 회계연도 추정치를 기간에 따라 가중한 값입니다. 연도 뒤 E는 해당 연도 말 예상치입니다. 유효한 예상 BPS가 없으면 N/A로 표시합니다."
+  ],
+  "roe": [
+    "ROE · 자기자본이익률",
+    "주주가 투자한 자본으로 순이익을 얼마나 냈는지 나타냅니다.",
+    "순이익 ÷ 평균 자기자본 × 100\n예를 들어 15%면 자기자본 100원당 순이익이 15원입니다. 부채가 많아도 높아질 수 있어 ROIC와 함께 보세요. A는 실적, E는 추정치입니다."
+  ],
+  "revisionCard": [
+    "Revision · 실적 추정치 변화",
+    "증권사들이 같은 기간의 예상 영업이익을 얼마나 올리거나 내렸는지 보여줍니다.",
+    "1M은 한 달 전, 3M은 세 달 전 추정치와 비교한 값입니다. +는 상향, −는 하향입니다. 주가 수익률이나 실제 이익 증가율이 아닙니다."
+  ],
+  "opmCard": [
+    "OPM · 영업이익률",
+    "매출에서 영업비용을 빼고 본업에서 남긴 이익의 비율입니다.",
+    "영업이익 ÷ 매출액 × 100\n10%라면 100원을 팔아 영업이익 10원이 남은 셈입니다. TTM은 최근 4분기 합산 기준입니다."
+  ],
+  "capexCard": [
+    "CAPEX · 설비투자",
+    "공장과 장비 등 오래 사용할 유형자산을 취득하는 데 쓴 금액입니다.",
+    "A는 확정 실적입니다. 매출 대비 비율은 같은 해 설비투자액을 매출액으로 나눈 값입니다. 투자 증가가 매출과 현금흐름 개선으로 이어지는지 함께 확인하세요."
+  ],
+  "roicCard": [
+    "ROIC · 투하자본이익률",
+    "본업에 투입한 자본 100원으로 세후 영업이익을 얼마나 냈는지 보여줍니다.",
+    "세후 영업이익(NOPLAT) ÷ 기초·기말 평균 영업투하자본 × 100\n자본비용을 지속해서 웃도는지 확인하세요. 증분 ROIC는 추가 투자로 늘어난 이익의 비율입니다. A는 실적, E는 추정치입니다.",
+    "화면 등급 기준: 30% 이상 최우수, 15% 이상 우수, 10% 이상 양호, 5% 이상 자본비용 미달 가능, 5% 미만 부진."
+  ]
+};
+function ddUpdateRoicHistory(profile){
+  const el=document.getElementById('ddRoicSeries');if(!el)return;
+  const r=SR_ROIC?.items?.[profile.stock_code]||profile.detailItem?._detail?.roic;
+  const a=(r?.periods||[]).map((y,i)=>({year:y,est:!!r.est?.[i],v:r.roic?.[i]})).filter(x=>Number.isFinite(x.v)).slice(-6);
+  el.replaceChildren();el.hidden=!a.length;
+  const max=Math.max(1,...a.map(x=>Math.abs(x.v)));
+  a.forEach(x=>{const s=document.createElement('span'),b=document.createElement('b'),bar=document.createElement('i');
+    s.className=(x.est?'est ':'')+(x.v<0?'negative':'');s.textContent=x.year+(x.est?'E':'A');b.textContent=x.v.toFixed(1)+'%';
+    bar.style.setProperty('--len',Math.abs(x.v)*100/max+'%');s.append(b,bar);el.append(s);
+  });
+}
+function ddInitMetricTips(){
+  const grid=document.querySelector('#deepdive .top-pick .metrics');if(!grid||grid.dataset.tips)return;
+  grid.dataset.tips='1';const tip=document.createElement('aside');tip.id='ddMetricTip';tip.hidden=true;tip.setAttribute('role','tooltip');document.body.append(tip);
+  let active=null,pinned=false,timer;
+  const hide=()=>{clearTimeout(timer);if(active){active.classList.remove('tip-open');active.removeAttribute('aria-describedby');active.setAttribute('aria-expanded','false')}active=null;pinned=false;tip.hidden=true};
+  const leave=()=>{clearTimeout(timer);if(!pinned)timer=setTimeout(hide,160)};
+  const place=()=>{
+    if(!active)return;
+    const b=active.getBoundingClientRect(),w=document.documentElement.clientWidth,h=window.innerHeight,pad=12,gap=9;
+    tip.style.maxHeight=Math.max(100,h-pad*2)+'px';
+    const tw=tip.offsetWidth,th=tip.offsetHeight,spaceR=w-b.right-gap-pad,spaceL=b.left-gap-pad;
+    let x=b.left+(b.width-tw)/2,y=b.bottom+gap;
+    if(y+th>h-pad){
+      if(b.top-gap-th>=pad)y=b.top-gap-th;
+      else if(Math.max(spaceR,spaceL)>=tw){x=spaceR>=tw?b.right+gap:b.left-tw-gap;y=(b.top+b.bottom-th)/2}
+      else{const under=h-b.bottom-gap-pad,above=b.top-gap-pad;tip.style.maxHeight=Math.max(120,under,above)+'px';y=under>=above?b.bottom+gap:b.top-gap-tip.offsetHeight}
+    }
+    tip.style.left=Math.max(pad,Math.min(w-tw-pad,x))+'px';tip.style.top=Math.max(pad,Math.min(h-tip.offsetHeight-pad,y))+'px';
+  };
+  function show(card,lock=false){
+    clearTimeout(timer);if(active!==card)hide();active=card;pinned=lock;
+    const key=card.dataset.explain,[title,meaning,formula,extra]=ddMetricGlossary[key];
+    const put=(tag,t,cls)=>{if(!t)return;const node=document.createElement(tag);node.textContent=t;if(cls)node.className=cls;tip.append(node)};
+    tip.replaceChildren();put('strong',title);put('div',meaning);put('p',formula);put('p',extra);
+    const val=card.querySelector('.m-val')?.innerText.trim().replaceAll('\n',' ');
+    const help=card.querySelector('.m-help')?.textContent?.trim();
+    const list=[val];
+    if(key==='roicCard'){
+      list.push(...[...card.querySelectorAll('.roic-chip')].map(c=>c.textContent),...Array.from(card.querySelectorAll('[hidden][data-key]')).map(c=>c.textContent));
+    }else if(key==='epsCard'||key==='capexCard'||card.hasAttribute('data-ratio'))list.push(help);
+    if(card.dataset.valuationNote&&card.dataset.valuationNote!==help&&card.dataset.valuationNote.includes(' · '))list.push(card.dataset.valuationNote);
+    put('div',list.filter(Boolean).join('\n'),'tip-values');
+    card.classList.add('tip-open');card.setAttribute('aria-expanded','true');card.setAttribute('aria-describedby',tip.id);tip.hidden=false;tip.scrollTop=0;place();
+    tip.style.pointerEvents=pinned||tip.scrollHeight>tip.clientHeight+1?'auto':'none';
+  }
+  for(const card of grid.querySelectorAll(':scope > .metric')){
+    const key=card.querySelector('.m-val[data-key],.m-val [data-key]')?.dataset.key;if(!ddMetricGlossary[key])continue;
+    card.dataset.explain=key;card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-expanded','false');
+    const icon=document.createElement('span');icon.className='dd-info';icon.textContent='i';icon.setAttribute('aria-hidden','true');card.append(icon);
+    card.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&active!==card&&!pinned)show(card);else if(active===card)clearTimeout(timer)});
+    card.addEventListener('pointerleave',e=>{if(active===card&&e.pointerType==='mouse')leave()});
+    card.addEventListener('focus',()=>{if(card.matches(':focus-visible'))show(card)});
+    card.addEventListener('blur',()=>{if(active===card)hide()});
+    card.addEventListener('click',e=>{if(e.target.isContentEditable)return;if(active===card&&pinned)hide();else show(card,true)});
+    card.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.target.isContentEditable){e.preventDefault();card.click()}});
+  }
+  tip.addEventListener('pointerenter',()=>clearTimeout(timer));tip.addEventListener('pointerleave',leave);
+  document.addEventListener('pointerdown',e=>{if(active&&!active.contains(e.target)&&!tip.contains(e.target))hide()},true);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active)hide()});
+  window.addEventListener('scroll',()=>{if(!active)return;if(active.matches(':focus-visible')&&!pinned)place();else hide()},{passive:true});window.addEventListener('resize',hide);
+  new MutationObserver(()=>{if(active)show(active,pinned)}).observe(grid,{childList:true,subtree:true,characterData:true});
+}
+ddInitMetricTips();
 function applyProfileText(profile){
   if(!profile)return;
   const t=profile.text||{};
@@ -1984,6 +2131,7 @@ function applyProfileText(profile){
   tradeIds.forEach(id=>{if(inp[id]!=null)setTradeValue(id,inp[id])});
   srDisplayStockDay(profile);
   srDisplayValuations(profile);
+  ddUpdateRoicHistory(profile);
   updateProfileLinks(profile);srApplyFundScoreColor(profile);calcRR();applyTradingStateColors();srApplyRiskLevelClasses(document.getElementById('catalyst')||document);srRenderFundamentalDetail(profile);srRenderEarningsTrend(profile);srRefreshMarginCards(profile);srRenderAnalystResearch(profile);srLoadCapitalDisclosureRisk(profile);srRenderDeepDiveInvestorFlow(profile);srRenderAnnualConsensus(profile.fundItem||srFundItem(profile.stock_code));srRenderFundExtras(profile);
 }
 function updateProfileLinks(profile){
@@ -2811,7 +2959,7 @@ function srRoicText(code,alt){
   const grade=x=>x>=30?['best','최우수']:x>=15?['good','우수']:x>=10?['ok','양호']:x>=5?['warn','자본비용 미달 가능']:['bad','부진'];
   const chip=i=>{const g=grade(V[i]);return '<span class="roic-chip '+g[0]+'">'+"'"+String(P[i]).slice(2)+(E[i]?'E':'A')+' '+g[1]+'</span>'};
   const out={};
-  out.roicCard=pct(v)+' · '+lab(k)+(a>=0&&e>=0?' → '+pct(V[e])+' · '+lab(e):'');
+  out.roicCard=pct(v)+(a>=0&&e>=0?' → '+pct(V[e]):'');
   out.roicBadge=chip(k)+(a>=0&&e>=0?chip(e):'');
   const help=[];
   if(a>=1&&N[a]!=null&&I[a]!=null&&I[a-1]!=null){
