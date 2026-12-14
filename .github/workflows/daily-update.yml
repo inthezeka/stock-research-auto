@@ -2,14 +2,13 @@ name: Daily stock research update + GitHub Pages
 
 on:
   schedule:
-    - cron: "0 22 * * *" # 07:00 KST · overnight refresh
-    - cron: "45 6 * * 1-5" # 15:45 KST · collect 15:30 Korea market closing prices
-    - cron: "40 7 * * 1-5" # 16:40 KST · backup slot (GitHub schedules often start late)
-    - cron: "10 9 * * 1-5" # 18:10 KST · second backup slot; same-day post-close data is skipped
-    - cron: "30 11 * * 1-5" # 20:30 KST · refresh final five-day investor flows
-    - cron: "15 22 1 * *" # 07:15 KST on the 1st · monthly theme refresh using prior month close
+    - cron: "0 22 * * *" # 07:00 KST overnight, no all-company research
+    - cron: "40 6 * * 1-5" # 15:40 KST - publish market + sentiment first
+    - cron: "0 11 * * 1-5" # 20:00 KST - publish final snapshot before research
+    - cron: "15 22 1 * *" # 07:15 KST monthly theme rotation
   workflow_dispatch:
   push:
+    branches: [main, kr-close-first-20261215]
     paths:
       - "scripts/**"
       - "config/**"
@@ -27,14 +26,278 @@ permissions:
   id-token: write
 
 concurrency:
-  group: stock-research-daily
-  # Never let a code push cancel a scheduled data run (that is how the 15:45 close run was lost).
+  group: ${{ github.ref_name == 'main' && 'stock-research-daily' || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
-  update-and-deploy:
+  market:
+    name: KST schedule and fast market snapshot
     runs-on: ubuntu-latest
-    timeout-minutes: 80
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    outputs:
+      mode: ${{ steps.route.outputs.mode }}
+      day: ${{ steps.route.outputs.day }}
+      ready: ${{ steps.snapshot.outputs.ready }}
+      stamp: ${{ steps.snapshot.outputs.stamp }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Check time, same-session releases and duplicate triggers
+        id: route
+        env:
+          CRON: ${{ github.event.schedule }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from datetime import datetime, timedelta, timezone
+          now = datetime.now(timezone(timedelta(hours=9)))
+          day = now.date().isoformat()
+          clock = now.hour*60 + now.minute
+          cron = os.getenv('CRON', '')
+          preview = os.environ['GITHUB_REF_NAME'] == 'kr-close-first-20261215'
+          state = json.load(open('data/market-data.json', encoding='utf8'))['meta'].get('kr_release', {})
+          def choose(t, old, done):
+              if 940 <= t < 1200:
+                  return 'skip' if old in ('close','final') else 'close'
+              if t >= 1200:
+                  return 'skip' if old == 'final' and done else 'final'
+              return 'skip'
+          assert [choose(t, '', False) for t in (939,940,1199,1200)] == ['skip','close','close','final']
+          assert choose(1210,'final',True) == choose(950,'final',False) == choose(950,'close',False) == 'skip'
+          assert choose(1210,'close',False) == choose(1210,'final',False) == 'final'
+          mode = 'skip'
+          if preview:
+              mode = 'preview'
+          elif os.environ['GITHUB_REF_NAME'] != 'main':
+              mode = 'skip'
+          elif os.environ['GITHUB_EVENT_NAME'] == 'push':
+              mode = 'code'
+          elif day >= '2026-12-15':
+              if cron in ('0 22 * * *', '15 22 1 * *'):
+                  mode = 'morning' if clock < 925 else 'skip'
+              elif now.weekday() < 5:
+                  prior = state if state.get('day') == day else {}
+                  mode = choose(clock, prior.get('stage'), prior.get('analysis_done'))
+          print(day, now.strftime('%H:%M'), 'KST', mode)
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              print('mode='+mode, file=f)
+              print('day='+day, file=f)
+          PY
+      - uses: actions/setup-python@v5
+        if: ${{ steps.route.outputs.mode == 'close' || steps.route.outputs.mode == 'final' || steps.route.outputs.mode == 'preview' }}
+        with:
+          python-version: "3.12"
+      - name: Compile every inline script in isolation
+        if: steps.route.outputs.mode == 'preview'
+        run: |
+          python3 - <<'CHECK'
+          import re, textwrap
+          y = open('.github/workflows/daily-update.yml', encoding='utf8').read()
+          chunks = re.findall(r"<<'PY'\n(.*?)\n          PY\n", y, re.S)
+          assert len(chunks) == 7, len(chunks)
+          for i, chunk in enumerate(chunks):
+              compile(textwrap.dedent(chunk), f'job-{i}', 'exec')
+          print(len(chunks), 'Python blocks verified')
+          CHECK
+      - name: Install market dependencies
+        if: ${{ steps.route.outputs.mode == 'close' || steps.route.outputs.mode == 'final' || steps.route.outputs.mode == 'preview' }}
+        run: pip install -r scripts/requirements.txt
+      - name: Refresh market and fear and greed only
+        id: snapshot
+        if: ${{ steps.route.outputs.mode == 'close' || steps.route.outputs.mode == 'final' || steps.route.outputs.mode == 'preview' }}
+        env:
+          STAGE: ${{ steps.route.outputs.mode }}
+          DAY: ${{ steps.route.outputs.day }}
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import os, json, re, time, statistics
+          from pathlib import Path
+          from datetime import datetime
+          import update_data as u
+          mode, day = os.environ['STAGE'], os.environ['DAY']
+          preview = mode == 'preview'
+          final = mode in ('preview', 'final')
+          if u.NOW.date().isoformat() != day or (mode == 'close' and u.NOW.hour >= 20):
+              raise SystemExit('Expired release slot')
+
+          def after_market():
+              # Only compare prices within the same dated response. Never replace index candles.
+              listing = u.req('https://stock.naver.com/api/domestic/market/stock/default?tradeType=NXT&marketType=ALL&orderType=marketSum&startIdx=0&pageSize=5000', 2, headers={'Referer':'https://stock.naver.com/'}).json()
+              codes = sorted({u._list_code(i) for i in listing if re.fullmatch('[0-9A-Z]{6}',u._list_code(i))})
+              moves = {}
+              for i in range(0, len(codes), 50):
+                  batch = codes[i:i+50]
+                  try:
+                      rows = u.req('https://polling.finance.naver.com/api/realtime/domestic/stock/'+','.join(batch),1).json()['datas']
+                  except Exception:
+                      continue
+                  for row in rows:
+                      code = row.get('itemCode')
+                      z = row.get('overMarketPriceInfo') or {}
+                      if code not in batch or z.get('tradingSessionType') != 'AFTER_MARKET':
+                          continue
+                      if not preview and z.get('overMarketStatus') not in ('CLOSE','CLOSED','END'):
+                          continue
+                      try:
+                          regular, late = [datetime.fromisoformat(x['localTradedAt']).astimezone(u.KST) for x in (row,z)]
+                      except (KeyError, ValueError, TypeError):
+                          continue
+                      if any(x.date().isoformat() != day for x in (regular,late)) or (late.hour,late.minute)<(15,40):
+                          continue
+                      a,b = u.n(row.get('closePrice')), u.n(z.get('overPrice'))
+                      if min(a or 0,b or 0,u.n(z.get('accumulatedTradingVolumeRaw')) or 0)>0 and abs(b/a-1)<0.4:
+                          moves[code] = (b/a-1)*100
+                  time.sleep(0.25)
+              if len(moves) < max(50, 0.7*len(codes)):
+                  raise ValueError('insufficient confirmed NXT coverage: '+str(len(moves)))
+              v = list(moves.values())
+              return dict(source='Naver NXT overMarketPriceInfo vs KRX closePrice', date=day, matched=len(v), listed=len(codes), up=sum(x>0 for x in v), flat=v.count(0), down=sum(x<0 for x in v), median_pct=round(statistics.median(v),3))
+
+          market, errors = u.market_series()
+          keys = ('kospi','kosdaq')
+          for k in keys:
+              m = market[k]
+              if not m.get('fresh') or u._kr_day(m.get('date')) != day or u._kr_day(m['rows'][-1]['date']) != day:
+                  print('No confirmed KRX session:', day, k, m.get('date'))
+                  raise SystemExit(0)
+              if abs(m['value']-m['rows'][-1]['close']) > 0.02:
+                  raise SystemExit('Conflicting KRX index close: '+k)
+              if u._kr_day((m.get('flow') or {}).get('date')) != day:
+                  m['flow'] = {}
+          d = u.PREV
+          meta = d['meta']
+          prior = d['sentiment']
+          kr = u.compute_korea_sentiment(market)
+          u.add_kr_history(kr, prior['kr'], market)
+          if not kr.get('fresh') or kr.get('intraday') or kr.get('last_date') != day:
+              raise SystemExit('No matched daily fear and greed scores')
+          u.save_kr_close_log(kr, prior['kr'], market)
+          d['sentiment'] = u.build_sentiment(u.fetch_us_sentiment(prior.get('us')), kr)
+          u.update_market_text(d,market)
+          d['text']['marketRegime'] = d['sentiment']['regime']
+          sources = meta.setdefault('market_sources', {})
+          for k,m in market.items():
+              if not m.get('fresh'):
+                  continue
+              rec = {key:m.get(key) for key in ('date','source','value','change_pct')}
+              rec['sparkline'] = u.market_sparkline(k,m,sources.get(k) or {})
+              if k in keys and m.get('flow'):
+                  rec['cash_flow_100m'] = {q:m['flow'].get(q) for q in ('individual','foreign','institution')}
+              sources[k] = rec
+          release = dict(stage=mode, day=day, run=os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT'], timestamp=u.NOW.isoformat(), analysis_done=False)
+          caption = day+' · '+('20:00 최종' if final else '15:40 정규장')+' · 지수와 공포탐욕은 KRX 종가 기준'
+          if final:
+              try:
+                  z = release['nxt'] = after_market()
+                  caption += f" · NXT 장후 정규장 대비 {z['matched']}종목: 상승 {z['up']} · 보합 {z['flat']} · 하락 {z['down']}"
+              except Exception as e:
+                  print('NXT unavailable:',str(e)[:140])
+                  release['nxt'] = None
+                  caption += ' · NXT 장후 시세 미확인 (미반영)'
+          release['caption'] = caption
+          meta.update(market_date=day,generated_at=u.NOW.isoformat(),kr_release=release)
+          u.DATA_PATH.write_text(json.dumps(d,ensure_ascii=False,indent=2),encoding='utf8')
+          html = Path('index.html')
+          s = html.read_text(encoding='utf8')
+          anchor = 'function srMarkIntraday(d){'
+          if 'krReleaseNote' not in s:
+              assert s.count(anchor)==1
+              s = s.replace(anchor,anchor+'''
+            const krReleaseNote=document.querySelector('#market .section-desc');
+            if(krReleaseNote && d?.meta?.kr_release?.day===d?.meta?.market_date && d?.meta?.kr_release?.caption)krReleaseNote.textContent=d.meta.kr_release.caption;''')
+              s = s.replace("(kr.intraday?' 장중':' 마감')", "(kr.intraday?' 장중':' KRX 종가')")
+          embedded = 'const EMBEDDED_FALLBACK_DATA='+json.dumps(d,ensure_ascii=False,separators=(',',':'))+';\n'
+          s,count = re.subn(r'const EMBEDDED_FALLBACK_DATA=.*?;\n',lambda _:embedded,s,count=1,flags=re.S)
+          assert count == 1
+          html.write_text(s,encoding='utf8')
+          print(caption,kr['score'],release['run'])
+          with open(os.environ['GITHUB_OUTPUT'],'a') as out:
+              print('ready=true',file=out)
+              print('stamp='+release['run'],file=out)
+          PY
+      - name: Check snapshot and dashboard
+        if: steps.snapshot.outputs.ready == 'true'
+        run: python scripts/validate_project.py
+      - name: Save market before any stock research
+        if: github.ref == 'refs/heads/main' && steps.snapshot.outputs.ready == 'true'
+        run: |
+          git config user.name "stock-research-bot"
+          git config user.email "stock-research-bot@users.noreply.github.com"
+          git add data/market-data.json index.html
+          git commit -m "Publish KR market and sentiment first [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+  publish-market:
+    needs: market
+    if: github.ref == 'refs/heads/main' && needs.market.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    environment:
+      name: github-pages
+      url: ${{ steps.release.outputs.page_url || steps.retry.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          name: kr-market-first
+          path: .
+      - name: Deploy market and sentiment
+        id: release
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: kr-market-first
+      - if: steps.release.outcome == 'failure'
+        run: sleep 30
+      - name: Retry market deployment
+        id: retry
+        if: steps.release.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: kr-market-first
+      - name: Verify the exact public release before research
+        env:
+          SITE: ${{ steps.release.outputs.page_url || steps.retry.outputs.page_url }}
+          STAMP: ${{ needs.market.outputs.stamp }}
+          STAGE: ${{ needs.market.outputs.mode }}
+        run: |
+          python3 - <<'PY'
+          import json, os, time, urllib.request
+          url = os.environ['SITE'].rstrip('/')+'/data/market-data.json'
+          for attempt in range(18):
+              try:
+                  with urllib.request.urlopen(url+'?release='+os.environ['STAMP']+'&try='+str(attempt),timeout=8) as f:
+                      d = json.load(f)
+                  r = d['meta']['kr_release']
+                  if r['run'] == os.environ['STAMP'] and r['day'] == d['meta']['market_date'] == d['sentiment']['kr']['last_date'] and r['stage'] == os.environ['STAGE']:
+                      print('LIVE',r['caption'], d['sentiment']['kr']['score'])
+                      break
+              except Exception as exc:
+                  print(type(exc).__name__)
+              time.sleep(7)
+          else:
+              raise SystemExit('Market not live. Do not start financial analysis.')
+          PY
+
+  update-and-deploy:
+    needs: [market, publish-market]
+    if: >-
+      always() && !cancelled() && github.ref == 'refs/heads/main' && needs.market.result == 'success' &&
+      ((needs.market.outputs.mode == 'final' && needs.publish-market.result == 'success') ||
+       needs.market.outputs.mode == 'morning' || needs.market.outputs.mode == 'code')
+    env:
+      STAGE: ${{ needs.market.outputs.mode }}
+      STAMP: ${{ needs.market.outputs.stamp }}
+      DAY: ${{ needs.market.outputs.day }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 115
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
@@ -42,6 +305,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -102,13 +367,24 @@ jobs:
         continue-on-error: true
         run: python scripts/update_sector_closes.py
 
+      - name: Require verified final release and same-day sector prices
+        if: env.STAGE == 'final'
+        run: |
+          python - <<'PY'
+          import json,os
+          r = json.load(open('data/market-data.json'))['meta']['kr_release']
+          assert r['stage']=='final' and r['run']==os.environ['STAMP'] and r['day']==os.environ['DAY']
+          for p in ('stock-universe.json','data/sector-closes.json'):
+              assert json.load(open(p))['as_of']==r['day'], p
+          PY
+
       - name: Refresh 3-month analyst research cache (coverage + target-price trend input)
-        if: github.event_name != 'push'
+        if: env.STAGE == 'final'
         continue-on-error: true
         run: python scripts/update_analyst_research_cache.py
 
       - name: Update annual financial summary (cash flow, CAPEX, FCF, debt, PER/PBR history)
-        if: github.event_name != 'push' || steps.peer_check.outputs.rebuild == 'true'
+        if: env.STAGE == 'final' || steps.peer_check.outputs.rebuild == 'true'
         continue-on-error: true
         timeout-minutes: 8
         env:
@@ -117,31 +393,31 @@ jobs:
         run: python scripts/update_fin_summary.py
 
       - name: Update ROIC (WiseReport invest indicators, display only)
-        if: github.event_name != 'push'
+        if: env.STAGE == 'final'
         continue-on-error: true
         timeout-minutes: 4
         run: python scripts/update_roic.py
 
       - name: Update quarterly cash-flow summary (Deep Dive quarterly view, display only)
-        if: github.event_name != 'push'
+        if: env.STAGE == 'final'
         continue-on-error: true
         timeout-minutes: 5
         run: python scripts/update_fin_quarter.py
 
       - name: Update productivity inputs (headcount, payroll, separate P&L; display only)
-        if: github.event_name != 'push'
+        if: env.STAGE == 'final'
         continue-on-error: true
         timeout-minutes: 4
         run: python scripts/update_productivity.py
 
       - name: Update consolidated labor cost / D&A from DART notes (display only, throttled)
-        if: github.event_name != 'push'
+        if: env.STAGE == 'final'
         continue-on-error: true
         timeout-minutes: 5
         run: python scripts/update_cost_nature.py
 
       - name: Update Deep Dive detail for stocks outside the Fundamental universe (display only, no score)
-        if: github.event_name != 'push'
+        if: env.STAGE == 'final'
         continue-on-error: true
         timeout-minutes: 8
         env:
@@ -149,21 +425,20 @@ jobs:
         run: python scripts/update_detail.py
 
       - name: Update Fundamental scores (server-side Naver/WiseReport collection)
-        if: github.event_name != 'push' || steps.peer_check.outputs.rebuild == 'true'
-        continue-on-error: true
+        if: env.STAGE == 'final' || steps.peer_check.outputs.rebuild == 'true'
         timeout-minutes: 46
         env:
           FUND_TIME_BUDGET: "2520"
         run: python scripts/update_fundamentals.py
 
       - name: Update fair multiple model (research view, uses fundamentals + fin summary)
-        if: github.event_name != 'push' || steps.peer_check.outputs.rebuild == 'true'
+        if: env.STAGE == 'final' || steps.peer_check.outputs.rebuild == 'true'
         continue-on-error: true
         timeout-minutes: 3
         run: python scripts/update_fair_multiple.py
 
       - name: Refresh five-day individual-stock investor net-buy quantities
-        if: github.event_name != 'push'
+        if: env.STAGE == 'final'
         continue-on-error: true
         run: python scripts/update_investor_flow.py
 
@@ -195,6 +470,45 @@ jobs:
               p.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding='utf-8')
           PY
 
+      - name: Retain published KRX session and mark completed scores
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          p = Path('data/market-data.json')
+          before = json.loads(subprocess.check_output(['git','show','HEAD:data/market-data.json']))
+          d = json.loads(p.read_text(encoding='utf8'))
+          r = before['meta'].get('kr_release', {})
+          final = os.getenv('STAGE') == 'final'
+          if final:
+              assert r.get('run') == os.environ['STAMP'] and r['stage'] == 'final'
+              day = r['day']
+              for f in ('data/sector-closes.json','stock-universe.json'):
+                  assert json.load(open(f,encoding='utf8'))['as_of'] == day, f
+              fm = json.load(open('data/fundamentals.json',encoding='utf8'))['meta']
+              assert fm['as_of'] == day and fm['scored'] > 0, 'No new fundamental scores'
+              r['analysis_done'] = True
+          if r and (final or os.getenv('STAGE') == 'morning'):
+              # Keep KRX scores and candles frozen; overnight only refresh US and FX.
+              d['meta']['kr_release'] = r
+              d['meta']['market_date'] = r['day']
+              for k in (before['meta']['market_sources'] if final else ['kospi','kosdaq']):
+                  d['meta']['market_sources'][k] = before['meta']['market_sources'][k]
+              fields = 'kospi kospiDelta kosdaq kosdaqDelta kospiFlow kosdaqFlow flowState flowDesc sourceMarketDate'.split()
+              if final:
+                  fields += 'marketRegime sourceKR sourceUS nasdaq nasdaqDelta nasdaqDataDate fx fxDelta us10y us10yDelta marketReason1 marketReason2 marketReason3 marketImpact'.split()
+                  d['sentiment'] = before['sentiment']
+                  d['meta']['generated_at'] = before['meta']['generated_at']
+              else:
+                  from update_data import build_sentiment
+                  d['sentiment'] = build_sentiment(d['sentiment']['us'], before['sentiment']['kr'])
+                  d['text']['marketRegime'] = d['sentiment']['regime']
+              for k in fields:
+                  if k in before['text']:
+                      d['text'][k] = before['text'][k]
+              p.write_text(json.dumps(d,ensure_ascii=False,indent=2),encoding='utf8')
+          PY
+
       - name: Sync embedded fallback
         run: python scripts/embed_fallback.py
 
@@ -210,51 +524,12 @@ jobs:
           git config user.name "stock-research-bot"
           git config user.email "stock-research-bot@users.noreply.github.com"
 
-          # A manual/code commit may land while this workflow is generating data.
-          # If main advanced, discard the stale generated workspace, move to the
-          # latest main, and regenerate once so code + data stay consistent.
-          git fetch origin main
-          if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
-            echo "main advanced during data generation; regenerating on latest main"
-            # Deep Dive detail files do not depend on code; keep this run's collection across the reset.
-            rm -rf /tmp/detail-keep && mkdir -p /tmp/detail-keep
-            if [ "$GITHUB_EVENT_NAME" != "push" ]; then
-              cp -r data/detail /tmp/detail-keep/ 2>/dev/null || true
-              cp data/detail-index.json /tmp/detail-keep/ 2>/dev/null || true
-            fi
-            git reset --hard origin/main
-            if [ -f /tmp/detail-keep/detail-index.json ]; then
-              cp -r /tmp/detail-keep/detail data/ 2>/dev/null || true
-              cp /tmp/detail-keep/detail-index.json data/
-            fi
-            if [ "$GITHUB_EVENT_NAME" = "push" ]; then
-              python scripts/update_leading.py || true
-              python scripts/embed_fallback.py
-              python scripts/validate_project.py
-            else
-              python scripts/refresh_sector_membership.py || true
-              python scripts/update_data.py || true
-              python scripts/update_sector_closes.py || true
-              python scripts/update_analyst_research_cache.py || true
-              FIN_TIME_BUDGET=120 python scripts/update_fin_summary.py || true
-              ROIC_TIME_BUDGET=90 python scripts/update_roic.py || true
-              FINQ_TIME_BUDGET=120 python scripts/update_fin_quarter.py || true
-              PROD_TIME_BUDGET=90 python scripts/update_productivity.py || true
-              COST_TIME_BUDGET=60 python scripts/update_cost_nature.py || true
-              FUND_TIME_BUDGET=300 python scripts/update_fundamentals.py || true
-              python scripts/update_fair_multiple.py || true
-              python scripts/update_investor_flow.py || true
-              python scripts/update_leading.py || true
-              python scripts/embed_fallback.py
-              python scripts/validate_project.py
-            fi
-          fi
-
           git add config/fundamental_themes.json data/market-data.json data/sector-closes.json data/verified-stock-bars.json data/fundamentals.json data/investor-flow.json data/analyst-research-cache.json data/fin-summary.json data/roic.json data/fin-quarter.json data/productivity.json data/cost-nature.json data/fundamentals-history.json data/leading-indicators.json data/fair-multiple.json data/detail-index.json data/detail stock-universe.json index.html QA_REPORT.md
           if git diff --cached --quiet; then
             echo "No verified changes"
           else
             git commit -m "chore: daily verified market data [skip ci]"
+            git pull --rebase origin main
             git push origin HEAD:main
           fi
 
