@@ -537,6 +537,7 @@ jobs:
 
       - name: Update leading indicators (memory spot, Taiwan substrate revenue, customs exports, hyperscaler capex)
         continue-on-error: true
+        id: leading_refresh
         timeout-minutes: 8
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
@@ -660,3 +661,10 @@ jobs:
         env:
           PUBLISHED_SITE_URL: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
         run: python scripts/verify_published_prices.py
+
+      # Publish good data and retained values first. Do not mask a broken feed.
+      - name: Report incomplete leading indicators after deployment
+        if: ${{ always() && steps.leading_refresh.outcome == 'failure' }}
+        run: |
+          echo "::error::Leading indicator refresh incomplete. Review the source status in the job summary."
+          exit 1
