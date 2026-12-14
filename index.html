@@ -412,31 +412,12 @@ section{padding:42px 0;scroll-margin-top:70px}.hero{display:grid;grid-template-c
   color:var(--ink);
 }
 .fund-theme-card{padding:20px}
-.fund-theme-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:14px}
-.fund-theme-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-.fund-theme-btn{
-  appearance:none;
-  border:1px solid var(--line);
-  background:#fff;
-  color:var(--ink);
-  border-radius:11px;
-  min-height:44px;
-  padding:9px 10px;
-  font:inherit;
-  font-size:12px;
-  font-weight:800;
-  cursor:pointer;
-  text-align:left;
-  transition:.15s ease;
-}
-.fund-theme-btn:hover{border-color:#9fbbe8;background:#f7faff;transform:translateY(-1px)}
-.fund-theme-btn.active{border-color:#2468d8;background:#eaf2ff;color:#0b57d0;box-shadow:0 0 0 1px rgba(36,104,216,.08) inset}
-@media(max-width:1180px){.fund-theme-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+
 @media(max-width:820px){
   .hero.hero-room{min-height:190px;padding:48px 0 38px}
   .hero-room .room-title{font-size:42px;letter-spacing:-1.8px}
-  .fund-theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .fund-theme-head{flex-direction:column}
+
 }
 
 
@@ -684,7 +665,7 @@ body{line-height:1.55;-webkit-font-smoothing:antialiased}
 .selected-stock-note{font-size:11.5px}
 .screening-mode-btn{font-size:14px;min-height:43px}
 .stock-search-desc,.stock-search-meta,.stock-search-status,.scan-status{font-size:12.5px;line-height:1.65}
-.fund-theme-btn{font-size:13px;line-height:1.45}
+
 .fund-score-table th{font-size:12px}
 .fund-score-table td{font-size:12.5px}
 .fund-factor-box h4{font-size:12.5px}
@@ -757,7 +738,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .fund-market-filter{display:flex;gap:6px;margin:12px 0 4px;flex-wrap:wrap}
 .fund-market-btn{border:1px solid var(--line,#d9dee7);background:#fff;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;color:#334155}
 .fund-market-btn.active{background:#0f172a;color:#fff;border-color:#0f172a}
-.fund-theme-btn.fund-theme-all{font-weight:800;border-style:dashed}
+
 .fund-top10-table td.fund-metric-cell{min-width:250px;max-width:300px;white-space:normal}
 .fund-metric-chip{display:inline-block;margin:2px 4px 2px 0;padding:2px 7px;border-radius:6px;background:#f1f5f9;font-size:11px;color:#334155;white-space:nowrap}
 .fund-group-bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:4px 0 14px}
@@ -944,10 +925,28 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 #sectorUniverseList .sector-universe-item{display:flex;align-items:center;gap:6px;width:100%;min-width:0;min-height:42px;cursor:pointer;text-align:left;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;font-family:inherit}
 #sectorUniverseList .sector-universe-item[hidden]{display:none}
 #sectorUniverseList .sector-universe-item:hover,#sectorUniverseList .sector-universe-item:focus-visible{background:#f1f6ff;border-color:#2468d8;color:#0d4ca2}
-#sectorUniverseList .sector-universe-item small{color:#65758d;font-size:10.5px;font-weight:650;font-variant-numeric:tabular-nums}
-#sectorUniverseList .sector-universe-item b{margin-left:auto;white-space:nowrap;font-size:11px;color:#53647b;font-variant-numeric:tabular-nums}
+#sectorUniverseList .sector-universe-item small{flex:none;white-space:nowrap;color:#65758d;font-size:10.5px;font-weight:650;font-variant-numeric:tabular-nums}
+#sectorUniverseList .sector-universe-item b{margin-left:auto;flex:none;white-space:nowrap;font-size:11px;color:#53647b;font-variant-numeric:tabular-nums}
 #sectorUniverseList .active-top10 b{color:#123e78}
-#fundTaxonomyDetail{scroll-margin-top:90px}#fundTaxonomyDetail:focus{outline:none}#fundTaxonomyDetail:focus-visible{outline:2px solid #558ace;outline-offset:5px}.fund-theme-btn{white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+#fundThemeList,#krSelectionBar{scroll-margin-top:88px}
+.kr-rank-shortcut a,.kr-selection-bar a,.kr-rank-link{color:#1659a6;font:inherit;font-weight:800;cursor:pointer;text-decoration:none;background:transparent;border:0;padding:0;text-align:left}
+.kr-rank-shortcut a:hover,.kr-selection-bar a:hover,.kr-rank-link:hover{text-decoration:underline}
+.kr-rank-link{font-size:13px;line-height:1.5;word-break:keep-all}
+#fundThemeList .kr-sector-tools{justify-content:flex-start;margin:12px 0 10px}
+#fundThemeList .fund-market-filter{margin:0;align-items:center}
+#krAllRank{border:1px solid #b5c5d9;background:#f7faff;color:#193f70;cursor:pointer;font:inherit;font-size:12px;font-weight:800;padding:10px 15px;border-radius:9px;margin-left:auto}
+#krAllRank[aria-pressed=true],#krAllRank:hover{background:#124c9e;color:#fff;border-color:#124c9e}
+.kr-sector-meta,.kr-selection-bar{display:flex;gap:8px 20px;flex-wrap:wrap;align-items:center;justify-content:space-between;color:#52647c;font-size:12px;line-height:1.55;margin-bottom:9px}
+.kr-sector-meta i{display:inline-block;border:2px solid #344054;width:12px;height:12px;border-radius:4px;vertical-align:-2px;margin:0 5px 0 12px;box-sizing:border-box}
+.kr-sector-meta i.chosen{border:1px solid #2468d8;background:#dbeafe}
+#sectorUniverseList .sector-universe-item[aria-pressed=true]{background:#e6f0ff;color:#104db0;border-color:#2468d8;box-shadow:inset 0 0 0 1px #2468d8}
+#sectorUniverseList .active-top10[aria-pressed=true]{border-color:#344054;box-shadow:none}
+#sectorUniverseList .sector-universe-item[aria-pressed=true] b{color:#104db0}
+#sectorUniverseList .sector-universe-item:disabled{opacity:.52;cursor:default}
+.kr-selection-bar{margin:14px 0 0;border-top:1px solid #e2e8f0;padding-top:14px;outline-offset:5px}
+.kr-selection-bar strong{font-size:14px;color:#183c6c}.kr-selection-bar a{white-space:nowrap}
+#krSelectionBar:focus:not(:focus-visible){outline:none}
+@media(max-width:740px){.fund-theme-card{padding:14px}#krAllRank{margin-left:0;min-height:38px}#fundThemeList .kr-sector-tools{gap:8px}#fundThemeList .fund-market-btn{padding:7px 11px}.kr-sector-meta i:first-child{margin-left:0}.kr-sector-meta{font-size:11px}.kr-rank-shortcut{gap:4px}}
 @media(max-width:600px){.kr-sector-tools input{width:100%}#sectorUniverseList .sector-universe-item{font-size:11px;gap:4px}#sectorUniverseList .sector-universe-item small{display:none}}
 </style>
 </head>
@@ -1197,12 +1196,7 @@ sel.addEventListener('change',show);show();
   <div class="sector-factor-strip">
     <span>영업이익 Revision 3M 20</span><span>추정치 상향 순비율 1M 10</span><span>합산 영업이익 성장 FY+1 15</span><span>FY+2 성장 지속 10</span><span>밸류에이션 20 (Fwd PER·PEG / 경기민감: PBR·정상화 PER)</span><span>65점+ 종목 비율 15</span><span>구조적 성장 10 (3년 매출 CAGR 중앙값)</span>
   </div>
-  <div class="sector-universe-head"><b>Sector Universe · Fundamental Sector 연동</b><span id="sectorUpdateStatus">섹터 데이터 확인 중...</span></div>
-  <div class="kr-sector-tools">
-    <input type="search" id="krSectorSearch" aria-label="섹터·테마·종목 검색" placeholder="섹터·테마·종목 검색 (예: CPO, LG전자)">
-    <small id="krSectorHint" aria-live="polite"></small>
-  </div>
-  <div id="sectorUniverseList" class="sector-universe-grid"></div>
+  <div class="sector-universe-head kr-rank-shortcut"><span>섹터명을 누르면 해당 섹터의 종목 순위를 볼 수 있습니다.</span><a href="#fundThemeList">전체 섹터 검색 · 종목 TOP 20 ↓</a></div>
   <div class="table-wrap sector-ranking-wrap">
     <table class="table sector-ranking-table">
       <thead><tr><th>순위</th><th>Sector</th><th>Sub-sector</th><th>이익 Cycle</th><th>매력도</th><th>이익 모멘텀</th><th>투자점수</th><th>핵심 근거 · Fundamental 상위 종목</th><th>1~3년 성장동력</th></tr></thead>
@@ -1244,19 +1238,27 @@ sel.addEventListener('change',show);show();
 
   <div id="fundamentalPanel" class="screening-panel active">
     <div class="card fund-theme-card">
-      <div class="fund-theme-head">
-        <div>
-          <h3 class="subhead" style="margin:0">① Fundamental Sector</h3>
-          <p class="note" style="margin:6px 0 0">Sector를 고르면 같은 Sector Peer 안에서의 순위를 보여주고, <b>00 · 전체 Sector 통합</b>은 중복 종목을 한 번만 집계합니다. 종목 점수는 대표 업종을 기준으로 산출합니다. 시장 필터로 KOSPI / KOSDAQ만 따로 볼 수 있습니다.</p>
-        </div>
-        <span class="tag blue" id="fundThemeSelected">반도체 / 메모리 / AI Chip</span>
+      <div class="sector-universe-head">
+        <h3 class="subhead" style="margin:0">① Fundamental Sector</h3>
+        <span id="sectorUpdateStatus">섹터 데이터 확인 중...</span>
       </div>
+      <div id="fundThemeList" aria-label="통합 섹터 선택">
+        <div class="kr-sector-tools">
+          <input type="search" id="krSectorSearch" aria-label="섹터·테마·종목 검색" placeholder="섹터·테마·종목 검색 (예: CPO, LG전자)">
       <div class="fund-market-filter" role="group" aria-label="시장 필터">
         <button type="button" class="fund-market-btn active" data-fund-market="ALL" aria-pressed="true">전체</button>
         <button type="button" class="fund-market-btn" data-fund-market="KOSPI" aria-pressed="false">KOSPI</button>
         <button type="button" class="fund-market-btn" data-fund-market="KOSDAQ" aria-pressed="false">KOSDAQ</button>
       </div>
-      <div id="fundThemeList" class="fund-theme-grid"></div>
+          <button type="button" id="krAllRank" data-fund-theme="__all__" aria-pressed="false">전체 섹터 통합 TOP 20</button>
+        </div>
+        <div class="kr-sector-meta"><span id="krSectorHint" aria-live="polite"></span><span><i></i>섹터 TOP 10 <i class="chosen"></i>선택한 섹터</span></div>
+        <div id="sectorUniverseList" class="sector-universe-grid"></div>
+      </div>
+      <div class="kr-selection-bar" id="krSelectionBar" tabindex="-1">
+        <strong id="fundThemeSelected"></strong>
+        <a href="#fundThemeList">섹터 변경 ↑</a>
+      </div>
       <div id="fundTaxonomyDetail" class="fund-taxonomy-detail" tabindex="-1">
         <div><b>Sub-sector</b><div id="fundSubsectorList" class="taxonomy-chip-list"></div></div>
         <div><b>Theme</b><div id="fundPrimaryThemeList" class="taxonomy-chip-list"></div></div>
@@ -3194,7 +3196,7 @@ async function loadFundamentalThemeConfig(){
         growth:String(t.growth||''),
         structural_base:Number(t.structural_base||70)
       })).filter(t=>t.key&&t.label);
-      if(!FUNDAMENTAL_THEMES.some(t=>t.key===activeFundThemeKey))activeFundThemeKey=FUNDAMENTAL_THEMES[0]?.key||'semi_memory_ai';
+      if(activeFundThemeKey!==SR_FUND_ALL_KEY&&!FUNDAMENTAL_THEMES.some(t=>t.key===activeFundThemeKey))activeFundThemeKey=FUNDAMENTAL_THEMES[0]?.key||'semi_memory_ai';
     }
   }catch(e){
     console.warn('fundamental theme config load failed; using embedded fallback',e);
@@ -3279,17 +3281,12 @@ function srShowPeerMembers(theme){
   box.onclick=e=>{const btn=e.target.closest('button[data-code]');if(btn)srOpenScreeningStock(btn.dataset.code)};
 }
 function srRenderFundThemes(){
-  const el=document.getElementById('fundThemeList');if(!el)return;
-  const sec=SR_FUND?.sectors||{};
-  el.innerHTML='<button type="button" class="fund-theme-btn fund-theme-all'+(activeFundThemeKey===SR_FUND_ALL_KEY?' active':'')+'" data-fund-theme="'+SR_FUND_ALL_KEY+'">00 · 전체 Sector 통합 TOP 20</button>'+
-    FUNDAMENTAL_THEMES.map((t,i)=>{
-      const s=sec[t.key],mt=srFundSectorMedianText(s),med=mt?' · '+mt:'';
-      return '<button type="button" class="fund-theme-btn'+(t.key===activeFundThemeKey?' active':'')+'" data-fund-theme="'+t.key+'" title="'+srEsc(t.label+med)+'">'+String(i+1).padStart(2,'0')+' · '+srEsc(t.label)+'</button>';
-    }).join('');
+  srRenderSectorUniverse();
   const selected=srFundThemeByKey(activeFundThemeKey);
   srShowPeerMembers(selected);
-  const badge=document.getElementById('fundThemeSelected');if(badge)badge.textContent=selected.label;
   const mk={ALL:'전체',KOSPI:'KOSPI',KOSDAQ:'KOSDAQ'}[activeFundMarket]||'전체';
+  const badge=document.getElementById('fundThemeSelected');
+  if(badge)badge.textContent=selected.label+' · '+mk+(selected.key===SR_FUND_ALL_KEY?' · 종목 중복 제외':'');
   const title=document.getElementById('fundThemeTop10Title');if(title)title.textContent='② '+selected.label+' · Fundamental TOP 20 · '+mk;
   const sub=document.getElementById('fundSubsectorList');
   if(sub)sub.innerHTML=(selected.subsectors||[]).map(x=>'<span class="taxonomy-chip sub">'+srEsc(x)+'</span>').join('')||'<span class="taxonomy-chip">전체 섹터</span>';
@@ -3340,13 +3337,25 @@ async function srResolveCanonicalFundamental(item){
 function srInitFundThemeUI(){
   srRenderFundThemes();
   const el=document.getElementById('fundThemeList');
+  const pick=async(key,fromRank=false)=>{
+    if(!key)return;
+    const search=document.getElementById('krSectorSearch');
+    if(search&&(fromRank||key===SR_FUND_ALL_KEY))search.value='';
+    if(fromRank)activeFundMarket='ALL';
+    activeFundThemeKey=key;
+    await runFundamentalPipeline();
+    const dest=document.getElementById('krSelectionBar');
+    dest?.focus({preventScroll:true});dest?.scrollIntoView({block:'start'});
+  };
   if(el&&el.dataset.bound!=='1'){
     el.dataset.bound='1';
-    el.addEventListener('click',async e=>{
-      const btn=e.target.closest('[data-fund-theme]');if(!btn)return;
-      const next=btn.dataset.fundTheme;if(!next)return;
-      activeFundThemeKey=next;
-      await runFundamentalPipeline();
+    el.addEventListener('click',e=>{
+      const btn=e.target.closest('[data-fund-theme]');
+      if(btn&&!btn.disabled)pick(btn.dataset.fundTheme);
+    });
+    document.getElementById('sectorTop10Body')?.addEventListener('click',e=>{
+      const btn=e.target.closest('[data-rank-peer]');
+      if(btn)pick(btn.dataset.rankPeer,true);
     });
   }
   document.querySelectorAll('[data-fund-market]').forEach(b=>{
@@ -3585,9 +3594,11 @@ function srSectorFreshRows(){
     return old?{...old,key:t.key,growth:old.growth||t.growth,subsectors:t.subsectors||[],themes:t.themes||[]}:{key:t.key,name:t.label,actualCycle:'확인 필요',factors:{},valuation:50,relativeStrength:50,catalystScore:50,reason:'일일 Sector 데이터 생성 대기',growth:t.growth||'구조적 성장동력 확인',subsectors:t.subsectors||[],themes:t.themes||[]};
   });
 }
-function srRenderSectorUniverse(topKeys=[]){
+let krTopPeerKeys=[];
+function srRenderSectorUniverse(topKeys){
   const el=document.getElementById('sectorUniverseList');if(!el)return;
-  const top=new Set(topKeys),rows=FUNDAMENTAL_THEMES,items=SR_FUND?.items||{};
+  if(Array.isArray(topKeys))krTopPeerKeys=topKeys;
+  const top=new Set(krTopPeerKeys),rows=FUNDAMENTAL_THEMES,items=SR_FUND?.items||{};
   const n=new Set(rows.flatMap(t=>t.codes)).size;
   const summary=rows.length+'개 섹터 · '+n.toLocaleString('ko-KR')+'개 종목';
   document.querySelectorAll('[data-kr-coverage]').forEach(e=>e.textContent=summary);
@@ -3596,29 +3607,30 @@ function srRenderSectorUniverse(topKeys=[]){
   if(status)status.textContent=summary+(meta.scored!=null?' · 순위 산출 '+meta.scored+'개':'')+(asof?' · 재무 기준 '+asof:'');
   const search=document.getElementById('krSectorSearch'),hint=document.getElementById('krSectorHint');
   const norm=s=>String(s).toLowerCase().replace(/[^가-힣a-z0-9]/g,'');
-  const names=new Map((fullStockUniverse||[]).map(x=>[x.code,x.name]));
-  const index=rows.map(t=>[t.label,...(t.subsectors||[]),...(t.themes||[]),...t.codes.flatMap(c=>[c,items[c]?.name||names.get(c)||''])].map(norm));
+  const byCode=new Map((fullStockUniverse||[]).map(x=>[x.code,x]));
+  const nameOf=c=>items[c]?.name||byCode.get(c)?.name||'';
+  const marketOf=c=>items[c]?.market||byCode.get(c)?.market;
+  const codes=rows.map(t=>t.codes.filter(c=>activeFundMarket==='ALL'||marketOf(c)===activeFundMarket));
+  const index=rows.map((t,i)=>[t.label,...(t.subsectors||[]),...(t.themes||[]),...codes[i].flatMap(c=>[c,nameOf(c)])].map(norm));
+  const combined=document.getElementById('krAllRank');
+  if(combined)combined.setAttribute('aria-pressed',String(activeFundThemeKey===SR_FUND_ALL_KEY));
   el.innerHTML=rows.map((t,i)=>{
-    const tip=[t.label+' · 편입 '+t.codes.length+'개','세부 산업: '+(t.subsectors||[]).join(' · '),'테마: '+(t.themes||[]).join(' · '),'클릭하면 종목 순위로 이동합니다.'].join('\n');
-    return '<button type="button" class="sector-universe-item '+(top.has(t.key)?'active-top10':'')+'" data-peer="'+srEsc(t.key)+'" title="'+srEsc(tip)+'"><small>'+String(i+1).padStart(2,'0')+'</small><span>'+srEsc(t.label)+'</span><b>'+t.codes.length+'개</b></button>';
+    const med=srFundSectorMedianText(SR_FUND?.sectors?.[t.key]);
+    const tip=[t.label+' · 편입 '+codes[i].length+'개',med,'세부 산업: '+(t.subsectors||[]).join(' · '),'테마: '+(t.themes||[]).join(' · ')].filter(Boolean).join('\n');
+    const key=srEsc(t.key);
+    return '<button type="button" class="sector-universe-item'+(top.has(t.key)?' active-top10':'')+'" data-peer="'+key+'" data-fund-theme="'+key+'" aria-pressed="'+(activeFundThemeKey===t.key)+'"'+(codes[i].length?'':' disabled')+' title="'+srEsc(tip)+'"><small>'+String(i+1).padStart(2,'0')+'</small><span>'+srEsc(t.label)+'</span><b>'+codes[i].length+'개</b></button>';
   }).join('');
   const filter=()=>{
     const raw=(search?.value||'').trim().toLowerCase(),q=norm(raw);
-    const exact=raw.length>=2&&[...names].find(([c,n])=>(c===raw||String(n||'').toLowerCase()===raw)&&rows.some(t=>t.codes.includes(c)))?.[0];
+    const exact=raw.length>=2&&rows.flatMap(t=>t.codes).find(c=>c.toLowerCase()===raw||nameOf(c).toLowerCase()===raw);
     let matches=0;
     Array.from(el.children).forEach((btn,i)=>{
-      btn.hidden=exact?!rows[i].codes.includes(exact):!!q&&!index[i].some(x=>x.includes(q));
+      btn.hidden=exact?!codes[i].includes(exact):!!q&&!index[i].some(x=>x.includes(q));
       if(!btn.hidden)matches++;
     });
-    if(hint)hint.textContent=(q?'검색 결과 '+matches+'개 · ':'')+'굵은 테두리: TOP 10 · 섹터를 누르면 종목 순위로 이동';
+    if(hint)hint.textContent=q?(matches?'검색 결과 '+matches+'개 섹터':'일치하는 섹터가 없습니다. 검색어나 시장을 바꿔 보세요.'):'섹터를 선택하면 아래 종목 순위가 바뀝니다. 전체 순위는 중복 종목을 한 번만 집계합니다.';
   };
   if(search)search.oninput=filter;filter();
-  el.onclick=async ev=>{
-    const key=ev.target.closest('[data-peer]')?.dataset.peer;if(!key)return;
-    activeFundThemeKey=key;activeFundMarket='ALL';await runFundamentalPipeline();
-    const target=document.getElementById('fundTaxonomyDetail');
-    target?.focus({preventScroll:true});target?.scrollIntoView({block:'start'});
-  };
 }
 function srRenderSectorRanking(){
   const body=document.getElementById('sectorTop10Body');if(!body)return;
@@ -3646,7 +3658,7 @@ function srRenderSectorRanking(){
     const pxHtml=(x.r20!=null&&Number.isFinite(Number(x.r20)))?'<div class="sector-reason" style="margin-top:2px;color:#98A2B3">주가 20D '+pcs(x.r20)+(x.r60!=null&&Number.isFinite(Number(x.r60))?' · 60D '+pcs(x.r60):'')+' (참고 · 점수 미반영)</div>':'';
     return '<tr>'+
       '<td class="rank">'+(i+1)+'</td>'+
-      '<td><div class="sector-name-wrap"><b>'+srEsc(x.name)+'</b>'+flags+'</div></td>'+
+      '<td><div class="sector-name-wrap"><button type="button" class="kr-rank-link" data-rank-peer="'+srEsc(x.key)+'" title="해당 섹터 종목 순위 보기">'+srEsc(x.name)+'</button>'+flags+'</div></td>'+
       '<td><div class="sector-subsector" title="'+srEsc((x.subsectors||[]).join(' · '))+'">'+srEsc((x.subsectors||[]).slice(0,3).join(' · ')||'—')+'</div></td>'+
       '<td><span class="sector-actual-cycle">'+srEsc(srSectorActualCycle(x))+'</span></td>'+
       '<td><span class="tag cycle-status '+cls+'">'+srEsc(x.attractiveness)+'</span></td>'+
