@@ -81,7 +81,7 @@ def refresh(previous, page, market, asof, now, session, yahoo, kr_day):
     day = dates[-1]
     today = now.date().isoformat()
     old_dates = previous.get('dates', [])
-    if (day > today or (day == today and (now.hour, now.minute) < (16, 0))
+    if (day > today or (day == today and (now.hour, now.minute) < (15, 40))
             or (old_dates and day < old_dates[-1])):
         return previous
     if not page or len(page) >= 5000:
@@ -92,8 +92,15 @@ def refresh(previous, page, market, asof, now, session, yahoo, kr_day):
             continue
         c = x['itemcode']
         if (not re.fullmatch('[0-9A-Z]{6}', c) or c in listings or not x.get('type')
-                or x.get('marketStatus') != 'CLOSE' or x.get('tradeStopYn') not in ('N', 'Y')):
-            raise ValueError('non-final or invalid listing')
+                or x.get('tradeStopYn') not in ('N', 'Y')):
+            raise ValueError('invalid listing: ' + c)
+        # A listing can be trading after hours while its KRX daily bar is final.
+        # Use this feed for membership only. Prices always come from dated KRX
+        # daily candles or the regular-only fallback, never from nowPrice.
+        if (x.get('marketStatus') != 'CLOSE' and
+                x.get('tradingSessionType') not in ('AFTER_MARKET', 'AFTER_HOURS', 'POST_MARKET')):
+            raise ValueError('unconfirmed session: %s %s %s' % (
+                c, x.get('marketStatus'), x.get('tradingSessionType')))
         if kr_day(x.get('tradableStatusUpdatedAt')) != day:
             raise ValueError('listing session mismatch')
         listings[c] = x
@@ -131,3 +138,33 @@ def refresh(previous, page, market, asof, now, session, yahoo, kr_day):
     if len(keep) == 6:
         points[day] = summarize(day, rows)
     return dict(dates=keep, rows=rows, points=[points[k] for k in sorted(points)[-6:]])
+
+
+def publish_breadth(u, market, day, kr):
+    """Only replace the rolling KRX window, not prices, research or as_of."""
+    import json
+    if (kr.get('last_date') != day or kr.get('intraday') or not kr.get('fresh')
+            or kr.get('close_log', {}).get(day) != kr.get('score')
+            or not isinstance(kr.get('score'), (int, float)) or not 0 <= kr['score'] <= 100):
+        raise ValueError('unconfirmed daily KR composite')
+    path = u.UNIVERSE_PATH
+    data = json.loads(path.read_text(encoding='utf8'))
+    if data.get('as_of', '') > day:
+        raise ValueError('newer universe already published')
+    current = refresh(data.get('kr_breadth') or {}, u._naver_universe_page(), market,
+                      day, u.NOW, u.SESSION, u.yahoo_chart, u._kr_day)
+    points = current.get('points') or []
+    if not points or points[-1]['date'] != day:
+        raise ValueError('waiting for six complete sessions')
+    p = points[-1]
+    n = p['eligible']
+    if not (p['universe'] >= 2500 and .90*p['universe'] <= n <= p['universe']
+            and 0 <= p['low'] <= p['below'] <= n):
+        raise ValueError('invalid breadth totals')
+    score = .30*kr['score'] + 40*(1-p['below']/n) + 30*max(0, 1-p['low']/n/.4)
+    data['kr_breadth'] = current
+    tmp = path.with_suffix('.json.tmp')
+    tmp.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')), encoding='utf8')
+    tmp.replace(path)
+    print('NEW FEAR KRX', p, 'score', round(score, 1), flush=True)
+    return p
