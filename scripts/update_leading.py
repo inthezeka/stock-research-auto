@@ -82,6 +82,8 @@ def get(url: str, *, binary: bool = False, headers: dict | None = None, timeout:
             return data if binary else data.decode("utf-8", "replace")
         except Exception as e:  # noqa: BLE001
             last = e
+            if getattr(e, 'code', 0) in (400, 401, 403, 404) or i+1 == tries:
+                break
             time.sleep(1.5 * (i + 1))
     raise RuntimeError(f"GET failed {url}: {last}")
 
@@ -166,6 +168,10 @@ def update_memory(prev: dict) -> dict:
     history = old.get("history") or {}
     page = get("https://www.dramexchange.com/")
     tables = parse_dramx(page)
+    for name in SPOT_TABLES:
+        stamp = tables.get(name, {}).get('as_of')
+        if not stamp or stamp < (old.get('tables', {}).get(name, {}).get('as_of') or ''):
+            raise ValueError(f'{name}: missing or older price table')
     for key, t in tables.items():
         d = t.get("as_of")
         if not d:
@@ -205,7 +211,7 @@ def update_taiwan(prev: dict) -> dict:
         by = {}
         for r in rows:
             ym = f"{int(r['revenue_year']):04d}-{int(r['revenue_month']):02d}"
-            by[ym] = {"ym": ym, "revenue": float(r["revenue"]), "published": r.get("date")}
+            by[ym] = {"ym": ym, "revenue": float(r["revenue"]), "recorded_at": (r.get("create_time") or "")[:10] or None}
         yms = sorted(by)
         series = []
         for ym in yms:
@@ -221,6 +227,9 @@ def update_taiwan(prev: dict) -> dict:
         comps.append({**c, "series": series[-36:]})
         time.sleep(0.6)
     full = sorted(k for k, n in agg_n.items() if n == len(TW_COMPANIES))
+    prior = (prev.get('taiwan_pcb') or {}).get('aggregate') or []
+    if not full or (prior and full[-1] < prior[-1]['ym']):
+        raise ValueError('Taiwan: incomplete or regressed month')
     aggregate = []
     for ym in full:
         y, m = map(int, ym.split("-"))
@@ -346,41 +355,65 @@ def parse_release(tokens: list[str], kind: str, view_text: str) -> dict:
 def update_customs(prev: dict) -> dict:
     old = prev.get("kr_exports") or {}
     cache = {r["id"]: r for r in (old.get("releases") or []) if r.get("id")}
-    listing = parse_customs_list(get(CUSTOMS_LIST))
+    # Retry the smaller filtered list, then the unfiltered official bulletin.
+    listing = []
+    small = CUSTOMS_LIST.replace('listCo=50', 'listCo=10')
+    general = 'https://www.customs.go.kr/kcs/na/ntt/selectNttList.do?bbsId=1362&mi=2891&listCo=50'
+    last = 'empty'
+    for url, limit in ((small if cache else CUSTOMS_LIST, 14), (CUSTOMS_LIST, 23), (general, 18), (small, 28)):
+        try:
+            found = [i for i in parse_customs_list(get(url, tries=1, timeout=limit)) if classify(i['title'])]
+            if found and max(i['posted'] or '' for i in found) >= max((r.get('posted') or '' for r in cache.values() if r.get('parsed_ok')), default=''):
+                listing = found
+                break
+        except Exception as exc:
+            last = type(exc).__name__
+        time.sleep(2)
     if not listing:
-        raise ValueError("customs list empty")
+        raise ValueError(f'관세청 목록 응답 지연 또는 최신 발표 확인 불가 ({last})')
     cutoff = (date.today() - timedelta(days=400)).isoformat()
     fetched = 0
+    pending = []
+    deadline = time.monotonic() + 85
     for it in listing:
         cls = classify(it["title"])
         if not cls or (it["posted"] and it["posted"] < cutoff):
             continue
         if it["id"] in cache and cache[it["id"]].get("parsed_ok"):
             continue
-        if fetched >= int(os.environ.get("LEADING_MAX_CUSTOMS", "40")):
+        if fetched >= int(os.environ.get('LEADING_MAX_CUSTOMS','40')) or time.monotonic() > deadline:
+            pending.append(it['posted'])
             break
         rec = {"id": it["id"], "title": it["title"], "posted": it["posted"], **cls,
                "url": CUSTOMS_VIEW.format(id=it["id"], url=it["url"])}
         try:
-            view = get(rec["url"])
+            view = get(rec["url"], timeout=15, tries=2)
             files = re.findall(r"nttFileDownload\.do\?fileKey=([0-9a-f]+)[^>]*>([\s\S]{0,200}?)</a>", view)
             hw = next((k for k, label in files if "hwpx" in label.lower()), None)
             view_text = htmllib.unescape(re.sub(r"<[^>]+>", " ", view.replace("&nbsp;", " ")))
             if not hw:
                 raise ValueError("hwpx attachment not found")
-            blob = get(CUSTOMS_FILE.format(key=hw), binary=True)
+            blob = get(CUSTOMS_FILE.format(key=hw), binary=True, timeout=18, tries=2)
             rec.update(parse_release(hwpx_tokens(blob), cls["kind"], view_text))
-            rec["parsed_ok"] = bool(rec.get("total"))
+            if not rec.get('total') or (cls['kind'] in ('10d','20d') and not rec.get('items',{}).get('반도체')):
+                raise ValueError('필수 수출 항목 누락')
+            rec['parsed_ok'] = True
         except Exception as e:  # noqa: BLE001
             rec["parsed_ok"] = False
             rec["error"] = str(e)[:200]
-        cache[it["id"]] = rec
+        if not rec['parsed_ok']:
+            pending.append(it['posted'])
+            continue
+        cache[it['id']] = rec
         fetched += 1
         time.sleep(0.4)
     releases = sorted(cache.values(), key=lambda r: (r.get("order") or "", r.get("posted") or ""), reverse=True)[:60]
-    hs = update_hs_monthly(old.get("hs_monthly") or {})
+    if pending:
+        errors.append(f'kr_exports: 첨부 자료 확인 필요 ({pending[0]})')
+    if not any(r.get('parsed_ok') for r in releases):
+        raise ValueError('관세청 유효 수출 자료 없음')
     return {"source": "관세청 보도자료(수출입 현황 잠정치·확정치)", "list_url": CUSTOMS_LIST,
-            "releases": releases, "hs_monthly": hs,
+            "releases": releases,
             "note": "1~10일·1~20일 값은 해당 월 1일부터의 누계 잠정치입니다. 조업일수 차이를 함께 보세요."}
 
 
@@ -396,7 +429,7 @@ def update_hs_monthly(old: dict) -> dict:
         url = ("https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList?serviceKey=" + urllib.parse.quote(key, safe="%")
                + f"&strtYymm={start:%Y%m}&endYymm={end:%Y%m}&hsSgn={hs}")
         try:
-            xml = get(url)
+            xml = get(url + "&numOfRows=1000", timeout=12, tries=2)
             pts = []
             for item in re.findall(r"<item>([\s\S]*?)</item>", xml):
                 f = dict(re.findall(r"<(\w+)>([^<]*)</\1>", item))
@@ -409,7 +442,9 @@ def update_hs_monthly(old: dict) -> dict:
                 a = agg.setdefault(p["ym"], {"ym": p["ym"], "exp_usd": 0.0, "imp_usd": 0.0})
                 a["exp_usd"] += p["exp_usd"] or 0
                 a["imp_usd"] += p["imp_usd"] or 0
-            merged = {p["ym"]: p for p in (old.get("series") or {}).get(hs, {}).get("points", [])}
+            if not agg or any(not r['exp_usd'] for r in agg.values()):
+                raise ValueError('empty response')
+            merged = {p['ym']: p for p in (old.get('series') or {}).get(hs, {}).get('points', [])}
             merged.update(agg)
             pts2 = [merged[k] for k in sorted(merged)][-36:]
             for p in pts2:
@@ -418,7 +453,7 @@ def update_hs_monthly(old: dict) -> dict:
                 p["yoy"] = pct(p["exp_usd"], py["exp_usd"]) if py else None
             series[hs] = {"label": label, "points": pts2}
         except Exception as e:  # noqa: BLE001
-            errors.append(f"hs {hs}: {e}")
+            errors.append(f'hs {hs}: 관세청 품목 통계 응답 확인 필요')
             if (old.get("series") or {}).get(hs):
                 series[hs] = old["series"][hs]
     return {"enabled": True, "series": series}
@@ -457,35 +492,83 @@ def quarters_from_concept(js: dict) -> list[dict]:
     return out
 
 
+def backup_quarters(c, old):
+    # Prefer cash purchases of PPE, not guidance or consensus. SEC history wins.
+    symbol = c['ticker']
+    end = int(time.time())
+    url = (f'https://query1.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/{symbol}'
+           f'?symbol={symbol}&type=quarterlyCapitalExpenditure,quarterlyPurchaseOfPPE&period1={end-3*366*86400}&period2={end}')
+    text = (Path(FIXTURE) / ('yahoo_' + symbol)).read_text('utf-8') if FIXTURE else get(url, timeout=10, tries=2)
+    rows = json.loads(text)['timeseries']['result']
+    history = {r['end']:dict(r) for r in old['quarters']}
+    last = max(history)
+    for field in ('quarterlyPurchaseOfPPE', 'quarterlyCapitalExpenditure'):
+        prices = {}
+        for block in rows:
+            if block.get('meta',{}).get('symbol') != [symbol]:
+                continue
+            for item in block.get(field) or []:
+                if not item or item.get('currencyCode') != 'USD' or item.get('periodType') != '3M':
+                    continue
+                day = item['asOfDate']
+                amount = item['reportedValue']['raw']
+                if amount < 0 and day <= date.today().isoformat():
+                    prices[day] = -amount
+        common = set(prices).intersection(history)
+        if last not in common or len(common) < 2 or any(prices[k] != history[k]['value'] for k in common):
+            continue
+        seq = [dict(r) for r in sorted(history.values(), key=lambda r:r['end'])]
+        for day in sorted(d for d in prices if d > last):
+            dt = date.fromisoformat(day)
+            prior = date.fromisoformat(seq[-1]['end'])
+            if not 80 <= (dt-prior).days <= 100:
+                raise ValueError('nonconsecutive quarters')
+            year_ago = next((r for r in seq if 350 <= (dt-date.fromisoformat(r['end'])).days <= 380), None)
+            seq.append(dict(start=(prior+timedelta(days=1)).isoformat(), end=day, value=prices[day],
+                            cq=f'{dt.year}Q{(dt.month-1)//3+1}', derived=False, source='Yahoo Finance',
+                            yoy=pct(prices[day], year_ago['value']) if year_ago else None))
+        return seq, field
+    raise ValueError('no matching quarterly cash flow')
+
+
 def update_capex(prev: dict) -> dict:
     comps = []
     prev_comps = {x.get("ticker"): x for x in ((prev.get("capex") or {}).get("companies") or [])}
     fresh = 0
     for c in CAPEX_COMPANIES:
-        qs, used, why = [], None, []
-        for tag in ("PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets"):
+        qs, used, source = [], None, 'SEC'
+        old = prev_comps.get(c['ticker'])
+        last = old['quarters'][-1]['end'] if old else ''
+        for tag in ('PaymentsToAcquirePropertyPlantAndEquipment', 'PaymentsToAcquireProductiveAssets'):
             url = f"https://data.sec.gov/api/xbrl/companyconcept/CIK{c['cik']}/us-gaap/{tag}.json"
             try:
-                cand = quarters_from_concept(json.loads(get(url, headers={"User-Agent": SEC_UA, "Accept": "application/json", "Accept-Encoding": "gzip, deflate", "Host": "data.sec.gov"}, tries=2)))
-            except Exception as e:  # noqa: BLE001
-                why.append(f"{tag}: {str(e)[-90:]}")
-                continue
-            if cand and (not qs or cand[-1]["end"] > qs[-1]["end"]):
-                qs, used = cand, tag
-            time.sleep(0.3)
+                raw = get(url, headers={'User-Agent':SEC_UA, 'Accept':'application/json', 'Accept-Encoding':'gzip'}, timeout=9, tries=1)
+                cand = quarters_from_concept(json.loads(raw))
+                if len(cand) >= 12 and cand[-1]['end'] >= last:
+                    qs, used = cand, tag
+                    break
+            except Exception as exc:
+                if '403' in str(exc) or '429' in str(exc):
+                    break
+            time.sleep(0.35)
+        if not qs and old:
+            try:
+                qs, used = backup_quarters(c, old)
+                source = 'Yahoo Finance'
+            except Exception:
+                pass
         if not qs:
-            old = prev_comps.get(c["ticker"])
-            errors.append(f"capex {c['ticker']}: SEC fetch failed, kept previous ({'; '.join(why)[:200]})")
+            errors.append(f"capex {c['ticker']}: SEC 및 대체 현금흐름 검증 실패")
             if not old:
                 raise ValueError(f"no quarterly capex for {c['ticker']}")
             comps.append({**old, "stale": True})
             continue
         fresh += 1
-        if (date.today() - date.fromisoformat(qs[-1]["end"])).days > 200:
+        if (date.today() - date.fromisoformat(qs[-1]["end"])).days > 150:
             errors.append(f"capex {c['ticker']}: latest quarter {qs[-1]['end']} looks stale")
         last4 = qs[-4:]
         prev4 = qs[-8:-4]
-        comps.append({**{k: c[k] for k in ("ticker", "name", "fy_note")}, "tag": used, "quarters": qs[-12:],
+        comps.append({**{k: c[k] for k in ("ticker", "name", "fy_note")}, "source": source, "tag": used, "quarters": qs[-12:],
                       "ttm": sum(x["value"] for x in last4) if len(last4) == 4 else None,
                       "ttm_yoy": pct(sum(x["value"] for x in last4), sum(x["value"] for x in prev4)) if len(prev4) == 4 else None})
         time.sleep(0.3)
@@ -508,7 +591,7 @@ def update_capex(prev: dict) -> dict:
     except Exception as e:  # noqa: BLE001
         errors.append(f"guidance config: {e}")
         guidance = (prev.get("capex") or {}).get("guidance") or {}
-    return {"source": "SEC XBRL companyconcept · PaymentsToAcquirePropertyPlantAndEquipment (현금흐름표 유형자산 취득)",
+    return {"source": "SEC XBRL / Yahoo Finance (현금흐름표 유형자산 취득)",
             "companies": comps, "total_by_cq": total[-12:], "guidance": guidance,
             "note": "SEC 수치는 현금 기준 유형자산 취득액이라 회사가 말하는 capex(금융리스 포함 등)와 다를 수 있습니다. Oracle·Microsoft는 회계연도가 달라 달력 분기로 묶었습니다."}
 
@@ -516,28 +599,51 @@ def update_capex(prev: dict) -> dict:
 # --------------------------------------------------------------------------- main
 def main() -> int:
     prev = load_prev()
-    out = {"meta": {"generated_at": datetime.now(KST).isoformat(timespec="seconds"), "version": 1}}
+    out = {"meta": {"generated_at": datetime.now(KST).isoformat(timespec="seconds"), "version": 2}}
     blocks = [("memory", update_memory), ("taiwan_pcb", update_taiwan), ("kr_exports", update_customs), ("capex", update_capex)]
     status = {}
     for key, fn in blocks:
+        before = len(errors)
         try:
             out[key] = fn(prev)
             out[key]["updated_at"] = out["meta"]["generated_at"]
-            status[key] = "ok"
+            status[key] = 'partial' if len(errors) > before else 'ok'
+            if key == 'capex' and status[key] == 'ok' and any(c.get('source') == 'Yahoo Finance' for c in out[key]['companies']):
+                status[key] = 'backup'
+            if status[key] == 'partial':
+                out[key]['updated_at'] = (prev.get(key) or {}).get('updated_at')
         except Exception as e:  # noqa: BLE001
             errors.append(f"{key}: {e}")
             status[key] = "stale" if prev.get(key) else "missing"
             if prev.get(key):
                 out[key] = prev[key]
-    out["meta"]["status"] = status
+    # Item trade is independent of the press bulletin. Never log a URL containing the API key.
+    old_hs = (prev.get('kr_exports') or {}).get('hs_monthly') or {}
+    n = len(errors)
+    try:
+        hs = update_hs_monthly(old_hs)
+        status['hs'] = 'disabled' if not hs.get('enabled') else ('partial' if len(errors) > n else 'ok')
+    except Exception:
+        errors.append('hs: 관세청 품목 통계 확인 필요')
+        hs, status['hs'] = old_hs, 'stale'
+    out.setdefault('kr_exports', {})['hs_monthly'] = hs
+    out['meta']['status'] = status
     out["meta"]["errors"] = errors
-    if all(v != "ok" for v in status.values()) and not prev:
-        print(json.dumps(out["meta"], ensure_ascii=False, indent=1))
-        return 1
+    if os.getenv('GITHUB_ACTIONS'):
+        if status['capex'] == 'backup':
+            print('::warning title=Capex::SEC unavailable; checked against matching quarterly USD cash flows.')
+        for k,v in status.items():
+            if v in ('partial','stale','missing'):
+                print(f'::error title=Leading indicators::{k}: {v}')
+        if os.getenv('GITHUB_STEP_SUMMARY'):
+            with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
+                print('### 선행지표 수집 결과', out['meta']['generated_at'], file=summary)
+                for k,v in status.items():
+                    print(f'- {k}: {v}', file=summary)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(json.dumps(out["meta"], ensure_ascii=False, indent=1))
-    return 0
+    return 1 if errors else 0
 
 
 if __name__ == "__main__":
