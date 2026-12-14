@@ -1028,6 +1028,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 @media(max-width:720px){#krValBands .kvb-modes button{padding:7px 3px;font-size:13px}.kvb-fwd .kvb-key span{font-size:11px}.kvb-fwd .kvb-summary{padding:8px 10px;gap:3px 8px;line-height:1.5;font-size:11.5px}}
 #krValBands .kvb-modes button[data-kvb-kind="fPBR"]{white-space:nowrap;flex-grow:1.45}
 @media(max-width:420px){#krValBands .kvb-modes button[data-kvb-kind="fPBR"]{font-size:12px;min-width:76px}}
+#kvbTools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 12px}#kvbTools small{font-size:11px;color:#54708b}#krValBands #kvbFit[aria-pressed=true]{color:#00695b;border-color:#abd8cf;background:#edf9f7}#krValBands .kvb-fwd .kvb-key{flex:1 1 90px;max-width:158px}#krValBands .kvb-fwd .kvb-label{margin-top:5px;line-height:1.55}
 </style>
 </head>
 <body>
@@ -1393,7 +1394,8 @@ sel.addEventListener('change',show);show();
         <div class="kvb-axis"><div class="kvb-range" role="group" aria-label="가격 축"><button type="button" data-kvb-axis="log" title="같은 상승률과 하락률을 같은 간격으로 표시" aria-pressed="true">로그</button><button type="button" data-kvb-axis="linear" title="같은 가격 차이를 같은 간격으로 표시" aria-pressed="false">일반</button></div></div>
       </div>
     </div>
-    <div id="kvbHelp" class="kvb-help" hidden><p><b>로그 축</b>은 같은 비율의 변동을 같은 간격으로, <b>일반 축</b>은 같은 금액의 변동을 같은 간격으로 표시합니다. 연도를 선택하면 그해 거래일에 맞춰 두 축을 확대합니다. All을 누르면 전체 기간으로 돌아갑니다. 배수는 그대로 유지합니다.</p><p><b>12MF PBR</b> 탭은 최근 정규장 종가와 같은 날짜의 12개월 예상 BPS가 양수인 종목에만 표시됩니다. 단일 연도 추정치는 사용하지 않습니다.</p><p><b>12MF PBR · fPER</b>은 해당 거래일 종가를 그날의 향후 12개월 예상 BPS · EPS로 나눕니다. 배수별 가격은 해당 예상값에 배수를 곱해 계산합니다. 그날의 자료가 없거나 기준값이 0 이하이면 표시하지 않습니다. 누락된 날짜는 연결하지 않습니다.</p><p><b>선행 배수 기준</b>은 유효한 관측일이 20일 미만이면 최근 관측 배수의 약 ¼을 눈금으로 정해 인접한 5개 비교 배수를 표시합니다. 임시 비교용이며 과거 백분위나 목표가가 아닙니다. 20일 이상이면 보유한 선행 배수의 5·25·50·75·95백분위를 씁니다.</p><p><b>PBR · PER의 색 선</b>은 주당순자산(BPS) 또는 주당순이익(EPS)에 5개 배수를 곱한 가격입니다. 같은 날짜의 파란 주가선과 비교하세요. 범례를 누르면 개별 선이 숨겨집니다.</p><p><b>배수 선택</b>은 전체 보유 기간(최대 5년) 중 양수인 기준값으로 계산한 주가배수의 5·25·50·75·95백분위입니다. 2Y와 3Y는 같은 배수를 유지하고 표시 범위만 바꿉니다. 적자·결측 구간은 밴드를 끊습니다.</p><p><b>기준값</b>은 연말 실적(A)과 최신 연간 추정치(E)를 날짜에 따라 선형 보간합니다. 현재 확인할 수 있는 연간 자료로 재구성한 참고 차트로, 당시 시장이 예상했던 12MF 시계열이나 매매 신호는 아닙니다. 점선은 추정치가 포함된 구간입니다. 주가는 실제 거래일까지만 표시합니다.</p><p><b>12M Fwd</b>는 종가를 향후 12개월 추정 BPS 또는 EPS로 나눈 값입니다. 저장한 날짜에만 툴팁에서 볼 수 있으며, 현재 추정치로 과거를 채우지 않습니다.</p></div>
+    <div id="kvbHelp" class="kvb-help" hidden><p><b>로그 축</b>은 같은 비율의 변동을 같은 간격으로, <b>일반 축</b>은 같은 금액의 변동을 같은 간격으로 표시합니다. 연도를 선택하면 그해 거래일에 맞춰 두 축을 확대합니다. All을 누르면 전체 기간으로 돌아갑니다. 배수는 그대로 유지합니다.</p><p><b>12MF PBR</b> 탭은 최근 정규장 종가와 같은 날짜의 12개월 예상 BPS가 양수인 종목에만 표시됩니다. 단일 연도 추정치는 사용하지 않습니다.</p><p><b>12MF PBR · fPER</b>은 해당 거래일 종가를 그날의 향후 12개월 예상 BPS · EPS로 나눕니다. 배수별 가격은 해당 예상값에 배수를 곱해 계산합니다. 그날의 자료가 없거나 기준값이 0 이하이면 표시하지 않습니다. 실선은 연속 거래일, 점선은 과거 월별 추정치로 재계산한 값 사이의 연결입니다. 점선 위에 임의의 일별 추정치를 생성하지 않습니다. 선행 구간은 확보한 자료에 맞춰 기간을 조절합니다. 월별 파일은 이 브라우저에서만 읽고 같은 종목의 이전 파일을 교체합니다. 종가가 1원 넘게 다르면 제외합니다.</p><p><b>선행 배수 기준</b>은 월별 재계산값을 제외한 유효 일별 자료가 20일 미만이면 최근 관측 배수의 약 ¼을 눈금으로 정해 인접한 5개 비교 배수를 표시합니다. 임시 비교용이며 과거 백분위나 목표가가 아닙니다. 20일 이상이면 보유한 선행 배수의 5·25·50·75·95백분위를 씁니다.</p><p><b>PBR · PER의 색 선</b>은 주당순자산(BPS) 또는 주당순이익(EPS)에 5개 배수를 곱한 가격입니다. 같은 날짜의 파란 주가선과 비교하세요. 범례를 누르면 개별 선이 숨겨집니다.</p><p><b>배수 선택</b>은 전체 보유 기간(최대 5년) 중 양수인 기준값으로 계산한 주가배수의 5·25·50·75·95백분위입니다. 2Y와 3Y는 같은 배수를 유지하고 표시 범위만 바꿉니다. 적자·결측 구간은 밴드를 끊습니다.</p><p><b>기준값</b>은 연말 실적(A)과 최신 연간 추정치(E)를 날짜에 따라 선형 보간합니다. 현재 확인할 수 있는 연간 자료로 재구성한 참고 차트로, 당시 시장이 예상했던 12MF 시계열이나 매매 신호는 아닙니다. 점선은 추정치가 포함된 구간입니다. 주가는 실제 거래일까지만 표시합니다.</p><p><b>12M Fwd</b>는 종가를 향후 12개월 추정 BPS 또는 EPS로 나눈 값입니다. 저장한 날짜에만 툴팁에서 볼 수 있으며, 현재 추정치로 과거를 채우지 않습니다.</p></div>
+    <div id="kvbTools" hidden><button type="button" class="kvb-info" id="kvbFit" aria-pressed="true">선행 구간</button><button type="button" class="kvb-info" id="kvbChoose" title="이 브라우저에만 저장하며 서버로 전송하지 않습니다">월별 이력 불러오기</button><input id="kvbLoad" type="file" accept="application/json,.json" hidden><small id="kvbImportMsg" role="status"></small></div>
     <div id="kvbBody"></div><div class="kvb-footer" id="kvbSource"></div>
   </section>
   <div id="fairMultipleCard" class="card fm-card" style="margin-top:14px" aria-label="적정 멀티플"></div>
@@ -2218,12 +2220,71 @@ const krBands=(()=>{
     }
     panel.all=obs.concat(ext);return panel;
   }
-  // No backfilling: each forward observation belongs to one close only.
+  // Existing repository snapshot, not a backcast from current forecasts.
+  const localKey='stock-room:kr-forward-ratios:v1',archiveDay='2026-12-11';
+  const upload=root.querySelector('#kvbLoad'),msg=root.querySelector('#kvbImportMsg'),fit=root.querySelector('#kvbFit'),tools=root.querySelector('#kvbTools');
+  let focusFwd=true,archiveTask=null,archiveRows=null,privateRows={};
+  function parseLocal(text){
+    const data=JSON.parse(text),out=Object.create(null);
+    if(data?.format!=='my-stock-room/forward-ratios-v1'||!data.items)throw Error('잘못된 형식');
+    for(const [code,rows] of Object.entries(data.items)){
+      if(!/^[0-9A-Z]{6}$/.test(code)||!Array.isArray(rows)||rows.length>120)throw Error('종목 형식');
+      const dates=new Set();out[code]=[];
+      for(const r of rows){
+        if(!Array.isArray(r)||r.length!==4||typeof r[0]!=='string'||!/^\d{4}-\d\d-\d\d$/.test(r[0])||day(dt(r[0]))!==r[0]||dates.has(r[0])||!positive(r[1])||!r.slice(2).some(positive)||r.slice(2).some(x=>x!==null&&(!positive(x)||x>1e6||x<.00001)))throw Error('관측값 형식');
+        dates.add(r[0]);out[code].push(r);
+      }
+    }
+    if(!Object.keys(out).length)throw Error('빈 파일');return out;
+  }
+  try{privateRows=parseLocal(localStorage.getItem(localKey)||'')}catch{}
+  function mergeHistory(s){
+    const combined={...s.baseForward},origin={};
+    const add=(d,p,v,kind)=>{
+      const price=s.prices.get(dt(d));if(!positive(price)||Math.abs(price-p)>1||d>=day(s.times.at(-1)))return;
+      const current=combined[d]||[],pair=current.slice();
+      for(const i of [0,1])if(current[i]==null&&positive(v[i])){pair[i]=v[i];(origin[d]??=[])[i]=kind}
+      combined[d]=pair;
+    };
+    const ar=archiveRows?.[s.code];if(ar)add(archiveDay,ar.price,[ar.eps,ar.bps],'archive');
+    for(const [d,p,pe,pb] of privateRows[s.code]||[])add(d,p,[positive(pe)?p/pe:null,positive(pb)?p/pb:null],'monthly');
+    s.origin=origin;s.forward=combined;
+  }
+  function refreshHistory(){
+    if(!stock||!panels.length)return;
+    mergeHistory(stock);panels=panels.map(m=>m.forward?forwardModel(m.kind,stock):m);
+    redraw();
+  }
+  async function loadArchive(){
+    if(archiveTask||!stock||!stock.prices.has(dt(archiveDay))||stock.times.at(-1)<=dt(archiveDay))return;
+    const base='https://raw.githubusercontent.com/inthezeka/stock-research-auto/cb0232f10191789f3146c8f7a714fc5c0474970b/data/';
+    const get=async file=>{const r=await fetch(base+file+'.json',{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('snapshot');return r.json()};
+    archiveTask=Promise.all([get('fin-summary'),get('fundamentals')]).then(([sum,fund])=>{
+      const out=Object.create(null);if(fund.meta?.as_of!==archiveDay)throw Error('date');
+      for(const [code,fi] of Object.entries(fund.items)){
+        const fin=sum.items[code];if(fi.price_date!==archiveDay||fi.data_date!==archiveDay||!positive(fi.price)||fi.price_source!=='KRX 일봉 종가')continue;
+        const fb=fin?.fetched_at?.startsWith(archiveDay)?srForwardBook(fi,fin):null;
+        out[code]={price:fi.price,bps:fb?.basis==='12M Fwd'?fb.bps:null,eps:fi.metrics?.fwd_basis?.startsWith('12M')?fi.metrics.fwd_eps:null};
+      }
+      archiveRows=out;refreshHistory();
+    }).catch(()=>{archiveTask=null;if(active==='fPBR'||active==='fPER'){msg.dataset.auto='0';msg.textContent='이전 저장본을 불러오지 못했습니다. 현재 자료만 표시합니다.'}});
+  }
+  upload.onchange=async()=>{
+    const file=upload.files[0];if(!file)return;
+    try{
+      if(file.size>3000000)throw Error('파일 크기');const text=await file.text(),items=parseLocal(text);
+      const merged={...privateRows,...items};localStorage.setItem(localKey,JSON.stringify({format:'my-stock-room/forward-ratios-v1',items:merged}));
+      privateRows=merged;msg.dataset.auto='0';msg.textContent=Object.keys(items).length+'종목을 이 브라우저에 저장했습니다.';refreshHistory();
+    }catch{msg.dataset.auto='0';msg.textContent='파일 형식 또는 브라우저 저장 공간을 확인하세요.'}finally{upload.value=''}
+  };
+  root.querySelector('#kvbChoose').onclick=()=>upload.click();
+  fit.onclick=()=>{focusFwd=true;year='';picker.value='';redraw()};
+  // Only recorded or explicitly imported dates.
   function forwardModel(kind,s){
     const slot=kind==='fPBR'?1:0,field=slot?'BPS':'EPS';
-    const obs=s.times.map(t=>{const f=s.forward[day(t)]?.[slot];return {t,p:s.prices.get(t),f,a:positive(f)?{v:f,e:false}:null}});
-    const factors=obs.filter(o=>o.a).map(o=>o.p/o.f).filter(positive).sort((a,b)=>a-b);
-    const last=obs.at(-1),anchor=obs.findLast(o=>o.a),count=factors.length,reference=count>0&&count<20;
+    const obs=s.times.map(t=>{const f=s.forward[day(t)]?.[slot];return {t,p:s.prices.get(t),f,origin:s.origin?.[day(t)]?.[slot]||'daily',a:positive(f)?{v:f,e:false}:null}});
+    const factors=obs.filter(o=>o.a&&o.origin!=='monthly').map(o=>o.p/o.f).filter(positive).sort((a,b)=>a-b);
+    const last=obs.at(-1),anchor=obs.findLast(o=>o.a),count=factors.length,reference=!!anchor&&count<20;
     let levels=[];
     if(count>=20)levels=[.05,.25,.5,.75,.95].map(q=>quant(factors,q));
     else if(reference){
@@ -2235,6 +2296,7 @@ const krBands=(()=>{
   }
   function windowRows(m){
     if(year){const from=Date.UTC(+year,0,1),until=Date.UTC(+year+1,0,1);return m.obs.filter(o=>o.t>=from&&o.t<until)}
+    if(m.forward&&focusFwd){const start=m.obs.findIndex(o=>o.a);if(start>=0)return m.obs.slice(Math.min(start,Math.max(0,m.obs.length-10)))}
     const d=new Date(m.end);d.setUTCFullYear(d.getUTCFullYear()-years);
     const lo=years===5?m.all[0].t:+d;
     const view=m.all.filter(o=>o.t>=lo);return view.filter(o=>positive(o.p)).length>=2?view:m.all;
@@ -2291,6 +2353,20 @@ const krBands=(()=>{
     ctx.lineJoin='round';ctx.lineCap='round';
     for(const i of [...m.levels.map((_,i)=>i+1),0]){
       if(m.hidden.has(i))continue;
+      if(i&&m.forward){
+        let prev=null;
+        for(let j=0;j<rows.length;j++){
+          const o=rows[j],v=value(m,o,i);if(!positive(v))continue;
+          if(prev){
+            const gap=(o.t-prev.o.t)/86400000,monthly=o.origin==='monthly'||prev.o.origin==='monthly';
+            if((monthly&&gap<=40)||(!monthly&&j===prev.j+1&&gap<12)){
+              ctx.beginPath();ctx.lineWidth=1.8;ctx.strokeStyle=colors[i];ctx.setLineDash(monthly?[6,4]:[]);ctx.moveTo(x(prev.o.t),y(prev.v));ctx.lineTo(x(o.t),y(v));ctx.stroke();ctx.setLineDash([]);
+            }
+          }
+          prev={o,j,v};
+        }
+        continue;
+      }
       ctx.strokeStyle=colors[i];ctx.lineWidth=i?1.6:2.2;let was=null,prev=null;ctx.beginPath();
       for(const o of rows){const v=value(m,o,i);if(!positive(v)){prev=null;continue}
         const xx=x(o.t),yy=y(v),dash=!!(i&&o.a?.e);
@@ -2303,7 +2379,7 @@ const krBands=(()=>{
       const lastSeen=rows.findLast(o=>o.a);
       for(let j=0;j<rows.length;j++){
         const o=rows[j];if(!o.a||(!m.reference&&o!==lastSeen&&rows[j-1]?.a&&rows[j+1]?.a))continue;
-        for(let i=1;i<=m.levels.length;i++)if(!m.hidden.has(i))dot(x(o.t),y(value(m,o,i)),colors[i],o===lastSeen?5:3.2);
+        for(let i=1;i<=m.levels.length;i++)if(!m.hidden.has(i))dot(x(o.t),y(value(m,o,i)),colors[i],o===lastSeen?4.7:o.origin==='monthly'?3.6:2.8);
       }
     }
     if(!m.hidden.has(0)&&last)dot(x(last.t),y(last.p),colors[0],4);
@@ -2315,13 +2391,13 @@ const krBands=(()=>{
     const line=(name,v,i)=>'<div><i style="--ink-band:'+colors[i]+'"></i>'+srEsc(name)+'<b>'+won(v)+'</b></div>';
     t.innerHTML='<strong>'+day(o.t)+(o.t>m.end?' · 전망':'')+'</strong>'+(!m.hidden.has(0)&&positive(o.p)?line('종가',o.p,0):'')+
       (o.a&&m.levels.length?m.levels.map((v,j)=>m.hidden.has(j+1)?'':line(label(m,j+1),v*o.a.v,j+1)).reverse().join(''):'')+
-      '<small>'+(m.forward?(o.a?'12M '+m.field+' '+won(o.f)+'<br>'+tabName(m)+' '+(o.p/o.f).toFixed(2)+'x'+(m.reference?' · 비교 배수':''):Number.isFinite(o.f)?'예상 '+m.field+' 0 이하':'12M '+m.field+' 관측 없음'):(o.a?m.field+' '+won(o.a.v)+(o.a.e?' · 추정 포함':' · 실적 보간'):'기준값 없음 · 밴드 제외')+(positive(o.f)&&positive(o.p)?'<br>12M Fwd '+(o.p/o.f).toFixed(2)+'x':''))+'</small>';
+      '<small>'+(m.forward?(o.a?(o.origin==='monthly'?'월별 재계산 · ':o.origin==='archive'?'당일 저장본 · ':'')+'12M '+m.field+' '+won(o.f)+'<br>'+tabName(m)+' '+(o.p/o.f).toFixed(2)+'x'+(m.reference?' · 비교 배수':''):Number.isFinite(o.f)?'예상 '+m.field+' 0 이하':'12M '+m.field+' 관측 없음'):(o.a?m.field+' '+won(o.a.v)+(o.a.e?' · 추정 포함':' · 실적 보간'):'기준값 없음 · 밴드 제외')+(positive(o.f)&&positive(o.p)?'<br>12M Fwd '+(o.p/o.f).toFixed(2)+'x':''))+'</small>';
     t.hidden=false;const xx=x(o.t),w=m.canvas.clientWidth,tw=t.offsetWidth;
     t.style.left=Math.max(2,Math.min(w-tw-2,xx+tw+15<w?xx+13:xx-tw-13))+'px';
   }
   function save(m){
     hideTips();const cv=document.createElement('canvas'),src=m.canvas,ctx=cv.getContext('2d'),W=src.width,scale=W/src.clientWidth,tiny=src.clientWidth<610;
-    cv.height=src.height+Math.round(scale*(tiny?124:104));cv.width=W;ctx.scale(scale,scale);ctx.fillStyle='white';ctx.fillRect(0,0,cv.width/scale,cv.height/scale);ctx.fillStyle='#142743';ctx.font='bold 15px sans-serif';ctx.fillText(stock.name+' '+tabName(m)+' 밴드',8,21,src.clientWidth-16);ctx.font='11px sans-serif';ctx.fillStyle='#53647b';ctx.fillText(day(m.geom.rows[0].t)+' ~ '+day(m.geom.rows.findLast(o=>positive(o.p)).t)+(axis==='log'?' · 로그 축':' · 일반 축')+(m.forward?' · 12M '+m.field:' · 점선은 추정 포함'),8,40,src.clientWidth-16);ctx.drawImage(src,0,48,src.clientWidth,src.clientHeight);
+    cv.height=src.height+Math.round(scale*(tiny?124:104));cv.width=W;ctx.scale(scale,scale);ctx.fillStyle='white';ctx.fillRect(0,0,cv.width/scale,cv.height/scale);ctx.fillStyle='#142743';ctx.font='bold 15px sans-serif';ctx.fillText(stock.name+' '+tabName(m)+' 밴드',8,21,src.clientWidth-16);ctx.font='11px sans-serif';ctx.fillStyle='#53647b';ctx.fillText(day(m.geom.rows[0].t)+' ~ '+day(m.geom.rows.findLast(o=>positive(o.p)).t)+(axis==='log'?' · 로그 축':' · 일반 축')+(m.forward?' · 12M '+m.field+(m.geom.rows.some(o=>o.origin==='monthly'&&o.a)?' · 점선: 월별 재계산':''):' · 점선은 추정 포함'),8,40,src.clientWidth-16);ctx.drawImage(src,0,48,src.clientWidth,src.clientHeight);
     const cols=tiny?3:6;[0,...m.levels.map((_,i)=>i+1)].forEach((i,j)=>{if(m.hidden.has(i)||m.section.querySelectorAll('.kvb-key')[i]?.hidden)return;const x=7+(j%cols)*src.clientWidth/cols,y=src.clientHeight+68+Math.floor(j/cols)*21;ctx.fillStyle=colors[i];ctx.fillRect(x,y-6,12,3);ctx.fillStyle='#263855';ctx.fillText(i?label(m,i):'종가',x+16,y)});
     ctx.fillText((m.forward?(!m.geom.rows.some(o=>o.a)?'선행 관측 없음 · 종가만 표시':m.reference?'12M 관측일 · 비교 배수 (백분위 아님)':'12M 관측일 · 선행 배수 백분위'):'연말 실적·추정 보간')+'  |  WiseReport · '+(stock.h?.source==='Yahoo Finance'?'Yahoo Finance':'저장 종가'),8,cv.height/scale-12,src.clientWidth-15);
     const a=document.createElement('a');a.download=stock.code+'-'+tabName(m).replace(' ','-')+'-'+day(m.geom.rows.findLast(o=>positive(o.p)).t)+'-'+axis+'.png';a.href=cv.toDataURL('image/png');a.click();
@@ -2338,7 +2414,7 @@ const krBands=(()=>{
       const b=document.createElement('button');b.className='kvb-key';b.type='button';b.setAttribute('aria-pressed','true');b.title=i?[5,25,50,75,95][i-1]+'백분위 · 표시 전환':'실제 종가 · 표시 전환';
       b.innerHTML='<i style="--ink-band:'+colors[i]+'"></i>'+srEsc(label(m,i))+(m.forward?'<span></span>':'');b.onclick=()=>{hideTips();if(m.hidden.has(i))m.hidden.delete(i);else if(m.hidden.size<m.levels.length&&(i!==0||m.geom.rows.some(o=>o.a)))m.hidden.add(i);b.setAttribute('aria-pressed',String(!m.hidden.has(i)));draw(m)};legend.append(b);
     });
-    function track(e){if(!m.geom)return;const {rows,x}=m.geom;const px=e.clientX-plot.getBoundingClientRect().left;let lo=0,hi=rows.length-1;while(lo<hi){const mid=(lo+hi)>>1;if(x(rows[mid].t)<px)lo=mid+1;else hi=mid}if(lo&&Math.abs(x(rows[lo-1].t)-px)<Math.abs(x(rows[lo].t)-px))lo--;if(lo!==m.cursor)point(m,lo)}
+    function track(e){if(!m.geom)return;const {rows,x}=m.geom;const px=e.clientX-plot.getBoundingClientRect().left;let lo=0,hi=rows.length-1;while(lo<hi){const mid=(lo+hi)>>1;if(x(rows[mid].t)<px)lo=mid+1;else hi=mid}if(lo&&Math.abs(x(rows[lo-1].t)-px)<Math.abs(x(rows[lo].t)-px))lo--;if(m.forward&&!rows[lo].a){let near=e.pointerType==='touch'?8:5;for(let j=0;j<rows.length;j++){if(!rows[j].a)continue;const dx=Math.abs(x(rows[j].t)-px);if(dx<near){near=dx;lo=j}}}if(lo!==m.cursor)point(m,lo)}
     plot.onpointermove=track;plot.onpointerdown=e=>{if(e.pointerType==='touch')hideTips();track(e)};plot.onpointercancel=hideTips;plot.onpointerleave=e=>{if(e.pointerType==='mouse')hideTips()};plot.onblur=hideTips;
     plot.onkeydown=e=>{if(e.key==='Escape')hideTips();if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){
       e.preventDefault();const last=m.geom.rows.findLastIndex(o=>o.p!=null);point(m,e.key==='Home'?0:e.key==='End'?last:(m.cursor??last)+(e.key==='ArrowLeft'?-1:1))}};
@@ -2354,10 +2430,12 @@ const krBands=(()=>{
     const seen=rows.filter(o=>o.a),o=seen.at(-1),ref=m.reference;
     const box=m.section.querySelector('.kvb-summary'),badge=m.section.querySelector('.kvb-multiple');
     if(badge){badge.hidden=!last.a;if(last.a)badge.textContent=tabName(m)+' '+(last.p/last.f).toFixed(2)+'x'}
+    const monthly=seen.filter(o=>o.origin==='monthly').length;
+    if(!msg.textContent||msg.dataset.auto==='1'){msg.textContent=monthly?'이 브라우저의 월별 이력 사용 중':'';msg.dataset.auto='1'}
     const basis=ref?'비교 배수 5개 · 과거 백분위 아님':'선행 배수 5·25·50·75·95백분위';
     if(o){
-      box.innerHTML='<strong>12M Fwd '+m.field+' '+won(o.f)+'</strong><span>'+day(o.t)+' 기준'+(last.t===o.t&&badge?'':' · '+tabName(m)+' '+(o.p/o.f).toFixed(2)+'x')+'</span><span>관측 '+seen.length+'거래일</span><small>'+basis+'</small>';
-      m.note.textContent=last.t!==o.t?'선택 기간의 마지막 유효 관측일 기준입니다. 이후에는 종가만 표시합니다.':ref?'유효 관측치가 20거래일 쌓이면 비교 배수 대신 실제 선행 배수의 백분위를 적용합니다.':'';
+      box.innerHTML='<strong>12M Fwd '+m.field+' '+won(o.f)+'</strong><span>'+day(o.t)+' 기준'+(last.t===o.t&&badge?'':' · '+tabName(m)+' '+(o.p/o.f).toFixed(2)+'x')+'</span><span>일별 '+(seen.length-monthly)+'일'+(monthly?' · 월별 재계산 '+monthly+'회':'')+'</span><small>'+basis+'</small>';
+      m.note.textContent=last.t!==o.t?'선택 기간의 마지막 유효 관측일 기준입니다. 이후에는 종가만 표시합니다.':ref?'일별 20거래일 전에는 비교 배수를 사용합니다. 월별 재계산값은 백분위에서 제외합니다.':'';
     }else{
       box.textContent=Number.isFinite(last.f)&&last.f<=0?'12개월 예상 '+m.field+'가 0 이하라 '+tabName(m)+'를 계산할 수 없습니다.':'이 기간은 12개월 예상 '+m.field+' 관측치가 없어 종가만 표시합니다.';
       m.note.textContent='';
@@ -2367,10 +2445,12 @@ const krBands=(()=>{
       b.querySelector('span').textContent=positive(v)?won(v):'';
       b.title=(i?(ref?'비교 배수':'선행 배수 '+[5,25,50,75,95][i-1]+'백분위'):'종가')+' · '+day(i&&o?o.t:last.t)+' · 표시 전환';
     }
-    source.textContent='파랑: 정규장 종가 · 색 점과 선: 해당 날짜의 12개월 예상 '+m.field+' × 배수. 과거 추정치가 없는 날은 비워 둡니다. 출처: '+(stock.h?.source==='Yahoo Finance'?'Yahoo Finance · ':'')+'KRX 종가 자료 / WiseReport(FnGuide)';
+    source.textContent='파랑: 정규장 종가 · 색 점: 12개월 예상 '+m.field+' × 배수 · 실선: 연속 거래일'+(monthly?' · 점선: 월별 재계산값 연결 (이 기기 전용, 중간 날짜는 미관측)':'')+'. 출처: '+(stock.h?.source==='Yahoo Finance'?'Yahoo Finance · ':'')+'KRX 종가 자료 / WiseReport(FnGuide)';
   }
   function redraw(){
-    for(const b of root.querySelectorAll('[data-kvb-range]'))b.setAttribute('aria-pressed',String(!year&&+b.dataset.kvbRange===years));
+    const isForward=active==='fPBR'||active==='fPER';tools.hidden=!isForward||!stock||!panels.length;
+    fit.setAttribute('aria-pressed',String(!year&&focusFwd));
+    for(const b of root.querySelectorAll('[data-kvb-range]'))b.setAttribute('aria-pressed',String(!year&&!(isForward&&focusFwd)&&+b.dataset.kvbRange===years));
     for(const b of root.querySelectorAll('[data-kvb-kind]'))b.setAttribute('aria-pressed',String(b.dataset.kvbKind===active));
     for(const b of root.querySelectorAll('[data-kvb-axis]'))b.setAttribute('aria-pressed',String(b.dataset.kvbAxis===axis));
     picker.classList.toggle('active',!!year);
@@ -2383,7 +2463,7 @@ const krBands=(()=>{
     status.textContent=stock.code+' · '+day(rows[0].t)+' ~ '+day(last.t)+' · 종가 '+won(last.p);
     const available=!!m.levels.length&&rows.some(o=>o.a);
     m.note.textContent=!available?m.field+' 자료가 부족하거나 0 이하라 이 기간은 종가만 표시합니다.':!last.a?'기간 말 '+m.field+'가 없거나 0 이하인 구간은 밴드를 표시하지 않습니다.':'';
-    if(m.forward)forwardSummary(m,rows,last);else source.textContent=stock.annualSource;
+    if(m.forward){forwardSummary(m,rows,last);loadArchive()}else source.textContent=stock.annualSource;
     m.caption.textContent=(axis==='log'?'로그 축 · 같은 비율의 변화가 같은 간격으로 보입니다.':'일반 축 · 같은 금액의 변화가 같은 간격으로 보입니다.')+(year?'  전체 기간으로 돌아가려면 All을 누르세요.':'  연도별로 과거 구간을 확대할 수 있습니다.');
     for(const [i,b] of [...m.section.querySelectorAll('.kvb-key')].entries()){
       if(!available&&i===0)m.hidden.delete(0);b.hidden=!available&&i>0;
@@ -2391,17 +2471,17 @@ const krBands=(()=>{
     }
     draw(m);
   }
-  root.querySelectorAll('[data-kvb-range]').forEach(btn=>btn.onclick=()=>{years=+btn.dataset.kvbRange;year='';picker.value='';redraw()});
+  root.querySelectorAll('[data-kvb-range]').forEach(btn=>btn.onclick=()=>{if(active==='fPBR'||active==='fPER')focusFwd=false;years=+btn.dataset.kvbRange;year='';picker.value='';redraw()});
   root.querySelectorAll('[data-kvb-kind]').forEach(btn=>btn.onclick=()=>{hideTips();active=btn.dataset.kvbKind;redraw()});
   root.querySelectorAll('[data-kvb-axis]').forEach(btn=>btn.onclick=()=>{axis=btn.dataset.kvbAxis;redraw()});
-  picker.onchange=()=>{year=picker.value;if(!year)years=5;redraw()};
+  picker.onchange=()=>{if(active==='fPBR'||active==='fPER')focusFwd=false;year=picker.value;if(!year)years=5;redraw()};
   root.querySelector('.kvb-info').onclick=e=>{const box=root.querySelector('#kvbHelp');box.hidden=!box.hidden;e.currentTarget.setAttribute('aria-expanded',String(!box.hidden))};
   document.addEventListener('pointerdown',e=>{if(!e.target.closest('.kvb-plot'))hideTips()},{passive:true});
   if('ResizeObserver' in window)new ResizeObserver(redraw).observe(root);else window.addEventListener('resize',redraw);
   return async function(profile){
     const id=++seq,code=String(profile.stock_code||'').padStart(6,'0');
     const fi=profile.fundItem||profile.detailItem||srFundItem(code),name=profile.name||profile.text?.topPickName||fi?.name||code;
-    stock=null;panels=[];bookAvailability(false,true);body.replaceChildren();picker.disabled=true;root.hidden=false;source.textContent='';status.textContent=name+' · 가격과 재무 자료 확인 중';
+    stock=null;panels=[];tools.hidden=true;msg.dataset.auto='1';msg.textContent='';bookAvailability(false,true);body.replaceChildren();picker.disabled=true;root.hidden=false;source.textContent='';status.textContent=name+' · 가격과 재무 자료 확인 중';
     const empty=()=>{bookAvailability(false);status.textContent=name+' · '+code;body.innerHTML='<div class="kvb-missing">이 종목은 비교할 수 있는 일별 종가 이력이 아직 부족합니다.</div>'};
     if(!/^[0-9A-Z]{6}$/.test(code))return empty();
     try{
@@ -2422,7 +2502,7 @@ const krBands=(()=>{
       if(dated){const fb=srForwardBook(dated,fin),saved=forward[asof]||[];
         forward[asof]=[saved[0]??(dated.metrics?.fwd_basis?.startsWith('12M')?dated.metrics.fwd_eps:null),saved[1]??(fb?.basis==='12M Fwd'?fb.bps:null)]
       }
-      stock={code,name,fi,fin,h,prices,times,forward};
+      stock={code,name,fi,fin,h,prices,times,forward,baseForward:forward};mergeHistory(stock);
       const session=[SR_FUND?.meta?.as_of,sectorCloseCacheData?.as_of,h?.asof].filter(Boolean).sort().at(-1)||asof;
       const hasBook=asof===session&&positive(forward[asof]?.[1])&&positive(prices.get(times.at(-1))/forward[asof][1]);
       bookAvailability(hasBook);
