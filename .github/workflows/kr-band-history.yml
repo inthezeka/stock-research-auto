@@ -1,0 +1,115 @@
+name: KR valuation band history
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/kr-band-history.yml']
+  schedule:
+    - cron: '20 17 * * 1-5' # next morning 02:20 KST; merge the last completed KR session
+permissions:
+  contents: write
+concurrency:
+  group: kr-band-history
+  cancel-in-progress: false
+jobs:
+  history:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r scripts/requirements.txt
+      - name: Seed five years of daily closes and preserve dated forecast observations
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import json, math, time, re
+          from concurrent.futures import ThreadPoolExecutor
+          from datetime import date, timedelta
+          from pathlib import Path
+          import update_data as u
+          def load(p):
+              return json.loads(Path(p).read_text(encoding='utf-8'))
+          def pos(n):
+              return isinstance(n,(float,int)) and math.isfinite(n) and n>0
+          target=Path('data/kr-bands')
+          target.mkdir(parents=True,exist_ok=True)
+          fund=load('data/fundamentals.json')
+          prices=load('data/sector-closes.json')
+          watch=load('data/verified-stock-bars.json')['items']
+          fin=load('data/fin-summary.json')['items']
+          day=fund['meta']['as_of']
+          assert prices['as_of']==day and len(fund['items'])>=500
+          cutoff=(date.fromisoformat(day)-timedelta(days=1827)).isoformat()
+          def collect(c):
+              if not re.fullmatch(r'[0-9A-Z]{6}',c):return 'invalid'
+              item=fund['items'].get(c,{})
+              q=prices['items'].get(c,{})
+              if q.get('date')!=day or not pos(q.get('close')):return 'unconfirmed'
+              dest=target/(c+'.json')
+              prev=load(dest) if dest.is_file() else {}
+              if prev.get('asof','')>day:return 'newer'
+              rows={k:v for k,v in prev.get('close',[]) if cutoff<=k<=day and pos(v)}
+              source=prev.get('source','')
+              def closemap(a):
+                  return {v['date']:round(v['close'],2) for v in a if cutoff<=v.get('date','')<=day and pos(v.get('close'))}
+              tail=closemap(q.get('rows') or watch.get(c,{}).get('rows',[]))
+              overlap=set(tail)&set(rows)
+              reset=bool(rows) and (not overlap or any(abs(tail[k]/rows[k]-1)>.03 for k in overlap))
+              if reset:rows={}
+              if not rows or not source or source=='local':
+                  suffix={'KOSPI':'.KS','KOSDAQ':'.KQ'}.get(item.get('market'))
+                  try:
+                      time.sleep(.24)
+                      if not suffix:raise ValueError('missing market')
+                      got=closemap(u.yahoo_chart(c+suffix,range_='5y')[0])
+                      if day not in got or abs(got[day]-q['close'])>1:raise ValueError('date/price mismatch')
+                      rows=got;source='Yahoo Finance'
+                  except Exception:
+                      source='local'
+              if not rows:rows=tail
+              else:
+                  last=max(rows)
+                  rows.update({k:v for k,v in tail.items() if k>last})
+              rows[day]=q['close']
+              m=item.get('metrics') or {}
+              snap=prev.get('forward',{}) if not reset else {}
+              if item.get('data_date')==day and item.get('price_date')==day and str(m.get('fwd_basis')).startswith('12M Fwd'):
+                  eps=m.get('fwd_eps')
+                  f=fin.get(c) or {};book=None
+                  bp={str(y)+'E':v for y,e,v in zip(f.get('periods',[]),f.get('est',[]),f.get('rows',{}).get('bps',[])) if e and pos(v)}
+                  fy=m.get('fy0');fy1=m.get('fy1')
+                  if fy in bp and fy1 in bp:
+                      w=max(0,min(1,(date(int(fy[:4]),12,31)-date.fromisoformat(day)).days/365.28))
+                      pct=re.search(r'(\d+)%',m['fwd_basis'])
+                      if pct and round(100*w)!=int(pct[1]):w=int(pct[1])/100
+                      book=round(bp[fy]*w+bp[fy1]*(1-w),2)
+                  if eps is not None or book is not None:snap[day]=[eps,book]
+              result=dict(code=c,asof=day,source=source,close=sorted(rows.items()),forward={d:v for d,v in snap.items() if cutoff<=d<=day})
+              if len(rows)<2:return 'short'
+              dest.write_text(json.dumps(result,separators=(',',':')),encoding='utf-8')
+              return 'long' if len(rows)>500 else 'short'
+          from collections import Counter
+          counts=Counter()
+          ordered=sorted(prices['items'],key=lambda c:(c not in ('005930','000660','356860','009150','007660','222800'),c))
+          with ThreadPoolExecutor(max_workers=6) as pool:
+              for n,status in enumerate(pool.map(collect,ordered),1):
+                  counts[status]+=1
+                  if n%100==0:print(n,dict(counts),flush=True)
+          print('Band coverage',day,dict(counts))
+          assert counts['long']+counts['short']>500
+          PY
+      - name: Publish only validated band history
+        run: |
+          git config user.name stock-research-bot
+          git config user.email stock-research-bot@users.noreply.github.com
+          git add data/kr-bands/
+          if ! git diff --cached --quiet; then
+            git commit -m 'Refresh KR valuation band observations [skip ci]'
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
