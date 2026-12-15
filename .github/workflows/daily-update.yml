@@ -9,6 +9,11 @@ on:
     - cron: "15 22 1 * *" # 07:15 KST monthly theme rotation
   workflow_dispatch:
     inputs:
+      kst_slot:
+        description: 'Optional scheduler guard: YYYY-MM-DD:morning, :close or :final (KST). Leave blank for normal manual runs.'
+        type: string
+        required: false
+        default: ''
       breadth_only:
         description: 'Only republish the New Fear window for a confirmed KRX session'
         type: boolean
@@ -55,6 +60,7 @@ jobs:
       - name: Check time, same-session releases and duplicate triggers
         id: route
         env:
+          KST_SLOT: ${{ github.event.inputs.kst_slot }}
           REPAIR: ${{ github.event.inputs.breadth_only }}
           CRON: ${{ github.event.schedule }}
         run: |
@@ -66,7 +72,12 @@ jobs:
           clock = now.hour*60 + now.minute
           cron = os.getenv('CRON', '')
           preview = os.environ['GITHUB_REF_NAME'] == 'kr-close-first-20261215'
-          state = json.load(open('data/market-data.json', encoding='utf8'))['meta'].get('kr_release', {})
+          meta = json.load(open('data/market-data.json', encoding='utf8'))['meta']
+          state = meta.get('kr_release', {})
+          slot = os.getenv('KST_SLOT', '')
+          # An external job delayed in a queue must never start a different session.
+          wanted = 'morning' if 420 <= clock < 925 else 'close' if 940 <= clock < 1200 else 'final' if clock >= 1200 else ''
+          allowed = bool(wanted) and slot == day + ':' + wanted and (wanted == 'morning' or now.weekday() < 5)
           def choose(t, old, done):
               if 940 <= t < 1200:
                   return 'skip' if old in ('close','final') else 'close'
@@ -86,11 +97,16 @@ jobs:
               # The rollout restores only the missing 12/14 snapshot; no second research run.
               if day == '2026-12-14' and clock >= 940 and not any(p['date'] == day for p in json.load(open('stock-universe.json'))['kr_breadth']['points']):
                   mode = 'breadth'
+          elif slot and not allowed:
+              print('External slot expired or invalid; skip')
           elif os.environ.get('REPAIR') == 'true' and clock >= 940 and now.weekday() < 5:
               mode = 'breadth'
           elif day >= '2026-12-15':
-              if cron in ('0 22 * * *', '15 22 1 * *'):
-                  mode = 'morning' if clock < 925 else 'skip'
+              if cron == '15 22 1 * *':
+                  mode = 'morning' if 420 <= clock < 925 else 'skip'  # retain monthly rotation
+              elif cron == '0 22 * * *' or (slot and wanted == 'morning'):
+                  if 420 <= clock < 925 and meta.get('morning_kst') != day:
+                      mode = 'morning'
               elif now.weekday() < 5:
                   prior = state if state.get('day') == day else {}
                   mode = choose(clock, prior.get('stage'), prior.get('analysis_done'))
@@ -459,6 +475,7 @@ jobs:
         run: python scripts/refresh_sector_membership.py
 
       - name: Update market data
+        id: refresh_kst_market
         if: github.event_name != 'push'
         continue-on-error: true
         env:
@@ -575,6 +592,8 @@ jobs:
           PY
 
       - name: Retain published KRX session and mark completed scores
+        env:
+          MARKET_REFRESH: ${{ steps.refresh_kst_market.outcome }}
         run: |
           PYTHONPATH=scripts python - <<'PY'
           import json, os, subprocess
@@ -582,6 +601,11 @@ jobs:
           p = Path('data/market-data.json')
           before = json.loads(subprocess.check_output(['git','show','HEAD:data/market-data.json']))
           d = json.loads(p.read_text(encoding='utf8'))
+          if before['meta'].get('morning_kst'):
+              d['meta']['morning_kst'] = before['meta']['morning_kst']
+          if os.getenv('STAGE') == 'morning' and os.getenv('MARKET_REFRESH') == 'success':
+              d['meta']['morning_kst'] = os.environ['DAY']
+              p.write_text(json.dumps(d,ensure_ascii=False,indent=2),encoding='utf8')
           r = before['meta'].get('kr_release', {})
           final = os.getenv('STAGE') == 'final'
           if final:
