@@ -72,6 +72,22 @@ def read_bars(session, listings, yahoo, day):
     return bars
 
 
+def confirmed_no_trade(session, listing, day):
+    # No KRX bar does not imply zero trades. Require explicit zero turnover
+    # and volume in the dated list plus a matching zero-volume daily record.
+    if str(listing.get('tradeVolume')) != '0' or str(listing.get('tradeAmount')) != '0':
+        return False
+    code = listing['itemcode']
+    url = f'https://fchart.stock.naver.com/sise.nhn?symbol={code}&timeframe=day&count=6&requestType=0'
+    result = session.get(url, timeout=(4, 8))
+    result.raise_for_status()
+    if f'symbol="{code}"' not in result.text:
+        return False
+    items = re.findall(r'<item\s+data="([0-9.|]+)"', result.text)
+    fields = items[-1].split('|') if items else []
+    return len(fields) == 6 and fields[0] == day.replace('-', '') and fields[5] == '0'
+
+
 def refresh(previous, page, market, asof, now, session, yahoo, kr_day):
     calendars = [sorted({kr_day(row['date']) for row in market[k]['rows'][-12:]} - {''})[-6:]
                  for k in ('kospi', 'kosdaq')]
@@ -126,7 +142,7 @@ def refresh(previous, page, market, asof, now, session, yahoo, kr_day):
                 if date == day and history[date] is None and float(x.get('tradeVolume') or 0) > 1:
                     raise ValueError('missing regular-session trade: ' + c)
             elif date == day:
-                if x['tradeStopYn'] != 'Y':
+                if x['tradeStopYn'] != 'Y' and not confirmed_no_trade(session, x, day):
                     raise ValueError('missing current session: ' + c)
                 history[date] = None
             elif date not in history:
