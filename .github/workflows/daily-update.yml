@@ -213,6 +213,16 @@ jobs:
               if meta.get('market_date') != day:
                   raise SystemExit('Need a published market session before a breadth-only repair')
               p = publish_breadth(u, market, day, prior['kr'])
+              release = meta.get('kr_release') or {}
+              if release.get('day') == day and release.get('kr_breadth') != p:
+                  release['kr_breadth'] = p
+                  release['caption'] = release.get('caption', '').removesuffix(' · 뉴 공포지수 집계 대기')
+                  u.DATA_PATH.write_text(json.dumps(d,ensure_ascii=False,indent=2),encoding='utf8')
+                  html = Path('index.html')
+                  embedded = 'const EMBEDDED_FALLBACK_DATA='+json.dumps(d,ensure_ascii=False,separators=(',',':'))+';\n'
+                  text, count = re.subn(r'const EMBEDDED_FALLBACK_DATA=.*?;\n', lambda _:embedded, html.read_text(encoding='utf8'), count=1, flags=re.S)
+                  assert count == 1
+                  html.write_text(text,encoding='utf8')
               with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
                   print('ready=true', file=out)
                   print('stamp='+','.join(str(p[k]) for k in ('date','universe','eligible','below','low')), file=out)
