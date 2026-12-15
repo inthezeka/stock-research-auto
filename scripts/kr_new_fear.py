@@ -64,28 +64,36 @@ def read_bars(session, listings, yahoo, day):
     if len(missing) > 8:
         raise ValueError('incomplete scanner coverage')
     for code in sorted(missing):
-        suffix = '.KS' if str(listings[code]['sosok']) == '0' else '.KQ'
-        candles, _ = yahoo(code + suffix, '3mo')
-        bars[code] = {r['date']: [r[k] for k in FIELDS[1:]] for r in candles[-8:]}
-        if any(date > day for date in bars[code]):
-            raise ValueError('different fallback session')
+        bars[code] = dated_regular_bars(session, listings[code], day)
     return bars
 
 
-def confirmed_no_trade(session, listing, day):
-    # No KRX bar does not imply zero trades. Require explicit zero turnover
-    # and volume in the dated list plus a matching zero-volume daily record.
-    if str(listing.get('tradeVolume')) != '0' or str(listing.get('tradeAmount')) != '0':
-        return False
+def dated_regular_bars(session, listing, day):
+    # KRX letter suffixes can map to a different feed on foreign providers.
+    # Resolve the exact local symbol, then check the session and turnover.
     code = listing['itemcode']
     url = f'https://fchart.stock.naver.com/sise.nhn?symbol={code}&timeframe=day&count=6&requestType=0'
     result = session.get(url, timeout=(4, 8))
     result.raise_for_status()
     if f'symbol="{code}"' not in result.text:
+        raise ValueError('symbol mismatch: ' + code)
+    rows = {}
+    for raw in re.findall(r'<item\s+data="([0-9.|]+)"', result.text):
+        stamp, *values = raw.split('|')
+        key = datetime.strptime(stamp, '%Y%m%d').date().isoformat()
+        if key in rows or key > day or len(values) != 5:
+            raise ValueError('invalid regular session: ' + code)
+        rows[key] = list(map(float, values))
+        valid_close(rows[key])
+    if day not in rows or rows[day][-1] != float(listing['tradeVolume']):
+        raise ValueError('unmatched daily volume: ' + code)
+    return rows
+
+
+def confirmed_no_trade(session, listing, day):
+    if str(listing.get('tradeVolume')) != '0' or str(listing.get('tradeAmount')) != '0':
         return False
-    items = re.findall(r'<item\s+data="([0-9.|]+)"', result.text)
-    fields = items[-1].split('|') if items else []
-    return len(fields) == 6 and fields[0] == day.replace('-', '') and fields[5] == '0'
+    return dated_regular_bars(session, listing, day)[day][-1] == 0
 
 
 def refresh(previous, page, market, asof, now, session, yahoo, kr_day):
@@ -134,7 +142,11 @@ def refresh(previous, page, market, asof, now, session, yahoo, kr_day):
     for c, x in listings.items():
         history = dict(zip(old_dates, old_rows.get(c, [])))
         listed = datetime.strptime(x['listedDate'], '%Y%m%d').date().isoformat()
-        for date in dates[-3:]:
+        # For local fallback bars also correct the previous sessions in the
+        # rolling window; leave historical published aggregates untouched.
+        for date in dates:
+            if date not in dates[-3:] and date not in bars[c]:
+                continue
             if date < listed:
                 history[date] = None
             elif date in bars[c]:
