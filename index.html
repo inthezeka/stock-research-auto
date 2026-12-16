@@ -529,6 +529,11 @@ section{padding:42px 0;scroll-margin-top:70px}.hero{display:grid;grid-template-c
 .sector-score-main{font-size:16px;font-weight:950;letter-spacing:-.3px}
 .sector-score-sub{display:block;margin-top:2px;font-size:9px;color:#667085;font-weight:800}
 .sector-invest-score{font-size:16px;font-weight:950;color:#0B57D0}
+.sector-ranking-table :is(th,td):is(:nth-child(6),:nth-child(7)){padding-inline:6px;text-align:center}
+.sector-ranking-table .sector-score-sub{display:inline;margin-left:2px;font-size:10px;font-weight:600}
+.sector-pt{display:block;width:fit-content;margin:4px auto 0;border-radius:5px;padding:1px 6px;white-space:nowrap;font-size:12px;line-height:1.5;font-weight:800;font-variant-numeric:tabular-nums;color:#475467;background:#F2F4F7}
+.sector-pt.up{color:#B42318;background:#FFF0EE}.sector-pt.down{color:#1756AB;background:#EDF4FF}
+#sectorPointDates{color:#344054;font-weight:750;font-size:12px}
 .sector-reason,.sector-growth{font-size:11px;line-height:1.55;color:#344054}
 .sector-method-note{margin:10px 2px 0}
 @media(max-width:900px){.sector-ranking-wrap{overflow-x:auto}.sector-ranking-table{min-width:1180px}}
@@ -1331,7 +1336,7 @@ sel.addEventListener('change',show);show();
   <div class="sector-factor-strip">
     <span>영업이익 Revision 3M 20</span><span>추정치 상향 순비율 1M 10</span><span>합산 영업이익 성장 FY+1 15</span><span>FY+2 성장 지속 10</span><span>밸류에이션 20 (Fwd PER·PEG / 경기민감: PBR·정상화 PER)</span><span>65점+ 종목 비율 15</span><span>구조적 성장 10 (3년 매출 CAGR 중앙값)</span>
   </div>
-  <div class="sector-universe-head kr-rank-shortcut"><span>섹터명을 누르면 해당 섹터의 종목 순위를 볼 수 있습니다.</span><a href="#fundThemeList">전체 섹터 검색 · 종목 TOP 20 ↓</a></div>
+  <div class="sector-universe-head kr-rank-shortcut"><span id="sectorPointDates"></span><span>섹터명을 누르면 해당 섹터의 종목 순위를 볼 수 있습니다.</span><a href="#fundThemeList">전체 섹터 검색 · 종목 TOP 20 ↓</a></div>
   <div class="table-wrap sector-ranking-wrap">
     <table class="table sector-ranking-table">
       <thead><tr><th>순위</th><th>Sector</th><th>Sub-sector</th><th>이익 Cycle</th><th>매력도</th><th>이익 모멘텀</th><th>투자점수</th><th>핵심 근거 · Fundamental 상위 종목</th><th>1~3년 성장동력</th></tr></thead>
@@ -3371,6 +3376,14 @@ async function srLoadFundamentals(force=false){
       const r=await fetch(FUNDAMENTALS_URL+'?v='+Date.now(),{cache:'no-store'});
       if(!r.ok)throw new Error('HTTP '+r.status);
       SR_FUND=await r.json();
+      // Older published snapshots predate the compact previous-session field.
+      const rank=SR_FUND?.sector_rank, prev=SR_FUND?.meta?.history_dates?.prev;
+      if(rank && !rank.previous && prev && prev<rank.as_of){
+        try{
+          const h=await fetch('data/fundamentals-history.json?v='+rank.as_of,{signal:AbortSignal.timeout(5000)});
+          if(h.ok)rank.previous={as_of:prev,scores:(await h.json()).sector_by_date?.[prev]||{}};
+        }catch(e){console.warn('Sector history unavailable',e)}
+      }
     }catch(e){
       console.warn('fundamentals.json load failed',e);
       SR_FUND=SR_FUND||{meta:{},sectors:{},overall:[],items:{}};
@@ -4412,6 +4425,18 @@ function srRenderSectorRanking(){
     const capped=all.filter(x=>x.capped).sort((a,b)=>(a.rank||99)-(b.rank||99));
     capNote.innerHTML=capped.length?'<b>반도체 계열 상한으로 TOP10에서 제외</b>: '+capped.map(x=>srEsc(x.name)+' '+Number(x.investmentScore).toFixed(1)+'점(전체 '+(x.rank||'—')+'위)').join(' · '):'';
   }
+  const srRank=SR_FUND?.sector_rank, prior=srRank?.previous;
+  const comparable=prior?.as_of && prior.as_of<srRank.as_of && prior.as_of===SR_FUND?.meta?.history_dates?.prev;
+  const caption=document.getElementById('sectorPointDates');
+  if(caption)caption.textContent=srRank?.as_of?'점수 기준 '+srRank.as_of+(comparable && Object.keys(prior.scores||{}).length?' · 전 거래일('+prior.as_of+') 대비 변동폭(p)':' · 전 거래일 비교 자료 없음'):'';
+  const pointChange=(row,index,value)=>{
+    const old=row.fund && comparable ? prior.scores?.[row.key]?.[index] : null;
+    if(!Number.isFinite(old)||!Number.isFinite(value))return '<span class="sector-pt" title="전 거래일 비교 자료 없음">−</span>';
+    const tenths=Math.round(value*10)-Math.round(old*10);
+    const text=(tenths>0?'+':tenths<0?'−':'')+(Math.abs(tenths)/10).toFixed(1)+'p';
+    const tip=prior.as_of+' '+old.toFixed(1)+'점 → '+srRank.as_of+' '+value.toFixed(1)+'점';
+    return '<span class="sector-pt'+(tenths>0?' up':tenths<0?' down':'')+'" title="'+srEsc(tip)+'">'+text+'</span>';
+  };
   body.innerHTML=ranked.map((x,i)=>{
     const flags=srSectorFlags(x).map(f=>'<span class="sector-flag '+f.cls+'" title="'+srEsc(f.title)+'">['+f.label+']</span>').join('');
     const cls=srSectorCycleClass(x.attractiveness);
@@ -4425,8 +4450,8 @@ function srRenderSectorRanking(){
       '<td><div class="sector-subsector" title="'+srEsc((x.subsectors||[]).join(' · '))+'">'+srEsc((x.subsectors||[]).slice(0,3).join(' · ')||'—')+'</div></td>'+
       '<td><span class="sector-actual-cycle">'+srEsc(srSectorActualCycle(x))+'</span></td>'+
       '<td><span class="tag cycle-status '+cls+'">'+srEsc(x.attractiveness)+'</span></td>'+
-      '<td title="'+srEsc(srSectorBreakdownTitle(x))+'"><span class="sector-score-main">'+x.cycleScore.toFixed(1)+'</span><span class="sector-score-sub">/100</span></td>'+
-      '<td title="'+srEsc(invTitle)+'"><span class="sector-invest-score">'+x.investmentScore.toFixed(1)+'</span><span class="sector-score-sub">/100</span></td>'+
+      '<td title="'+srEsc(srSectorBreakdownTitle(x))+'"><span class="sector-score-main">'+x.cycleScore.toFixed(1)+'</span><span class="sector-score-sub">/100</span>'+pointChange(x,1,x.cycleScore)+'</td>'+
+      '<td title="'+srEsc(invTitle)+'"><span class="sector-invest-score">'+x.investmentScore.toFixed(1)+'</span><span class="sector-score-sub">/100</span>'+pointChange(x,0,x.investmentScore)+'</td>'+
       '<td><div class="sector-reason">'+srEsc(x.reason)+'</div>'+repsHtml+pxHtml+'</td>'+
       '<td><div class="sector-growth">'+srEsc(x.growth)+'</div></td>'+
     '</tr>';
