@@ -1458,6 +1458,17 @@ def main():
     today = {c: [items[c]["score"]["total"], i + 1] for i, c in enumerate(all_ranked)}
     past_dates = sorted(d for d in by_date if d < asof_s)
     prev_d = past_dates[-1] if past_dates else None
+    # Per-sector pairs: [investment score, earnings momentum]. Use the last
+    # completed session, never another run from the same trading date.
+    sector_days = hist.get("sector_by_date") or {}
+    if (prev_d and prev_d not in sector_days and prev_meta.get("price_basis") == "close"
+            and (previous.get("sector_rank") or {}).get("as_of") == prev_d):
+        sector_days[prev_d] = {r["key"]: [r.get("score"), r.get("earnings_score")]
+                               for r in previous["sector_rank"].get("rows", [])}
+    sector_rank["previous"] = {"as_of": prev_d, "scores": sector_days.get(prev_d, {})}
+    if price_basis == "close":
+        sector_days[asof_s] = {r["key"]: [r["score"], r["earnings_score"]]
+                               for r in sector_rank["rows"]}
     month_ago = (asof - timedelta(days=28)).isoformat()
     base_d = next((d for d in reversed(past_dates) if d <= month_ago), past_dates[0] if past_dates else None)
     for c, (sc_, rk) in today.items():
@@ -1476,6 +1487,7 @@ def main():
         HIST_PATH.write_text(json.dumps({"meta": {"updated_at": datetime.now(KST).isoformat(timespec="seconds"),
                                                    "note": "일별 [Fundamental 점수, 전체 순위] · 장마감 후 수집분만 기록",
                                                    "model_version": MODEL_VERSION},
+                                          "sector_by_date": {d: sector_days[d] for d in keep if d in sector_days},
                                           "by_date": {d: by_date[d] for d in keep}},
                                          ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
