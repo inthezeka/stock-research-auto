@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated_at": "2026-12-16T16:20:36.593982+09:00",
+    "generated_at": "2026-12-16T20:00:18.836894+09:00",
     "market_date": "2026-12-16",
     "status": "ok",
     "dart_status": "미연결 · API 연결 시 최근 공시 데이터 반영",
@@ -79,9 +79,9 @@
           ]
         ],
         "cash_flow_100m": {
-          "individual": -1997.0,
-          "foreign": -9398.0,
-          "institution": 2157.0
+          "individual": -2063.0,
+          "foreign": -9325.0,
+          "institution": 2146.0
         }
       },
       "kosdaq": {
@@ -116,9 +116,9 @@
           ]
         ],
         "cash_flow_100m": {
-          "individual": 3605.0,
-          "foreign": -3148.0,
-          "institution": -534.0
+          "individual": 3617.0,
+          "foreign": -3166.0,
+          "institution": -535.0
         }
       },
       "nasdaq": {
@@ -156,8 +156,8 @@
       "usdkrw": {
         "date": "2026-12-16",
         "source": "Naver Stock majors RPC",
-        "value": 1350.2,
-        "change_pct": 0.69,
+        "value": 1355.9,
+        "change_pct": 1.11,
         "sparkline": [
           [
             "2026-12-09",
@@ -181,15 +181,15 @@
           ],
           [
             "2026-12-16",
-            1350.2
+            1355.9
           ]
         ]
       },
       "us10y": {
         "date": "2026-12-16",
         "source": "Naver Stock majors bond",
-        "value": 4.839,
-        "change_pct": 0.0,
+        "value": 4.843,
+        "change_pct": 0.09,
         "sparkline": [
           [
             "2026-12-09",
@@ -213,7 +213,7 @@
           ],
           [
             "2026-12-16",
-            4.839
+            4.843
           ]
         ]
       }
@@ -3806,11 +3806,21 @@
       }
     },
     "kr_release": {
-      "stage": "close",
+      "stage": "final",
       "day": "2026-12-16",
-      "run": "49742820088-1",
-      "timestamp": "2026-12-16T16:20:36.593982+09:00",
+      "run": "49780875278-1",
+      "timestamp": "2026-12-16T20:00:18.836894+09:00",
       "analysis_done": false,
+      "nxt": {
+        "source": "Naver NXT overMarketPriceInfo vs KRX closePrice",
+        "date": "2026-12-16",
+        "matched": 596,
+        "listed": 600,
+        "up": 181,
+        "flat": 248,
+        "down": 167,
+        "median_pct": 0.0
+      },
       "kr_breadth": {
         "date": "2026-12-16",
         "universe": 2771,
@@ -3818,7 +3828,7 @@
         "below": 1662,
         "low": 798
       },
-      "caption": "2026-12-16 · 15:40 정규장 · 지수와 공포탐욕은 KRX 종가 기준"
+      "caption": "2026-12-16 · 20:00 최종 · 지수와 공포탐욕은 KRX 종가 기준 · NXT 장후 정규장 대비 596종목: 상승 181 · 보합 248 · 하락 167"
     }
   },
   "text": {
@@ -3831,14 +3841,14 @@
     "kospiDelta": "+0.59% · 12-16",
     "nasdaq": "23,106",
     "nasdaqDelta": "-0.87% · 12-15",
-    "fx": "1,350",
-    "fxDelta": "+0.69% · 12-16",
+    "fx": "1,356",
+    "fxDelta": "+1.11% · 12-16",
     "us10y": "4.8%",
-    "us10yDelta": "+0.00% · 12-16",
+    "us10yDelta": "+0.09% · 12-16",
     "flowState": "기관 매수 / 외인 매도",
-    "flowDesc": "기관 +2,157억 · 외인 -9,398억",
+    "flowDesc": "기관 +2,146억 · 외인 -9,325억",
     "marketReason1": "KOSPI 5,040 (+0.59% · 12-16), KOSDAQ 733 (-1.08% · 12-16), Nasdaq 23,106 (-0.87% · 12-15)로 최신 종가를 반영했습니다.",
-    "marketReason2": "USD/KRW 1,350 (+0.69% · 12-16), 미 10년물 4.8% (+0.00% · 12-16). KOSPI 수급은 외국인 -9,398억 · 기관 +2,157억입니다.",
+    "marketReason2": "USD/KRW 1,356 (+1.11% · 12-16), 미 10년물 4.8% (+0.09% · 12-16). KOSPI 수급은 외국인 -9,325억 · 기관 +2,146억입니다.",
     "marketReason3": "급변 장세에서는 지수 반등 자체보다 실적 추정치(Revision) 변화, 이익 성장 대비 밸류에이션, 재무 안정성을 함께 확인합니다.",
     "marketImpact": "시장 방향성이 빠르게 바뀌는 구간이므로 지수 추격보다 이익 추정치가 상향되고 성장 대비 밸류에이션 부담이 낮은 Fundamental 상위 종목을 우선합니다.",
     "sector1": "AI 서버 부품 / 메모리",
@@ -3994,7 +4004,7 @@
     "finalOpinion": "POSITIVE · KOSPI TOP5",
     "finalLine": "최종선정점수 76.2점 = Fundamental/Catalyst 76점 (차트·트레이딩 점수 미반영). [AI]",
     "sourceMarketDate": "2026-12-16 종가",
-    "sourceKR": "KOSPI 5,040 · KOSDAQ 733 · USD/KRW 1,350",
+    "sourceKR": "KOSPI 5,040 · KOSDAQ 733 · USD/KRW 1,356",
     "sourceUS": "Nasdaq 23,106 · US10Y 4.8%",
     "sourceTopPick": "삼성전기 · 선택 종목별 상세 분석",
     "sourceConsensus": "네이버증권 연계 FnGuide · Fwd.12M/2026E · 확인 2026-10-02 · 실적표: 검증된 실적/컨센서스 스냅샷",
@@ -4011,8 +4021,8 @@
     "macdSignal": "Histogram 둔화",
     "maValue": "5D 928,000 / 20D 895,400 / 60D 1,119,317 / 120D 1,287,708",
     "maSignal": "MA20 상단 · 추세 개선",
-    "kospiFlow": "외국인 -9,398억 · 기관 +2,157억",
-    "kosdaqFlow": "외국인 -3,148억 · 기관 -534억",
+    "kospiFlow": "외국인 -9,325억 · 기관 +2,146억",
+    "kosdaqFlow": "외국인 -3,166억 · 기관 -535억",
     "newsTitle": "삼성전기 최신 주요기사",
     "newsDesc": "네이버증권 종목 뉴스에서 최신 기사를 확인합니다.",
     "valTargetPer": "40.63x · Forward PER",
@@ -7088,26 +7098,26 @@
       "previous_close": 22.0857142857143,
       "previous_1_week": 27.9142857142857,
       "previous_1_month": 31.0673189823875,
-      "timestamp": "2026-12-16T01:00:00+00:00",
+      "timestamp": "2026-12-16T10:41:16+00:00",
       "source": "CNN Fear & Greed"
     },
     "kr": {
       "available": true,
       "fresh": true,
-      "score": 34.3,
-      "raw_score": 34.3,
+      "score": 34.0,
+      "raw_score": 34.0,
       "rating": "공포",
-      "timestamp": "2026-12-16T16:20:36.593982+09:00",
+      "timestamp": "2026-12-16T20:00:18.836894+09:00",
       "source": "KOSPI·KOSDAQ 분리 심리 · 자체 정규화 [AI]",
       "method": "KOSPI와 KOSDAQ을 각각 최근성 우선(5D > 20D > 60D) 추세·20D 변동성·5D 모멘텀·외인/기관 수급·환율로 계산 후 한국 종합점수는 두 시장 평균 [AI]",
       "kospi": {
         "available": true,
         "fresh": true,
         "market": "KOSPI",
-        "score": 20.7,
-        "raw_score": 20.7,
+        "score": 20.4,
+        "raw_score": 20.4,
         "rating": "극단적 공포",
-        "timestamp": "2026-12-16T16:20:36.593982+09:00",
+        "timestamp": "2026-12-16T20:00:18.836894+09:00",
         "source": "KOSPI·USD/KRW·수급 · Sentiment v3 자체계산 [AI]",
         "method": "KOSPI 5D 추세 25% + 20D 추세 20% + 60D 추세 10% + 20D 변동성 15% + 5D 모멘텀 10% + 수급 15% + FX 5% · 20D/60D 추세는 절대수익률 60% + 과거 Percentile 40% · Regime Gate 적용",
         "regime_gate": "KOSPI 60D ≤ -20% → 상단 49",
@@ -7115,10 +7125,10 @@
         "last_date": "20261216",
         "intraday": false,
         "flow": {
-          "foreign": -9398.0,
-          "institution": 2157.0,
-          "text": "외인 -9,398억 · 기관 +2,157억",
-          "score": 32.2
+          "foreign": -9325.0,
+          "institution": 2146.0,
+          "text": "외인 -9,325억 · 기관 +2,146억",
+          "score": 32.4
         },
         "components": [
           {
@@ -7159,16 +7169,16 @@
           {
             "key": "flow",
             "label": "외국인·기관 수급",
-            "score": 32.2,
+            "score": 32.4,
             "weight": 15,
-            "value": "외인 -9,398억 · 기관 +2,157억"
+            "value": "외인 -9,325억 · 기관 +2,146억"
           },
           {
             "key": "safe_haven",
             "label": "USD/KRW 20D",
-            "score": 23.3,
+            "score": 16.2,
             "weight": 5,
-            "value": "+1.27%"
+            "value": "+1.74%"
           }
         ],
         "trend5_detail": {
@@ -7190,10 +7200,10 @@
         "available": true,
         "fresh": true,
         "market": "KOSDAQ",
-        "score": 47.9,
-        "raw_score": 47.9,
+        "score": 47.6,
+        "raw_score": 47.6,
         "rating": "중립",
-        "timestamp": "2026-12-16T16:20:36.593982+09:00",
+        "timestamp": "2026-12-16T20:00:18.836894+09:00",
         "source": "KOSDAQ·USD/KRW·수급 · Sentiment v3 자체계산 [AI]",
         "method": "KOSDAQ 5D 추세 25% + 20D 추세 20% + 60D 추세 10% + 20D 변동성 15% + 5D 모멘텀 10% + 수급 15% + FX 5% · 20D/60D 추세는 절대수익률 60% + 과거 Percentile 40% · Regime Gate 적용",
         "regime_gate": "없음",
@@ -7201,9 +7211,9 @@
         "last_date": "20261216",
         "intraday": false,
         "flow": {
-          "foreign": -3148.0,
-          "institution": -534.0,
-          "text": "외인 -3,148억 · 기관 -534억",
+          "foreign": -3166.0,
+          "institution": -535.0,
+          "text": "외인 -3,166억 · 기관 -535억",
           "score": 41.7
         },
         "components": [
@@ -7247,14 +7257,14 @@
             "label": "외국인·기관 수급",
             "score": 41.7,
             "weight": 15,
-            "value": "외인 -3,148억 · 기관 -534억"
+            "value": "외인 -3,166억 · 기관 -535억"
           },
           {
             "key": "safe_haven",
             "label": "USD/KRW 20D",
-            "score": 23.3,
+            "score": 16.2,
             "weight": 5,
-            "value": "+1.27%"
+            "value": "+1.74%"
           }
         ],
         "trend5_detail": {
@@ -7309,9 +7319,9 @@
         },
         {
           "date": "2026-12-16",
-          "kospi": 20.7,
-          "kosdaq": 47.9,
-          "score": 34.3
+          "kospi": 20.4,
+          "kosdaq": 47.6,
+          "score": 34.0
         }
       ],
       "forecast": {
@@ -7328,9 +7338,9 @@
             "score": 6.2
           }
         },
-        "kospi": 22.0,
-        "kosdaq": 48.8,
-        "score": 35.4
+        "kospi": 21.8,
+        "kosdaq": 48.5,
+        "score": 35.1
       },
       "last_date": "2026-12-16",
       "intraday": false,
@@ -7343,19 +7353,19 @@
         "2026-12-11": 24.2,
         "2026-12-14": 40.4,
         "2026-12-15": 34.8,
-        "2026-12-16": 34.3
+        "2026-12-16": 34.0
       }
     },
-    "blended_score": 28.8,
+    "blended_score": 28.6,
     "blended_rating": "공포",
-    "kr_us_gap": 12.2,
+    "kr_us_gap": 11.9,
     "regime": "SELECTIVE RISK-OFF",
     "recommendation": {
       "base_modifier": -1,
       "note": "공포 우위입니다. 하락 추세 종목의 신규 진입은 감점하고 확인형 접근을 우선합니다. [AI]",
       "profiles": []
     },
-    "updated_at": "2026-12-16T16:20:36.593982+09:00"
+    "updated_at": "2026-12-16T20:00:18.836894+09:00"
   },
   "stock_profile_groups": {
     "KOSPI": [
