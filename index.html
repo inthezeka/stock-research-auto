@@ -1056,6 +1056,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 <style id="fund-rank-fit">
 /* Fundamental TOP 20: reserve the rating column, wrap the detail chips. */
 #fundThemeTop10Title + .table-wrap{container:fundrank / inline-size}
+.fund-top10-table .fund-day-pt{margin:5px 0 0}
+@container fundrank (max-width:899px){.fund-top10-table .fund-day-pt{margin:0}}
 .table.fund-top10-table{min-width:0;width:100%;table-layout:fixed}
 .table.fund-top10-table tr > :is(th,td){min-width:0;padding-inline:10px;overflow-wrap:anywhere;word-break:keep-all}
 .fund-top10-table th:first-child{width:50px}
@@ -4814,6 +4816,16 @@ function srMarkIntraday(d){
   srStyleMarketCards(d);
 }
 (function(){const orig=applyAutoData;applyAutoData=function(d){const r=orig.apply(this,arguments);try{srMarkIntraday(d)}catch(e){console.warn('market context',e)}return r}})();
+function srFundDayPoints(fi,total){
+  const tr=fi?.trend, meta=SR_FUND?.meta;
+  const prev=tr?.date_1d, today=meta?.as_of;
+  if(!prev || !(prev<today) || prev!==meta?.history_dates?.prev || !Number.isFinite(tr?.d_score_1d) || !Number.isFinite(total))
+    return '<span class="sector-pt fund-day-pt" title="전 거래일 비교 자료 없음">전일 −</span>';
+  const n=Math.round(tr.d_score_1d*10), old=(Math.round(total*10)-n)/10;
+  const text=(n>0?'+':n<0?'−':'')+(Math.abs(n)/10).toFixed(1)+'p';
+  const title=prev+' '+old.toFixed(1)+'점 → '+today+' '+total.toFixed(1)+'점';
+  return '<span class="sector-pt fund-day-pt'+(n>0?' up':n<0?' down':'')+'" title="'+srEsc(title)+'">전일 '+text+'</span>';
+}
 function srRenderFundTop20Rows(list){
   const el=document.getElementById('fundTop10Body');if(!el)return;
   const showSector=activeFundThemeKey===SR_FUND_ALL_KEY;
@@ -4821,7 +4833,7 @@ function srRenderFundTop20Rows(list){
     '<tr data-code="'+x.item.code+'" class="screening-stock-row" tabindex="0" role="button" aria-label="'+srEsc(x.item.name)+' 상세분석 보기" title="클릭하여 상세분석">'+
     '<td>'+(i+1)+'</td>'+
     '<td><div class="fund-stock-name">'+srEsc(x.item.name)+'</div><span class="fund-price-snapshot">'+srEsc(srFundSnapshotPrice(x.item))+((showSector||x.fi.primary_sector!==activeFundThemeKey)&&x.f.sectorLabel?' · 대표: '+srEsc(x.f.sectorLabel):'')+'</span>'+srFundRowBadges(x.fi)+'</td>'+
-    '<td><div class="fund-score-main">'+x.f.total.toFixed(1)+'</div><div class="fund-score-meta">Base '+x.f.base.toFixed(1)+' · Penalty -'+Number(x.f.riskPenalty||0).toFixed(0)+'</div></td>'+
+    '<td><div class="fund-score-main">'+x.f.total.toFixed(1)+'</div>'+srFundDayPoints(x.fi,x.f.total)+'<div class="fund-score-meta">Base '+x.f.base.toFixed(1)+' · Penalty -'+Number(x.f.riskPenalty||0).toFixed(0)+'</div></td>'+
     '<td class="fund-model-cell">'+srFundModelBreakdownHtml(x.f)+'</td>'+
     '<td class="fund-metric-cell">'+srFundKeyMetricsHtml(x.fi)+'</td>'+
     '<td><span class="fund-val-answer '+srFundValClass(srFundScoreAttractiveness(x.f.total))+'">'+srEsc(srFundScoreAttractiveness(x.f.total))+'</span></td></tr>'
