@@ -1,0 +1,87 @@
+name: KR index members (KOSPI200 / KOSDAQ150)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/index-members.yml']
+  schedule:
+    - cron: '10 23 * * 0' # Monday 08:10 KST, weekly constituent check
+permissions:
+  contents: write
+concurrency:
+  group: kr-index-members
+  cancel-in-progress: false
+jobs:
+  members:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r scripts/requirements.txt
+      - name: Refresh KOSPI200 / KOSDAQ150 constituents (TradingView index symbolset)
+        run: |
+          python - <<'PY'
+          import json, re, requests
+          from datetime import datetime, timedelta, timezone
+          from pathlib import Path
+          want = {'KOSPI200': 200, 'KOSDAQ150': 150}
+          path = Path('config/index_members.json')
+          prev = json.loads(path.read_text(encoding='utf-8')) if path.is_file() else {}
+          old_names = {r[0]: r[1] for rows in prev.get('indices', {}).values() for r in rows}
+          universe = {}
+          try:
+              for it in json.loads(Path('stock-universe.json').read_text(encoding='utf-8')).get('items', []):
+                  if it.get('code') and it.get('name'):
+                      universe[str(it['code'])] = str(it['name'])
+          except Exception as exc:
+              print('stock-universe.json unavailable', type(exc).__name__)
+          out = {}
+          for idx, n in want.items():
+              body = {'columns': ['name', 'description', 'market_cap_basic'], 'symbols': {'symbolset': ['SYML:KRX;' + idx]}, 'options': {'lang': 'ko'}, 'range': [0, 400]}
+              r = requests.post('https://scanner.tradingview.com/korea/scan', data=json.dumps(body), headers={'Content-Type': 'text/plain', 'User-Agent': 'Mozilla/5.0 (compatible; StockResearch/1.0)'}, timeout=25)
+              r.raise_for_status()
+              got = []
+              for x in r.json().get('data', []):
+                  if not str(x.get('s', '')).startswith('KRX:'):
+                      continue
+                  code, desc, cap = str(x['d'][0]), x['d'][1] or '', x['d'][2] or 0
+                  if not re.fullmatch(r'[0-9A-Z]{6}', code):
+                      raise SystemExit('unexpected code %r in %s - keep previous file' % (code, idx))
+                  name = old_names.get(code) or universe.get(code) or re.sub(r'보통주$', '', desc).strip() or code
+                  got.append((code, name, cap))
+              if abs(len(got) - n) > 3 or len({g[0] for g in got}) != len(got):
+                  raise SystemExit('%s: %d members (expected %d) - keep previous file' % (idx, len(got), n))
+              got.sort(key=lambda g: -g[2])
+              out[idx] = [[c, nm] for c, nm, _ in got]
+          today = datetime.now(timezone(timedelta(hours=9))).date().isoformat()
+          changed = {k: sorted(r[0] for r in v) != sorted(r[0] for r in prev.get('indices', {}).get(k, [])) for k, v in out.items()}
+          doc = {
+              'asof': today if any(changed.values()) or not prev.get('asof') else prev['asof'],
+              'checked': today,
+              'source': 'TradingView scanner symbolset SYML:KRX;KOSPI200 / SYML:KRX;KOSDAQ150',
+              'note': prev.get('note') or '지수 구성종목(시가총액 내림차순).',
+          }
+          parts = ['  %s: %s' % (json.dumps(k), json.dumps(doc[k], ensure_ascii=False)) for k in ('asof', 'checked', 'source', 'note')]
+          blocks = ['    %s: [\n%s\n    ]' % (json.dumps(k), ',\n'.join('      ' + json.dumps(row, ensure_ascii=False, separators=(',', ':')) for row in rows)) for k, rows in out.items()]
+          parts.append('  "indices": {\n' + ',\n'.join(blocks) + '\n  }')
+          text = '{\n' + ',\n'.join(parts) + '\n}\n'
+          json.loads(text)
+          path.write_text(text, encoding='utf-8')
+          print('index members', {k: len(v) for k, v in out.items()}, 'membership changed', changed)
+          PY
+      - name: Publish the refreshed list
+        run: |
+          git config user.name stock-research-bot
+          git config user.email stock-research-bot@users.noreply.github.com
+          git add config/index_members.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Refresh KOSPI200/KOSDAQ150 constituents [skip ci]'
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
