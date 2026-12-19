@@ -1461,19 +1461,19 @@ sel.addEventListener('change',show);show();
       <h3 class="subhead" id="fundThemeTop10Title">② 반도체 / 메모리 / AI Chip · Fundamental TOP 20</h3>
       <div class="fund-attr-legend" id="fundAttrLegend" aria-label="투자매력 7단계 · 최종점수 기준">
         <span class="fund-attr-legend-scale">투자매력 <small>최종점수 기준</small></span>
-        <span class="fund-attr-legend-item" title="최종점수 85점 이상"><span class="fund-val-answer fund-val-violet">Best</span>85~100</span>
+        <span class="fund-attr-legend-item" title="최종점수 85점 이상"><span class="fund-val-answer fund-val-violet">Best</span>100~85</span>
         <span class="fund-attr-legend-sep" aria-hidden="true">·</span>
-        <span class="fund-attr-legend-item" title="최종점수 75점 이상 85점 미만"><span class="fund-val-answer fund-val-green">매력</span>75~84</span>
+        <span class="fund-attr-legend-item" title="최종점수 75점 이상 85점 미만"><span class="fund-val-answer fund-val-green">매력</span>84~75</span>
         <span class="fund-attr-legend-sep" aria-hidden="true">·</span>
-        <span class="fund-attr-legend-item" title="최종점수 65점 이상 75점 미만"><span class="fund-val-answer fund-val-blue">관심</span>65~74</span>
+        <span class="fund-attr-legend-item" title="최종점수 65점 이상 75점 미만"><span class="fund-val-answer fund-val-blue">관심</span>74~65</span>
         <span class="fund-attr-legend-sep" aria-hidden="true">·</span>
-        <span class="fund-attr-legend-item" title="최종점수 55점 이상 65점 미만"><span class="fund-val-answer fund-val-gray">중립</span>55~64</span>
+        <span class="fund-attr-legend-item" title="최종점수 55점 이상 65점 미만"><span class="fund-val-answer fund-val-gray">중립</span>64~55</span>
         <span class="fund-attr-legend-sep" aria-hidden="true">·</span>
-        <span class="fund-attr-legend-item" title="최종점수 45점 이상 55점 미만"><span class="fund-val-answer fund-val-yellow">주의</span>45~54</span>
+        <span class="fund-attr-legend-item" title="최종점수 45점 이상 55점 미만"><span class="fund-val-answer fund-val-yellow">주의</span>54~45</span>
         <span class="fund-attr-legend-sep" aria-hidden="true">·</span>
-        <span class="fund-attr-legend-item" title="최종점수 35점 이상 45점 미만"><span class="fund-val-answer fund-val-orange">경고</span>35~44</span>
+        <span class="fund-attr-legend-item" title="최종점수 35점 이상 45점 미만"><span class="fund-val-answer fund-val-orange">경고</span>44~35</span>
         <span class="fund-attr-legend-sep" aria-hidden="true">·</span>
-        <span class="fund-attr-legend-item" title="최종점수 35점 미만"><span class="fund-val-answer fund-val-red">위험</span>0~34</span>
+        <span class="fund-attr-legend-item" title="최종점수 35점 미만"><span class="fund-val-answer fund-val-red">위험</span>34~0</span>
       </div>
       <div class="fund-near-tools" id="fundNearTools" hidden>
         <div role="group" aria-label="괴리율 범위"><b>괴리율 범위</b><button type="button" data-near-range="1">±1%</button><button type="button" data-near-range="2">±2%</button><button type="button" data-near-range="3">±3%</button><button type="button" data-near-range="5">±5%</button><button type="button" data-near-range="all">전체</button></div>
@@ -4454,7 +4454,7 @@ function srFundScoreAttractiveness(score){
 }
 function srFundAttrTitle(score){
   const s=Number(score)||0, g=srFundScoreAttractiveness(s);
-  const r={Best:'85~100',매력:'75~84',관심:'65~74',중립:'55~64',주의:'45~54',경고:'35~44',위험:'0~34'}[g]||'';
+  const r={Best:'100~85',매력:'84~75',관심:'74~65',중립:'64~55',주의:'54~45',경고:'44~35',위험:'34~0'}[g]||'';
   return '최종점수 '+s.toFixed(1)+'점 → 투자매력 '+g+(r?' ('+r+'점 구간)':'');
 }
 
