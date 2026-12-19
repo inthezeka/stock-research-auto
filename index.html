@@ -1119,6 +1119,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
   .fund-top10-table td:nth-child(5)::before{content:'핵심 지표'}
   .fund-top10-table td:nth-child(6)::before{content:'투자매력';margin-bottom:4px}
 }
+
+/* v46 · 투자매력 7단계 범례 (최종점수 기준) · 2026-12-19 */
+.fund-attr-legend{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:-2px 0 12px;padding:9px 12px;border:1px solid var(--border);border-radius:11px;background:#fff;font-size:12px;font-weight:800;color:#344054}
+.fund-attr-legend-scale{color:#667085;font-size:12px;font-weight:900;white-space:nowrap;margin-right:2px}
+.fund-attr-legend-scale small{margin-left:3px;font-size:11px;font-weight:800;color:#98A2B3}
+.fund-attr-legend-item{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.fund-attr-legend-item .fund-val-answer{min-width:0;padding:4px 8px}
+.fund-attr-legend-sep{color:#D0D5DD;font-weight:900;user-select:none}
+@media (max-width:640px){.fund-attr-legend{gap:6px;padding:8px 10px}.fund-attr-legend-sep{display:none}.fund-attr-legend-scale{flex-basis:100%}}
 </style>
 </head>
 <body>
@@ -1450,6 +1459,22 @@ sel.addEventListener('change',show);show();
     </div>
     <div class="card">
       <h3 class="subhead" id="fundThemeTop10Title">② 반도체 / 메모리 / AI Chip · Fundamental TOP 20</h3>
+      <div class="fund-attr-legend" id="fundAttrLegend" aria-label="투자매력 7단계 · 최종점수 기준">
+        <span class="fund-attr-legend-scale">투자매력 <small>최종점수 기준</small></span>
+        <span class="fund-attr-legend-item" title="최종점수 85점 이상"><span class="fund-val-answer fund-val-violet">Best</span>85~100</span>
+        <span class="fund-attr-legend-sep" aria-hidden="true">·</span>
+        <span class="fund-attr-legend-item" title="최종점수 75점 이상 85점 미만"><span class="fund-val-answer fund-val-green">매력</span>75~84</span>
+        <span class="fund-attr-legend-sep" aria-hidden="true">·</span>
+        <span class="fund-attr-legend-item" title="최종점수 65점 이상 75점 미만"><span class="fund-val-answer fund-val-blue">관심</span>65~74</span>
+        <span class="fund-attr-legend-sep" aria-hidden="true">·</span>
+        <span class="fund-attr-legend-item" title="최종점수 55점 이상 65점 미만"><span class="fund-val-answer fund-val-gray">중립</span>55~64</span>
+        <span class="fund-attr-legend-sep" aria-hidden="true">·</span>
+        <span class="fund-attr-legend-item" title="최종점수 45점 이상 55점 미만"><span class="fund-val-answer fund-val-yellow">주의</span>45~54</span>
+        <span class="fund-attr-legend-sep" aria-hidden="true">·</span>
+        <span class="fund-attr-legend-item" title="최종점수 35점 이상 45점 미만"><span class="fund-val-answer fund-val-orange">경고</span>35~44</span>
+        <span class="fund-attr-legend-sep" aria-hidden="true">·</span>
+        <span class="fund-attr-legend-item" title="최종점수 35점 미만"><span class="fund-val-answer fund-val-red">위험</span>0~34</span>
+      </div>
       <div class="fund-near-tools" id="fundNearTools" hidden>
         <div role="group" aria-label="괴리율 범위"><b>괴리율 범위</b><button type="button" data-near-range="1">±1%</button><button type="button" data-near-range="2">±2%</button><button type="button" data-near-range="3">±3%</button><button type="button" data-near-range="5">±5%</button><button type="button" data-near-range="all">전체</button></div>
         <div role="group" aria-label="이동평균선 대비 위치"><b>위치</b><button type="button" data-near-dir="all">전체</button><button type="button" data-near-dir="up">선 위 (+)</button><button type="button" data-near-dir="down">선 아래 (−)</button></div>
@@ -4427,6 +4452,11 @@ function srFundScoreAttractiveness(score){
   if(s>=35)return'경고';
   return'위험';
 }
+function srFundAttrTitle(score){
+  const s=Number(score)||0, g=srFundScoreAttractiveness(s);
+  const r={Best:'85~100',매력:'75~84',관심:'65~74',중립:'55~64',주의:'45~54',경고:'35~44',위험:'0~34'}[g]||'';
+  return '최종점수 '+s.toFixed(1)+'점 → 투자매력 '+g+(r?' ('+r+'점 구간)':'');
+}
 
 const SECTOR_CYCLE_WEIGHTS={demand:20,supply:15,price:15,capex:15,revision:15,structural:10,catalyst:10};
 const SECTOR_CYCLE_DATA=[
@@ -5085,7 +5115,7 @@ function srRenderFundTop20Rows(list,offset=0){
     '<td><div class="fund-score-main">'+x.f.total.toFixed(1)+'</div>'+srFundDayPoints(x.fi,x.f.total)+'<div class="fund-score-meta">Base '+x.f.base.toFixed(1)+' · Penalty -'+Number(x.f.riskPenalty||0).toFixed(0)+'</div></td>'+
     '<td class="fund-model-cell">'+srFundModelBreakdownHtml(x.f)+'</td>'+
     '<td class="fund-metric-cell">'+srFundKeyMetricsHtml(x.fi)+'</td>'+
-    '<td><span class="fund-val-answer '+srFundValClass(srFundScoreAttractiveness(x.f.total))+'">'+srEsc(srFundScoreAttractiveness(x.f.total))+'</span></td></tr>'
+    '<td><span class="fund-val-answer '+srFundValClass(srFundScoreAttractiveness(x.f.total))+'" title="'+srEsc(srFundAttrTitle(x.f.total))+'">'+srEsc(srFundScoreAttractiveness(x.f.total))+'</span></td></tr>'
   ).join('');
   srFillMaGaps(el);
 }
