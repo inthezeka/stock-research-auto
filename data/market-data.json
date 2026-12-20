@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated_at": "2026-12-20T07:00:50.775915+09:00",
+    "generated_at": "2026-12-21T07:00:54.589204+09:00",
     "market_date": "2026-12-18",
     "status": "ok",
     "dart_status": "미연결 · API 연결 시 최근 공시 데이터 반영",
@@ -17,7 +17,7 @@
     "profile_switch": "enabled",
     "profile_count": 10,
     "validation_policy": "live run: stock fresh >=80%, market fresh >=60%; JSON/links/theme/TOP5/JS/smoke test pass required",
-    "financial_snapshot_date": "2026-12-20",
+    "financial_snapshot_date": "2026-12-21",
     "financial_snapshot_note": "TOP5 최근 3개 실제 분기 + 다음 분기(E) Consensus 자동 연결.",
     "financial_policy": "Naver Stock/FnGuide quarterly JSON · 다음 분기 Consensus 필수 · OPM/QoQ 자체계산 [AI].",
     "coverage": {
@@ -224,7 +224,7 @@
     "korea_sentiment_policy": "Sentiment v3 · 최근성 우선 5D > 20D > 60D · 5D 추세 25% + 20D 추세 20% + 60D 추세 10% + 20D 변동성 15% + 5D 모멘텀 10% + 외인/기관 수급 15% + FX 5% · 20D/60D 절대수익률 60% + Percentile 40% · Regime Gate [AI].",
     "stock_universe": {
       "as_of": "2026-12-18",
-      "generated_at": "2026-12-20T07:00:50.775915+09:00",
+      "generated_at": "2026-12-21T07:00:54.589204+09:00",
       "count": 2671,
       "source": "Naver Stock domestic market API · marketSum + priceTop + quantTop"
     },
@@ -242,266 +242,68 @@
     },
     "price_integrity": "Undated listing quotes are reference_close only; dated sector OHLC is DAILY_CLOSE (single-provider unless independently reconciled).",
     "quote_source_disagreements": {
-      "267260": {
-        "count": 62,
+      "035420": {
+        "count": 65,
         "samples": [
           {
             "date": "2026-12-02",
-            "naver_close": 486000,
-            "yahoo_close": 493000
+            "naver_close": 164500,
+            "yahoo_close": 166200
           },
           {
             "date": "2026-12-03",
-            "naver_close": 603000,
-            "yahoo_close": 592000
+            "naver_close": 169200,
+            "yahoo_close": 169600
           },
           {
             "date": "2026-12-04",
-            "naver_close": 548000,
-            "yahoo_close": 528000
+            "naver_close": 162600,
+            "yahoo_close": 162200
           },
           {
             "date": "2026-12-07",
-            "naver_close": 564000,
-            "yahoo_close": 556000
+            "naver_close": 161800,
+            "yahoo_close": 161300
           },
           {
             "date": "2026-12-09",
-            "naver_close": 507000,
-            "yahoo_close": 508000
+            "naver_close": 163500,
+            "yahoo_close": 163700
           },
           {
             "date": "2026-12-10",
-            "naver_close": 531000,
-            "yahoo_close": 533000
+            "naver_close": 164800,
+            "yahoo_close": 164500
           },
           {
             "date": "2026-12-11",
-            "naver_close": 523000,
-            "yahoo_close": 511000
+            "naver_close": 160300,
+            "yahoo_close": 159000
           },
           {
             "date": "2026-12-14",
-            "naver_close": 507000,
-            "yahoo_close": 511000
+            "naver_close": 159200,
+            "yahoo_close": 159600
           },
           {
             "date": "2026-12-15",
-            "naver_close": 510000,
-            "yahoo_close": 507000
+            "naver_close": 155700,
+            "yahoo_close": 155900
           },
           {
             "date": "2026-12-16",
-            "naver_close": 533000,
-            "yahoo_close": 529000
+            "naver_close": 148900,
+            "yahoo_close": 147700
           },
           {
             "date": "2026-12-17",
-            "naver_close": 560000,
-            "yahoo_close": 551000
+            "naver_close": 149500,
+            "yahoo_close": 149200
           },
           {
             "date": "2026-12-18",
-            "naver_close": 554000,
-            "yahoo_close": 549000
-          }
-        ],
-        "selected_source": "Yahoo Finance (Naver historical disagreement)"
-      },
-      "018260": {
-        "count": 60,
-        "samples": [
-          {
-            "date": "2026-12-02",
-            "naver_close": 213500,
-            "yahoo_close": 216000
-          },
-          {
-            "date": "2026-12-03",
-            "naver_close": 233000,
-            "yahoo_close": 232500
-          },
-          {
-            "date": "2026-12-04",
-            "naver_close": 239500,
-            "yahoo_close": 238000
-          },
-          {
-            "date": "2026-12-07",
-            "naver_close": 266500,
-            "yahoo_close": 262000
-          },
-          {
-            "date": "2026-12-08",
-            "naver_close": 280500,
-            "yahoo_close": 275500
-          },
-          {
-            "date": "2026-12-09",
-            "naver_close": 276500,
-            "yahoo_close": 278000
-          },
-          {
-            "date": "2026-12-10",
-            "naver_close": 297000,
-            "yahoo_close": 294000
-          },
-          {
-            "date": "2026-12-11",
-            "naver_close": 279000,
-            "yahoo_close": 277000
-          },
-          {
-            "date": "2026-12-14",
-            "naver_close": 274500,
-            "yahoo_close": 278000
-          },
-          {
-            "date": "2026-12-16",
-            "naver_close": 271500,
-            "yahoo_close": 272500
-          },
-          {
-            "date": "2026-12-17",
-            "naver_close": 293500,
-            "yahoo_close": 291500
-          },
-          {
-            "date": "2026-12-18",
-            "naver_close": 286000,
-            "yahoo_close": 284500
-          }
-        ],
-        "selected_source": "Yahoo Finance (Naver historical disagreement)"
-      },
-      "009150": {
-        "count": 66,
-        "samples": [
-          {
-            "date": "2026-12-03",
-            "naver_close": 1069000,
-            "yahoo_close": 1060000
-          },
-          {
-            "date": "2026-12-04",
-            "naver_close": 981000,
-            "yahoo_close": 965000
-          },
-          {
-            "date": "2026-12-07",
-            "naver_close": 958000,
-            "yahoo_close": 959000
-          },
-          {
-            "date": "2026-12-08",
-            "naver_close": 964000,
-            "yahoo_close": 968000
-          },
-          {
-            "date": "2026-12-09",
-            "naver_close": 945000,
-            "yahoo_close": 947000
-          },
-          {
-            "date": "2026-12-10",
-            "naver_close": 965000,
-            "yahoo_close": 975000
-          },
-          {
-            "date": "2026-12-11",
-            "naver_close": 915000,
-            "yahoo_close": 895000
-          },
-          {
-            "date": "2026-12-14",
-            "naver_close": 907000,
-            "yahoo_close": 914000
-          },
-          {
-            "date": "2026-12-15",
-            "naver_close": 907000,
-            "yahoo_close": 909000
-          },
-          {
-            "date": "2026-12-16",
-            "naver_close": 954000,
-            "yahoo_close": 946000
-          },
-          {
-            "date": "2026-12-17",
-            "naver_close": 994000,
-            "yahoo_close": 976000
-          },
-          {
-            "date": "2026-12-18",
-            "naver_close": 980000,
-            "yahoo_close": 977000
-          }
-        ],
-        "selected_source": "Yahoo Finance (Naver historical disagreement)"
-      },
-      "035720": {
-        "count": 63,
-        "samples": [
-          {
-            "date": "2026-12-03",
-            "naver_close": 31650,
-            "yahoo_close": 31750
-          },
-          {
-            "date": "2026-12-04",
-            "naver_close": 30650,
-            "yahoo_close": 30450
-          },
-          {
-            "date": "2026-12-07",
-            "naver_close": 31050,
-            "yahoo_close": 30850
-          },
-          {
-            "date": "2026-12-08",
-            "naver_close": 31100,
-            "yahoo_close": 31250
-          },
-          {
-            "date": "2026-12-09",
-            "naver_close": 31100,
-            "yahoo_close": 31200
-          },
-          {
-            "date": "2026-12-10",
-            "naver_close": 31900,
-            "yahoo_close": 32000
-          },
-          {
-            "date": "2026-12-11",
-            "naver_close": 30700,
-            "yahoo_close": 30350
-          },
-          {
-            "date": "2026-12-14",
-            "naver_close": 31900,
-            "yahoo_close": 31850
-          },
-          {
-            "date": "2026-12-15",
-            "naver_close": 31650,
-            "yahoo_close": 31300
-          },
-          {
-            "date": "2026-12-16",
-            "naver_close": 29700,
-            "yahoo_close": 29500
-          },
-          {
-            "date": "2026-12-17",
-            "naver_close": 29100,
-            "yahoo_close": 28950
-          },
-          {
-            "date": "2026-12-18",
-            "naver_close": 29450,
-            "yahoo_close": 29250
+            "naver_close": 150700,
+            "yahoo_close": 150900
           }
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
@@ -572,6 +374,138 @@
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
       },
+      "018260": {
+        "count": 60,
+        "samples": [
+          {
+            "date": "2026-12-02",
+            "naver_close": 213500,
+            "yahoo_close": 216000
+          },
+          {
+            "date": "2026-12-03",
+            "naver_close": 233000,
+            "yahoo_close": 232500
+          },
+          {
+            "date": "2026-12-04",
+            "naver_close": 239500,
+            "yahoo_close": 238000
+          },
+          {
+            "date": "2026-12-07",
+            "naver_close": 266500,
+            "yahoo_close": 262000
+          },
+          {
+            "date": "2026-12-08",
+            "naver_close": 280500,
+            "yahoo_close": 275500
+          },
+          {
+            "date": "2026-12-09",
+            "naver_close": 276500,
+            "yahoo_close": 278000
+          },
+          {
+            "date": "2026-12-10",
+            "naver_close": 297000,
+            "yahoo_close": 294000
+          },
+          {
+            "date": "2026-12-11",
+            "naver_close": 279000,
+            "yahoo_close": 277000
+          },
+          {
+            "date": "2026-12-14",
+            "naver_close": 274500,
+            "yahoo_close": 278000
+          },
+          {
+            "date": "2026-12-16",
+            "naver_close": 271500,
+            "yahoo_close": 272500
+          },
+          {
+            "date": "2026-12-17",
+            "naver_close": 293500,
+            "yahoo_close": 291500
+          },
+          {
+            "date": "2026-12-18",
+            "naver_close": 286000,
+            "yahoo_close": 284500
+          }
+        ],
+        "selected_source": "Yahoo Finance (Naver historical disagreement)"
+      },
+      "267260": {
+        "count": 62,
+        "samples": [
+          {
+            "date": "2026-12-02",
+            "naver_close": 486000,
+            "yahoo_close": 493000
+          },
+          {
+            "date": "2026-12-03",
+            "naver_close": 603000,
+            "yahoo_close": 592000
+          },
+          {
+            "date": "2026-12-04",
+            "naver_close": 548000,
+            "yahoo_close": 528000
+          },
+          {
+            "date": "2026-12-07",
+            "naver_close": 564000,
+            "yahoo_close": 556000
+          },
+          {
+            "date": "2026-12-09",
+            "naver_close": 507000,
+            "yahoo_close": 508000
+          },
+          {
+            "date": "2026-12-10",
+            "naver_close": 531000,
+            "yahoo_close": 533000
+          },
+          {
+            "date": "2026-12-11",
+            "naver_close": 523000,
+            "yahoo_close": 511000
+          },
+          {
+            "date": "2026-12-14",
+            "naver_close": 507000,
+            "yahoo_close": 511000
+          },
+          {
+            "date": "2026-12-15",
+            "naver_close": 510000,
+            "yahoo_close": 507000
+          },
+          {
+            "date": "2026-12-16",
+            "naver_close": 533000,
+            "yahoo_close": 529000
+          },
+          {
+            "date": "2026-12-17",
+            "naver_close": 560000,
+            "yahoo_close": 551000
+          },
+          {
+            "date": "2026-12-18",
+            "naver_close": 554000,
+            "yahoo_close": 549000
+          }
+        ],
+        "selected_source": "Yahoo Finance (Naver historical disagreement)"
+      },
       "000660": {
         "count": 68,
         "samples": [
@@ -634,6 +568,72 @@
             "date": "2026-12-18",
             "naver_close": 1224000,
             "yahoo_close": 1225000
+          }
+        ],
+        "selected_source": "Yahoo Finance (Naver historical disagreement)"
+      },
+      "035720": {
+        "count": 63,
+        "samples": [
+          {
+            "date": "2026-12-03",
+            "naver_close": 31650,
+            "yahoo_close": 31750
+          },
+          {
+            "date": "2026-12-04",
+            "naver_close": 30650,
+            "yahoo_close": 30450
+          },
+          {
+            "date": "2026-12-07",
+            "naver_close": 31050,
+            "yahoo_close": 30850
+          },
+          {
+            "date": "2026-12-08",
+            "naver_close": 31100,
+            "yahoo_close": 31250
+          },
+          {
+            "date": "2026-12-09",
+            "naver_close": 31100,
+            "yahoo_close": 31200
+          },
+          {
+            "date": "2026-12-10",
+            "naver_close": 31900,
+            "yahoo_close": 32000
+          },
+          {
+            "date": "2026-12-11",
+            "naver_close": 30700,
+            "yahoo_close": 30350
+          },
+          {
+            "date": "2026-12-14",
+            "naver_close": 31900,
+            "yahoo_close": 31850
+          },
+          {
+            "date": "2026-12-15",
+            "naver_close": 31650,
+            "yahoo_close": 31300
+          },
+          {
+            "date": "2026-12-16",
+            "naver_close": 29700,
+            "yahoo_close": 29500
+          },
+          {
+            "date": "2026-12-17",
+            "naver_close": 29100,
+            "yahoo_close": 28950
+          },
+          {
+            "date": "2026-12-18",
+            "naver_close": 29450,
+            "yahoo_close": 29250
           }
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
@@ -704,68 +704,68 @@
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
       },
-      "035420": {
-        "count": 65,
+      "009150": {
+        "count": 66,
         "samples": [
           {
-            "date": "2026-12-02",
-            "naver_close": 164500,
-            "yahoo_close": 166200
-          },
-          {
             "date": "2026-12-03",
-            "naver_close": 169200,
-            "yahoo_close": 169600
+            "naver_close": 1069000,
+            "yahoo_close": 1060000
           },
           {
             "date": "2026-12-04",
-            "naver_close": 162600,
-            "yahoo_close": 162200
+            "naver_close": 981000,
+            "yahoo_close": 965000
           },
           {
             "date": "2026-12-07",
-            "naver_close": 161800,
-            "yahoo_close": 161300
+            "naver_close": 958000,
+            "yahoo_close": 959000
+          },
+          {
+            "date": "2026-12-08",
+            "naver_close": 964000,
+            "yahoo_close": 968000
           },
           {
             "date": "2026-12-09",
-            "naver_close": 163500,
-            "yahoo_close": 163700
+            "naver_close": 945000,
+            "yahoo_close": 947000
           },
           {
             "date": "2026-12-10",
-            "naver_close": 164800,
-            "yahoo_close": 164500
+            "naver_close": 965000,
+            "yahoo_close": 975000
           },
           {
             "date": "2026-12-11",
-            "naver_close": 160300,
-            "yahoo_close": 159000
+            "naver_close": 915000,
+            "yahoo_close": 895000
           },
           {
             "date": "2026-12-14",
-            "naver_close": 159200,
-            "yahoo_close": 159600
+            "naver_close": 907000,
+            "yahoo_close": 914000
           },
           {
             "date": "2026-12-15",
-            "naver_close": 155700,
-            "yahoo_close": 155900
+            "naver_close": 907000,
+            "yahoo_close": 909000
           },
           {
             "date": "2026-12-16",
-            "naver_close": 148900,
-            "yahoo_close": 147700
+            "naver_close": 954000,
+            "yahoo_close": 946000
           },
           {
             "date": "2026-12-17",
-            "naver_close": 149500,
-            "yahoo_close": 149200
+            "naver_close": 994000,
+            "yahoo_close": 976000
           },
           {
             "date": "2026-12-18",
-            "naver_close": 150700,
-            "yahoo_close": 150900
+            "naver_close": 980000,
+            "yahoo_close": 977000
           }
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
@@ -836,72 +836,6 @@
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
       },
-      "373220": {
-        "count": 64,
-        "samples": [
-          {
-            "date": "2026-12-03",
-            "naver_close": 325500,
-            "yahoo_close": 326500
-          },
-          {
-            "date": "2026-12-04",
-            "naver_close": 313000,
-            "yahoo_close": 310500
-          },
-          {
-            "date": "2026-12-07",
-            "naver_close": 304500,
-            "yahoo_close": 302000
-          },
-          {
-            "date": "2026-12-08",
-            "naver_close": 324500,
-            "yahoo_close": 326000
-          },
-          {
-            "date": "2026-12-09",
-            "naver_close": 331500,
-            "yahoo_close": 332500
-          },
-          {
-            "date": "2026-12-10",
-            "naver_close": 338000,
-            "yahoo_close": 340000
-          },
-          {
-            "date": "2026-12-11",
-            "naver_close": 335000,
-            "yahoo_close": 330000
-          },
-          {
-            "date": "2026-12-14",
-            "naver_close": 343000,
-            "yahoo_close": 346000
-          },
-          {
-            "date": "2026-12-15",
-            "naver_close": 346500,
-            "yahoo_close": 348500
-          },
-          {
-            "date": "2026-12-16",
-            "naver_close": 357500,
-            "yahoo_close": 359500
-          },
-          {
-            "date": "2026-12-17",
-            "naver_close": 360000,
-            "yahoo_close": 358500
-          },
-          {
-            "date": "2026-12-18",
-            "naver_close": 351500,
-            "yahoo_close": 352500
-          }
-        ],
-        "selected_source": "Yahoo Finance (Naver historical disagreement)"
-      },
       "006400": {
         "count": 59,
         "samples": [
@@ -968,134 +902,68 @@
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
       },
-      "005380": {
-        "count": 60,
-        "samples": [
-          {
-            "date": "2026-12-01",
-            "naver_close": 281000,
-            "yahoo_close": 280000
-          },
-          {
-            "date": "2026-12-02",
-            "naver_close": 270500,
-            "yahoo_close": 273500
-          },
-          {
-            "date": "2026-12-03",
-            "naver_close": 279000,
-            "yahoo_close": 280000
-          },
-          {
-            "date": "2026-12-04",
-            "naver_close": 271000,
-            "yahoo_close": 269500
-          },
-          {
-            "date": "2026-12-08",
-            "naver_close": 270000,
-            "yahoo_close": 270500
-          },
-          {
-            "date": "2026-12-09",
-            "naver_close": 273500,
-            "yahoo_close": 274500
-          },
-          {
-            "date": "2026-12-10",
-            "naver_close": 276500,
-            "yahoo_close": 278000
-          },
-          {
-            "date": "2026-12-11",
-            "naver_close": 274000,
-            "yahoo_close": 271500
-          },
-          {
-            "date": "2026-12-15",
-            "naver_close": 268500,
-            "yahoo_close": 269000
-          },
-          {
-            "date": "2026-12-16",
-            "naver_close": 265500,
-            "yahoo_close": 266000
-          },
-          {
-            "date": "2026-12-17",
-            "naver_close": 266500,
-            "yahoo_close": 265000
-          },
-          {
-            "date": "2026-12-18",
-            "naver_close": 274500,
-            "yahoo_close": 272500
-          }
-        ],
-        "selected_source": "Yahoo Finance (Naver historical disagreement)"
-      },
-      "000270": {
-        "count": 60,
+      "373220": {
+        "count": 64,
         "samples": [
           {
             "date": "2026-12-03",
-            "naver_close": 98700,
-            "yahoo_close": 99000
+            "naver_close": 325500,
+            "yahoo_close": 326500
           },
           {
             "date": "2026-12-04",
-            "naver_close": 98600,
-            "yahoo_close": 97900
+            "naver_close": 313000,
+            "yahoo_close": 310500
           },
           {
             "date": "2026-12-07",
-            "naver_close": 100200,
-            "yahoo_close": 100000
+            "naver_close": 304500,
+            "yahoo_close": 302000
           },
           {
             "date": "2026-12-08",
-            "naver_close": 100200,
-            "yahoo_close": 100500
+            "naver_close": 324500,
+            "yahoo_close": 326000
           },
           {
             "date": "2026-12-09",
-            "naver_close": 98200,
-            "yahoo_close": 98000
+            "naver_close": 331500,
+            "yahoo_close": 332500
           },
           {
             "date": "2026-12-10",
-            "naver_close": 98100,
-            "yahoo_close": 98200
+            "naver_close": 338000,
+            "yahoo_close": 340000
           },
           {
             "date": "2026-12-11",
-            "naver_close": 98200,
-            "yahoo_close": 97400
+            "naver_close": 335000,
+            "yahoo_close": 330000
           },
           {
             "date": "2026-12-14",
-            "naver_close": 99000,
-            "yahoo_close": 99400
+            "naver_close": 343000,
+            "yahoo_close": 346000
           },
           {
             "date": "2026-12-15",
-            "naver_close": 98400,
-            "yahoo_close": 98900
+            "naver_close": 346500,
+            "yahoo_close": 348500
           },
           {
             "date": "2026-12-16",
-            "naver_close": 96400,
-            "yahoo_close": 96100
+            "naver_close": 357500,
+            "yahoo_close": 359500
           },
           {
             "date": "2026-12-17",
-            "naver_close": 95600,
-            "yahoo_close": 95200
+            "naver_close": 360000,
+            "yahoo_close": 358500
           },
           {
             "date": "2026-12-18",
-            "naver_close": 96600,
-            "yahoo_close": 96300
+            "naver_close": 351500,
+            "yahoo_close": 352500
           }
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
@@ -1166,68 +1034,134 @@
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
       },
-      "012450": {
-        "count": 62,
+      "000270": {
+        "count": 60,
         "samples": [
           {
-            "date": "2026-12-02",
-            "naver_close": 692000,
-            "yahoo_close": 695000
-          },
-          {
             "date": "2026-12-03",
-            "naver_close": 750000,
-            "yahoo_close": 751000
+            "naver_close": 98700,
+            "yahoo_close": 99000
           },
           {
             "date": "2026-12-04",
-            "naver_close": 728000,
-            "yahoo_close": 721000
+            "naver_close": 98600,
+            "yahoo_close": 97900
           },
           {
             "date": "2026-12-07",
-            "naver_close": 714000,
-            "yahoo_close": 709000
+            "naver_close": 100200,
+            "yahoo_close": 100000
           },
           {
             "date": "2026-12-08",
-            "naver_close": 715000,
-            "yahoo_close": 716000
+            "naver_close": 100200,
+            "yahoo_close": 100500
           },
           {
             "date": "2026-12-09",
-            "naver_close": 715000,
-            "yahoo_close": 716000
+            "naver_close": 98200,
+            "yahoo_close": 98000
           },
           {
             "date": "2026-12-10",
-            "naver_close": 726000,
-            "yahoo_close": 722000
+            "naver_close": 98100,
+            "yahoo_close": 98200
           },
           {
             "date": "2026-12-11",
-            "naver_close": 706000,
-            "yahoo_close": 700000
+            "naver_close": 98200,
+            "yahoo_close": 97400
           },
           {
             "date": "2026-12-14",
-            "naver_close": 699000,
-            "yahoo_close": 698000
+            "naver_close": 99000,
+            "yahoo_close": 99400
+          },
+          {
+            "date": "2026-12-15",
+            "naver_close": 98400,
+            "yahoo_close": 98900
           },
           {
             "date": "2026-12-16",
-            "naver_close": 658000,
-            "yahoo_close": 655000
+            "naver_close": 96400,
+            "yahoo_close": 96100
           },
           {
             "date": "2026-12-17",
-            "naver_close": 639000,
-            "yahoo_close": 634000
+            "naver_close": 95600,
+            "yahoo_close": 95200
           },
           {
             "date": "2026-12-18",
-            "naver_close": 631000,
-            "yahoo_close": 627000
+            "naver_close": 96600,
+            "yahoo_close": 96300
+          }
+        ],
+        "selected_source": "Yahoo Finance (Naver historical disagreement)"
+      },
+      "005380": {
+        "count": 60,
+        "samples": [
+          {
+            "date": "2026-12-01",
+            "naver_close": 281000,
+            "yahoo_close": 280000
+          },
+          {
+            "date": "2026-12-02",
+            "naver_close": 270500,
+            "yahoo_close": 273500
+          },
+          {
+            "date": "2026-12-03",
+            "naver_close": 279000,
+            "yahoo_close": 280000
+          },
+          {
+            "date": "2026-12-04",
+            "naver_close": 271000,
+            "yahoo_close": 269500
+          },
+          {
+            "date": "2026-12-08",
+            "naver_close": 270000,
+            "yahoo_close": 270500
+          },
+          {
+            "date": "2026-12-09",
+            "naver_close": 273500,
+            "yahoo_close": 274500
+          },
+          {
+            "date": "2026-12-10",
+            "naver_close": 276500,
+            "yahoo_close": 278000
+          },
+          {
+            "date": "2026-12-11",
+            "naver_close": 274000,
+            "yahoo_close": 271500
+          },
+          {
+            "date": "2026-12-15",
+            "naver_close": 268500,
+            "yahoo_close": 269000
+          },
+          {
+            "date": "2026-12-16",
+            "naver_close": 265500,
+            "yahoo_close": 266000
+          },
+          {
+            "date": "2026-12-17",
+            "naver_close": 266500,
+            "yahoo_close": 265000
+          },
+          {
+            "date": "2026-12-18",
+            "naver_close": 274500,
+            "yahoo_close": 272500
           }
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
@@ -1294,6 +1228,72 @@
             "date": "2026-12-18",
             "naver_close": 415000,
             "yahoo_close": 412000
+          }
+        ],
+        "selected_source": "Yahoo Finance (Naver historical disagreement)"
+      },
+      "012450": {
+        "count": 62,
+        "samples": [
+          {
+            "date": "2026-12-02",
+            "naver_close": 692000,
+            "yahoo_close": 695000
+          },
+          {
+            "date": "2026-12-03",
+            "naver_close": 750000,
+            "yahoo_close": 751000
+          },
+          {
+            "date": "2026-12-04",
+            "naver_close": 728000,
+            "yahoo_close": 721000
+          },
+          {
+            "date": "2026-12-07",
+            "naver_close": 714000,
+            "yahoo_close": 709000
+          },
+          {
+            "date": "2026-12-08",
+            "naver_close": 715000,
+            "yahoo_close": 716000
+          },
+          {
+            "date": "2026-12-09",
+            "naver_close": 715000,
+            "yahoo_close": 716000
+          },
+          {
+            "date": "2026-12-10",
+            "naver_close": 726000,
+            "yahoo_close": 722000
+          },
+          {
+            "date": "2026-12-11",
+            "naver_close": 706000,
+            "yahoo_close": 700000
+          },
+          {
+            "date": "2026-12-14",
+            "naver_close": 699000,
+            "yahoo_close": 698000
+          },
+          {
+            "date": "2026-12-16",
+            "naver_close": 658000,
+            "yahoo_close": 655000
+          },
+          {
+            "date": "2026-12-17",
+            "naver_close": 639000,
+            "yahoo_close": 634000
+          },
+          {
+            "date": "2026-12-18",
+            "naver_close": 631000,
+            "yahoo_close": 627000
           }
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
@@ -1496,72 +1496,6 @@
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
       },
-      "083650": {
-        "count": 60,
-        "samples": [
-          {
-            "date": "2026-12-02",
-            "naver_close": 38000,
-            "yahoo_close": 38650
-          },
-          {
-            "date": "2026-12-03",
-            "naver_close": 42100,
-            "yahoo_close": 41850
-          },
-          {
-            "date": "2026-12-04",
-            "naver_close": 38200,
-            "yahoo_close": 37500
-          },
-          {
-            "date": "2026-12-07",
-            "naver_close": 37850,
-            "yahoo_close": 37400
-          },
-          {
-            "date": "2026-12-08",
-            "naver_close": 38000,
-            "yahoo_close": 37950
-          },
-          {
-            "date": "2026-12-09",
-            "naver_close": 37500,
-            "yahoo_close": 37650
-          },
-          {
-            "date": "2026-12-10",
-            "naver_close": 37450,
-            "yahoo_close": 37600
-          },
-          {
-            "date": "2026-12-11",
-            "naver_close": 37850,
-            "yahoo_close": 36950
-          },
-          {
-            "date": "2026-12-15",
-            "naver_close": 38150,
-            "yahoo_close": 38000
-          },
-          {
-            "date": "2026-12-16",
-            "naver_close": 38550,
-            "yahoo_close": 38050
-          },
-          {
-            "date": "2026-12-17",
-            "naver_close": 38550,
-            "yahoo_close": 38250
-          },
-          {
-            "date": "2026-12-18",
-            "naver_close": 40550,
-            "yahoo_close": 40150
-          }
-        ],
-        "selected_source": "Yahoo Finance (Naver historical disagreement)"
-      },
       "052690": {
         "count": 66,
         "samples": [
@@ -1624,6 +1558,72 @@
             "date": "2026-12-18",
             "naver_close": 81400,
             "yahoo_close": 80400
+          }
+        ],
+        "selected_source": "Yahoo Finance (Naver historical disagreement)"
+      },
+      "083650": {
+        "count": 60,
+        "samples": [
+          {
+            "date": "2026-12-02",
+            "naver_close": 38000,
+            "yahoo_close": 38650
+          },
+          {
+            "date": "2026-12-03",
+            "naver_close": 42100,
+            "yahoo_close": 41850
+          },
+          {
+            "date": "2026-12-04",
+            "naver_close": 38200,
+            "yahoo_close": 37500
+          },
+          {
+            "date": "2026-12-07",
+            "naver_close": 37850,
+            "yahoo_close": 37400
+          },
+          {
+            "date": "2026-12-08",
+            "naver_close": 38000,
+            "yahoo_close": 37950
+          },
+          {
+            "date": "2026-12-09",
+            "naver_close": 37500,
+            "yahoo_close": 37650
+          },
+          {
+            "date": "2026-12-10",
+            "naver_close": 37450,
+            "yahoo_close": 37600
+          },
+          {
+            "date": "2026-12-11",
+            "naver_close": 37850,
+            "yahoo_close": 36950
+          },
+          {
+            "date": "2026-12-15",
+            "naver_close": 38150,
+            "yahoo_close": 38000
+          },
+          {
+            "date": "2026-12-16",
+            "naver_close": 38550,
+            "yahoo_close": 38050
+          },
+          {
+            "date": "2026-12-17",
+            "naver_close": 38550,
+            "yahoo_close": 38250
+          },
+          {
+            "date": "2026-12-18",
+            "naver_close": 40550,
+            "yahoo_close": 40150
           }
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
@@ -1826,72 +1826,6 @@
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
       },
-      "375500": {
-        "count": 61,
-        "samples": [
-          {
-            "date": "2026-12-03",
-            "naver_close": 48150,
-            "yahoo_close": 48200
-          },
-          {
-            "date": "2026-12-04",
-            "naver_close": 47000,
-            "yahoo_close": 46350
-          },
-          {
-            "date": "2026-12-07",
-            "naver_close": 49250,
-            "yahoo_close": 48600
-          },
-          {
-            "date": "2026-12-08",
-            "naver_close": 49450,
-            "yahoo_close": 49500
-          },
-          {
-            "date": "2026-12-09",
-            "naver_close": 49200,
-            "yahoo_close": 49450
-          },
-          {
-            "date": "2026-12-10",
-            "naver_close": 49800,
-            "yahoo_close": 49700
-          },
-          {
-            "date": "2026-12-11",
-            "naver_close": 48750,
-            "yahoo_close": 48050
-          },
-          {
-            "date": "2026-12-14",
-            "naver_close": 48350,
-            "yahoo_close": 48750
-          },
-          {
-            "date": "2026-12-15",
-            "naver_close": 46850,
-            "yahoo_close": 47000
-          },
-          {
-            "date": "2026-12-16",
-            "naver_close": 46600,
-            "yahoo_close": 46400
-          },
-          {
-            "date": "2026-12-17",
-            "naver_close": 47400,
-            "yahoo_close": 47200
-          },
-          {
-            "date": "2026-12-18",
-            "naver_close": 48600,
-            "yahoo_close": 48000
-          }
-        ],
-        "selected_source": "Yahoo Finance (Naver historical disagreement)"
-      },
       "000720": {
         "count": 64,
         "samples": [
@@ -1958,134 +1892,68 @@
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
       },
-      "006360": {
-        "count": 63,
-        "samples": [
-          {
-            "date": "2026-12-03",
-            "naver_close": 31850,
-            "yahoo_close": 31750
-          },
-          {
-            "date": "2026-12-04",
-            "naver_close": 31400,
-            "yahoo_close": 31100
-          },
-          {
-            "date": "2026-12-07",
-            "naver_close": 32650,
-            "yahoo_close": 32300
-          },
-          {
-            "date": "2026-12-08",
-            "naver_close": 32500,
-            "yahoo_close": 32300
-          },
-          {
-            "date": "2026-12-09",
-            "naver_close": 31800,
-            "yahoo_close": 32100
-          },
-          {
-            "date": "2026-12-10",
-            "naver_close": 32550,
-            "yahoo_close": 32600
-          },
-          {
-            "date": "2026-12-11",
-            "naver_close": 30900,
-            "yahoo_close": 30300
-          },
-          {
-            "date": "2026-12-14",
-            "naver_close": 30350,
-            "yahoo_close": 30600
-          },
-          {
-            "date": "2026-12-15",
-            "naver_close": 29350,
-            "yahoo_close": 29300
-          },
-          {
-            "date": "2026-12-16",
-            "naver_close": 29200,
-            "yahoo_close": 29100
-          },
-          {
-            "date": "2026-12-17",
-            "naver_close": 29600,
-            "yahoo_close": 29350
-          },
-          {
-            "date": "2026-12-18",
-            "naver_close": 30000,
-            "yahoo_close": 29700
-          }
-        ],
-        "selected_source": "Yahoo Finance (Naver historical disagreement)"
-      },
-      "352820": {
+      "375500": {
         "count": 61,
         "samples": [
           {
             "date": "2026-12-03",
-            "naver_close": 181500,
-            "yahoo_close": 182000
+            "naver_close": 48150,
+            "yahoo_close": 48200
           },
           {
             "date": "2026-12-04",
-            "naver_close": 176700,
-            "yahoo_close": 177000
+            "naver_close": 47000,
+            "yahoo_close": 46350
           },
           {
             "date": "2026-12-07",
-            "naver_close": 173400,
-            "yahoo_close": 173800
+            "naver_close": 49250,
+            "yahoo_close": 48600
           },
           {
             "date": "2026-12-08",
-            "naver_close": 170000,
-            "yahoo_close": 169700
+            "naver_close": 49450,
+            "yahoo_close": 49500
           },
           {
             "date": "2026-12-09",
-            "naver_close": 172800,
-            "yahoo_close": 174000
+            "naver_close": 49200,
+            "yahoo_close": 49450
           },
           {
             "date": "2026-12-10",
-            "naver_close": 176700,
-            "yahoo_close": 177200
+            "naver_close": 49800,
+            "yahoo_close": 49700
           },
           {
             "date": "2026-12-11",
-            "naver_close": 176600,
-            "yahoo_close": 176000
+            "naver_close": 48750,
+            "yahoo_close": 48050
           },
           {
             "date": "2026-12-14",
-            "naver_close": 190400,
-            "yahoo_close": 191100
+            "naver_close": 48350,
+            "yahoo_close": 48750
           },
           {
             "date": "2026-12-15",
-            "naver_close": 188600,
-            "yahoo_close": 189100
+            "naver_close": 46850,
+            "yahoo_close": 47000
           },
           {
             "date": "2026-12-16",
-            "naver_close": 178900,
-            "yahoo_close": 178000
+            "naver_close": 46600,
+            "yahoo_close": 46400
           },
           {
             "date": "2026-12-17",
-            "naver_close": 173400,
-            "yahoo_close": 172100
+            "naver_close": 47400,
+            "yahoo_close": 47200
           },
           {
             "date": "2026-12-18",
-            "naver_close": 170600,
-            "yahoo_close": 169800
+            "naver_close": 48600,
+            "yahoo_close": 48000
           }
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
@@ -2156,6 +2024,72 @@
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
       },
+      "006360": {
+        "count": 63,
+        "samples": [
+          {
+            "date": "2026-12-03",
+            "naver_close": 31850,
+            "yahoo_close": 31750
+          },
+          {
+            "date": "2026-12-04",
+            "naver_close": 31400,
+            "yahoo_close": 31100
+          },
+          {
+            "date": "2026-12-07",
+            "naver_close": 32650,
+            "yahoo_close": 32300
+          },
+          {
+            "date": "2026-12-08",
+            "naver_close": 32500,
+            "yahoo_close": 32300
+          },
+          {
+            "date": "2026-12-09",
+            "naver_close": 31800,
+            "yahoo_close": 32100
+          },
+          {
+            "date": "2026-12-10",
+            "naver_close": 32550,
+            "yahoo_close": 32600
+          },
+          {
+            "date": "2026-12-11",
+            "naver_close": 30900,
+            "yahoo_close": 30300
+          },
+          {
+            "date": "2026-12-14",
+            "naver_close": 30350,
+            "yahoo_close": 30600
+          },
+          {
+            "date": "2026-12-15",
+            "naver_close": 29350,
+            "yahoo_close": 29300
+          },
+          {
+            "date": "2026-12-16",
+            "naver_close": 29200,
+            "yahoo_close": 29100
+          },
+          {
+            "date": "2026-12-17",
+            "naver_close": 29600,
+            "yahoo_close": 29350
+          },
+          {
+            "date": "2026-12-18",
+            "naver_close": 30000,
+            "yahoo_close": 29700
+          }
+        ],
+        "selected_source": "Yahoo Finance (Naver historical disagreement)"
+      },
       "036570": {
         "count": 62,
         "samples": [
@@ -2218,6 +2152,72 @@
             "date": "2026-12-18",
             "naver_close": 178300,
             "yahoo_close": 178000
+          }
+        ],
+        "selected_source": "Yahoo Finance (Naver historical disagreement)"
+      },
+      "352820": {
+        "count": 61,
+        "samples": [
+          {
+            "date": "2026-12-03",
+            "naver_close": 181500,
+            "yahoo_close": 182000
+          },
+          {
+            "date": "2026-12-04",
+            "naver_close": 176700,
+            "yahoo_close": 177000
+          },
+          {
+            "date": "2026-12-07",
+            "naver_close": 173400,
+            "yahoo_close": 173800
+          },
+          {
+            "date": "2026-12-08",
+            "naver_close": 170000,
+            "yahoo_close": 169700
+          },
+          {
+            "date": "2026-12-09",
+            "naver_close": 172800,
+            "yahoo_close": 174000
+          },
+          {
+            "date": "2026-12-10",
+            "naver_close": 176700,
+            "yahoo_close": 177200
+          },
+          {
+            "date": "2026-12-11",
+            "naver_close": 176600,
+            "yahoo_close": 176000
+          },
+          {
+            "date": "2026-12-14",
+            "naver_close": 190400,
+            "yahoo_close": 191100
+          },
+          {
+            "date": "2026-12-15",
+            "naver_close": 188600,
+            "yahoo_close": 189100
+          },
+          {
+            "date": "2026-12-16",
+            "naver_close": 178900,
+            "yahoo_close": 178000
+          },
+          {
+            "date": "2026-12-17",
+            "naver_close": 173400,
+            "yahoo_close": 172100
+          },
+          {
+            "date": "2026-12-18",
+            "naver_close": 170600,
+            "yahoo_close": 169800
           }
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
@@ -2750,72 +2750,6 @@
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
       },
-      "008770": {
-        "count": 57,
-        "samples": [
-          {
-            "date": "2026-12-02",
-            "naver_close": 36350,
-            "yahoo_close": 36250
-          },
-          {
-            "date": "2026-12-04",
-            "naver_close": 35600,
-            "yahoo_close": 35400
-          },
-          {
-            "date": "2026-12-07",
-            "naver_close": 35800,
-            "yahoo_close": 35550
-          },
-          {
-            "date": "2026-12-08",
-            "naver_close": 36550,
-            "yahoo_close": 36600
-          },
-          {
-            "date": "2026-12-09",
-            "naver_close": 36500,
-            "yahoo_close": 36550
-          },
-          {
-            "date": "2026-12-10",
-            "naver_close": 36450,
-            "yahoo_close": 36500
-          },
-          {
-            "date": "2026-12-11",
-            "naver_close": 35800,
-            "yahoo_close": 35550
-          },
-          {
-            "date": "2026-12-14",
-            "naver_close": 36650,
-            "yahoo_close": 36750
-          },
-          {
-            "date": "2026-12-15",
-            "naver_close": 35550,
-            "yahoo_close": 35400
-          },
-          {
-            "date": "2026-12-16",
-            "naver_close": 35200,
-            "yahoo_close": 35000
-          },
-          {
-            "date": "2026-12-17",
-            "naver_close": 35400,
-            "yahoo_close": 35100
-          },
-          {
-            "date": "2026-12-18",
-            "naver_close": 35100,
-            "yahoo_close": 34950
-          }
-        ],
-        "selected_source": "Yahoo Finance (Naver historical disagreement)"
-      },
       "017670": {
         "count": 65,
         "samples": [
@@ -2878,6 +2812,72 @@
             "date": "2026-12-18",
             "naver_close": 72100,
             "yahoo_close": 72500
+          }
+        ],
+        "selected_source": "Yahoo Finance (Naver historical disagreement)"
+      },
+      "008770": {
+        "count": 57,
+        "samples": [
+          {
+            "date": "2026-12-02",
+            "naver_close": 36350,
+            "yahoo_close": 36250
+          },
+          {
+            "date": "2026-12-04",
+            "naver_close": 35600,
+            "yahoo_close": 35400
+          },
+          {
+            "date": "2026-12-07",
+            "naver_close": 35800,
+            "yahoo_close": 35550
+          },
+          {
+            "date": "2026-12-08",
+            "naver_close": 36550,
+            "yahoo_close": 36600
+          },
+          {
+            "date": "2026-12-09",
+            "naver_close": 36500,
+            "yahoo_close": 36550
+          },
+          {
+            "date": "2026-12-10",
+            "naver_close": 36450,
+            "yahoo_close": 36500
+          },
+          {
+            "date": "2026-12-11",
+            "naver_close": 35800,
+            "yahoo_close": 35550
+          },
+          {
+            "date": "2026-12-14",
+            "naver_close": 36650,
+            "yahoo_close": 36750
+          },
+          {
+            "date": "2026-12-15",
+            "naver_close": 35550,
+            "yahoo_close": 35400
+          },
+          {
+            "date": "2026-12-16",
+            "naver_close": 35200,
+            "yahoo_close": 35000
+          },
+          {
+            "date": "2026-12-17",
+            "naver_close": 35400,
+            "yahoo_close": 35100
+          },
+          {
+            "date": "2026-12-18",
+            "naver_close": 35100,
+            "yahoo_close": 34950
           }
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
@@ -3212,72 +3212,6 @@
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
       },
-      "000120": {
-        "count": 245,
-        "samples": [
-          {
-            "date": "2026-12-03",
-            "naver_close": 71700,
-            "yahoo_close": 67161
-          },
-          {
-            "date": "2026-12-04",
-            "naver_close": 71600,
-            "yahoo_close": 67634
-          },
-          {
-            "date": "2026-12-07",
-            "naver_close": 74200,
-            "yahoo_close": 70188
-          },
-          {
-            "date": "2026-12-08",
-            "naver_close": 74000,
-            "yahoo_close": 70094
-          },
-          {
-            "date": "2026-12-09",
-            "naver_close": 74500,
-            "yahoo_close": 70472
-          },
-          {
-            "date": "2026-12-10",
-            "naver_close": 74300,
-            "yahoo_close": 70661
-          },
-          {
-            "date": "2026-12-11",
-            "naver_close": 73400,
-            "yahoo_close": 68675
-          },
-          {
-            "date": "2026-12-14",
-            "naver_close": 73900,
-            "yahoo_close": 69999
-          },
-          {
-            "date": "2026-12-15",
-            "naver_close": 72500,
-            "yahoo_close": 68580
-          },
-          {
-            "date": "2026-12-16",
-            "naver_close": 71400,
-            "yahoo_close": 67256
-          },
-          {
-            "date": "2026-12-17",
-            "naver_close": 67700,
-            "yahoo_close": 67400
-          },
-          {
-            "date": "2026-12-18",
-            "naver_close": 66400,
-            "yahoo_close": 66300
-          }
-        ],
-        "selected_source": "Yahoo Finance (Naver historical disagreement)"
-      },
       "010130": {
         "count": 63,
         "samples": [
@@ -3340,6 +3274,72 @@
             "date": "2026-12-18",
             "naver_close": 982000,
             "yahoo_close": 977000
+          }
+        ],
+        "selected_source": "Yahoo Finance (Naver historical disagreement)"
+      },
+      "000120": {
+        "count": 245,
+        "samples": [
+          {
+            "date": "2026-12-03",
+            "naver_close": 71700,
+            "yahoo_close": 67161
+          },
+          {
+            "date": "2026-12-04",
+            "naver_close": 71600,
+            "yahoo_close": 67634
+          },
+          {
+            "date": "2026-12-07",
+            "naver_close": 74200,
+            "yahoo_close": 70188
+          },
+          {
+            "date": "2026-12-08",
+            "naver_close": 74000,
+            "yahoo_close": 70094
+          },
+          {
+            "date": "2026-12-09",
+            "naver_close": 74500,
+            "yahoo_close": 70472
+          },
+          {
+            "date": "2026-12-10",
+            "naver_close": 74300,
+            "yahoo_close": 70661
+          },
+          {
+            "date": "2026-12-11",
+            "naver_close": 73400,
+            "yahoo_close": 68675
+          },
+          {
+            "date": "2026-12-14",
+            "naver_close": 73900,
+            "yahoo_close": 69999
+          },
+          {
+            "date": "2026-12-15",
+            "naver_close": 72500,
+            "yahoo_close": 68580
+          },
+          {
+            "date": "2026-12-16",
+            "naver_close": 71400,
+            "yahoo_close": 67256
+          },
+          {
+            "date": "2026-12-17",
+            "naver_close": 67700,
+            "yahoo_close": 67400
+          },
+          {
+            "date": "2026-12-18",
+            "naver_close": 66400,
+            "yahoo_close": 66300
           }
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
@@ -3476,72 +3476,6 @@
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
       },
-      "002100": {
-        "count": 59,
-        "samples": [
-          {
-            "date": "2026-12-01",
-            "naver_close": 8660,
-            "yahoo_close": 8620
-          },
-          {
-            "date": "2026-12-03",
-            "naver_close": 8690,
-            "yahoo_close": 8650
-          },
-          {
-            "date": "2026-12-04",
-            "naver_close": 8650,
-            "yahoo_close": 8620
-          },
-          {
-            "date": "2026-12-07",
-            "naver_close": 8680,
-            "yahoo_close": 8610
-          },
-          {
-            "date": "2026-12-08",
-            "naver_close": 8780,
-            "yahoo_close": 8720
-          },
-          {
-            "date": "2026-12-09",
-            "naver_close": 8750,
-            "yahoo_close": 8740
-          },
-          {
-            "date": "2026-12-10",
-            "naver_close": 8740,
-            "yahoo_close": 8720
-          },
-          {
-            "date": "2026-12-11",
-            "naver_close": 8720,
-            "yahoo_close": 8710
-          },
-          {
-            "date": "2026-12-14",
-            "naver_close": 8790,
-            "yahoo_close": 8800
-          },
-          {
-            "date": "2026-12-15",
-            "naver_close": 8730,
-            "yahoo_close": 8740
-          },
-          {
-            "date": "2026-12-16",
-            "naver_close": 8730,
-            "yahoo_close": 8740
-          },
-          {
-            "date": "2026-12-17",
-            "naver_close": 8800,
-            "yahoo_close": 8830
-          }
-        ],
-        "selected_source": "Yahoo Finance (Naver historical disagreement)"
-      },
       "025860": {
         "count": 56,
         "samples": [
@@ -3604,6 +3538,72 @@
             "date": "2026-12-18",
             "naver_close": 5690,
             "yahoo_close": 5670
+          }
+        ],
+        "selected_source": "Yahoo Finance (Naver historical disagreement)"
+      },
+      "002100": {
+        "count": 59,
+        "samples": [
+          {
+            "date": "2026-12-01",
+            "naver_close": 8660,
+            "yahoo_close": 8620
+          },
+          {
+            "date": "2026-12-03",
+            "naver_close": 8690,
+            "yahoo_close": 8650
+          },
+          {
+            "date": "2026-12-04",
+            "naver_close": 8650,
+            "yahoo_close": 8620
+          },
+          {
+            "date": "2026-12-07",
+            "naver_close": 8680,
+            "yahoo_close": 8610
+          },
+          {
+            "date": "2026-12-08",
+            "naver_close": 8780,
+            "yahoo_close": 8720
+          },
+          {
+            "date": "2026-12-09",
+            "naver_close": 8750,
+            "yahoo_close": 8740
+          },
+          {
+            "date": "2026-12-10",
+            "naver_close": 8740,
+            "yahoo_close": 8720
+          },
+          {
+            "date": "2026-12-11",
+            "naver_close": 8720,
+            "yahoo_close": 8710
+          },
+          {
+            "date": "2026-12-14",
+            "naver_close": 8790,
+            "yahoo_close": 8800
+          },
+          {
+            "date": "2026-12-15",
+            "naver_close": 8730,
+            "yahoo_close": 8740
+          },
+          {
+            "date": "2026-12-16",
+            "naver_close": 8730,
+            "yahoo_close": 8740
+          },
+          {
+            "date": "2026-12-17",
+            "naver_close": 8800,
+            "yahoo_close": 8830
           }
         ],
         "selected_source": "Yahoo Finance (Naver historical disagreement)"
@@ -3832,7 +3832,7 @@
       },
       "caption": "2026-12-18 · 20:00 최종 · 지수와 공포탐욕은 KRX 종가 기준 · NXT 장후 정규장 대비 594종목: 상승 164 · 보합 261 · 하락 169"
     },
-    "morning_kst": "2026-12-20"
+    "morning_kst": "2026-12-21"
   },
   "text": {
     "heroEyebrow": "AI INVESTMENT WORKFLOW",
@@ -5691,7 +5691,7 @@
         ],
         "source": "Naver Stock · FnGuide quarterly",
         "url": "https://m.stock.naver.com/api/stock/009150/finance/quarter",
-        "fetched_at": "2026-12-20T07:00:50.775915+09:00"
+        "fetched_at": "2026-12-21T07:00:54.589204+09:00"
       },
       "valuation_snapshot": {
         "per": 60.53,
@@ -6037,7 +6037,7 @@
         ],
         "source": "Naver Stock · FnGuide quarterly",
         "url": "https://m.stock.naver.com/api/stock/000660/finance/quarter",
-        "fetched_at": "2026-12-20T07:00:50.775915+09:00"
+        "fetched_at": "2026-12-21T07:00:54.589204+09:00"
       },
       "valuation_snapshot": {
         "per": 4.68,
@@ -6383,7 +6383,7 @@
         ],
         "source": "Naver Stock · FnGuide quarterly",
         "url": "https://m.stock.naver.com/api/stock/036570/finance/quarter",
-        "fetched_at": "2026-12-20T07:00:50.775915+09:00"
+        "fetched_at": "2026-12-21T07:00:54.589204+09:00"
       },
       "valuation_snapshot": {
         "per": 13.39,
@@ -6729,7 +6729,7 @@
         ],
         "source": "Naver Stock · FnGuide quarterly",
         "url": "https://m.stock.naver.com/api/stock/005930/finance/quarter",
-        "fetched_at": "2026-12-20T07:00:50.775915+09:00"
+        "fetched_at": "2026-12-21T07:00:54.589204+09:00"
       },
       "valuation_snapshot": {
         "per": 5.59,
@@ -7075,7 +7075,7 @@
         ],
         "source": "Naver Stock · FnGuide quarterly",
         "url": "https://m.stock.naver.com/api/stock/010120/finance/quarter",
-        "fetched_at": "2026-12-20T07:00:50.775915+09:00"
+        "fetched_at": "2026-12-21T07:00:54.589204+09:00"
       },
       "valuation_snapshot": {
         "per": 50.27,
@@ -7368,7 +7368,7 @@
       "note": "심리가 중립권입니다. 시장보다 종목별 Catalyst와 Risk/Reward 비중을 높입니다. [AI]",
       "profiles": []
     },
-    "updated_at": "2026-12-20T07:01:49.439932+09:00"
+    "updated_at": "2026-12-21T07:01:44.453334+09:00"
   },
   "stock_profile_groups": {
     "KOSPI": [
@@ -7703,7 +7703,7 @@
           ],
           "source": "Naver Stock · FnGuide quarterly",
           "url": "https://m.stock.naver.com/api/stock/009150/finance/quarter",
-          "fetched_at": "2026-12-20T07:00:50.775915+09:00"
+          "fetched_at": "2026-12-21T07:00:54.589204+09:00"
         },
         "valuation_snapshot": {
           "per": 60.53,
@@ -8049,7 +8049,7 @@
           ],
           "source": "Naver Stock · FnGuide quarterly",
           "url": "https://m.stock.naver.com/api/stock/000660/finance/quarter",
-          "fetched_at": "2026-12-20T07:00:50.775915+09:00"
+          "fetched_at": "2026-12-21T07:00:54.589204+09:00"
         },
         "valuation_snapshot": {
           "per": 4.68,
@@ -8395,7 +8395,7 @@
           ],
           "source": "Naver Stock · FnGuide quarterly",
           "url": "https://m.stock.naver.com/api/stock/036570/finance/quarter",
-          "fetched_at": "2026-12-20T07:00:50.775915+09:00"
+          "fetched_at": "2026-12-21T07:00:54.589204+09:00"
         },
         "valuation_snapshot": {
           "per": 13.39,
@@ -8741,7 +8741,7 @@
           ],
           "source": "Naver Stock · FnGuide quarterly",
           "url": "https://m.stock.naver.com/api/stock/005930/finance/quarter",
-          "fetched_at": "2026-12-20T07:00:50.775915+09:00"
+          "fetched_at": "2026-12-21T07:00:54.589204+09:00"
         },
         "valuation_snapshot": {
           "per": 5.59,
@@ -9087,7 +9087,7 @@
           ],
           "source": "Naver Stock · FnGuide quarterly",
           "url": "https://m.stock.naver.com/api/stock/010120/finance/quarter",
-          "fetched_at": "2026-12-20T07:00:50.775915+09:00"
+          "fetched_at": "2026-12-21T07:00:54.589204+09:00"
         },
         "valuation_snapshot": {
           "per": 50.27,
@@ -9439,7 +9439,7 @@
           ],
           "source": "Naver Stock · FnGuide quarterly",
           "url": "https://m.stock.naver.com/api/stock/196170/finance/quarter",
-          "fetched_at": "2026-12-20T07:00:50.775915+09:00"
+          "fetched_at": "2026-12-21T07:00:54.589204+09:00"
         },
         "valuation_snapshot": {
           "per": 60.75,
@@ -9789,7 +9789,7 @@
           ],
           "source": "Naver Stock · FnGuide quarterly",
           "url": "https://m.stock.naver.com/api/stock/083650/finance/quarter",
-          "fetched_at": "2026-12-20T07:00:50.775915+09:00"
+          "fetched_at": "2026-12-21T07:00:54.589204+09:00"
         },
         "valuation_snapshot": {
           "per": 10.44,
@@ -10139,7 +10139,7 @@
           ],
           "source": "Naver Stock · FnGuide quarterly",
           "url": "https://m.stock.naver.com/api/stock/035900/finance/quarter",
-          "fetched_at": "2026-12-20T07:00:50.775915+09:00"
+          "fetched_at": "2026-12-21T07:00:54.589204+09:00"
         },
         "valuation_snapshot": {
           "per": 15.3,
@@ -10489,7 +10489,7 @@
           ],
           "source": "Naver Stock · FnGuide quarterly",
           "url": "https://m.stock.naver.com/api/stock/189300/finance/quarter",
-          "fetched_at": "2026-12-20T07:00:50.775915+09:00"
+          "fetched_at": "2026-12-21T07:00:54.589204+09:00"
         },
         "valuation_snapshot": {
           "per": 40.89,
@@ -10839,7 +10839,7 @@
           ],
           "source": "Naver Stock · FnGuide quarterly",
           "url": "https://m.stock.naver.com/api/stock/054930/finance/quarter",
-          "fetched_at": "2026-12-20T07:00:50.775915+09:00"
+          "fetched_at": "2026-12-21T07:00:54.589204+09:00"
         },
         "valuation_snapshot": {
           "per": 4.52,
@@ -11192,7 +11192,7 @@
         ],
         "source": "Naver Stock · FnGuide quarterly",
         "url": "https://m.stock.naver.com/api/stock/196170/finance/quarter",
-        "fetched_at": "2026-12-20T07:00:50.775915+09:00"
+        "fetched_at": "2026-12-21T07:00:54.589204+09:00"
       },
       "valuation_snapshot": {
         "per": 60.75,
@@ -11542,7 +11542,7 @@
         ],
         "source": "Naver Stock · FnGuide quarterly",
         "url": "https://m.stock.naver.com/api/stock/083650/finance/quarter",
-        "fetched_at": "2026-12-20T07:00:50.775915+09:00"
+        "fetched_at": "2026-12-21T07:00:54.589204+09:00"
       },
       "valuation_snapshot": {
         "per": 10.44,
@@ -11892,7 +11892,7 @@
         ],
         "source": "Naver Stock · FnGuide quarterly",
         "url": "https://m.stock.naver.com/api/stock/035900/finance/quarter",
-        "fetched_at": "2026-12-20T07:00:50.775915+09:00"
+        "fetched_at": "2026-12-21T07:00:54.589204+09:00"
       },
       "valuation_snapshot": {
         "per": 15.3,
@@ -12242,7 +12242,7 @@
         ],
         "source": "Naver Stock · FnGuide quarterly",
         "url": "https://m.stock.naver.com/api/stock/189300/finance/quarter",
-        "fetched_at": "2026-12-20T07:00:50.775915+09:00"
+        "fetched_at": "2026-12-21T07:00:54.589204+09:00"
       },
       "valuation_snapshot": {
         "per": 40.89,
@@ -12592,7 +12592,7 @@
         ],
         "source": "Naver Stock · FnGuide quarterly",
         "url": "https://m.stock.naver.com/api/stock/054930/finance/quarter",
-        "fetched_at": "2026-12-20T07:00:50.775915+09:00"
+        "fetched_at": "2026-12-21T07:00:54.589204+09:00"
       },
       "valuation_snapshot": {
         "per": 4.52,
@@ -12609,6 +12609,15 @@
     }
   ],
   "kosdaq_selection_diagnostics": [
+    {
+      "code": "054930",
+      "name": "유신",
+      "fundamental_score": 49.0,
+      "trading_score": 74.0,
+      "final_score": 49.0,
+      "eligible": true,
+      "priority": "F<80"
+    },
     {
       "code": "035900",
       "name": "JYP Ent.",
@@ -12628,20 +12637,11 @@
       "priority": "F<80"
     },
     {
-      "code": "189300",
-      "name": "인텔리안테크",
-      "fundamental_score": 49.3,
-      "trading_score": 63.0,
-      "final_score": 49.3,
-      "eligible": true,
-      "priority": "F<80"
-    },
-    {
-      "code": "054930",
-      "name": "유신",
-      "fundamental_score": 49.0,
-      "trading_score": 74.0,
-      "final_score": 49.0,
+      "code": "196170",
+      "name": "알테오젠",
+      "fundamental_score": 72.7,
+      "trading_score": 83.0,
+      "final_score": 72.7,
       "eligible": true,
       "priority": "F<80"
     },
@@ -12655,11 +12655,11 @@
       "priority": "F<80"
     },
     {
-      "code": "196170",
-      "name": "알테오젠",
-      "fundamental_score": 72.7,
-      "trading_score": 83.0,
-      "final_score": 72.7,
+      "code": "189300",
+      "name": "인텔리안테크",
+      "fundamental_score": 49.3,
+      "trading_score": 63.0,
+      "final_score": 49.3,
       "eligible": true,
       "priority": "F<80"
     },
@@ -13098,7 +13098,7 @@
       "priority": "F<65"
     }
   ],
-  "kospi_selection_updated_at": "2026-12-20T07:00:50.775915+09:00",
+  "kospi_selection_updated_at": "2026-12-21T07:00:54.589204+09:00",
   "sector_cycle": {
     "as_of": "2026-12-18",
     "generated_at": "2026-12-18T21:05:22+09:00",
