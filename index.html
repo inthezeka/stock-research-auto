@@ -1178,6 +1178,141 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
     <div class="card kpi"><div class="label">USD/KRW 환율</div><div class="value" data-edit data-key="fx">1,351</div><div class="delta up" data-edit data-key="fxDelta">-7.8원 · 원화 강세</div></div>
     <div class="card kpi"><div class="label">US 10Y</div><div class="value" data-edit data-key="us10y">5.3%</div><div class="delta down" data-edit data-key="us10yDelta">고금리 부담 지속</div></div>
   </div>
+  <div class="card" id="creditCard" role="region" aria-labelledby="creditCardTitle">
+    <div class="cr-top"><h3 id="creditCardTitle"><span>CREDIT</span>신용잔고 · 증시자금</h3><span class="cr-date" id="creditCardDate">금융투자협회 FreeSIS</span></div>
+    <div class="cr-body"><p class="cr-empty">신용잔고 데이터를 불러오는 중입니다.</p></div>
+  </div>
+<style>
+#creditCard{--market-plus:#cf293b;--market-minus:#175fc6;margin-top:12px;padding:20px;font-variant-numeric:tabular-nums;word-break:keep-all;color:#0B1F3A}
+#creditCard .cr-top{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px 14px;margin-bottom:12px}
+#creditCard h3{margin:0;font-size:18px;letter-spacing:-.02em}
+#creditCard h3 span{color:var(--blue,#1769E0);font-size:.78em;letter-spacing:.05em;margin-right:9px}
+#creditCard .cr-date{font-size:12.5px;color:#667085}
+#creditCard .cr-date b{color:#0B1F3A}
+#creditCard .cr-verdict{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border-radius:10px;background:#f7f9fc;border:1px solid #eef1f6;font-size:14px;line-height:1.55;margin-bottom:12px}
+#creditCard .cr-tag{flex:none;display:inline-block;font-size:11.5px;font-weight:800;line-height:1.5;padding:1px 8px;border-radius:999px;color:#fff;vertical-align:1px}
+#creditCard .cr-tag.good{background:#16A34A}#creditCard .cr-tag.warn{background:#EA7A12}#creditCard .cr-tag.bad{background:#DC2626}#creditCard .cr-tag.neutral{background:#7A8699}
+#creditCard .cr-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#creditCard .cr-tile{border:1px solid #e6ebf2;border-radius:12px;padding:13px 14px;min-width:0;display:flex;flex-direction:column}
+#creditCard .cr-label{font-size:12.5px;font-weight:800;color:#667085}
+#creditCard .cr-value{font-size:25px;font-weight:900;letter-spacing:-.02em;margin-top:3px}
+#creditCard .cr-value small{font-size:14px;font-weight:800;margin-left:2px}
+#creditCard .cr-rows{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:12.5px;margin-top:6px;color:#52637b}
+#creditCard .cr-rows b{justify-self:end;font-weight:800;white-space:nowrap}
+#creditCard .cr-spark{height:34px;margin-top:9px;color:#7086a6;background:#f7f9fc;border:1px solid #eef1f6;border-radius:8px;padding:3px 6px}
+#creditCard .cr-spark svg{width:100%;height:100%;display:block;overflow:visible}
+#creditCard .cr-read{font-size:12.5px;margin-top:9px;padding-top:9px;border-top:1px dashed #e1e7ef;color:#344054;line-height:1.55}
+#creditCard .cr-foot{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12.5px;color:#52637b;margin-top:12px}
+#creditCard .cr-foot b{color:#0B1F3A}
+#creditCard .cr-plus{color:var(--market-plus,#D92D20)}#creditCard .cr-minus{color:var(--market-minus,#1769E0)}
+#creditCard details{margin-top:10px;font-size:12.5px;color:#52637b;line-height:1.6}
+#creditCard summary{cursor:pointer;font-weight:800;color:#344054}
+#creditCard details ul{margin:6px 0 0;padding-left:18px}
+#creditCard .cr-src{font-size:11.5px;color:#7A8699;margin-top:8px}
+#creditCard .cr-empty{font-size:13px;color:#667085;margin:0}
+@media(max-width:1100px){#creditCard .cr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#creditCard{padding:14px}#creditCard .cr-grid{grid-template-columns:1fr}#creditCard .cr-verdict{flex-direction:column;gap:6px}}
+</style>
+<script>
+// ① 오늘의 시장 판단 · 신용잔고 (data/credit-balance.json, FreeSIS, 1영업일 지연 공개)
+(()=>{
+  const box=document.getElementById('creditCard');
+  if(!box)return;
+  const body=box.querySelector('.cr-body'),stamp=document.getElementById('creditCardDate');
+  const URLS=['data/credit-balance.json','https://raw.githubusercontent.com/inthezeka/stock-research-auto/main/data/credit-balance.json'];
+  const ok=Number.isFinite;
+  const jo=v=>(v/1e6).toFixed(2)+'<small>조</small>';
+  const sign=v=>v>0?'+':v<0?'−':'±';
+  const amt=v=>{const a=Math.abs(v)/100;return sign(v)+(a>=10000?(a/10000).toFixed(2)+'조':Math.round(a).toLocaleString('ko-KR')+'억')};
+  const eok=v=>Math.round(v/100).toLocaleString('ko-KR')+'억';
+  const pct=(v,n=1)=>sign(v)+Math.abs(v).toFixed(n)+'%';
+  const cls=v=>v>0?'cr-plus':v<0?'cr-minus':'';
+  const wk='일월화수목금토';
+  const md=s=>{const [y,m,d]=s.split('-').map(Number);return m+'/'+d+'('+wk[new Date(Date.UTC(y,m-1,d)).getUTCDay()]+')'};
+  const TAG={good:'우호',warn:'경계',bad:'주의',neutral:'중립'};
+  const tag=t=>'<span class="cr-tag '+t+'">'+TAG[t]+'</span>';
+  async function load(){
+    for(const u of URLS){
+      try{const r=await fetch(u+'?v='+Date.now(),{cache:'no-store'});if(r.ok)return await r.json()}catch(e){}
+    }
+    throw new Error('credit-balance.json unavailable');
+  }
+  function render(d){
+    const C=d.columns,R=(d.rows||[]).map(r=>Object.fromEntries(C.map((k,i)=>[k,r[i]])));
+    if(R.length<21)throw new Error('not enough rows');
+    const L=R.length-1,last=R[L];
+    const chg=(k,n)=>{const a=last[k],b=R[L-n]&&R[L-n][k];return ok(a)&&ok(b)&&b?{abs:a-b,pct:(a/b-1)*100}:null};
+    const closeAt=(k,i)=>{for(let j=i;j>=0;j--)if(ok(R[j][k]))return R[j][k];return null};
+    const idx5=k=>{const a=closeAt(k,L),b=closeAt(k,L-5);return a&&b?(a/b-1)*100:null};
+    const spark=(k,label)=>{
+      const pts=R.slice(-20).filter(r=>ok(r[k]));
+      if(pts.length<2)return '';
+      const v=pts.map(r=>r[k]),lo=Math.min(...v),hi=Math.max(...v);
+      const y=x=>hi===lo?15:(28-(x-lo)*26/(hi-lo));
+      const line=v.map((x,i)=>(i*100/(v.length-1)).toFixed(1)+','+y(x).toFixed(1)).join(' ');
+      const tip=label+' · 최근 '+pts.length+'거래일\n'+pts.map(r=>r.date.slice(5).replace('-','/')+'  '+(r[k]/1e6).toFixed(2)+'조').join('\n');
+      return '<div class="cr-spark" role="img" title="'+tip+'" aria-label="'+tip.split('\n')[0]+'"><svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="'+line+'" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg></div>';
+    };
+    const rows=k=>[['전일 대비',1],['5거래일',5],['20거래일',20]].map(([name,n])=>{
+      const c=chg(k,n);if(!c)return '';
+      return '<span>'+name+'</span><b class="'+cls(c.abs)+'">'+amt(c.abs)+(n>1?' ('+pct(c.pct)+')':'')+'</b>';
+    }).join('');
+    const tile=(label,k,read)=>'<div class="cr-tile"><div class="cr-label">'+label+'</div><div class="cr-value">'+jo(last[k])+'</div><div class="cr-rows">'+rows(k)+'</div>'+spark(k,label)+(read?'<div class="cr-read">'+read+'</div>':'')+'</div>';
+    // Same five sessions: credit change vs index change.
+    const MAP={'1,1':['warn','상승 중 신용 증가: 추격 레버리지 유입'],'1,-1':['bad','하락 중 신용 증가: 물타기 신용 누적, 매물 부담'],'1,0':['warn','횡보 중 신용 증가: 레버리지 대기 물량 누적'],
+      '-1,1':['good','상승 중 신용 감소: 매물 소화하며 상승'],'-1,-1':['neutral','하락 중 신용 감소: 반대매매·디레버리징 진행'],'-1,0':['good','횡보 중 신용 감소: 신용 매물 정리']};
+    const market=(ck,ik,name)=>{
+      const c=chg(ck,5),i=idx5(ik);
+      if(!c)return '';
+      const cu=c.pct>=0.5?1:c.pct<=-0.5?-1:0,iu=i==null?null:i>=1?1:i<=-1?-1:0;
+      const [t,txt]=cu===0?['neutral','신용 변화 작음: 지수·외국인 수급 위주로 판단']:iu==null?[cu>0?'warn':'good',cu>0?'신용 증가':'신용 감소']:MAP[cu+','+iu];
+      return tag(t)+' '+name+' 5일 '+(i==null?'–':pct(i))+' · 신용 '+pct(c.pct)+'<br>'+txt;
+    };
+    const year=R.filter(r=>r.date>String(Number(last.date.slice(0,4))-1)+last.date.slice(4)&&ok(r.credit_total));
+    const peak=year.reduce((a,r)=>r.credit_total>a.credit_total?r:a,year[0]);
+    const low=year.reduce((a,r)=>r.credit_total<a.credit_total?r:a,year[0]);
+    const peakTxt='1년 고점 '+(peak.credit_total/1e6).toFixed(2)+'조('+peak.date.slice(2).replace(/-/g,'/')+') 대비 '+pct((last.credit_total/peak.credit_total-1)*100);
+    const ratio=r=>ok(r.credit_total)&&ok(r.investor_deposit)&&r.investor_deposit?r.credit_total/r.investor_deposit*100:null;
+    const rNow=ratio(last),r20=R[L-20]?ratio(R[L-20]):null;
+    const depRead=rNow==null?'':'신용/예탁금 <b>'+rNow.toFixed(1)+'%</b>'+(r20==null?'':' · 20거래일 전 '+r20.toFixed(1)+'%');
+    // Headline: credit vs investor deposits over five sessions.
+    const c5=chg('credit_total',5),d5=chg('investor_deposit',5);
+    let head=['neutral','신용 5일 변화가 작습니다. 지수 방향과 외국인 수급 위주로 판단합니다.'];
+    if(c5){
+      const cu=c5.pct>=0.5?1:c5.pct<=-0.5?-1:0,du=!d5?0:d5.pct>=1?1:d5.pct<=-1?-1:0;
+      const cTxt='신용 5일 '+pct(c5.pct),dTxt=d5?'예탁금 5일 '+pct(d5.pct):'';
+      if(cu>0&&du<0)head=['warn',dTxt+'인데 '+cTxt+': 대기 현금은 빠지고 빚투 비중이 커지는 중입니다. 급락 시 반대매매 매물을 경계합니다.'];
+      else if(cu>0&&du>0)head=['neutral',dTxt+', '+cTxt+' 동반 증가: 상승 연료가 들어오고 있지만 신용 증가분은 급락 시 매물이 됩니다.'];
+      else if(cu>0)head=['warn',cTxt+': 레버리지 매수가 늘고 있습니다.'];
+      else if(cu<0&&du>0)head=['good',dTxt+', '+cTxt+': 대기자금은 늘고 신용 매물은 줄어 수급이 개선되는 중입니다.'];
+      else if(cu<0&&du<0)head=['neutral',dTxt+', '+cTxt+' 동반 감소: 시장 자금이 빠지며 디레버리징이 진행 중입니다.'];
+      else if(cu<0)head=['good',cTxt+': 신용 매물이 정리되는 중입니다.'];
+    }
+    const forced=ok(last.forced_sale_pct)&&last.forced_sale_pct>=1?' 반대매매 비중 '+last.forced_sale_pct.toFixed(1)+'%로 평소보다 높습니다.':'';
+    stamp.innerHTML='<b>'+md(last.date)+' 기준</b> · 1영업일 지연 공개';
+    body.innerHTML='<div class="cr-verdict">'+tag(head[0])+'<div>'+head[1]+forced+'</div></div>'+
+      '<div class="cr-grid">'+
+        tile('신용융자 · 전체','credit_total',peakTxt)+
+        tile('신용융자 · 코스피','credit_kospi',market('credit_kospi','kospi_close','코스피'))+
+        tile('신용융자 · 코스닥','credit_kosdaq',market('credit_kosdaq','kosdaq_close','코스닥'))+
+        (ok(last.investor_deposit)?tile('투자자예탁금','investor_deposit',depRead):'')+
+      '</div>'+
+      '<div class="cr-foot">'+
+        (ok(last.forced_sale)?'<span>반대매매 <b>'+eok(last.forced_sale)+'</b>'+(ok(last.uncollected)?' · 미수금 '+eok(last.uncollected)+' 대비 '+(ok(last.forced_sale_pct)?last.forced_sale_pct.toFixed(1):'–')+'%':'')+'</span>':'')+
+        '<span>1년 범위 <b>'+(low.credit_total/1e6).toFixed(2)+'~'+(peak.credit_total/1e6).toFixed(2)+'조</b></span>'+
+        '<span>'+Number(last.date.slice(5,7))+'월 초 대비 '+(()=>{const first=R.find(r=>r.date.slice(0,7)===last.date.slice(0,7));if(!first||first===last)return '–';const a=last.credit_total-first.credit_total;return '<b class="'+cls(a)+'">'+amt(a)+'</b> ('+md(first.date)+' 이후)'})()+'</span>'+
+      '</div>'+
+      '<details><summary>지표 해석</summary><ul>'+
+        '<li>신용융자는 증권사에서 돈을 빌려 산 주식 잔고입니다. 늘면 레버리지 매수가 많아진 것이고, 주가가 급락하면 담보 부족으로 반대매매 매물이 됩니다.</li>'+
+        '<li>상승 중 신용 감소는 매물 부담이 줄어든 상승(우호), 하락 중 신용 증가는 물타기 누적(주의)으로 봅니다. 판정은 같은 5거래일의 지수 등락과 신용 증감을 비교합니다(신용 ±0.5%, 지수 ±1% 기준).</li>'+
+        '<li>신용/예탁금은 대기 현금 대비 빚투 규모입니다. 오를수록 레버리지 과열 쪽입니다.</li>'+
+        '<li>증권사가 결제 기준으로 집계해 보고하므로 1영업일 늦게 공개되고, 장중 실시간 수치는 없습니다. 당일 수급은 위 외국인·기관 순매수를 봅니다.</li>'+
+      '</ul></details>'+
+      '<div class="cr-src">출처: 금융투자협회 FreeSIS 신용공여 잔고 추이 · 증시자금추이 (지수 종가 Naver) · 평일 09·12·15·19시 자동 확인'+(d.fetched_at?' · 수집 '+String(d.fetched_at).slice(5,16).replace('T',' ').replace('-','/'):'')+'</div>';
+  }
+  load().then(render).catch(()=>{body.innerHTML='<p class="cr-empty">신용잔고 데이터를 불러오지 못했습니다. 금융투자협회 FreeSIS 공개 후 다시 반영됩니다.</p>'});
+})();
+</script>
 </section>
 
 
