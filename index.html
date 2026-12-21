@@ -5431,6 +5431,8 @@ function srMarketSparks(sources){
 function srStyleMarketCards(d){
   const styleFor=v=>v>0?'mkt-pos':v<0?'mkt-neg':'mkt-even';
   const sources=d?.meta?.market_sources||{};
+  // US 10Y: 소수점 둘째 자리까지 (원자료 값으로 다시 표기)
+  const u10v=sources.us10y?.value;if(Number.isFinite(u10v))document.querySelectorAll('#market [data-key="us10y"]').forEach(el=>{el.textContent=u10v.toFixed(2)+'%'});
   for(const el of document.querySelectorAll('#market .kpi .delta')){
     const label=el.textContent.trim();
     const hit=label.match(/^([+−-]?\d[\d,]*(?:\.\d+)?%)\s*(.*)$/);
