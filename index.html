@@ -5867,9 +5867,10 @@ boot();
       (P&&(P.event||P.state!==L.state)?'<div class="u10-line"><b>다음 판정 예정</b> 20일 '+sg(P.bp20)+'bp · '+(P.event==='on'?'<b style="color:#cf293b">급등 신호 발생 예정</b>':P.event==='off'?'<b style="color:#175fc6">급등 해제 예정</b>':verdict(P).short)+'</div>':'');
     return box;
   }
-  function chart(d){
+  const chartW=()=>Math.round(Math.max(300,Math.min(900,(grid.clientWidth||900)-36)));
+  function chart(d,W){
     const rows=d.rows.filter(r=>ok(r[5])),n=rows.length;if(n<5)return'';
-    const W=900,H=190,pl=8,pr=46,pt=10,pb=22;
+    W=W||900;const H=W<560?170:190,pl=8,pr=46,pt=10,pb=22;
     const vals=rows.map(r=>r[5]);
     const lo=Math.min(-30,Math.floor(Math.min(...vals)/10)*10),hi=Math.max(50,Math.ceil(Math.max(...vals)/10)*10);
     const x=i=>pl+(W-pl-pr)*(n===1?0:i/(n-1)),y=v=>pt+(H-pt-pb)*(1-(v-lo)/(hi-lo)),step=(W-pl-pr)/Math.max(1,n-1);
@@ -5878,7 +5879,7 @@ boot();
     for(let g=Math.ceil(lo/20)*20;g<=hi;g+=20){if(g===20)continue;s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(g).toFixed(1)+'" y2="'+y(g).toFixed(1)+'" stroke="'+(g===0?'#9aa6b8':'#e6ebf2')+'" stroke-width="1"/><text x="'+(W-pr+6)+'" y="'+(y(g)+4).toFixed(1)+'" font-size="11" fill="#7a8699">'+(g>0?'+':'')+g+'</text>'}
     s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(20).toFixed(1)+'" y2="'+y(20).toFixed(1)+'" stroke="#e2b93b" stroke-width="1.3" stroke-dasharray="5 4"/><text x="'+(W-pr+6)+'" y="'+(y(20)+4).toFixed(1)+'" font-size="11" fill="#b8860b" font-weight="700">+20</text>';
     s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(30).toFixed(1)+'" y2="'+y(30).toFixed(1)+'" stroke="#cf293b" stroke-width="1.5" stroke-dasharray="6 4"/><text x="'+(W-pr+6)+'" y="'+(y(30)+4).toFixed(1)+'" font-size="11" fill="#cf293b" font-weight="800">+30</text>';
-    let lastM='';rows.forEach((r,k)=>{const m=r[0].slice(5,7);if(m!==lastM){if(lastM)s+='<text x="'+x(k).toFixed(1)+'" y="'+(H-6)+'" font-size="11" fill="#7a8699" text-anchor="middle">'+Number(m)+'월</text>';lastM=m}});
+    let lastM='',mc=0;rows.forEach((r,k)=>{const m=r[0].slice(5,7);if(m!==lastM){if(lastM&&(W>=600||(mc++)%2===0))s+='<text x="'+x(k).toFixed(1)+'" y="'+(H-6)+'" font-size="11" fill="#7a8699" text-anchor="middle">'+Number(m)+'월</text>';lastM=m}});
     s+='<polyline points="'+rows.map((r,k)=>x(k).toFixed(1)+','+y(r[5]).toFixed(1)).join(' ')+'" fill="none" stroke="#0B1F3A" stroke-width="1.6" stroke-linejoin="round"/>';
     const lv=vals[n-1];s+='<circle cx="'+x(n-1).toFixed(1)+'" cy="'+y(lv).toFixed(1)+'" r="3.5" fill="'+(lv>=30?'#cf293b':'#0B1F3A')+'"/>';
     s+='<line class="u10-hl" x1="0" x2="0" y1="'+pt+'" y2="'+(H-pb)+'" stroke="#0B1F3A" stroke-opacity=".35" stroke-width="1" visibility="hidden"/>';
@@ -5903,7 +5904,7 @@ boot();
         '<div class="u10-k"><small>+30bp까지</small><b>'+(L.bp20>=30?'초과 '+sg(L.bp20-30):'+'+Math.max(0,L.room_bp).toFixed(1))+'bp</b><em>+20bp 주의 · +30bp 현금</em></div>'+
         '<div class="u10-k"><small>레벨 (참고)</small><b>'+L.value.toFixed(3)+'%</b><em>레벨은 신호로 쓰지 않음</em></div>'+
       '</div>'+
-      '<div class="u10-chart">'+chart(d)+'</div>'+
+      '<div class="u10-chart">'+chart(d,chartW())+'</div>'+
       '<p class="u10-cap">20거래일 변화(bp) 최근 1년 · 빨간 음영 = +30bp 이상(현금 신호) 구간 · 점선 +20 주의 / +30 기준'+(eps?'<br>+30bp 이상: '+eps:'')+'</p>'+
       '<details><summary>해석 · 연구 참고 (매매 규칙 채택은 사용자 승인 전)</summary><ul>'+
         '<li>코스피200 2005~2015 / 2016~2026, 편도 0.05%: "20일 +30bp 미만일 때만 보유" Sharpe 0.49/0.69 vs 계속 보유 0.42/0.56, MDD −44/−40% vs −53/−51%, 연수익 8.3/14.9% vs 7.0/11.8%, 보유 기간 약 90%. 두 기간 모두 Sharpe·MDD 우위 → 사전 기준 통과 (알상무 지표 중 유일).</li>'+
@@ -5933,13 +5934,14 @@ boot();
     const alert=L.state!=='hold'||!!L.event||(P&&(P.state!=='hold'||P.event));
     const pref=localStorage.getItem('u10Open');
     const open=alert||pref==='1';
-    panel.innerHTML=panelHtml(data);panel.hidden=!open;hover(panel,data);
+    panel.innerHTML=panelHtml(data);lastCW=chartW();panel.hidden=!open;hover(panel,data);
     const btn=box.querySelector('.u10-more');
     const sync=()=>{btn.setAttribute('aria-expanded',String(!panel.hidden));btn.textContent=panel.hidden?'상세 ▾':'접기 ▴'};
     sync();
     btn.onclick=()=>{panel.hidden=!panel.hidden;localStorage.setItem('u10Open',panel.hidden?'0':'1');sync();if(!panel.hidden)panel.scrollIntoView({block:'nearest',behavior:'smooth'})};
   }
   new MutationObserver(()=>{if(data&&!tile.querySelector('.u10-box'))render()}).observe(tile,{childList:true});
+  let lastCW=0,rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!data)return;const w=chartW();if(Math.abs(w-lastCW)<40)return;lastCW=w;const c=panel.querySelector('.u10-chart');if(c){c.innerHTML=chart(data,w);hover(panel,data)}},200)});
   load().then(d=>{if(!d){const b=document.createElement('div');b.className='u10-box';b.innerHTML='<div class="u10-line">美10년 급등 필터: 자료 대기 (data/us10y-filter.json)</div>';tile.append(b);return}data=d;render()});
 })();
 </script>
