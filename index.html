@@ -5763,5 +5763,186 @@ boot();
   let t2=0;window.addEventListener('resize',()=>{clearTimeout(t2);t2=setTimeout(()=>{if(mode==='chart'&&cur&&Math.abs(box.clientWidth-lastW)>20)draw()},200)});
 })();
 </script>
+<style id="u10Css">
+#market .kpi .u10-box{grid-column:1/-1;margin-top:10px;padding-top:9px;border-top:1px solid #eef1f6;display:flex;flex-direction:column;gap:5px;min-width:0}
+#market .kpi .u10-bp{font-size:12px;color:#586a82;font-weight:600;line-height:1.35}
+#market .kpi .u10-bp b{color:#0f1b2d;font-weight:800}
+#market .kpi .u10-bp b.p{color:#cf293b}#market .kpi .u10-bp b.n{color:#175fc6}
+.u10-gauge{position:relative;padding-bottom:14px}
+.u10-track{position:relative;height:8px;border-radius:5px;overflow:hidden;display:flex;background:#e9eef5}
+.u10-track i{display:block;height:100%}
+.u10-track .z-h{background:#dfe9e3}.u10-track .z-w{background:#f7d774}.u10-track .z-c{background:#f2a3aa}
+.u10-mark{position:absolute;top:-4px;width:3px;height:16px;margin-left:-1.5px;border-radius:2px;background:#0f1b2d;box-shadow:0 0 0 2px #fff}
+.u10-tick{position:absolute;top:11px;font-size:10px;color:#7a8699;transform:translateX(-50%);white-space:nowrap;font-weight:600}
+.u10-tick.c{color:#cf293b;font-weight:800}
+.u10-badge{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;line-height:1.3;padding:3px 8px;border-radius:999px;border:1px solid transparent}
+.u10-badge.hold{background:#eef6f0;color:#2f6b45;border-color:#d4e9da}
+.u10-badge.warn{background:#fff6d6;color:#8a5a00;border-color:#f3d77a}
+.u10-badge.cash{background:#cf293b;color:#fff;border-color:#cf293b;box-shadow:0 0 0 3px rgba(207,41,59,.18)}
+.u10-badge.off{background:#e8f1ff;color:#175fc6;border-color:#b9d2f6}
+#market .kpi .u10-line{font-size:11.5px;color:#586a82;line-height:1.45}
+#market .kpi .u10-line b{color:#0f1b2d}
+#market .kpi .u10-row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#market .kpi .u10-more{font:inherit;font-size:11.5px;font-weight:700;color:#175fc6;background:none;border:0;padding:0;cursor:pointer}
+#market .kpi .u10-more:hover{text-decoration:underline}
+#market .card.kpi.kpi-u10-warn{border-color:#e2b93b;box-shadow:0 0 0 1px #e2b93b,0 3px 12px rgba(15,23,42,.024)}
+#market .card.kpi.kpi-u10-cash{border-color:#cf293b;box-shadow:0 0 0 3px #cf293b,0 3px 12px rgba(15,23,42,.024);background:#fff7f7}
+#market .card.kpi.kpi-u10-off{border-color:#175fc6;box-shadow:0 0 0 1px #175fc6,0 3px 12px rgba(15,23,42,.024)}
+#us10yFilter{margin-top:12px;padding:16px 18px}
+#us10yFilter[hidden]{display:none}
+#us10yFilter .u10-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+#us10yFilter h3{margin:0;font-size:15px;font-weight:900;color:#0B1F3A;letter-spacing:-.01em}
+#us10yFilter h3 span{font-size:11px;font-weight:800;color:#7a8699;letter-spacing:.06em;margin-right:8px}
+#us10yFilter .u10-stamp{font-size:12px;color:#7a8699}
+#us10yFilter .u10-verdict{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 4px}
+#us10yFilter .u10-verdict .u10-badge{font-size:13px;padding:5px 11px}
+#us10yFilter .u10-head{font-size:14px;font-weight:700;color:#0f1b2d;line-height:1.5}
+#us10yFilter .u10-rule{font-size:12px;color:#586a82;margin:2px 0 10px}
+#us10yFilter .u10-prev{font-size:12.5px;color:#0f1b2d;background:#f7f9fc;border:1px solid #eef1f6;border-radius:10px;padding:8px 10px;margin:0 0 10px}
+#us10yFilter .u10-prev.cash{background:#fff1f2;border-color:#f5b5bc}
+#us10yFilter .u10-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:10px}
+#us10yFilter .u10-k{background:#f7f9fc;border:1px solid #eef1f6;border-radius:10px;padding:8px 10px;min-width:0}
+#us10yFilter .u10-k small{display:block;font-size:11px;color:#7a8699;font-weight:700}
+#us10yFilter .u10-k b{display:block;font-size:16px;font-weight:900;color:#0f1b2d;margin-top:2px;font-variant-numeric:tabular-nums}
+#us10yFilter .u10-k b.p{color:#cf293b}#us10yFilter .u10-k b.n{color:#175fc6}
+#us10yFilter .u10-k em{display:block;font-style:normal;font-size:11px;color:#7a8699;margin-top:2px}
+#us10yFilter .u10-big .u10-gauge{padding-bottom:16px;margin:4px 2px 12px}
+#us10yFilter .u10-big .u10-track{height:12px}
+#us10yFilter .u10-big .u10-mark{height:22px;top:-5px;width:4px;margin-left:-2px}
+#us10yFilter .u10-big .u10-tick{top:15px;font-size:11px}
+#us10yFilter .u10-chart{position:relative;border:1px solid #eef1f6;border-radius:12px;background:#fbfcfe;padding:6px 4px 2px}
+#us10yFilter .u10-chart svg{display:block;width:100%;height:auto}
+#us10yFilter .u10-tip{position:absolute;pointer-events:none;background:#0f1b2d;color:#fff;font-size:11.5px;line-height:1.4;padding:5px 8px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-100%);display:none}
+#us10yFilter .u10-cap{font-size:12px;color:#586a82;margin:8px 0 0;line-height:1.55}
+#us10yFilter details{margin-top:10px;font-size:12.5px;color:#334155;line-height:1.6}
+#us10yFilter summary{cursor:pointer;font-weight:800;color:#0B1F3A}
+#us10yFilter details ul{margin:6px 0 0;padding-left:18px}
+#us10yFilter .u10-src{font-size:11.5px;color:#7A8699;margin-top:8px;line-height:1.5}
+@media(max-width:900px){#us10yFilter .u10-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){#us10yFilter{padding:14px}#us10yFilter .u10-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<script>
+// ① 오늘의 시장 판단 · US 10Y 카드: 美10년 1/5/20일 bp 변화 + 20일 급등 필터(알상무 백테스트, 연구 참고)
+// (data/us10y-filter.json, Actions us10y-filter.yml 매 거래일 07:40·16:12, Naver Reuters US10YT=RR)
+(()=>{
+  const valEl=document.querySelector('#market [data-key="us10y"]');
+  const tile=valEl&&valEl.closest('.card.kpi');
+  const grid=tile&&tile.parentElement;
+  if(!tile||!grid)return;
+  const URLS=['data/us10y-filter.json','https://raw.githubusercontent.com/inthezeka/stock-research-auto/main/data/us10y-filter.json'];
+  const ok=Number.isFinite;
+  const sg=v=>!ok(v)?'—':(v>0?'+':v<0?'−':'±')+Math.abs(v).toFixed(1);
+  const cl=v=>v>0?'p':v<0?'n':'';
+  const md=s=>s?Number(s.slice(5,7))+'/'+Number(s.slice(8,10)):'—';
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const G0=-20,G1=50,pos=v=>Math.max(0,Math.min(100,(Math.max(G0,Math.min(G1,v))-G0)/(G1-G0)*100));
+  const gauge=(v,label)=>'<div class="u10-gauge" role="img" aria-label="'+esc(label)+'"><div class="u10-track">'+
+    '<i class="z-h" style="width:'+pos(20)+'%"></i><i class="z-w" style="width:'+(pos(30)-pos(20))+'%"></i><i class="z-c" style="flex:1"></i></div>'+
+    (ok(v)?'<span class="u10-mark" style="left:'+pos(v)+'%"></span>':'')+
+    [0,20,30,40].map(t=>'<span class="u10-tick'+(t===30?' c':'')+'" style="left:'+pos(t)+'%">'+(t?'+'+t:'0')+'</span>').join('')+'</div>';
+  function verdict(L){
+    if(L.event==='on')return{cls:'cash',short:'금리 급등 · 현금 신호',long:'금리 급등 · 현금 신호 (다음 거래일 시가 비중 축소)'};
+    if(L.state==='cash')return{cls:'cash',short:'금리 급등 · 현금 유지',long:'금리 급등 · 현금 신호 유지 ('+(L.cash_streak||1)+'거래일째, +30bp 아래로 내려오면 재보유)'};
+    if(L.event==='off')return{cls:'off',short:'급등 해제 · 재보유',long:'급등 해제 · 다음 거래일 시가 재보유'};
+    if(L.state==='warn')return{cls:'warn',short:'주의 · 급등 접근',long:'주의 · 급등 접근 (+30bp까지 '+sg(L.room_bp).replace('+','')+'bp)'};
+    return{cls:'hold',short:'보유 가능',long:'보유 가능'};
+  }
+  const roomText=L=>L.bp20>=30?'기준 +30bp 초과 '+sg(L.bp20-30)+'bp':'기준 +30bp까지 +'+Math.max(0,L.room_bp).toFixed(1)+'bp 여유';
+  async function getJson(u){try{const r=await fetch(u+(u.includes('?')?'&':'?')+'v='+Date.now(),{cache:'no-store'});if(r.ok)return await r.json()}catch(e){}return null}
+  async function load(){
+    const got=(await Promise.all(URLS.map(getJson))).filter(d=>d&&d.latest&&Array.isArray(d.rows));
+    got.sort((a,b)=>String(b.generated_at).localeCompare(String(a.generated_at)));
+    return got[0]||null;
+  }
+  function tileBox(d){
+    const L=d.latest,P=d.preview,V=verdict(L);
+    let box=tile.querySelector('.u10-box');
+    if(!box){box=document.createElement('div');box.className='u10-box';tile.append(box)}
+    tile.classList.remove('kpi-u10-warn','kpi-u10-cash','kpi-u10-off');
+    if(V.cls!=='hold')tile.classList.add('kpi-u10-'+V.cls);
+    box.innerHTML='<div class="u10-bp">1일 <b class="'+cl(L.bp1)+'">'+sg(L.bp1)+'</b> · 5일 <b class="'+cl(L.bp5)+'">'+sg(L.bp5)+'</b> · 20일 <b class="'+cl(L.bp20)+'">'+sg(L.bp20)+'</b>bp</div>'+
+      gauge(L.bp20,'美10년 20거래일 변화 '+sg(L.bp20)+'bp, 기준 +30bp')+
+      '<div class="u10-row"><span class="u10-badge '+V.cls+'">'+V.short+'</span><button type="button" class="u10-more" aria-controls="us10yFilter" aria-expanded="false">상세 ▾</button></div>'+
+      '<div class="u10-line">美10년 20거래일 <b>'+sg(L.bp20)+'bp</b> ('+roomText(L)+') · '+md(L.date)+' 판정</div>'+
+      (P&&(P.event||P.state!==L.state)?'<div class="u10-line"><b>다음 판정 예정</b> 20일 '+sg(P.bp20)+'bp · '+(P.event==='on'?'<b style="color:#cf293b">급등 신호 발생 예정</b>':P.event==='off'?'<b style="color:#175fc6">급등 해제 예정</b>':verdict(P).short)+'</div>':'');
+    return box;
+  }
+  function chart(d){
+    const rows=d.rows.filter(r=>ok(r[5])),n=rows.length;if(n<5)return'';
+    const W=900,H=190,pl=8,pr=46,pt=10,pb=22;
+    const vals=rows.map(r=>r[5]);
+    const lo=Math.min(-30,Math.floor(Math.min(...vals)/10)*10),hi=Math.max(50,Math.ceil(Math.max(...vals)/10)*10);
+    const x=i=>pl+(W-pl-pr)*(n===1?0:i/(n-1)),y=v=>pt+(H-pt-pb)*(1-(v-lo)/(hi-lo)),step=(W-pl-pr)/Math.max(1,n-1);
+    let s='';
+    let i=0;while(i<n){if(rows[i][5]>=30){let j=i;while(j+1<n&&rows[j+1][5]>=30)j++;s+='<rect x="'+(x(i)-step/2).toFixed(1)+'" y="'+pt+'" width="'+Math.max(3,x(j)-x(i)+step).toFixed(1)+'" height="'+(H-pt-pb)+'" fill="#cf293b" fill-opacity=".14"/>';i=j+1}else i++}
+    for(let g=Math.ceil(lo/20)*20;g<=hi;g+=20){if(g===20)continue;s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(g).toFixed(1)+'" y2="'+y(g).toFixed(1)+'" stroke="'+(g===0?'#9aa6b8':'#e6ebf2')+'" stroke-width="1"/><text x="'+(W-pr+6)+'" y="'+(y(g)+4).toFixed(1)+'" font-size="11" fill="#7a8699">'+(g>0?'+':'')+g+'</text>'}
+    s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(20).toFixed(1)+'" y2="'+y(20).toFixed(1)+'" stroke="#e2b93b" stroke-width="1.3" stroke-dasharray="5 4"/><text x="'+(W-pr+6)+'" y="'+(y(20)+4).toFixed(1)+'" font-size="11" fill="#b8860b" font-weight="700">+20</text>';
+    s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(30).toFixed(1)+'" y2="'+y(30).toFixed(1)+'" stroke="#cf293b" stroke-width="1.5" stroke-dasharray="6 4"/><text x="'+(W-pr+6)+'" y="'+(y(30)+4).toFixed(1)+'" font-size="11" fill="#cf293b" font-weight="800">+30</text>';
+    let lastM='';rows.forEach((r,k)=>{const m=r[0].slice(5,7);if(m!==lastM){if(lastM)s+='<text x="'+x(k).toFixed(1)+'" y="'+(H-6)+'" font-size="11" fill="#7a8699" text-anchor="middle">'+Number(m)+'월</text>';lastM=m}});
+    s+='<polyline points="'+rows.map((r,k)=>x(k).toFixed(1)+','+y(r[5]).toFixed(1)).join(' ')+'" fill="none" stroke="#0B1F3A" stroke-width="1.6" stroke-linejoin="round"/>';
+    const lv=vals[n-1];s+='<circle cx="'+x(n-1).toFixed(1)+'" cy="'+y(lv).toFixed(1)+'" r="3.5" fill="'+(lv>=30?'#cf293b':'#0B1F3A')+'"/>';
+    s+='<line class="u10-hl" x1="0" x2="0" y1="'+pt+'" y2="'+(H-pb)+'" stroke="#0B1F3A" stroke-opacity=".35" stroke-width="1" visibility="hidden"/>';
+    return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="美10년 20거래일 변화(bp) 최근 '+n+'거래일, +30bp 이상 구간 빨간 음영" data-n="'+n+'" data-pl="'+pl+'" data-pr="'+pr+'" data-w="'+W+'">'+s+'</svg><div class="u10-tip"></div>';
+  }
+  function panelHtml(d){
+    const L=d.latest,P=d.preview,V=verdict(L);
+    const now=new Date(Date.now()+9*3600e3),today=now.toISOString().slice(0,10),wd=now.getUTCDay();
+    const pLabel=P?((wd>=1&&wd<=5&&today>L.date)?'오늘('+md(today)+') 장 마감 판정 예정':'다음 거래일 판정 예정'):'';
+    const PV=P?verdict({...P,cash_streak:(L.cash_streak||0)+1}):null;
+    const eps=(d.episodes||[]).map(e=>(e.start===e.end?md(e.start):md(e.start)+'~'+md(e.end))+(e.days>1?' (최대 '+sg(e.max_bp)+')':' ('+sg(e.max_bp)+')')).join(', ');
+    return '<div class="u10-top"><h3><span>US 10Y</span>美10년 급등 필터 · 20거래일 변화</h3><div class="u10-stamp">'+md(L.date)+' 한국 종가 판정 · 美 '+md(L.us_date)+' 종가 '+L.value.toFixed(3)+'%</div></div>'+
+      '<div class="u10-verdict"><span class="u10-badge '+V.cls+'">'+V.long+'</span></div>'+
+      '<div class="u10-head">美10년 20거래일 '+sg(L.bp20)+'bp ('+roomText(L)+') · '+V.short+'</div>'+
+      '<div class="u10-rule">판정은 한국 종가 시점, 체결은 다음 거래일 시가 · 20일 +30bp 이상이면 코스피200 비중 축소(현금), 미만이면 보유 · +20bp부터 주의</div>'+
+      (P?'<div class="u10-prev'+(P.state==='cash'?' cash':'')+'"><b>'+pLabel+'</b>: 美 '+md(P.us_date)+' 종가 '+P.value.toFixed(3)+'% · 1일 '+sg(P.bp1)+' · 5일 '+sg(P.bp5)+' · 20일 <b>'+sg(P.bp20)+'bp</b> (기준 '+md(P.base_date)+' → 美 '+md(P.base_us_date)+' '+P.base_value.toFixed(3)+'%) · '+(P.event==='on'?'<b style="color:#cf293b">급등 신호 발생 예정</b>':P.event==='off'?'<b style="color:#175fc6">급등 해제 예정</b>':PV.short)+'</div>':'')+
+      '<div class="u10-big">'+gauge(L.bp20,'20거래일 변화 '+sg(L.bp20)+'bp')+'</div>'+
+      '<div class="u10-kpis">'+
+        '<div class="u10-k"><small>1일 변화</small><b class="'+cl(L.bp1)+'">'+sg(L.bp1)+'bp</b><em>美 '+md(L.us_date)+' 종가 기준</em></div>'+
+        '<div class="u10-k"><small>5일 변화</small><b class="'+cl(L.bp5)+'">'+sg(L.bp5)+'bp</b><em>5 한국 거래일 전 대비</em></div>'+
+        '<div class="u10-k"><small>20일 변화 (판정)</small><b class="'+cl(L.bp20)+'">'+sg(L.bp20)+'bp</b><em>기준 '+md(L.base_date)+' → 美 '+md(L.base_us_date)+' '+L.base_value.toFixed(3)+'%</em></div>'+
+        '<div class="u10-k"><small>+30bp까지</small><b>'+(L.bp20>=30?'초과 '+sg(L.bp20-30):'+'+Math.max(0,L.room_bp).toFixed(1))+'bp</b><em>+20bp 주의 · +30bp 현금</em></div>'+
+        '<div class="u10-k"><small>레벨 (참고)</small><b>'+L.value.toFixed(3)+'%</b><em>레벨은 신호로 쓰지 않음</em></div>'+
+      '</div>'+
+      '<div class="u10-chart">'+chart(d)+'</div>'+
+      '<p class="u10-cap">20거래일 변화(bp) 최근 1년 · 빨간 음영 = +30bp 이상(현금 신호) 구간 · 점선 +20 주의 / +30 기준'+(eps?'<br>+30bp 이상: '+eps:'')+'</p>'+
+      '<details><summary>해석 · 연구 참고 (매매 규칙 채택은 사용자 승인 전)</summary><ul>'+
+        '<li>코스피200 2005~2015 / 2016~2026, 편도 0.05%: "20일 +30bp 미만일 때만 보유" Sharpe 0.49/0.69 vs 계속 보유 0.42/0.56, MDD −44/−40% vs −53/−51%, 연수익 8.3/14.9% vs 7.0/11.8%, 보유 기간 약 90%. 두 기간 모두 Sharpe·MDD 우위 → 사전 기준 통과 (알상무 지표 중 유일).</li>'+
+        '<li>민감도: 20일 기준 +20/+30/+40bp 모두 두 기간 우위 (뒤 기간 Sharpe 0.77/0.69/0.66). +50bp는 앞 기간 열위. 10일·40일 기준은 일부 무너짐 → 20일 기준에서만 안정.</li>'+
+        '<li>금리 레벨(4.8%·5.0% 이상)은 사례가 적어 판정 불가 → 레벨은 참고 표시만, 신호로 쓰지 않음.</li>'+
+        '<li>외국인 누적선 필터와 함께 쓰는 조합은 아직 검증 안 함.</li>'+
+      '</ul></details>'+
+      '<div class="u10-src">출처: '+esc(d.source||'')+' · '+esc(d.source_note||'')+' · 2026년 +30bp 판정일은 TVC 기준과 2일 다름 (3/31 Naver +29.0bp 미포함, 5/19 Naver +31.4bp 추가) · 한국 거래일 d의 값 = d 이전 날짜의 가장 최근 美 종가 · 매 거래일 07:40(美 종가 반영)·16:12(한국 종가 판정) 갱신 · 생성 '+esc(String(d.generated_at||'').replace('T',' ').slice(0,16))+'</div>';
+  }
+  function hover(panel,d){
+    const svg=panel.querySelector('.u10-chart svg'),tip=panel.querySelector('.u10-tip');if(!svg||!tip)return;
+    const rows=d.rows.filter(r=>ok(r[5])),n=+svg.dataset.n,pl=+svg.dataset.pl,pr=+svg.dataset.pr,W=+svg.dataset.w,hl=svg.querySelector('.u10-hl');
+    const at=ev=>{const b=svg.getBoundingClientRect(),cx=(ev.touches?ev.touches[0].clientX:ev.clientX);const vx=(cx-b.left)/b.width*W;const k=Math.max(0,Math.min(n-1,Math.round((vx-pl)/((W-pl-pr)/Math.max(1,n-1)))));const r=rows[k];
+      const px=(pl+(W-pl-pr)*k/Math.max(1,n-1))/W*b.width;hl.setAttribute('x1',pl+(W-pl-pr)*k/Math.max(1,n-1));hl.setAttribute('x2',pl+(W-pl-pr)*k/Math.max(1,n-1));hl.setAttribute('visibility','visible');
+      tip.style.display='block';tip.style.left=Math.max(70,Math.min(b.width-70,px))+'px';tip.style.top='14px';
+      tip.innerHTML=md(r[0])+' 판정 · 美 '+md(r[1])+' '+(ok(r[2])?r[2].toFixed(3)+'%':'—')+'<br>20일 <b>'+sg(r[5])+'bp</b> · 5일 '+sg(r[4])+' · 1일 '+sg(r[3])+(r[5]>=30?' · 현금':r[5]>=20?' · 주의':'')};
+    const off=()=>{tip.style.display='none';hl.setAttribute('visibility','hidden')};
+    svg.addEventListener('mousemove',at);svg.addEventListener('touchstart',at,{passive:true});svg.addEventListener('touchmove',at,{passive:true});svg.addEventListener('mouseleave',off);
+  }
+  let panel=document.getElementById('us10yFilter');
+  if(!panel){panel=document.createElement('div');panel.className='card';panel.id='us10yFilter';panel.setAttribute('role','region');panel.setAttribute('aria-label','美10년 급등 필터');panel.hidden=true;grid.after(panel)}
+  let data=null;
+  function render(){
+    if(!data)return;
+    const box=tileBox(data);
+    const L=data.latest,P=data.preview;
+    const alert=L.state!=='hold'||!!L.event||(P&&(P.state!=='hold'||P.event));
+    const pref=localStorage.getItem('u10Open');
+    const open=alert||pref==='1';
+    panel.innerHTML=panelHtml(data);panel.hidden=!open;hover(panel,data);
+    const btn=box.querySelector('.u10-more');
+    const sync=()=>{btn.setAttribute('aria-expanded',String(!panel.hidden));btn.textContent=panel.hidden?'상세 ▾':'접기 ▴'};
+    sync();
+    btn.onclick=()=>{panel.hidden=!panel.hidden;localStorage.setItem('u10Open',panel.hidden?'0':'1');sync();if(!panel.hidden)panel.scrollIntoView({block:'nearest',behavior:'smooth'})};
+  }
+  new MutationObserver(()=>{if(data&&!tile.querySelector('.u10-box'))render()}).observe(tile,{childList:true});
+  load().then(d=>{if(!d){const b=document.createElement('div');b.className='u10-box';b.innerHTML='<div class="u10-line">美10년 급등 필터: 자료 대기 (data/us10y-filter.json)</div>';tile.append(b);return}data=d;render()});
+})();
+</script>
+
 </body>
 </html>
