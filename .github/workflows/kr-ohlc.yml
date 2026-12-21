@@ -5,7 +5,8 @@ name: KR daily OHLC bars for DEEP DIVE chart (Naver)
 # Until then the page reads the same files from raw.githubusercontent.com.
 on:
   schedule:
-    - cron: "10 7 * * 1-5" # 16:10 KST, after the 15:30 close
+    - cron: "10 7 * * 1-5"  # 16:10 KST, after the 15:30 close (last close aligned to the 15:40 KRX release)
+    - cron: "30 11 * * 1-5" # 20:30 KST, after the 20:00 final release and the NXT close
   workflow_dispatch:
 
 permissions:
