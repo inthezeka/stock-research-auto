@@ -1,0 +1,44 @@
+name: KR daily OHLC bars for DEEP DIVE chart (Naver)
+
+# Daily candles for the "차트" tab of the DEEP DIVE card (data/kr-ohlc/{code}.json).
+# Only commits data/kr-ohlc ([skip ci]); the 20:00 / 07:00 releases of daily-update.yml publish it.
+# Until then the page reads the same files from raw.githubusercontent.com.
+on:
+  schedule:
+    - cron: "10 7 * * 1-5" # 16:10 KST, after the 15:30 close
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kr-ohlc
+  cancel-in-progress: false
+
+jobs:
+  bars:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Collect daily OHLCV (about one year) per stock
+        run: python3 scripts/update_kr_ohlc.py
+      - name: Commit only when bars changed
+        run: |
+          git config user.name "stock-research-bot"
+          git config user.email "stock-research-bot@users.noreply.github.com"
+          git add data/kr-ohlc
+          if git diff --cached --quiet; then
+            echo "No change"
+            exit 0
+          fi
+          git commit -q -m "Update KR daily OHLC bars [skip ci]"
+          for attempt in 1 2 3 4; do
+            if git pull --rebase origin main && git push origin HEAD:main; then
+              exit 0
+            fi
+            sleep 15
+          done
+          exit 1
