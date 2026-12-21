@@ -1,13 +1,14 @@
-name: US10Y surge filter (Naver Reuters US10YT=RR)
+name: US10Y surge filter + DXY / KR rates (Naver)
 
 # 美10년 20거래일 변화(bp)와 급등 필터 상태 -> data/us10y-filter.json
 # (MY Stock Room "US 10Y" 카드, 신용잔고·외국인 루틴 보고가 읽는다).
-# Only commits that file ([skip ci]); the page and the routine read raw.githubusercontent.com until the next release.
+# DXY · 국고채 3년/10년 · 한미 10년 금리차 · 한은 기준금리 -> data/macro-rates.json ("USD/KRW 환율" 카드 참고 수치).
+# Only commits those files ([skip ci]); the page and the routine read raw.githubusercontent.com until the next release.
 on:
   schedule:
     - cron: "40 22 * * 0-4" # 07:40 KST Mon-Fri, after the New York close (17:05 ET): today's value is fixed
     - cron: "40 23 * * 0-4" # 08:40 KST retry in case the 07:40 run was late or Naver was slow
-    - cron: "12 7 * * 1-5"  # 16:12 KST, after the KRX close: today's judgment
+    - cron: "30 7 * * 1-5"  # 16:30 KST, after the KRX close and the 16:00 Korean bond close posting
   workflow_dispatch:
 
 permissions:
@@ -27,16 +28,20 @@ jobs:
           ref: main
       - name: Build 1/5/20-day bp changes on the KRX calendar
         run: python3 scripts/update_us10y_filter.py
+      - name: DXY, KR 3Y/10Y, US-KR 10Y spread, BOK base rate (reference only)
+        continue-on-error: true
+        run: python3 scripts/update_macro_rates.py
       - name: Commit only when values changed
         run: |
           git config user.name "stock-research-bot"
           git config user.email "stock-research-bot@users.noreply.github.com"
           git add data/us10y-filter.json
+          [ -f data/macro-rates.json ] && git add data/macro-rates.json
           if git diff --cached --quiet; then
             echo "No change"
             exit 0
           fi
-          git commit -q -m "Update US10Y surge filter [skip ci]"
+          git commit -q -m "Update US10Y surge filter and macro rates [skip ci]"
           for attempt in 1 2 3 4; do
             if git pull --rebase origin main && git push origin HEAD:main; then
               exit 0
