@@ -2844,7 +2844,7 @@ def update_market_text(d, market):
             return
         v = x["value"]
         if key == "us10y":
-            t[text_key] = f"{v:.1f}%"
+            t[text_key] = f"{v:.2f}%"  # 소수점 둘째 자리 (예: 4.99%)
         else:
             t[text_key] = f"{int(round(v)):,}"
         cp = x.get("change_pct")
