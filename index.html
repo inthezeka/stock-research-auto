@@ -1219,6 +1219,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 #foreignWeekly .fw-src{font-size:11.5px;color:#7A8699;margin-top:8px}
 #foreignWeekly .fw-empty{font-size:13px;color:#667085;margin:0}
 #market .card.kpi.kpi-fgn-buy{border-color:#cf293b;box-shadow:0 0 0 1px #cf293b,0 3px 12px rgba(15,23,42,.024)}
+#market .card.kpi.kpi-fgn-big{border-color:#cf293b;box-shadow:0 0 0 3px #cf293b,0 3px 12px rgba(15,23,42,.024)}
 @media(max-width:900px){#foreignWeekly .fw-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){#foreignWeekly{padding:14px}#foreignWeekly .fw-verdict{flex-direction:column;gap:6px}#foreignWeekly .fw-kpi b{font-size:18px}#foreignWeekly table{font-size:12px}#foreignWeekly td,#foreignWeekly th{padding:5px 4px}#foreignWeekly td{white-space:normal}#foreignWeekly .fw-hide-sm{display:none}}
 </style>
@@ -5403,8 +5404,8 @@ function srStyleMarketCards(d){
       amount.className=styleFor(v);
       amount.textContent=Number.isFinite(v)?(v>0?'+':'')+v.toLocaleString('ko-KR',{maximumFractionDigits:0})+'억':'미집계';
       row.append(name+' ',amount);el.append(row);
-      // 외국인 순매수(+)인 날은 KOSPI·KOSDAQ 카드에 빨간 테두리
-      if(field==='foreign'){const kc=el.closest('.kpi');if(kc){const on=Number.isFinite(v)&&v>0;kc.classList.toggle('kpi-fgn-buy',on);if(on)kc.title='외국인 순매수 '+amount.textContent;else kc.removeAttribute('title')}}
+      // 외국인 순매수(+)인 날은 KOSPI·KOSDAQ 카드에 빨간 테두리, 대량(코스피 2조·코스닥 4,500억 이상)이면 굵은 빨간 테두리
+      if(field==='foreign'){const kc=el.closest('.kpi');if(kc){const on=Number.isFinite(v)&&v>0,big=on&&v>=(key==='kospi'?20000:4500);kc.classList.toggle('kpi-fgn-buy',on);kc.classList.toggle('kpi-fgn-big',big);if(on)kc.title='외국인 '+(big?'대량 ':'')+'순매수 '+amount.textContent+(big?' (기준 '+(key==='kospi'?'2조':'4,500억')+' 이상)':'');else kc.removeAttribute('title')}}
     }
   }
   srMarketSparks(sources);
