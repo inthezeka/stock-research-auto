@@ -1204,6 +1204,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 #foreignWeekly .fw-legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:#52637b;margin-top:8px}
 #foreignWeekly .fw-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 #foreignWeekly .fw-legend i.line{height:3px;width:14px;border-radius:2px;background:#0B1F3A;vertical-align:2px}
+#foreignWeekly .fw-tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
 #foreignWeekly table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:12px}
 #foreignWeekly th{font-size:12px;color:#667085;font-weight:800;text-align:right;padding:5px 6px;border-bottom:1px solid #e6ebf2}
 #foreignWeekly td{text-align:right;padding:5px 6px;border-bottom:1px solid #f0f3f7;white-space:nowrap}
@@ -1216,7 +1217,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 #foreignWeekly .fw-src{font-size:11.5px;color:#7A8699;margin-top:8px}
 #foreignWeekly .fw-empty{font-size:13px;color:#667085;margin:0}
 @media(max-width:900px){#foreignWeekly .fw-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){#foreignWeekly{padding:14px}#foreignWeekly .fw-verdict{flex-direction:column;gap:6px}#foreignWeekly .fw-kpi b{font-size:18px}#foreignWeekly table{font-size:12px}#foreignWeekly .fw-hide-sm{display:none}}
+@media(max-width:560px){#foreignWeekly{padding:14px}#foreignWeekly .fw-verdict{flex-direction:column;gap:6px}#foreignWeekly .fw-kpi b{font-size:18px}#foreignWeekly table{font-size:12px}#foreignWeekly td,#foreignWeekly th{padding:5px 4px}#foreignWeekly td{white-space:normal}#foreignWeekly .fw-hide-sm{display:none}}
 </style>
 <script>
 // ① 오늘의 시장 판단 · 외국인 주간 누적 순매수와 4주 이평 (data/foreign-flow.json, 매 거래일)
@@ -1335,7 +1336,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
       '<div class="fw-kpis">'+kpis+'</div>'+
       '<div class="fw-chart">'+chart(W)+'</div>'+
       '<div class="fw-legend"><span><i style="background:var(--fw-buy)"></i>주간 순매수</span><span><i style="background:var(--fw-sell)"></i>주간 순매도</span><span><i class="line"></i>4주 이평</span><span><i style="background:#16A34A"></i>상향 돌파 <i style="background:#EA7A12;margin-left:8px"></i>하향 이탈</span><span>흐린 막대·점선: 진행 중인 주와 그 주 돌파선</span></div>'+
-      '<table><thead><tr><th>주(월요일)</th><th class="fw-hide-sm">거래일</th><th>주간 누적</th><th>4주 이평</th><th>이평 대비</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+      '<div class="fw-tw"><table><thead><tr><th>주(월요일)</th><th class="fw-hide-sm">거래일</th><th>주간 누적</th><th>4주 이평</th><th>이평 대비</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
       '<details><summary>지표 해석</summary><ul>'+
         '<li>주간 누적은 그 주 월~금 외국인(외국인+기타외국인)의 '+name+' 현물 순매수 합계, 4주 이평은 그 주를 포함한 최근 4주 주간 누적의 단순평균입니다.</li>'+
         '<li>그 주가 4주 이평을 넘는다는 것은 주간 누적이 직전 3주 평균보다 크다는 뜻이라, 직전 3주 평균을 돌파선으로 표시합니다.</li>'+
