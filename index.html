@@ -1192,6 +1192,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 #foreignWeekly .fw-tabs button[aria-pressed="true"]{background:#0B1F3A;color:#fff}
 #foreignWeekly .fw-verdict{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border-radius:10px;background:#f7f9fc;border:1px solid #eef1f6;font-size:14px;line-height:1.6;margin-bottom:12px}
 #foreignWeekly .fw-tag{flex:none;display:inline-block;font-size:11.5px;font-weight:800;line-height:1.5;padding:1px 8px;border-radius:999px;color:#fff;vertical-align:1px}
+#foreignWeekly .fw-tags{flex:none;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+#foreignWeekly .fw-tag.hit{background:#0B6B2E;font-size:13px;font-weight:900;padding:3px 11px;box-shadow:0 0 0 3px rgba(22,163,74,.28)}
+#foreignWeekly .fw-verdict.hit{background:#ecfdf3;border:2px solid #0B6B2E}
+#foreignWeekly .fw-verdict.fail{border:2px solid #EA7A12;background:#fff7ed}
+#foreignWeekly .fw-failtxt{color:#9a4a07}
+#foreignWeekly .fw-kpi.hit{border:3px solid #0B6B2E;background:#f0fdf4;padding:8px 11px}
+#foreignWeekly .fw-kpi.hit span,#foreignWeekly .fw-kpi.hit b{color:#0B6B2E}
+#foreignWeekly .fw-kpi.fail{border:2px solid #EA7A12}
+#foreignWeekly .fw-bar{height:6px;border-radius:99px;background:#e9edf3;margin-top:7px;overflow:hidden}
+#foreignWeekly .fw-bar i{display:block;height:100%;background:#16A34A;border-radius:99px}
 #foreignWeekly .fw-tag.good{background:#16A34A}#foreignWeekly .fw-tag.warn{background:#EA7A12}#foreignWeekly .fw-tag.bad{background:#DC2626}#foreignWeekly .fw-tag.neutral{background:#7A8699}
 #foreignWeekly .fw-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
 #foreignWeekly .fw-kpi{border:1px solid #e6ebf2;border-radius:12px;padding:10px 13px;min-width:0}
@@ -1263,7 +1273,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
   }
   function weeks(rows){
     const map=new Map();
-    for(const [d,v,live] of rows){const k=monday(d);const w=map.get(k)||{key:k,sum:0,n:0,first:d,last:d,live:false};w.sum+=v;w.n++;w.last=d;w.live=w.live||live;map.set(k,w)}
+    for(const [d,v,live] of rows){const k=monday(d);const w=map.get(k)||{key:k,sum:0,n:0,first:d,last:d,live:false,days:[]};w.sum+=v;w.n++;w.last=d;w.days.push([d,v]);w.live=w.live||live;map.set(k,w)}
     const W=[...map.values()].sort((a,b)=>a.key<b.key?-1:1);
     let c=0;
     W.forEach((w,i)=>{
@@ -1272,6 +1282,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
       w.s4=i>=3?W[i].sum+W[i-1].sum+W[i-2].sum+W[i-3].sum:null; // 파란선 주간 변화 x4
       w.gap=ok(w.ma)?w.cum-w.ma:null;                              // = (3w0+2w1+w2)/4
       w.above=w.gap==null?null:w.gap>0;w.rising=w.s4==null?null:w.s4>0;w.st=stKey(w);
+    });
+    // 주중 필요액 달성일: 직전 주가 순풍이 아닐 때, 그 주 누적이 필요액(max(-(w1+w2+w3), -(2w1+w2)/3))을 처음 넘은 날
+    W.forEach((w,i)=>{
+      if(i<4)return;
+      const a=W[i-1].sum,b=W[i-2].sum,c3=W[i-3].sum;
+      w.need=Math.max(-(a+b+c3),-(2*a+b)/3);
+      if(W[i-1].st==='on')return;
+      let s=0;for(const [d,v] of w.days){s+=v;if(s>=w.need){w.hit=d;w.hitSum=s;break}}
     });
     const lastW=W[W.length-1],td=dow(todayKst);
     if(lastW)lastW.partial=monday(todayKst)===lastW.key&&td>=1&&td<=5&&dow(lastW.last)!==5;
@@ -1314,6 +1332,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
         g+='<path d="M'+(x(i)-5).toFixed(1)+','+(up?yy+4:yy-4).toFixed(1)+' L'+(x(i)+5).toFixed(1)+','+(up?yy+4:yy-4).toFixed(1)+' L'+x(i).toFixed(1)+','+(up?yy-4:yy+4).toFixed(1)+' Z" fill="'+(up?'#16A34A':'#EA7A12')+'"><title>'+md(w.key)+' 주 '+(up?'순풍 진입':'순풍 이탈')+'</title></path>';
       }
     });
+    const star=(cx,cy,r)=>{let p='';for(let k=0;k<10;k++){const a=Math.PI/5*k-Math.PI/2,rr=k%2?r*0.45:r;p+=(k?'L':'M')+(cx+rr*Math.cos(a)).toFixed(1)+','+(cy+rr*Math.sin(a)).toFixed(1)}return p+'Z'};
+    S.forEach((w,i)=>{
+      if(!w.hit)return;
+      const cy=Math.max(y(w.cum),ok(w.ma)?y(w.ma):y(w.cum))+(w.partial?16:13);
+      g+='<path d="'+star(x(i),cy,w.partial?8:5.5)+'" fill="#0B6B2E" stroke="#fff" stroke-width="1"><title>'+md(w.hit)+' 주중 필요액 달성 (누적 '+amt(w.hitSum)+' ≥ '+amt(w.need)+')'+(w.partial?' · 잠정 순풍':w.st==='on'?' · 확정 순풍':' · 확정 실패')+'</title></path>';
+    });
     if(P)g+='<circle cx="'+x(n-1).toFixed(1)+'" cy="'+y(P.cum).toFixed(1)+'" r="3" fill="#fff" stroke="var(--fw-red)" stroke-width="1.6"><title>이번 주 진행 중 빨간선 '+jo(P.cum)+'</title></circle>';
     const tx=x(slots-1),ty=y(target).toFixed(1);
     g+='<line x1="'+(tx-band/2+1).toFixed(1)+'" x2="'+(tx+band/2-1).toFixed(1)+'" y1="'+ty+'" y2="'+ty+'" stroke="#16A34A" stroke-width="2.4" stroke-dasharray="4 2"><title>순풍 기준: '+(P?'이번':'다음')+' 주 마감 빨간선 '+jo(target)+' 이상 (주간 '+amt(need)+')</title></line>';
@@ -1324,47 +1348,75 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
     const done=W.filter(w=>!w.partial);
     if(done.length<8){body.innerHTML='<p class="fw-empty">주간 집계에 필요한 거래일이 부족합니다.</p>';return}
     const last=W[W.length-1],P=last.partial?last:null;
-    const C=done[done.length-1],name=market==='KOSPI'?'코스피':'코스닥';
+    const C=done[done.length-1],name=market==='KOSPI'?'코스피':'코스닥',kq=market==='KOSDAQ';
     const w1=C.sum,w2=done[done.length-2].sum,w3=done[done.length-3].sum;
     const needB=-(w1+w2+w3),needR=-(2*w1+w2)/3,need=Math.max(needB,needR);
     const need2=Math.max(-(w1+w2),-2*w1/5);
     let streak=0;for(let i=done.length-1;i>=0&&(done[i].st==='on')===(C.st==='on');i--)streak++;
-    const [t,label]=STATE[C.st];
     const per=w=>md(w.first)+'~'+md(w.last);
     const wk=P?'이번 주':'다음 주';
-    let txt='<b>'+name+' 외국인 수급 '+label+(C.st==='on'?'':' (관망)')+'.</b> '+per(C)+' 주 마감 기준 빨간선(누적 순매수)이 파란선(4주 이평)보다 '+abs(C.gap)+' '+(C.above?'위':'아래')+', 파란선은 최근 4주 합 '+ro(amt(C.s4))+' '+(C.rising?'상승':'하락')+' 중입니다'+(C.st==='on'?' (순풍 '+streak+'주째).':' (순풍 아님 '+streak+'주째).');
-    if(C.st==='on')txt+=' 알상무가 말한 "다른 게임"(수급 전환) 구간이며, 전환 뒤에는 외국인 지표의 비중을 낮춰 봅니다. 순풍 유지 조건: '+wk+' '+needTxt(need)+'.';
-    else txt+=' 순풍("다른 게임")으로 바뀌려면 '+wk+' '+needTxt(need)+'가 필요하고, 2주에 나누면 '+(P?'이번 주+다음 주':'다음 2주')+' 합계 '+amt(need2)+'입니다.';
-    if(P){
-      const rest=need-P.sum;
-      txt+=' 이번 주는 '+P.n+'거래일 '+ro(amt(P.sum)).slice(0,-0||undefined)+(rest>0?' 필요액까지 '+amt(rest)+' 남았습니다':' 필요액을 넘었습니다')+'(잠정, 지금 마감이면 '+STATE[P.st][1]+').';
+    const unv=kq?' · 미검증':'';
+    // 주중 필요액 달성: 확정 역풍·관망 주에 이번 주 누적이 필요액을 넘은 날 (그날 종가 기준, 다음 거래일 시가가 매수 후보)
+    const hit=P&&C.st!=='on'&&P.hit?P:null;
+    const fail=!P&&C.hit&&C.st!=='on'?C:null; // 주중 달성 후 주말 확정 실패
+    const won=!P&&C.hit&&C.st==='on'?C:null;
+    let t,label;
+    if(hit){t='hit';label='필요액 달성 · 잠정 순풍 (다음날 시가 매수 후보)'+unv}
+    else [t,label]=STATE[C.st];
+    let txt;
+    if(hit){
+      txt='<b>'+name+' 외국인 이번 주 누적이 '+md(hit.hit)+'에 필요액 '+amt(need)+(amt(need).endsWith('억')?'을':'를')+' 넘었습니다('+md(hit.hit)+'까지 '+amt(hit.hitSum)+').</b> 확정 판정은 아직 '+STATE[C.st][1]+'이지만 이번 주가 이대로 끝나면 순풍으로 바뀝니다. 달성일 종가 기준으로 다음 거래일 시가가 매수 후보이고, 주말 확정이 역풍이면 다음 월요일 시가에 정리합니다.';
+      txt+=P.sum>=need?' 현재 '+P.n+'거래일 누적 '+amt(P.sum)+', 필요액보다 '+amt(P.sum-need)+' 많습니다.':' 다만 현재 누적은 '+ro(amt(P.sum))+' 다시 필요액 아래입니다(달성 표시는 주말 확정까지 유지).';
+      if(kq)txt+=' 코스닥은 백테스트하지 않은 미검증 신호입니다.';
+    }else{
+      txt='<b>'+name+' 외국인 수급 '+label+(C.st==='on'?'':' (관망)')+'.</b> '+per(C)+' 주 마감 기준 빨간선(누적 순매수)이 파란선(4주 이평)보다 '+abs(C.gap)+' '+(C.above?'위':'아래')+', 파란선은 최근 4주 합 '+ro(amt(C.s4))+' '+(C.rising?'상승':'하락')+' 중입니다'+(C.st==='on'?' (순풍 '+streak+'주째).':' (순풍 아님 '+streak+'주째).');
+      if(C.st==='on')txt+=' 알상무가 말한 "다른 게임"(수급 전환) 구간이며, 전환 뒤에는 외국인 지표의 비중을 낮춰 봅니다. 순풍 유지 조건: '+wk+' '+needTxt(need)+'.';
+      else txt+=' 순풍("다른 게임")으로 바뀌려면 '+wk+' '+needTxt(need)+'가 필요하고, 2주에 나누면 '+(P?'이번 주+다음 주':'다음 2주')+' 합계 '+amt(need2)+'입니다.';
+      if(P){
+        const rest=need-P.sum;
+        txt+=' 이번 주는 '+P.n+'거래일 '+ro(amt(P.sum))+(rest>0?' 필요액까지 '+amt(rest)+' 남았습니다':' 필요액을 넘었습니다')+'(잠정, 지금 마감이면 '+STATE[P.st][1]+').';
+      }
     }
+    if(fail)txt+=' <b class="fw-failtxt">'+per(fail)+' 주는 '+md(fail.hit)+'에 주중 필요액을 달성했지만 주말 확정이 '+STATE[fail.st][1]+(/풍$/.test(STATE[fail.st][1])?'으로':'로')+' 끝났습니다. 주말 확정 실패 → 다음 월요일 시가 정리.</b>';
+    if(won)txt+=' '+per(won)+' 주는 '+md(won.hit)+' 주중 필요액 달성 후 순풍으로 확정됐습니다.';
     if(last.live)txt+=' 마지막 거래일('+md(last.last)+')은 장 마감 속보 수치(외국인 단독)입니다.';
     const kpi=(label,v,sub,cl,extra)=>'<div class="fw-kpi'+(extra||'')+'"><span>'+label+'</span><b class="'+(cl==null?cls(v):cl)+'">'+amt(v)+'</b><small>'+sub+'</small></div>';
+    let k4;
+    if(!P)k4=kpi('지난주 순매수 (확정)',C.sum,per(C)+' · '+C.n+'거래일'+(C.hit?' · 주중 달성 '+md(C.hit)+(C.st==='on'?' → 확정 순풍':' → 확정 실패'):''),null,fail?' fail':'');
+    else if(hit)k4='<div class="fw-kpi hit"><span>이번 주 진행 ('+P.n+'거래일) · 필요액 달성</span><b>'+amt(P.sum)+'</b><small>'+(P.sum>=need?'필요액 '+amt(P.sum-need)+' 초과 달성':'필요액 달성 후 다시 '+amt(P.sum-need))+' ('+md(P.hit)+')'+unv+'</small><div class="fw-bar"><i style="width:100%"></i></div></div>';
+    else{
+      const pc=Math.round(need>0?Math.max(0,Math.min(100,P.sum/need*100)):(P.sum>=need?100:0));
+      k4='<div class="fw-kpi"><span>이번 주 진행 ('+P.n+'거래일)</span><b class="'+cls(P.sum)+'">'+amt(P.sum)+'</b><small>'+per(P)+' · '+(need-P.sum>0?'필요액까지 '+amt(need-P.sum):'필요액 충족')+' · 달성률 '+pc+'% · 잠정 '+STATE[P.st][1]+'</small><div class="fw-bar" title="필요액 '+amt(need)+' 대비 '+pc+'%"><i style="width:'+pc+'%"></i></div></div>';
+    }
     const kpis=
       kpi('빨간선 − 파란선 (확정)',C.gap,per(C)+' 마감 · 빨간선 '+(C.above?'위':'아래'))+
       kpi('파란선 방향 · 최근 4주 합',C.s4,'파란선 '+(C.rising?'상승':'하락')+' · 4주 창에서 빠질 주: '+md(done[done.length-4].key)+' 주 '+amt(done[done.length-4].sum))+
-      kpi((C.st==='on'?'순풍 유지 조건 · ':'순풍 전환 필요 · ')+wk,need,'파란선 상승 '+amt(needB)+' · 빨간선 위 '+amt(needR)+'<br>2주에 나누면 합계 '+amt(need2),'',' need')+
-      (P?kpi('이번 주 진행 ('+P.n+'거래일)',P.sum,per(P)+' · '+(need-P.sum>0?'필요액까지 '+amt(need-P.sum):'필요액 충족')+' · 잠정 '+STATE[P.st][1])
-        :kpi('지난주 순매수 (확정)',C.sum,per(C)+' · '+C.n+'거래일'));
+      kpi((C.st==='on'?'순풍 유지 조건 · ':'순풍 전환 필요 · ')+wk,need,'파란선 상승 '+amt(needB)+' · 빨간선 위 '+amt(needR)+'<br>2주에 나누면 합계 '+amt(need2),'',' need')+k4;
+    const COL={good:'#16A34A',neutral:'#52637b',warn:'#EA7A12',bad:'#DC2626'};
     const rows=W.slice(-8).reverse().map(w=>{
       const st=w.st?STATE[w.st]:null;
-      return '<tr'+(w.partial?' class="fw-live"':'')+'><td>'+per(w)+(w.partial?' (진행 중)':'')+'</td><td class="'+cls(w.sum)+'">'+amt(w.sum)+'</td><td class="fw-hide-sm">'+(w.cum/10000).toFixed(2)+'조</td><td class="fw-hide-sm">'+(ok(w.ma)?(w.ma/10000).toFixed(2)+'조':'–')+'</td><td class="'+(ok(w.gap)?cls(w.gap):'')+'">'+(ok(w.gap)?amt(w.gap):'–')+'</td><td>'+(w.rising==null?'–':(w.rising?'상승 ':'하락 ')+amt(w.s4))+'</td><td class="fw-st" style="color:'+(st?({good:'#16A34A',neutral:'#52637b',warn:'#EA7A12',bad:'#DC2626'})[st[0]]:'')+'">'+(st?st[1]+(w.partial?' (잠정)':''):'–')+'</td></tr>';
+      let stTxt=st?st[1]:'–',col=st?COL[st[0]]:'';
+      if(w.partial){if(w===hit){stTxt='잠정 순풍 (달성 '+md(w.hit)+')'+unv;col='#0B6B2E'}else if(st)stTxt+=' (잠정)'}
+      else if(w.hit)stTxt+=w.st==='on'?' · 주중 달성 '+md(w.hit):' · 달성 '+md(w.hit)+' 후 확정 실패';
+      return '<tr'+(w.partial?' class="fw-live"':'')+'><td>'+per(w)+(w.partial?' (진행 중)':'')+'</td><td class="'+cls(w.sum)+'">'+amt(w.sum)+'</td><td class="fw-hide-sm">'+(w.cum/10000).toFixed(2)+'조</td><td class="fw-hide-sm">'+(ok(w.ma)?(w.ma/10000).toFixed(2)+'조':'–')+'</td><td class="'+(ok(w.gap)?cls(w.gap):'')+'">'+(ok(w.gap)?amt(w.gap):'–')+'</td><td>'+(w.rising==null?'–':(w.rising?'상승 ':'하락 ')+amt(w.s4))+'</td><td class="fw-st" style="color:'+col+'">'+stTxt+'</td></tr>';
     }).join('');
     const firstDay=data.markets[market][0][0];
-    body.innerHTML='<div class="fw-verdict">'+tag(t,label)+'<div>'+txt+'</div></div>'+
+    body.innerHTML='<div class="fw-verdict'+(hit?' hit':fail?' fail':'')+'"><div class="fw-tags">'+tag(t,label)+(fail?tag('warn','확정 실패 · 월요일 시가 정리'):'')+'</div><div>'+txt+'</div></div>'+
       '<div class="fw-kpis">'+kpis+'</div>'+
       '<div class="fw-chart">'+chart(W,done,need,P)+'</div>'+
-      '<div class="fw-legend"><span><i class="line" style="background:var(--fw-red)"></i>빨간선: 누적 순매수 ('+md(firstDay)+' 이후)</span><span><i class="line" style="background:var(--fw-blue)"></i>파란선: 빨간선 4주 이평</span><span><i class="line" style="background:#16A34A"></i>'+wk+' 순풍 기준선</span><span><i style="background:#16A34A"></i>순풍 진입 <i style="background:#EA7A12;margin-left:8px"></i>순풍 이탈</span><span>아래 막대: 주간 순매수(참고)</span></div>'+
+      '<div class="fw-legend"><span><i class="line" style="background:var(--fw-red)"></i>빨간선: 누적 순매수 ('+md(firstDay)+' 이후)</span><span><i class="line" style="background:var(--fw-blue)"></i>파란선: 빨간선 4주 이평</span><span><i class="line" style="background:#16A34A"></i>'+wk+' 순풍 기준선</span><span><i style="background:#16A34A"></i>순풍 진입 <i style="background:#EA7A12;margin-left:8px"></i>순풍 이탈</span><span><b style="color:#0B6B2E">★</b> 주중 필요액 달성</span><span>아래 막대: 주간 순매수(참고)</span></div>'+
       '<div class="fw-tw"><table><thead><tr><th>주(월~금)</th><th>주간 순매수</th><th class="fw-hide-sm">빨간선</th><th class="fw-hide-sm">파란선</th><th>빨강−파랑</th><th>파란선 (4주 합)</th><th>상태</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
       '<details><summary>지표 해석 · 백테스트 참고</summary><ul>'+
         '<li>알상무 기준 차트: 빨간선은 외국인(외국인+기타외국인) '+name+' 현물 주간 순매수를 누적한 선, 파란선은 그 4주 이동평균입니다. 누적 시작점은 위아래 판정에 영향이 없습니다.</li>'+
         '<li>빨간선이 파란선 위 ⇔ 3×이번 주+2×지난주+2주 전 순매수 &gt; 0, 파란선 상승 ⇔ 최근 4주 순매수 합 &gt; 0. 그래서 필요액은 4주 창에 남아 있는 직전 3주 매도분이 정합니다.</li>'+
         '<li>"10조 정도 2주 연속"은 고정 기준이 아니라 이 직전 매도분을 덮는 규모입니다. 2005년 이후 주간 최대 순매수는 6.5조(2026-08-10주)라 "2주~한 달 합계 약 10조"로 읽습니다.</li>'+
         '<li>판정은 주 마지막 거래일 종가, 적용은 다음 주입니다. 진행 중인 주는 잠정 표시입니다.</li>'+
+        '<li>주중 필요액 달성(★): 확정 역풍·관망인 주에 이번 주 누적 순매수가 필요액을 넘은 날입니다. 그날 종가 기준이고(15:36 수집은 잠정, 19:35에 확정치), 다음 거래일 시가가 매수 후보, 주말 확정이 역풍이면 다음 월요일 시가에 정리합니다. 이미 확정 순풍인 주에는 표시하지 않습니다.</li>'+
         '<li>연구 참고(매매 규칙 아님, 코스피200, 2005~2015 / 2016~2026, 다음 주 월요일 시가): 순풍일 때만 보유하면 Sharpe 0.50/0.66 vs 계속 보유 0.42/0.56, 최대낙폭 −21%/−27% vs −53%/−51%, 보유 비중 40%, 연수익 5.0/6.6% vs 7.0/11.8%. 수익을 키우기보다 위험을 줄이는 필터이고, 사후에 본 변형 3개 중 하나라 과적합 가능성이 있습니다.</li>'+
+        '<li>주중 달성 진입(연구 참고): 달성 다음날 시가 진입 + 주말 역풍이면 다음 월요일 시가 정리 → Sharpe 0.57/0.66 (기본 0.50/0.66), 최대낙폭 −20%/−29% (기본 −21%/−27%), 2026년 +19.1% (기본 +14.6%). 앞 기간만 개선되고 뒤 기간은 같아 사전 기준은 통과하지 못했습니다. 1주 먼저 알았다면(미래정보 상한) Sharpe 0.87/1.30으로, 수익이 외국인이 사는 그 주에 같이 나기 때문입니다. 금요일에야 달성하면 이득이 없습니다.</li>'+
+        '<li>2026년 코스피 발동: 5/6(누적 6.04조 ≥ 필요 3.83조, 주말 확정 역풍 → 정리), 8/14(6.55조 ≥ 3.96조, 금요일 달성, 확정 순풍), 12/2(4.94조 ≥ 4.32조, 확정 순풍).</li>'+
         '<li>대량 순매수 2주 연속(상위 10%, 26회) 자체는 20일 +1.64% vs 평소 0.92%지만 기간별로 엇갈려, "사는 신호"보다 "계속 파는 구간 회피" 용도로 봅니다. 주간 순매수가 그 4주 평균을 넘는지(막대 기준)는 효과가 없어 신호로 쓰지 않습니다.</li>'+
-        (market==='KOSDAQ'?'<li>코스닥은 백테스트하지 않았습니다. 같은 계산을 참고로만 보여줍니다.</li>':'')+
+        (kq?'<li>코스닥은 백테스트하지 않았습니다(미검증). 같은 계산을 참고로만 보여줍니다.</li>':'')+
       '</ul></details>'+
       '<div class="fw-src">출처: Naver 투자자별 매매동향(KRX 정규장 현물) · 매 거래일 15:36·19:35 수집 · 데이터 '+md(data.as_of)+' 기준</div>';
     lastWidth=box.clientWidth;
