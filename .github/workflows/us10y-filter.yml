@@ -1,0 +1,46 @@
+name: US10Y surge filter (Naver Reuters US10YT=RR)
+
+# 美10년 20거래일 변화(bp)와 급등 필터 상태 -> data/us10y-filter.json
+# (MY Stock Room "US 10Y" 카드, 신용잔고·외국인 루틴 보고가 읽는다).
+# Only commits that file ([skip ci]); the page and the routine read raw.githubusercontent.com until the next release.
+on:
+  schedule:
+    - cron: "40 22 * * 0-4" # 07:40 KST Mon-Fri, after the New York close (17:05 ET): today's value is fixed
+    - cron: "40 23 * * 0-4" # 08:40 KST retry in case the 07:40 run was late or Naver was slow
+    - cron: "12 7 * * 1-5"  # 16:12 KST, after the KRX close: today's judgment
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: us10y-filter
+  cancel-in-progress: false
+
+jobs:
+  filter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Build 1/5/20-day bp changes on the KRX calendar
+        run: python3 scripts/update_us10y_filter.py
+      - name: Commit only when values changed
+        run: |
+          git config user.name "stock-research-bot"
+          git config user.email "stock-research-bot@users.noreply.github.com"
+          git add data/us10y-filter.json
+          if git diff --cached --quiet; then
+            echo "No change"
+            exit 0
+          fi
+          git commit -q -m "Update US10Y surge filter [skip ci]"
+          for attempt in 1 2 3 4; do
+            if git pull --rebase origin main && git push origin HEAD:main; then
+              exit 0
+            fi
+            sleep 15
+          done
+          exit 1
