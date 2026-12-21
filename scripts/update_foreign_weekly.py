@@ -24,7 +24,7 @@ URL = ('https://stock.naver.com/api/domestic/market/trend/daily'
        '?tradeType=KRX&marketType={market}&startIdx=0&pageSize={size}')
 UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
       '(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36')
-DAYS = 260
+DAYS = 200  # API maximum per request (about 40 weeks)
 
 
 def daily(market, now):
