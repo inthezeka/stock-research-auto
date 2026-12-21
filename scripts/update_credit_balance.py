@@ -12,8 +12,16 @@ FreeSIS publishes a session after brokers report on settlement basis, so the new
 normally the previous KRX session (one business day lag). There is no intraday figure.
 
 Saved rows are kept; FreeSIS values for the same date replace them (revisions). The file is
-rewritten only when the dataset changes, so scheduled runs without a new row make no commit.
+rewritten only when the dataset changes, so runs without a new row make no commit.
 Amounts are in KRW million (백만원), exactly as FreeSIS publishes them.
+
+Not scheduled in GitHub Actions: FreeSIS times out for GitHub-hosted (overseas) runners
+(tested 2026-12-21). The weekday collection runs from the owner's PC on a Korean network
+(Aside routine "FreeSIS 신용잔고 → MY Stock Room"), which writes the same format and
+commits data/credit-balance.json with [skip ci]; the next daily-update.yml release
+(15:40 / 20:00 / 07:00 KST) publishes it. Run this script by hand on a Korean network to
+rebuild the file, or pass raw responses saved elsewhere via CREDIT_INPUT_DIR
+(credit.json, funds.json, KOSPI.xml, KOSDAQ.xml).
 """
 import json
 import os
@@ -35,7 +43,7 @@ UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
       '(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36')
 COLUMNS = ['date', 'credit_total', 'credit_kospi', 'credit_kosdaq', 'investor_deposit',
            'uncollected', 'forced_sale', 'forced_sale_pct', 'kospi_close', 'kosdaq_close']
-FIXTURE = os.getenv('CREDIT_FIXTURE_DIR')  # offline test: credit.json, funds.json, KOSPI.xml, KOSDAQ.xml
+FIXTURE = os.getenv('CREDIT_INPUT_DIR')  # saved raw responses: credit.json, funds.json, KOSPI.xml, KOSDAQ.xml
 
 
 def _num(x):
