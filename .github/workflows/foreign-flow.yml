@@ -1,0 +1,46 @@
+name: KR foreign weekly net buying (Naver)
+
+# Daily foreign net buying for the "외국인 주간 누적 순매수 · 4주 이평" card in "① 오늘의 시장 판단".
+# Only commits data/foreign-flow.json ([skip ci]); the 15:40 / 20:00 / 07:00 releases of
+# daily-update.yml publish it, so this workflow never races the market release with a deployment.
+# Until the file catches up, the page adds the day's foreign flow from the embedded market snapshot.
+on:
+  schedule:
+    - cron: "36 6 * * 1-5"  # 15:36 KST, close figures
+    - cron: "35 10 * * 1-5" # 19:35 KST, settled figures before the 20:00 final release
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kr-foreign-flow
+  cancel-in-progress: false
+
+jobs:
+  flow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Collect KOSPI / KOSDAQ foreign daily net buying
+        run: python3 scripts/update_foreign_weekly.py
+      - name: Commit only when a value changed
+        run: |
+          git config user.name "stock-research-bot"
+          git config user.email "stock-research-bot@users.noreply.github.com"
+          git add data/foreign-flow.json
+          if git diff --cached --quiet; then
+            echo "No change"
+            exit 0
+          fi
+          git commit -m "Update KR foreign daily net buying [skip ci]"
+          for attempt in 1 2 3 4; do
+            if git pull --rebase origin main && git push origin HEAD:main; then
+              exit 0
+            fi
+            sleep 15
+          done
+          exit 1
