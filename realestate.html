@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0B1F3A"><title>부동산정보 | MY Stock Room</title>
+<style>
+:root{--navy:#0b1f3a;--blue:#1769e0;--text:#18263a;--sub:#66768b;--bg:#f6f8fb;--border:#e1e7ef;--up:#d6304a;--down:#1c6fd1;--warn:#9e5e0a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 Pretendard,"Noto Sans KR",system-ui,sans-serif}a{color:var(--blue)}
+.main{max-width:1320px;margin:auto;padding:0 28px 70px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;position:sticky;top:0;z-index:5;padding:13px 0;border-bottom:1px solid var(--border);background:rgba(246,248,251,.94);backdrop-filter:blur(10px)}
+.top .l{display:flex;align-items:center;gap:12px;min-width:0}.logo{font-weight:900;color:var(--navy);text-decoration:none;white-space:nowrap}.top strong{font-size:15px;white-space:nowrap}
+.status{font-size:12px;color:var(--sub);display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+.btn{display:inline-flex;align-items:center;cursor:pointer;background:#fff;border:1px solid var(--border);padding:7px 11px;border-radius:9px;color:#33445b;text-decoration:none;font-weight:800;font-size:12px;font-family:inherit}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 0}.nav a{font-size:12px;font-weight:800;color:#3d5370;text-decoration:none;border:1px solid var(--border);background:#fff;border-radius:999px;padding:5px 11px}.nav a:hover{border-color:#80aaf0}
+section{padding:30px 0;scroll-margin-top:64px}.hero{padding:40px 0 6px}
+.eyebrow{color:#1554ad;font-size:12px;letter-spacing:.13em;font-weight:900}
+.hero h1{font-size:clamp(30px,4.2vw,48px);letter-spacing:-2px;line-height:1.15;margin:8px 0}
+.hero p{color:var(--sub);font-size:15px;line-height:1.7;max-width:860px;margin:0}
+.section-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:9px;margin-bottom:14px}
+h2{margin:0;font-size:24px;letter-spacing:-.7px}h3{margin:0 0 8px;font-size:15.5px}
+.desc{margin:4px 0 0;color:var(--sub);font-size:13px}
+.card{border:1px solid var(--border);background:#fff;border-radius:15px;box-shadow:0 4px 18px rgba(17,44,80,.025);padding:18px;min-width:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.chip{display:inline-flex;white-space:nowrap;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:850;border:1px solid #dce6ef;background:#f8fafc;color:#4e6076}
+.chip.up{color:#b4233a;background:#fdeef0;border-color:#f3c5cb}.chip.down{color:#1458a8;background:#eaf2fd;border-color:#bcd4f3}.chip.flat{color:#6a7889;background:#f4f6f9;border-color:#dfe5ec}
+.chip.ok{color:#067a5d;background:#eafaf3;border-color:#b5e5d4}.chip.stale{color:#9e5e0a;background:#fff7e6;border-color:#f3dfb1}
+.up{color:var(--up)}.down{color:var(--down)}.muted{color:var(--sub)}
+.verdict{display:flex;flex-direction:column;gap:14px}
+.vbox{display:grid;grid-template-columns:minmax(240px,1fr) minmax(0,1.4fr);gap:10px 26px;align-items:center}.vbox .vl{display:flex;flex-direction:column;gap:8px}.vbox .vr{display:flex;flex-direction:column;gap:8px}.vbox .big{font-size:34px;font-weight:900;letter-spacing:-1px;line-height:1.15}
+.vbox .score{font-size:13px;color:var(--sub)}.bar3{display:flex;height:12px;border-radius:99px;overflow:hidden;background:#eef2f7}.bar3 i{display:block;height:100%}
+.pattern{border:1px dashed #cfd9e6;border-radius:11px;padding:10px 12px;font-size:12.5px;color:#41576d;line-height:1.65}
+.scroll{max-width:100%;overflow-x:auto;border:1px solid var(--border);border-radius:11px;background:#fff}
+.tbl{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{padding:9px 11px;border-bottom:1px solid #e8edf3;text-align:right;vertical-align:middle;font-size:13px;white-space:nowrap}
+.tbl th{background:#f7f9fc;color:#4a5b70;font-size:12px;font-weight:850}
+.tbl th:first-child,.tbl td:first-child{text-align:left}.tbl tr:last-child td{border-bottom:none}
+.tbl td small,.tbl th small{display:block;color:#75849a;font-size:11px;font-weight:600;white-space:normal}
+.tbl .rule{white-space:normal;text-align:left;color:#5d6d81;font-size:12px;min-width:260px;max-width:420px}
+.tbl .grp td{background:#f3f6fa;font-weight:900;color:#1554ad;font-size:12px;letter-spacing:.05em}
+.sig .tbl td:nth-child(2),.sig .tbl td:nth-child(3){text-align:left}
+.heat td.h{min-width:62px}.heat th{cursor:default}.heat th.sortable{cursor:pointer}.heat th.sortable:hover{color:#1554ad}
+.chart{width:100%;height:auto;display:block}.legend{display:flex;gap:13px;flex-wrap:wrap;font-size:11.5px;color:var(--sub);margin-top:4px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.chead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}.chead h3{margin:0}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:9px;overflow:hidden;background:#f7f9fc;flex:none}
+.seg button{border:0;background:transparent;padding:5px 11px;font:inherit;font-size:12px;font-weight:800;color:#5a6b80;cursor:pointer;line-height:1.5}
+.seg button+button{border-left:1px solid var(--border)}.seg button:hover{background:#eaf0f8}.seg button.on{background:#0b1f3a;color:#fff}
+select{font:inherit;font-size:12px;font-weight:800;border:1px solid var(--border);border-radius:9px;padding:5px 8px;background:#fff;color:#33445b}
+.cnote{font-size:11.5px;color:var(--sub);margin-top:6px;line-height:1.6}
+.kpi small{display:block;font-size:12px;font-weight:850;color:var(--sub)}.kpi strong{display:block;font-size:25px;letter-spacing:-.6px;margin:5px 0 1px;font-variant-numeric:tabular-nums;line-height:1.2}
+.kpi .line{font-size:12.5px;color:#3d4f66}.kpi .asof{font-size:11px;color:#8090a4;margin-top:7px}
+.news{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.news ul{list-style:none;margin:0;padding:0}.news li{padding:8px 0;border-bottom:1px solid #eef2f6;font-size:13px;line-height:1.5}.news li:last-child{border-bottom:none}
+.news li a{color:#1b2b40;text-decoration:none;font-weight:700}.news li a:hover{color:var(--blue);text-decoration:underline}.news li span{display:block;font-size:11px;color:#8090a4;margin-top:2px}
+.links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.links a{display:block;border:1px solid var(--border);border-radius:12px;background:#fff;padding:12px 14px;text-decoration:none;color:inherit}.links a:hover{border-color:#80aaf0}
+.links b{display:block;color:var(--navy);font-size:14px}.links span{font-size:12px;color:var(--sub)}
+.routine{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.routine ul{margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.8;color:#33445b}
+.read{border-left:3px solid #1769e0;background:#f4f8ff;border-radius:5px;padding:11px 14px;font-size:12.5px;color:#41576d;margin-top:12px;line-height:1.75}
+.foot{margin:26px 0 0;border-top:1px solid var(--border);padding-top:18px;font-size:12px;color:var(--sub)}
+.err{color:var(--up);font-weight:800}
+@media(max-width:1100px){.news{grid-template-columns:repeat(2,minmax(0,1fr))}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.grid2,.vbox,.routine,.links{grid-template-columns:1fr}.main{padding:0 16px 50px}.status .hide-m{display:none}}
+@media(max-width:560px){.news,.grid4{grid-template-columns:1fr}.hero h1{font-size:30px}.vbox .big{font-size:28px}}
+</style></head><body>
+<main class="main">
+<header class="top"><div class="l"><a class="logo" href="./markets.html">MY Stock Room</a><strong>부동산정보</strong></div>
+<div class="status"><span id="stTop" class="chip">불러오는 중…</span><a class="btn hide-m" href="./markets.html">← 시장 선택</a><button class="btn" id="reload" type="button">새로고침</button></div></header>
+
+<section class="hero"><span class="eyebrow">REAL ESTATE · LEADING INDICATORS</span><h1>부동산정보</h1>
+<p>거래량이 가격보다 먼저 움직이고, 공급과 금리가 큰 방향을 정합니다. 서울 아파트를 중심으로 선행·동행·구조 지표를 매일 모아 같은 방향을 가리키는지 확인합니다.</p>
+<nav class="nav" aria-label="섹션 이동"><a href="#temp">① 부동산 온도</a><a href="#lead">② 선행지표</a><a href="#price">③ 가격 동향</a><a href="#supply">④ 공급·미분양</a><a href="#news">⑤ 뉴스</a><a href="#routine">⑥ 체크 루틴·바로가기</a></nav></section>
+
+<section id="temp"><div class="section-head"><div><h2>① 오늘의 부동산 온도 <span class="muted" style="font-size:15px">서울 아파트 기준</span></h2><p class="desc">지표마다 정해 둔 규칙으로 상승·하락·중립 신호를 매기고 합산합니다. 예측 모델이 아니라 방향 점검표입니다.</p></div></div>
+<div class="verdict"><div class="card vbox" id="vbox"></div><div class="sig"><div class="scroll"><table class="tbl" id="sigTbl"></table></div></div></div></section>
+
+<section id="lead"><div class="section-head"><div><h2>② 선행지표</h2><p class="desc">몇 주~몇 개월 먼저 움직이는 지표: 거래량, 매수 심리, 금리, 대출, 대장 단지.</p></div></div>
+<div class="grid4" id="kpis"></div>
+<div class="grid2" style="margin-top:14px">
+ <div class="card"><div class="chead"><h3>서울 아파트 매매 거래량 (월)</h3><span class="chip" id="trNote">계약일 기준</span></div><div id="cTrades"></div><p class="cnote">서울 열린데이터광장 실거래가(아파트, 계약일 기준). 신고기한이 계약 후 30일이라 최근 두 달은 <b>집계 중</b>(옅은 막대)이며 매일 다시 셉니다. 해제 신고 건 포함.</p></div>
+ <div class="card"><div class="chead"><h3>매수우위지수 · 매매거래지수 (KB 주간)</h3><span class="ctl"><select id="regA" aria-label="지역"></select> <span class="seg" id="perA"></span></span></div><div id="cBuyer"></div><p class="cnote">매수우위지수 = 100 + 매수자 많음 − 매도자 많음 (중개업소 설문). 100 초과면 사려는 쪽이 많음. 매매거래지수는 거래가 활발하다는 응답 비중이 클수록 높음.</p></div>
+ <div class="card"><div class="chead"><h3>금리와 주택가격 기대 (월)</h3></div><div id="cRates"></div><p class="cnote">주택담보대출 금리(예금은행 신규취급액)·기준금리는 왼쪽 축(%), 주택가격전망CSI(한은 소비자동향조사)는 오른쪽 축(100 초과 = 상승 전망 우세).</p></div>
+ <div class="card"><div class="chead"><h3>가계대출 월 증감 (예금취급기관)</h3></div><div id="cLoans"></div><p class="cnote">한국은행 ECOS 151Y005. 막대는 주택관련대출의 전월 대비 증감(조원), 선은 가계대출 전체 증감. 대출이 늘면 매수 여력이 커진 것으로 봅니다.</p></div>
+ <div class="card"><div class="chead"><h3>KB 선도아파트50 지수 (월)</h3></div><div id="cLead50"></div><p class="cnote">시가총액 상위 50개 대장 단지. 막대는 전월 대비(%), 선은 지수. 대장 단지가 시장 전체보다 먼저 꺾이거나 반등하는 경향이 있습니다.</p></div>
+ <div class="card"><div class="chead"><h3>매매가격 전망지수 (KB 월간)</h3><select id="regO" aria-label="지역"></select></div><div id="cOutlook"></div><p class="cnote">중개업소가 보는 3개월 뒤 가격 방향. 100 초과면 상승 전망이 우세합니다.</p></div>
+</div></section>
+
+<section id="price"><div class="section-head"><div><h2>③ 가격 동향</h2><p class="desc">지금 상태를 확인하는 동행지표: 주간 변동률, 구별 흐름, 전세.</p></div></div>
+<div class="grid2">
+ <div class="card"><div class="chead"><h3>주간 매매·전세 변동률 (KB 아파트)</h3><span class="ctl"><select id="regP" aria-label="지역"></select> <span class="seg" id="perP"></span></span></div><div id="cWeekly"></div><p class="cnote">막대 = 매매 주간 변동률, 선 = 전세 주간 변동률(%). 빨강은 상승, 파랑은 하락.</p></div>
+ <div class="card"><div class="chead"><h3>전세가율 · 전세수급지수</h3><select id="regJ" aria-label="지역"></select></div><div id="cJeonse"></div><p class="cnote">전세가율(매매가 대비 전세가, 월간, 왼쪽 축)이 오르면 갭이 줄어 매매 전환 수요가 붙기 쉽습니다. 전세수급지수(주간, 오른쪽 축)는 100 초과면 전세 공급 부족.</p></div>
+</div>
+<div class="card" style="margin-top:14px"><div class="chead"><h3>서울 25개구 주간 변동률 (KB 아파트)</h3><span class="seg" id="guMode"></span></div>
+<div class="scroll"><table class="tbl heat" id="guTbl"></table></div><p class="cnote">최근 8주 주간 변동률(%)과 4주·12주·52주 누적(%). 열 제목을 누르면 정렬됩니다. 색이 진할수록 변동폭이 큽니다.</p></div>
+</section>
+
+<section id="supply"><div class="section-head"><div><h2>④ 공급·미분양</h2><p class="desc">1~3년 방향을 정하는 구조 지표: 입주물량(예정 포함), 분양, 미분양, 인허가.</p></div></div>
+<div class="grid2">
+ <div class="card"><div class="chead"><h3>아파트 입주물량 (월, 예정 포함)</h3><span class="seg" id="mvMode"></span></div><div id="cMovein"></div><p class="cnote">KB부동산 입주물량(세대). 세로 점선 오른쪽은 입주 예정입니다. 입주가 몰리는 시기에는 전세가와 매매가가 눌리기 쉽습니다.</p></div>
+ <div class="card"><div class="chead"><h3>미분양 주택 (월)</h3></div><div id="cUnsold"></div><p class="cnote">국토교통부 미분양주택현황(ECOS 901Y074, 호). 전국·수도권은 왼쪽 축, 서울은 오른쪽 축.</p></div>
+ <div class="card"><div class="chead"><h3>주택 인허가 (월)</h3></div><div id="cPermit"></div><p class="cnote">주택건설 인허가 실적(ECOS 901Y105, 호). 연초 누계로 발표되는 값을 월별로 풀었습니다. 3~5년 뒤 공급의 선행지표입니다.</p></div>
+ <div class="card"><div class="chead"><h3>아파트 분양물량 · 실거래가격지수</h3></div><div id="cPresale"></div><p class="cnote">막대 = KB 아파트 분양물량(전국, 세대, 예정 포함). 선 = 한국부동산원 아파트 매매 실거래가격지수(전국·서울, 오른쪽 축).</p></div>
+</div></section>
+
+<section id="news"><div class="section-head"><div><h2>⑤ 부동산 뉴스 브리핑</h2><p class="desc">정책·거래·경매·청약 관련 최근 헤드라인 (Google 뉴스 검색, 매일 갱신).</p></div></div>
+<div class="news" id="newsBox"></div></section>
+
+<section id="routine"><div class="section-head"><div><h2>⑥ 체크 루틴 · 바로가기</h2><p class="desc">자동으로 모으지 못하는 매물 증감·경매·청약 세부는 아래 사이트에서 확인하세요.</p></div></div>
+<div class="routine">
+ <div class="card"><h3>주간 (목·금 발표)</h3><ul><li>KB 매수우위지수·매매거래지수 (이 페이지)</li><li>KB·부동산원 주간 매매·전세 변동률</li><li>아실 매물 증감 (관심 지역)</li></ul></div>
+ <div class="card"><h3>월간</h3><ul><li>서울 거래량 (신고기한 지난 달 기준)</li><li>주담대 금리 · 가계대출 증감 · 주택가격전망CSI</li><li>미분양 · 경매 낙찰가율 · 선도아파트50</li></ul></div>
+ <div class="card"><h3>분기·연간</h3><ul><li>입주물량 2~3년 치 (예정)</li><li>인허가·착공 실적</li><li>주택구입부담지수(K-HAI)·PIR</li></ul></div>
+</div>
+<div class="read"><b>상승 초입 전형 패턴</b> = 거래량 증가 + 매물 감소 + 매수우위 상승 + 금리 하락. 이 페이지의 ① 표에서 거래량·매수우위·주담대 금리가 모두 상승 신호이면 충족으로 표시합니다(매물 증감은 아실에서 직접 확인).</div>
+<div class="links" style="margin-top:14px">
+ <a href="https://asil.kr/" target="_blank" rel="noopener"><b>아실</b><span>매물 증감, 입주물량, 거래량, 신고가</span></a>
+ <a href="https://data.kbland.kr/" target="_blank" rel="noopener"><b>KB부동산 데이터허브</b><span>주간·월간 시계열, 매수우위, PIR</span></a>
+ <a href="https://www.reb.or.kr/r-one/" target="_blank" rel="noopener"><b>한국부동산원 R-ONE</b><span>공식 가격지수, 거래현황</span></a>
+ <a href="https://land.seoul.go.kr:444/land/" target="_blank" rel="noopener"><b>서울부동산정보광장</b><span>서울 실거래 신고 현황</span></a>
+ <a href="https://rt.molit.go.kr/" target="_blank" rel="noopener"><b>국토부 실거래가 공개시스템</b><span>전국 단지별 실거래</span></a>
+ <a href="https://hogangnono.com/" target="_blank" rel="noopener"><b>호갱노노</b><span>단지별 실거래, 관심도(방문자)</span></a>
+ <a href="https://aptgin.com/" target="_blank" rel="noopener"><b>부동산지인</b><span>수요·공급, 지역 분석</span></a>
+ <a href="https://www.courtauction.go.kr/" target="_blank" rel="noopener"><b>법원경매정보</b><span>경매 물건, 매각 결과</span></a>
+ <a href="https://www.applyhome.co.kr/" target="_blank" rel="noopener"><b>청약홈</b><span>청약 경쟁률, 분양 일정</span></a>
+ <a href="https://ecos.bok.or.kr/" target="_blank" rel="noopener"><b>한국은행 ECOS</b><span>금리, 가계대출, 소비자동향</span></a>
+ <a href="https://houstat.hf.go.kr/" target="_blank" rel="noopener"><b>주택금융통계 (HF)</b><span>주택구입부담지수 K-HAI</span></a>
+ <a href="https://stat.molit.go.kr/" target="_blank" rel="noopener"><b>국토교통 통계누리</b><span>미분양, 인허가·착공·준공</span></a>
+</div></section>
+
+<footer class="foot"><h3 style="font-size:14px">데이터 수집 상태</h3><div class="scroll"><table class="tbl" id="srcTbl"></table></div>
+<p class="cnote">GitHub Actions가 매일 07:20·19:20(한국시간)에 수집합니다. KB 주간 통계는 보통 금요일, 한은·국토부 월간 통계는 발표일에 반영됩니다. 수집이 실패한 원천은 직전 값을 유지하고 '이전값'으로 표시합니다. 투자 판단의 참고 자료이며 신호 규칙은 단순 집계입니다.</p></footer>
+</main>
+<script>
+// data/realestate.json (Actions realestate.yml, scripts/update_realestate.py)
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const URLS=['https://raw.githubusercontent.com/inthezeka/stock-research-auto/main/data/realestate.json','data/realestate.json'];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=(v,d=1)=>v==null||!isFinite(v)?'—':Number(v).toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sgn=(v,d=2,u='')=>v==null||!isFinite(v)?'<span class="muted">—</span>':`<span class="${v>0?'up':v<0?'down':'muted'}">${v>0?'+':''}${fmt(v,d)}${u}</span>`;
+const UP='#d6304a',DOWN='#1c6fd1',NAVY='#0b1f3a';
+const REG=['서울','강남11개구','강북14개구','수도권','경기','인천','전국','5개광역시','기타지방','부산','대구','광주','대전','울산','세종'];
+const st={regA:'서울',perA:52,regP:'서울',perP:26,regO:'서울',regJ:'서울',guMode:'sale',guSort:null,mvMode:'all'};
+let D=null;
+
+function svgChart(o){
+  const W=o.W||760,H=o.H||260,n=o.labels.length;if(!n)return'<p class="muted">데이터 없음</p>';
+  const bars=o.bars||[],lines=o.lines||[],hasR=lines.some(l=>l.axis==='right');
+  const pl=52,pr=hasR?52:14,pt=14,pb=32,iw=W-pl-pr,ih=H-pt-pb,bw=iw/n;
+  const num=v=>v!=null&&isFinite(v);
+  let L=[];
+  if(o.stacked){for(let i=0;i<n;i++){let p=0,q=0;bars.forEach(b=>{const v=b.values[i];if(num(v)){if(v>=0)p+=v;else q+=v;}});L.push(p,q);}}
+  else bars.forEach(b=>L.push(...b.values.filter(num)));
+  lines.filter(l=>l.axis!=='right').forEach(l=>L.push(...l.values.filter(num)));
+  (o.hlines||[]).filter(h=>h.axis!=='right').forEach(h=>L.push(h.v));
+  const R=[];lines.filter(l=>l.axis==='right').forEach(l=>R.push(...l.values.filter(num)));(o.hlines||[]).filter(h=>h.axis==='right').forEach(h=>R.push(h.v));
+  const nice=x=>{const e=Math.pow(10,Math.floor(Math.log10(x))),f=x/e;return(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e;};
+  const dom=(arr,zero)=>{if(!arr.length)return[0,1];let a=Math.min(...arr),b=Math.max(...arr);if(zero){a=Math.min(0,a);b=Math.max(0,b);}if(a===b){a-=1;b+=1;}const p=(b-a)*.04;if(!(zero&&a===0))a-=p;b+=p;let stp=nice((b-a)/4);for(let k=0;k<12;k++){const lo=Math.floor(a/stp+1e-9)*stp,hi=Math.ceil(b/stp-1e-9)*stp;const nd=Math.round((hi-lo)/stp);if(nd<=5)return[lo,hi,Math.max(nd,1)];stp=nice(stp*1.01);}return[a,b,4];};
+  const [l0,l1,lnd]=dom(L,bars.length>0||o.zero);
+  const domN=(arr,nd)=>{if(!arr.length)return[0,1];let a=Math.min(...arr),b=Math.max(...arr);if(a===b){a-=1;b+=1;}const p=(b-a)*.04;a-=p;b+=p;let stp=nice((b-a)/nd);for(let k=0;k<12;k++){const lo=Math.floor(a/stp+1e-9)*stp;if(lo+nd*stp>=b-1e-9)return[lo,lo+nd*stp];stp=nice(stp*1.01);}return[a,b];};
+  const [r0,r1]=domN(R,lnd);
+  const yl=v=>pt+ih-(v-l0)/(l1-l0)*ih,yr=v=>pt+ih-(v-r0)/(r1-r0)*ih;
+  const dl=o.dl==null?1:o.dl,dr=o.dr==null?1:o.dr,ul=o.ul||'',ur=o.ur||'';
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.title||'chart')}">`;
+  for(let i=0;i<=lnd;i++){const y=pt+ih*i/lnd;s+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="#eef2f7"/>`;
+    if(L.length)s+=`<text x="${pl-6}" y="${y+4}" font-size="10" text-anchor="end" fill="#8a98aa">${fmt(l1-(l1-l0)*i/lnd,dl)}${ul}</text>`;
+    if(hasR)s+=`<text x="${W-pr+6}" y="${y+4}" font-size="10" fill="#8a98aa">${fmt(r1-(r1-r0)*i/lnd,dr)}${ur}</text>`;}
+  if(l0<0&&l1>0)s+=`<line x1="${pl}" x2="${W-pr}" y1="${yl(0)}" y2="${yl(0)}" stroke="#b9c4d2"/>`;
+  (o.hlines||[]).forEach(h=>{const y=h.axis==='right'?yr(h.v):yl(h.v);s+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="${h.color||'#9aa7b8'}" stroke-dasharray="4 3"/><text x="${pl+4}" y="${y-4}" font-size="10" fill="${h.color||'#7d8b9d'}">${esc(h.label||'')}</text>`;});
+  if(o.mark!=null&&o.mark>=0){const x=pl+o.mark*bw;s+=`<line x1="${x}" x2="${x}" y1="${pt}" y2="${pt+ih}" stroke="#7d8b9d" stroke-dasharray="3 3"/><text x="${x+4}" y="${pt+10}" font-size="10" fill="#5d6d81">${esc(o.markLabel||'')}</text>`;}
+  if(o.stacked){for(let i=0;i<n;i++){let yp=yl(0),yn=yl(0);bars.forEach(b=>{const v=b.values[i];if(!num(v)||v===0)return;const h=Math.abs(yl(v)-yl(0));const x=pl+i*bw+bw*.15;const op=(o.fade&&o.fade[i])?.38:1;
+      if(v>0){yp-=h;s+=`<rect x="${x}" y="${yp}" width="${bw*.7}" height="${h}" fill="${b.color}" fill-opacity="${op}"><title>${esc(o.labels[i])} ${esc(b.name)}: ${fmt(v,b.d==null?0:b.d)}${esc(b.u||'')}</title></rect>`;}
+      else{s+=`<rect x="${x}" y="${yn}" width="${bw*.7}" height="${h}" fill="${b.color}" fill-opacity="${op}"><title>${esc(o.labels[i])} ${esc(b.name)}: ${fmt(v,b.d==null?0:b.d)}${esc(b.u||'')}</title></rect>`;yn+=h;}});}}
+  else{const k=bars.length;bars.forEach((b,j)=>{b.values.forEach((v,i)=>{if(!num(v))return;const w=bw*.7/k,x=pl+i*bw+bw*.15+j*w,y0=yl(0),y1=yl(v);const col=b.colorFn?b.colorFn(v,i):b.color;const op=(o.fade&&o.fade[i])?.38:1;
+      s+=`<rect x="${x}" y="${Math.min(y0,y1)}" width="${w}" height="${Math.max(.5,Math.abs(y1-y0))}" rx="1.5" fill="${col}" fill-opacity="${op}"><title>${esc(o.labels[i])} ${esc(b.name)}: ${fmt(v,b.d==null?0:b.d)}${esc(b.u||'')}${o.fade&&o.fade[i]?' (집계 중)':''}</title></rect>`;});});}
+  lines.forEach(l=>{const y=l.axis==='right'?yr:yl;let d='',pen=false;l.values.forEach((v,i)=>{if(!num(v)){pen=false;return;}const x=pl+i*bw+bw/2;d+=(pen?'L':'M')+x.toFixed(1)+' '+y(v).toFixed(1);pen=true;});
+    s+=`<path d="${d}" fill="none" stroke="${l.color}" stroke-width="${l.width||2}"${l.dash?` stroke-dasharray="${l.dash}"`:''} stroke-linejoin="round"/>`;
+    if(n<=60)l.values.forEach((v,i)=>{if(!num(v))return;s+=`<circle cx="${pl+i*bw+bw/2}" cy="${y(v)}" r="2.3" fill="${l.color}"><title>${esc(o.labels[i])} ${esc(l.name)}: ${fmt(v,l.d==null?1:l.d)}${esc(l.u||'')}</title></circle>`;});
+    else{const i=l.values.length-1;if(num(l.values[i]))s+=`<circle cx="${pl+i*bw+bw/2}" cy="${y(l.values[i])}" r="3" fill="${l.color}"><title>${esc(o.labels[i])} ${esc(l.name)}: ${fmt(l.values[i],l.d==null?1:l.d)}${esc(l.u||'')}</title></circle>`;}});
+  if(n>60){for(let i=0;i<n;i++){s+=`<rect x="${pl+i*bw}" y="${pt}" width="${bw}" height="${ih}" fill="transparent"><title>${esc(o.labels[i])}\n${lines.map(l=>`${l.name}: ${fmt(l.values[i],l.d==null?1:l.d)}${l.u||''}`).join('\n')}${bars.map(b=>`\n${b.name}: ${fmt(b.values[i],b.d==null?0:b.d)}${b.u||''}`).join('')}</title></rect>`;}}
+  const step=Math.max(1,Math.ceil(n/(o.ticks||10)));
+  o.labels.forEach((t,i)=>{if(i%step&&i!==n-1)return;if(i!==n-1&&n-1-i<step*.6)return;s+=`<text x="${pl+i*bw+bw/2}" y="${H-11}" font-size="10" text-anchor="middle" fill="#7d8b9d">${esc(o.tick?o.tick(t):t)}</text>`;});
+  s+='</svg>';
+  const items=[...bars.filter(b=>!b.noLegend).map(b=>`<span><i style="background:${b.color||UP}"></i>${esc(b.name)}</span>`),...lines.map(l=>`<span><i style="background:${l.color};height:3px;vertical-align:3px"></i>${esc(l.name)}${l.axis==='right'?' (우)':''}</span>`)];
+  return s+(items.length>1||o.legend?`<div class="legend">${items.join('')}</div>`:'');
+}
+const mtick=t=>t.length>=7?t.slice(2,4)+'.'+t.slice(5,7):t;
+const wtick=t=>t.slice(2,4)+'.'+t.slice(5,7)+'.'+t.slice(8,10);
+
+function seg(el,opts,key,cb){el.innerHTML=opts.map(([v,l])=>`<button type="button" data-v="${v}" class="${String(st[key])===String(v)?'on':''}">${l}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;st[key]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;seg(el,opts,key,cb);cb();};}
+function sel(el,list,key,cb){el.innerHTML=list.map(r=>`<option${r===st[key]?' selected':''}>${esc(r)}</option>`).join('');el.onchange=()=>{st[key]=el.value;cb();};}
+
+function chipFor(s){return s>0?'<span class="chip up">상승 신호</span>':s<0?'<span class="chip down">하락 신호</span>':'<span class="chip flat">중립</span>';}
+function renderSignals(){
+  const S=D.signals||{items:[]};const it=S.items||[];
+  const tot=it.length||1,up=S.up||0,dn=S.down||0,nu=S.neutral||0;
+  const col=S.score>=2?'up':S.score<=-2?'down':'muted';
+  $('vbox').innerHTML=`<div class="vl"><small class="muted" style="font-weight:850">종합 판단 (${it.length}개 지표)</small><div class="big ${col}">${esc(S.verdict||'—')}</div>
+   <div class="score">점수 <b class="${col}">${S.score>0?'+':''}${S.score}</b> · 상승 ${up} / 중립 ${nu} / 하락 ${dn}</div>
+   <div class="bar3" aria-hidden="true"><i style="width:${up/tot*100}%;background:${UP}"></i><i style="width:${nu/tot*100}%;background:#cfd8e3"></i><i style="width:${dn/tot*100}%;background:${DOWN}"></i></div></div>
+   <div class="vr"><div class="pattern"><b>상승 초입 패턴</b> (거래량↑·매수우위↑·금리↓): ${S.early_up_pattern?'<span class="chip up">충족</span>':'<span class="chip flat">미충족</span>'}<br>점수가 ±4 이상이면 우위, ±2~3이면 약한 우위, 그 사이는 혼조로 봅니다.</div>
+   <div class="cnote" style="margin:0">${esc(S.note||'')} 매물 증감·경매 낙찰가율은 자동 수집 대상이 아니라 ⑤ 뉴스와 ⑥ 바로가기에서 확인합니다.</div></div>`;
+  const groups=['선행','동행','구조'];const gname={'선행':'선행지표 · 몇 주~몇 개월 먼저','동행':'동행지표 · 현재 상태','구조':'구조지표 · 1~3년 방향'};
+  let h='<thead><tr><th>지표</th><th>최신값</th><th>변화</th><th>신호</th><th>기준</th><th style="text-align:left">판단 규칙</th></tr></thead><tbody>';
+  groups.forEach(g=>{const rows=it.filter(x=>x.group===g);if(!rows.length)return;h+=`<tr class="grp"><td colspan="6">${gname[g]}</td></tr>`;
+    rows.forEach(x=>{h+=`<tr><td><b>${esc(x.label)}</b><small>${esc(x.source)}</small></td><td>${esc(x.value)}</td><td>${esc(x.change)}</td><td>${chipFor(x.signal)}</td><td>${esc(x.as_of||'')}</td><td class="rule">${esc(x.rule)}</td></tr>`;});});
+  $('sigTbl').innerHTML=h+'</tbody>';
+}
+
+function lastv(a){if(!a)return null;for(let i=a.length-1;i>=0;i--)if(a[i]!=null)return a[i];return null;}
+function renderKpis(){
+  const w=D.kb?.weekly||{},e=D.ecos||{},t=D.seoul_trades||{};
+  const roll=t.roll||{};const b=w.buyer?.['서울']||[],bl=lastv(b),b4=b[b.length-5];
+  const mr=e.mortgage_rate,cs=e.house_csi;
+  const k=(label,val,line,asof)=>`<div class="card kpi"><small>${label}</small><strong>${val}</strong><div class="line">${line}</div><div class="asof">${asof}</div></div>`;
+  const rr=roll.prev3_avg?(roll.recent/roll.prev3_avg-1)*100:null;
+  $('kpis').innerHTML=
+   k('서울 아파트 거래량 (확정 30일)',roll.recent!=null?fmt(roll.recent,0)+'건':'—',`직전 3개월 평균 ${fmt(roll.prev3_avg,0)}건 대비 ${sgn(rr,0,'%')}`,roll.recent_range?`${roll.recent_range[0]} ~ ${roll.recent_range[1]} 계약`:'')+
+   k('서울 매수우위지수',fmt(bl,1),`4주 전 대비 ${sgn(bl!=null&&b4!=null?bl-b4:null,1)} · 기준 100`,`KB 주간 ${esc(w.as_of||'')}`)+
+   k('주택담보대출 금리',mr?fmt(lastv(mr.values),2)+'%':'—',mr?`3개월 전 대비 ${sgn(mr.values.length>3?lastv(mr.values)-mr.values[mr.values.length-4]:null,2,'%p')}`:'',mr?`예금은행 신규취급액 · ${esc(mr.dates.at(-1))}`:'')+
+   k('주택가격전망CSI',cs?fmt(lastv(cs.values),0):'—',cs?`3개월 전 대비 ${sgn(cs.values.length>3?lastv(cs.values)-cs.values[cs.values.length-4]:null,0)} · 기준 100`:'',cs?`한은 소비자동향조사 · ${esc(cs.dates.at(-1))}`:'');
+}
+
+function renderTrades(){
+  const t=D.seoul_trades;if(!t){$('cTrades').innerHTML='<p class="muted">데이터 없음</p>';return;}
+  const ms=Object.keys(t.monthly).sort().slice(-24);
+  $('cTrades').innerHTML=svgChart({title:'서울 아파트 거래량',labels:ms,tick:mtick,bars:[{name:'거래량',values:ms.map(m=>t.monthly[m]),color:'#5b8def',u:'건'}],fade:ms.map(m=>!t.final[m]),dl:0,ticks:12});
+}
+function renderBuyer(){
+  const w=D.kb?.weekly;if(!w){$('cBuyer').innerHTML='<p class="muted">데이터 없음</p>';return;}
+  const n=st.perA,ds=w.dates.slice(-n),cut=a=>(a||[]).slice(-n);
+  $('cBuyer').innerHTML=svgChart({title:'매수우위지수',labels:ds,tick:wtick,lines:[{name:'매수우위지수',values:cut(w.buyer[st.regA]),color:UP,d:1},{name:'매매거래지수',values:cut(w.trade[st.regA]),color:NAVY,d:1}],hlines:[{v:100,label:'100 (중립)',color:'#9aa7b8'}],dl:0,zero:true});
+}
+function renderRates(){
+  const e=D.ecos||{};const mr=e.mortgage_rate,br=e.base_rate,cs=e.house_csi;if(!mr){$('cRates').innerHTML='<p class="muted">데이터 없음</p>';return;}
+  const ds=[...new Set([...(mr?.dates||[]),...(br?.dates||[]),...(cs?.dates||[])])].sort();
+  const pick=s=>ds.map(d=>{if(!s)return null;const i=s.dates.indexOf(d);return i<0?null:s.values[i];});
+  $('cRates').innerHTML=svgChart({title:'금리',labels:ds,tick:mtick,lines:[{name:'주담대 금리',values:pick(mr),color:UP,d:2,u:'%'},{name:'기준금리',values:pick(br),color:NAVY,d:2,u:'%',dash:'5 3'},{name:'주택가격전망CSI',values:pick(cs),color:'#f08c00',axis:'right',d:0}],hlines:[{v:100,label:'CSI 100',axis:'right',color:'#e8a33d'}],dl:2,ul:'%',dr:0,ticks:12});
+}
+function renderLoans(){
+  const e=D.ecos||{};const a=e.hh_house_loan,b=e.hh_loan;if(!a){$('cLoans').innerHTML='<p class="muted">데이터 없음</p>';return;}
+  const ds=a.dates.slice(1),ix=ds.map(d=>a.dates.indexOf(d)),jx=b?ds.map(d=>b.dates.indexOf(d)):[];
+  $('cLoans').innerHTML=svgChart({title:'가계대출',labels:ds,tick:mtick,bars:[{name:'주택관련대출 증감',values:ix.map(i=>a.mom[i]/1000),colorFn:v=>v>=0?UP:DOWN,color:UP,d:1,u:'조'}],lines:b?[{name:'가계대출 전체 증감',values:jx.map(j=>j<0?null:b.mom[j]/1000),color:NAVY,d:1,u:'조'}]:[],dl:1,ul:'조',ticks:12,legend:true});
+}
+function renderLead50(){
+  const l=D.kb?.monthly?.lead50;if(!l){$('cLead50').innerHTML='<p class="muted">데이터 없음</p>';return;}
+  $('cLead50').innerHTML=svgChart({title:'선도50',labels:l.dates,tick:mtick,bars:[{name:'전월 대비',values:l.mom,colorFn:v=>v>=0?UP:DOWN,color:UP,d:2,u:'%'}],lines:[{name:'선도50 지수',values:l.index,color:NAVY,axis:'right',d:1}],dl:1,ul:'%',dr:0,ticks:12,legend:true});
+}
+function renderOutlook(){
+  const o=D.kb?.monthly?.outlook;if(!o){$('cOutlook').innerHTML='<p class="muted">데이터 없음</p>';return;}
+  $('cOutlook').innerHTML=svgChart({title:'전망지수',labels:o.dates,tick:mtick,lines:[{name:st.regO+' 매매가격 전망지수',values:o.values[st.regO]||[],color:UP,d:1},...(st.regO!=='전국'?[{name:'전국',values:o.values['전국']||[],color:'#98a6b8',d:1,dash:'4 3'}]:[])],hlines:[{v:100,label:'100',color:'#9aa7b8'}],dl:0,ticks:12,legend:true});
+}
+function renderWeekly(){
+  const w=D.kb?.weekly;if(!w){$('cWeekly').innerHTML='<p class="muted">데이터 없음</p>';return;}
+  const n=st.perP,ds=w.dates.slice(-n);
+  $('cWeekly').innerHTML=svgChart({title:'주간 변동률',labels:ds,tick:wtick,bars:[{name:'매매 변동률',values:(w.sale_chg[st.regP]||[]).slice(-n),colorFn:v=>v>=0?UP:DOWN,color:UP,d:3,u:'%'}],lines:[{name:'전세 변동률',values:(w.jeonse_chg[st.regP]||[]).slice(-n),color:'#f08c00',d:3,u:'%'}],dl:2,ul:'%',legend:true});
+}
+function renderJeonse(){
+  const jr=D.kb?.monthly?.jeonse_ratio,w=D.kb?.weekly;if(!jr||!w){$('cJeonse').innerHTML='<p class="muted">데이터 없음</p>';return;}
+  // monthly labels; weekly 전세수급 sampled at each month's last week
+  const ds=jr.dates;const js=w.jsupply[st.regJ]||[];
+  const sup=ds.map(m=>{let v=null;w.dates.forEach((d,i)=>{if(d.slice(0,7)===m&&js[i]!=null)v=js[i];});return v;});
+  $('cJeonse').innerHTML=svgChart({title:'전세',labels:ds,tick:mtick,lines:[{name:st.regJ+' 전세가율',values:jr.values[st.regJ]||[],color:'#7048e8',d:1,u:'%'},{name:'전세수급지수',values:sup,color:'#f08c00',axis:'right',d:1}],hlines:[{v:100,label:'수급 100',axis:'right',color:'#e8a33d'}],dl:1,ul:'%',dr:0,ticks:12});
+}
+function heatColor(v,max){if(v==null)return'';const a=Math.min(1,Math.abs(v)/max);return v>0?`background:rgba(214,48,74,${(.08+a*.55).toFixed(2)})`:v<0?`background:rgba(28,111,209,${(.08+a*.55).toFixed(2)})`:'';}
+function renderGu(){
+  const g=D.kb?.seoul_gu;if(!g){$('guTbl').innerHTML='<tr><td class="muted">데이터 없음</td></tr>';return;}
+  const key=st.guMode==='sale'?'sale_chg':'jeonse_chg',ck=st.guMode==='sale'?'sale_cum':'jeonse_cum';
+  const ds=g.dates.slice(-8),off=g.dates.length-ds.length;
+  let names=Object.keys(g[key]).filter(n=>n!=='서울');
+  const sortKey=st.guSort||'4w';
+  const val=(n,k)=>k.endsWith('w')?g[ck][n]?.[k]:g[key][n]?.[+k];
+  names.sort((a,b)=>(val(b,sortKey)??-1e9)-(val(a,sortKey)??-1e9));
+  names=['서울',...names];
+  const wmax=Math.max(.05,...names.flatMap(n=>(g[key][n]||[]).slice(-8).map(v=>Math.abs(v||0))));
+  const cmax={};['4w','12w','52w'].forEach(c=>cmax[c]=Math.max(.1,...names.map(n=>Math.abs(g[ck][n]?.[c]||0))));
+  let h='<thead><tr><th>구</th>'+ds.map((d,i)=>`<th class="sortable" data-k="${off+i}">${wtick(d)}${sortKey===String(off+i)?' ▼':''}</th>`).join('')+['4w','12w','52w'].map(c=>`<th class="sortable" data-k="${c}">${c.replace('w','주')} 누적${sortKey===c?' ▼':''}</th>`).join('')+'</tr></thead><tbody>';
+  names.forEach(n=>{const row=g[key][n]||[];h+=`<tr${n==='서울'?' style="font-weight:800"':''}><td>${esc(n)}</td>`+ds.map((d,i)=>{const v=row[off+i];return`<td class="h" style="${heatColor(v,wmax)}">${v==null?'—':(v>0?'+':'')+fmt(v,2)}</td>`;}).join('')+
+    ['4w','12w','52w'].map(c=>{const v=g[ck][n]?.[c];return`<td style="${heatColor(v,cmax[c])}"><b>${v==null?'—':(v>0?'+':'')+fmt(v,2)}</b></td>`;}).join('')+'</tr>';});
+  $('guTbl').innerHTML=h+'</tbody>';
+  $('guTbl').querySelectorAll('th.sortable').forEach(th=>th.onclick=()=>{st.guSort=th.dataset.k;renderGu();});
+}
+function renderMovein(){
+  const s=D.kb?.supply;if(!s){$('cMovein').innerHTML='<p class="muted">데이터 없음</p>';return;}
+  const rows=(st.mvMode==='seoul'?s.movin_seoul:s.movin_all).filter(r=>r.m>='2024-01');
+  const cur=(D.checked_at||'').slice(0,7);const mark=rows.findIndex(r=>r.m>=cur);
+  const bars=st.mvMode==='seoul'?[{name:'서울',values:rows.map(r=>r.total),color:'#5b8def',u:'세대'}]:[{name:'수도권',values:rows.map(r=>r.metro),color:'#5b8def',u:'세대'},{name:'비수도권',values:rows.map(r=>r.nonmetro),color:'#b7c9e8',u:'세대'}];
+  $('cMovein').innerHTML=svgChart({title:'입주물량',labels:rows.map(r=>r.m),tick:mtick,bars,stacked:true,mark,markLabel:'예정 →',dl:0,ticks:12,legend:true});
+}
+function renderUnsold(){
+  const e=D.ecos||{};const a=e.unsold_all,m=e.unsold_metro,s=e.unsold_seoul;if(!a){$('cUnsold').innerHTML='<p class="muted">데이터 없음</p>';return;}
+  const pick=x=>a.dates.map(d=>{if(!x)return null;const i=x.dates.indexOf(d);return i<0?null:x.values[i];});
+  $('cUnsold').innerHTML=svgChart({title:'미분양',labels:a.dates,tick:mtick,lines:[{name:'전국',values:a.values,color:NAVY,d:0,u:'호'},{name:'수도권',values:pick(m),color:UP,d:0,u:'호'},{name:'서울',values:pick(s),color:'#f08c00',axis:'right',d:0,u:'호',dash:'4 3'}],dl:0,dr:0,ticks:12,zero:true});
+}
+function renderPermit(){
+  const e=D.ecos||{};const a=e.permit_all,s=e.permit_seoul;if(!a){$('cPermit').innerHTML='<p class="muted">데이터 없음</p>';return;}
+  const si=a.dates.map(d=>s?s.dates.indexOf(d):-1);
+  $('cPermit').innerHTML=svgChart({title:'인허가',labels:a.dates,tick:mtick,bars:[{name:'전국',values:a.monthly,color:'#9db8e3',u:'호'},{name:'서울',values:si.map(i=>i<0?null:s.monthly[i]),color:'#5b8def',u:'호'}],dl:0,ticks:12,legend:true});
+}
+function renderPresale(){
+  const s=D.kb?.supply,e=D.ecos||{};if(!s){$('cPresale').innerHTML='<p class="muted">데이터 없음</p>';return;}
+  const rows=s.presale_all.filter(r=>r.m>='2024-01');const ra=e.rtms_idx_all,rs=e.rtms_idx_seoul;
+  const pick=x=>rows.map(r=>{if(!x)return null;const i=x.dates.indexOf(r.m);return i<0?null:x.values[i];});
+  const cur=(D.checked_at||'').slice(0,7);const mark=rows.findIndex(r=>r.m>=cur);
+  $('cPresale').innerHTML=svgChart({title:'분양·실거래지수',labels:rows.map(r=>r.m),tick:mtick,bars:[{name:'분양물량(전국)',values:rows.map(r=>r.total),color:'#b7c9e8',u:'세대'}],lines:[{name:'실거래지수 전국',values:pick(ra),color:NAVY,axis:'right',d:1},{name:'실거래지수 서울',values:pick(rs),color:UP,axis:'right',d:1}],mark,markLabel:'예정 →',dl:0,dr:0,ticks:12,legend:true});
+}
+function renderNews(){
+  const N=D.news||{};const order=['policy','market','auction','subscription'];
+  $('newsBox').innerHTML=order.filter(k=>N[k]).map(k=>{const b=N[k];return`<div class="card"><h3>${esc(b.label)}</h3><ul>${(b.items||[]).slice(0,6).map(x=>`<li><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a><span>${esc(x.source)} · ${esc(x.at)}</span></li>`).join('')||'<li class="muted">최근 기사 없음</li>'}</ul></div>`;}).join('');
+}
+function renderSources(){
+  const S=D.sources||{};const asof={kb:'KB 주간 '+(D.kb?.weekly?.as_of||'—'),ecos:'최신 월 '+(D.ecos?.mortgage_rate?.dates?.at(-1)||'—'),seoul_trades:'일별 '+(D.seoul_trades?Object.keys(D.seoul_trades.daily).length+'일':'—'),news:''};
+  let h='<thead><tr><th>원천</th><th>상태</th><th>데이터 기준</th><th>마지막 정상 수집</th><th style="text-align:left">비고</th></tr></thead><tbody>';
+  Object.entries(S).forEach(([k,v])=>{h+=`<tr><td>${esc(v.label||k)}</td><td>${v.ok?'<span class="chip ok">정상</span>':'<span class="chip stale">이전값</span>'}</td><td>${esc(asof[k]||'')}</td><td>${esc(v.ok_at||'—')}</td><td class="rule">${esc(v.error||'')}${v.partial?esc(' 일부 실패: '+v.partial.join(', ')):''}</td></tr>`;});
+  $('srcTbl').innerHTML=h+'</tbody>';
+  const bad=Object.values(S).filter(v=>!v.ok).length;
+  $('stTop').className='chip '+(bad?'stale':'ok');$('stTop').textContent=`확인 ${D.checked_at||'—'}${bad?` · 이전값 ${bad}`:''}`;
+}
+function renderAll(){
+  const safe=(f,id)=>{try{f();}catch(e){console.error(e);if(id&&$(id))$(id).innerHTML=`<p class="err">표시 오류: ${esc(e.message)}</p>`;}};
+  safe(renderSignals,'sigTbl');safe(renderKpis,'kpis');safe(renderTrades,'cTrades');safe(renderBuyer,'cBuyer');safe(renderRates,'cRates');safe(renderLoans,'cLoans');safe(renderLead50,'cLead50');safe(renderOutlook,'cOutlook');
+  safe(renderWeekly,'cWeekly');safe(renderJeonse,'cJeonse');safe(renderGu,'guTbl');safe(renderMovein,'cMovein');safe(renderUnsold,'cUnsold');safe(renderPermit,'cPermit');safe(renderPresale,'cPresale');safe(renderNews,'newsBox');safe(renderSources,'srcTbl');
+}
+function controls(){
+  const regs=REG.filter(r=>D.kb?.weekly?.buyer?.[r]);
+  sel($('regA'),regs,'regA',()=>renderBuyer());sel($('regP'),regs,'regP',()=>renderWeekly());
+  sel($('regO'),REG.filter(r=>D.kb?.monthly?.outlook?.values?.[r]),'regO',()=>renderOutlook());
+  sel($('regJ'),REG.filter(r=>D.kb?.monthly?.jeonse_ratio?.values?.[r]),'regJ',()=>renderJeonse());
+  const per=[[26,'6개월'],[52,'1년'],[156,'3년']];
+  seg($('perA'),per,'perA',renderBuyer);seg($('perP'),per,'perP',renderWeekly);
+  seg($('guMode'),[['sale','매매'],['jeonse','전세']],'guMode',renderGu);
+  seg($('mvMode'),[['all','전국(수도권/비수도권)'],['seoul','서울']],'mvMode',renderMovein);
+}
+async function load(){
+  $('stTop').className='chip';$('stTop').textContent='불러오는 중…';
+  for(const u of URLS){try{const r=await fetch(u+(u.startsWith('http')?'?t='+Date.now():''),{cache:'no-store'});if(!r.ok)continue;D=await r.json();break;}catch(e){}}
+  if(!D){$('stTop').className='chip stale';$('stTop').textContent='데이터를 불러오지 못했습니다';return;}
+  controls();renderAll();
+}
+$('reload').onclick=()=>{D=null;load();};
+load();
+})();
+</script>
+</body></html>
