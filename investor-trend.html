@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0B1F3A"><title>수급상세 | MY Stock Room</title>
+<style>
+:root{--navy:#0b1f3a;--blue:#1769e0;--text:#18263a;--sub:#5b6b80;--bg:#f6f8fb;--border:#e1e7ef;--buy:#cf293b;--sell:#175fc6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 Pretendard,"Noto Sans KR",system-ui,sans-serif;word-break:keep-all}a{color:var(--blue)}
+.layout{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:100vh}
+.side{position:fixed;inset:0 auto 0 0;width:245px;background:linear-gradient(180deg,#0b1f3a,#091526);padding:25px 16px;overflow:auto;color:#fff;z-index:10}
+.brand{font-size:20px;font-weight:900;margin:0 7px 22px}
+.side a{display:flex;align-items:center;border-radius:10px;padding:11px 12px;margin:3px 0;text-decoration:none;color:#cad5e2;font-weight:750}
+.side a:hover,.side a.active{background:#223d61;color:#fff}
+.main{grid-column:2;min-width:0;max-width:1500px;width:100%;margin:auto;padding:30px 31px 70px}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 20px}
+h1{margin:0;font-size:32px;line-height:1.2;letter-spacing:-1px}h2{margin:0;font-size:19px;letter-spacing:-.4px}h3{margin:0 0 12px;font-size:15px}
+.asof{margin:7px 0 0;color:var(--sub);font-size:13px}.asof b{color:var(--text)}
+.chip{display:inline-flex;white-space:nowrap;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:800;border:1px solid #f3dfb1;color:#8a5207;background:#fff7e6;margin-right:6px}
+.chip.settled{color:#067a5d;background:#eafaf3;border-color:#b5e5d4}
+.sum{margin:20px 0 0;font-size:15px;line-height:1.75}
+.buy{color:var(--buy)}.sell{color:var(--sell)}
+.bar-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin:30px 0 13px}
+.range{color:var(--sub);font-size:12.5px;margin-left:10px;font-weight:500;letter-spacing:0}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:9px;overflow:hidden;background:#fff;flex:none}
+.seg button{border:0;background:transparent;padding:7px 14px;font:inherit;font-size:13px;font-weight:800;color:#4d5e74;cursor:pointer;line-height:1.5}
+.seg button+button{border-left:1px solid var(--border)}.seg button:hover{background:#eaf0f8}.seg button[aria-pressed=true]{background:#0b1f3a;color:#fff}
+.seg button:disabled{color:#a7b2c1;cursor:default;background:#f7f9fc}
+.seg button:focus-visible,.more:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{border:1px solid var(--border);background:#fff;border-radius:15px;padding:19px;min-width:0}
+.rows{display:grid;gap:11px;font-variant-numeric:tabular-nums}
+.row{display:grid;grid-template-columns:92px minmax(0,1fr) 92px;gap:12px;align-items:center;font-size:13.5px;font-weight:700}
+.row b{text-align:right;font-weight:850;white-space:nowrap}
+.track{position:relative;height:20px;background:linear-gradient(#b9c5d4,#b9c5d4) center/1px 100% no-repeat}
+.track i{position:absolute;top:2px;bottom:2px;min-width:2px}
+.track i.p{left:50%;background:var(--buy);border-radius:0 4px 4px 0}.track i.m{right:50%;background:var(--sell);border-radius:4px 0 0 4px}
+.scroll{overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:#fff}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:940px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 13px;border-bottom:1px solid #e8edf3;text-align:right;font-size:13.5px;white-space:nowrap}
+th{background:#f7f9fc;color:#4a5b70;font-size:12.5px;font-weight:800}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;z-index:1;background:#fff;border-right:1px solid #e1e7ef;font-weight:700}
+th:first-child{background:#f7f9fc}
+th:nth-child(4),td:nth-child(4),th:nth-child(10),td:nth-child(10){border-right:1px solid #e1e7ef}
+td:nth-child(n+2):nth-child(-n+4){font-weight:800}
+tbody tr:last-child td{border-bottom:0}tbody tr:hover td{background:#f5f8fd}
+td small{color:var(--sub);font-weight:600;margin-left:4px}
+.more{display:block;width:100%;margin-top:10px;padding:10px;border:1px solid var(--border);border-radius:10px;background:#fff;font:inherit;font-weight:800;font-size:13px;color:#33445b;cursor:pointer}.more:hover{background:#eaf0f8}
+.note{font-size:12.5px;color:var(--sub);line-height:1.75;margin:14px 0 0}
+.err{color:var(--buy);font-weight:800}
+[hidden]{display:none!important}
+@media(max-width:900px){.layout{display:block}.side{position:static;width:auto;padding:12px 16px;display:flex;align-items:center;gap:6px;overflow-x:auto}.brand{font-size:16px;white-space:nowrap;margin:0 6px 0 0}.side a{white-space:nowrap;padding:7px 9px;font-size:12px}.main{padding:22px 16px 45px}.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){h1{font-size:27px}.card{padding:15px}.row{grid-template-columns:84px minmax(0,1fr) 82px;gap:8px;font-size:13px}.range{display:block;margin:2px 0 0}th,td{padding:9px 10px;font-size:13px}}
+</style></head>
+<body><div class="layout">
+<nav class="side" aria-label="사이트 메뉴">
+  <div class="brand">MY Stock Room</div>
+  <a href="./markets.html">시장 선택</a>
+  <a href="./index.html?market=kr">국내주식</a>
+  <a href="./investor-trend.html" class="active" aria-current="page">수급상세</a>
+  <a href="./us.html">미국주식</a>
+  <a href="./leading.html">선행지표</a>
+</nav>
+<main class="main">
+  <div class="head">
+    <div><h1>수급상세</h1><p class="asof" id="asof" aria-live="polite">수급 데이터를 불러오는 중입니다.</p></div>
+    <div class="seg" id="mk" role="group" aria-label="시장 선택"><button type="button" data-v="KOSPI">코스피</button><button type="button" data-v="KOSDAQ">코스닥</button></div>
+  </div>
+  <div id="content" hidden>
+    <p class="sum" id="sum"></p>
+    <div class="bar-head"><h2>투자자별 순매수<span class="range" id="range"></span></h2>
+      <div class="seg" id="pd" role="group" aria-label="기간 선택"><button type="button" data-v="1">1일</button><button type="button" data-v="5">1주</button><button type="button" data-v="20">1개월</button><button type="button" data-v="60">3개월</button></div></div>
+    <div class="grid2">
+      <div class="card"><h3>투자 주체</h3><div class="rows" id="barsMain"></div></div>
+      <div class="card"><h3>기관 세부</h3><div class="rows" id="barsInst"></div></div>
+    </div>
+    <div class="bar-head"><h2><span id="tblTitle"></span><span class="range">단위 억원</span></h2>
+      <div class="seg" id="vw" role="group" aria-label="표 보기 선택"><button type="button" data-v="time">시간별</button><button type="button" data-v="day">일자별</button></div></div>
+    <div class="scroll" tabindex="0" role="region" aria-label="투자자별 순매수 표"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+    <button type="button" class="more" id="more" hidden></button>
+    <p class="note">출처: <a href="https://stock.naver.com/market/stock/kr/trend/trader" target="_blank" rel="noopener">네이버증권 투자자별 매매동향</a>, KRX 정규장 현물 순매수 금액. 장중에는 약 30분 간격으로 수집하므로 실시간 값은 네이버에서 확인하세요. 1주·1개월·3개월은 최근 5·20·60거래일 합계입니다. 외국인은 기타외국인을, 투신(사모)은 투신과 사모펀드를 합한 값입니다. 두 막대 그래프는 눈금이 서로 다릅니다.</p>
+  </div>
+</main></div>
+<script>
+// data/investor-trend.json (Actions investor-trend.yml, scripts/update_investor_trend.py). 값 단위: 백만원
+(()=>{
+  const $=id=>document.getElementById(id);
+  const URLS=['https://raw.githubusercontent.com/inthezeka/stock-research-auto/main/data/investor-trend.json','data/investor-trend.json'];
+  const NAMES=['개인','외국인','기관계','금융투자','보험','투신(사모)','은행','기타금융기관','연기금등','기타법인'];
+  const PAGE=20;
+  const q=new URLSearchParams(location.search).get('market');
+  const st={market:q&&q.toUpperCase()==='KOSDAQ'?'KOSDAQ':'KOSPI',days:1,view:'day',shown:PAGE};
+  let data=null;
+  const sign=v=>v>0?'+':v<0?'−':'';
+  const cls=v=>v>0?'buy':v<0?'sell':'';
+  // 백만원 → 억원. 10억 미만은 소수 한 자리까지
+  const eok=v=>{const a=Math.abs(v)/100,d=a<10?1:0,t=a.toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});return Number(t.replace(/,/g,''))?sign(v)+t:'0'};
+  const amt=v=>Math.abs(v)>=1e6?sign(v)+(Math.abs(v)/1e6).toFixed(2)+'조':eok(v)+'억';
+  const md=s=>Number(s.slice(5,7))+'/'+Number(s.slice(8,10));
+  const wd=s=>'일월화수목금토'[new Date(s+'T00:00:00Z').getUTCDay()];
+  const span=v=>'<b class="'+cls(v)+'">'+amt(v)+'</b>';
+  async function load(){
+    const got=await Promise.all(URLS.map(async u=>{try{const r=await fetch(u+'?v='+Date.now(),{cache:'no-store'});return r.ok?await r.json():null}catch(e){return null}}));
+    const best=got.filter(d=>d&&d.markets&&d.markets.KOSPI&&d.markets.KOSDAQ).sort((a,b)=>String(b.fetched_at).localeCompare(String(a.fetched_at)))[0];
+    if(best){data=best;render()}
+    else if(!data)$('asof').innerHTML='<span class="err">수급 데이터를 불러오지 못했습니다.</span> 잠시 뒤 새로고침하거나 <a href="https://stock.naver.com/market/stock/kr/trend/trader" target="_blank" rel="noopener">네이버증권</a>에서 확인하세요.';
+  }
+  function streak(rows,c){
+    const s=Math.sign(rows[rows.length-1][c]);let n=0,sum=0;
+    for(let i=rows.length-1;i>=0&&s&&Math.sign(rows[i][c])===s;i--){n++;sum+=rows[i][c]}
+    return {n,sum,s,all:n===rows.length};
+  }
+  function bars(el,idx,tot){
+    const mx=Math.max(...idx.map(i=>Math.abs(tot[i])),1);
+    el.innerHTML=idx.map(i=>'<div class="row"><span>'+NAMES[i]+'</span><span class="track" aria-hidden="true">'+(tot[i]?'<i class="'+(tot[i]>0?'p':'m')+'" style="width:'+(Math.abs(tot[i])/mx*50).toFixed(2)+'%"></i>':'')+'</span>'+span(tot[i])+'</div>').join('');
+  }
+  function render(){
+    const M=data.markets[st.market],D=M.daily,T=M.intraday&&M.intraday.rows||[],last=D[D.length-1];
+    const live=data.stage==='intraday',tick=T.length?T[T.length-1][0]:'';
+    const today=new Date(Date.now()+9*3600e3).toISOString(),behind=last[0]<today.slice(0,10)&&![0,6].includes(new Date(today).getUTCDay())&&today.slice(11,16)>='09:40';
+    $('content').hidden=false;
+    $('asof').innerHTML='<span class="chip '+data.stage+'">'+({intraday:'장중 잠정',close:'마감 속보',settled:'마감 확정'}[data.stage]||'')+'</span><b>'+md(last[0])+' ('+wd(last[0])+')'+(live&&tick?' '+tick:'')+' 기준</b> · 수집 '+md(data.fetched_at.slice(0,10))+' '+data.fetched_at.slice(11,16)+(behind?' · 오늘 값은 아직 수집되지 않았습니다(휴장일 포함).':'');
+    const runs=[1,2,3].map(c=>[NAMES[c-1],streak(D,c)]).filter(x=>x[1].n>=2).map(([n,s])=>n+' '+s.n+'거래일'+(s.all?' 이상':'')+' 연속 순'+(s.s>0?'매수':'매도')+'(누적 '+span(s.sum)+')');
+    $('sum').innerHTML='개인 '+span(last[1])+' · 외국인 '+span(last[2])+' · 기관 '+span(last[3])+(runs.length?'<br>'+runs.join(', '):'');
+    const R=D.slice(-st.days),tot=NAMES.map((_,i)=>R.reduce((a,r)=>a+r[i+1],0));
+    $('range').textContent=st.days===1?md(last[0]):md(R[0][0])+' ~ '+md(last[0])+' · '+R.length+'거래일 합계';
+    bars($('barsMain'),[0,1,2,9],tot);bars($('barsInst'),[3,4,5,6,7,8],tot);
+    const tBtn=$('vw').querySelector('[data-v=time]');tBtn.disabled=!T.length;
+    const view=st.view==='time'&&T.length?'time':'day';
+    const rows=(view==='time'?T:D).slice().reverse(),vis=rows.slice(0,st.shown);
+    $('tblTitle').textContent=view==='time'?md(M.intraday.date)+' 시간별 누적 순매수':'일자별 순매수';
+    $('th').innerHTML='<tr><th scope="col">'+(view==='time'?'시간':'날짜')+'</th>'+NAMES.map(n=>'<th scope="col">'+n+'</th>').join('')+'</tr>';
+    $('tb').innerHTML=vis.map((r,k)=>'<tr><td>'+(view==='time'?r[0]:'<span title="'+r[0]+'">'+md(r[0])+'</span><small>'+wd(r[0])+(k===0&&live?' · 장중':'')+'</small>')+'</td>'+r.slice(1).map(v=>'<td class="'+cls(v)+'">'+eok(v)+'</td>').join('')+'</tr>').join('');
+    const left=rows.length-vis.length;$('more').hidden=left<=0;$('more').textContent='이전 '+Math.min(PAGE,left)+'개 더 보기';
+    for(const [id,v] of [['mk',st.market],['pd',String(st.days)],['vw',view]])$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));
+  }
+  const pick=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||!data)return;fn(b.dataset.v);render()});
+  pick('mk',v=>{st.market=v;st.shown=PAGE});
+  pick('pd',v=>{st.days=Number(v)});
+  pick('vw',v=>{st.view=v;st.shown=PAGE});
+  $('more').addEventListener('click',()=>{st.shown+=PAGE;render()});
+  load();
+  setInterval(()=>{if(!document.hidden)load()},5*60*1000);
+})();
+</script>
+</body></html>
