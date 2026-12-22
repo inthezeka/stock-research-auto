@@ -1,0 +1,50 @@
+name: KR investor trend detail (Naver)
+
+# Net buying by investor type for investor-trend.html ("수급상세", linked from the KOSPI card).
+# Only commits data/investor-trend.json ([skip ci]) and never deploys: the page reads the file from
+# raw.githubusercontent.com first, and the copy on Pages is refreshed by the regular releases.
+on:
+  schedule:
+    - cron: "5,35 0-6 * * 1-5" # 09:05-15:35 KST every 30 minutes, intraday figures
+    - cron: "10 7 * * 1-5"     # 16:10 KST, close figures
+    - cron: "38 10 * * 1-5"    # 19:38 KST, settled figures
+  # Also after each market release, which is started by an external scheduler as well.
+  workflow_run:
+    workflows: ["Daily stock research update + GitHub Pages"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kr-investor-trend
+  cancel-in-progress: false
+
+jobs:
+  trend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Collect KOSPI / KOSDAQ net buying by investor type
+        run: python3 scripts/update_investor_trend.py
+      - name: Commit only when a value changed
+        run: |
+          git config user.name "stock-research-bot"
+          git config user.email "stock-research-bot@users.noreply.github.com"
+          git add data/investor-trend.json
+          if git diff --cached --quiet; then
+            echo "No change"
+            exit 0
+          fi
+          git commit -m "Update KR investor trend detail [skip ci]"
+          for attempt in 1 2 3 4; do
+            if git pull --rebase origin main && git push origin HEAD:main; then
+              exit 0
+            fi
+            sleep 15
+          done
+          exit 1
