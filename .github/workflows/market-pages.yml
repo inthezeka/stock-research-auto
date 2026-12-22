@@ -7,6 +7,7 @@ on:
       - "us.html"
       - "leading.html"
       - "investor-trend.html"
+      - "realestate.html"
       - "data/leading-indicators.json"
       - "index.html"
       - "scripts/us-market-ui.js"

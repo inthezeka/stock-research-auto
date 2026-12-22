@@ -1,0 +1,46 @@
+name: Real estate indicators (KB / ECOS / Seoul trades / news)
+
+# 부동산정보 page (realestate.html, 4th card on markets.html) -> data/realestate.json.
+# Keyless sources: KB부동산 데이터허브 API, BOK ECOS sample key, Seoul Open Data sample key, Google News RSS.
+# Only commits data/realestate.json ([skip ci]) and never deploys: the page reads the file from
+# raw.githubusercontent.com first, and the copy on Pages is refreshed by the regular releases.
+on:
+  schedule:
+    - cron: "20 22 * * *" # 07:20 KST every day
+    - cron: "20 10 * * *" # 19:20 KST every day (KB weekly statistics are usually out by Friday afternoon)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: realestate
+  cancel-in-progress: false
+
+jobs:
+  realestate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Collect KB weekly/monthly, ECOS, Seoul apartment trades, news
+        run: python3 scripts/update_realestate.py
+      - name: Commit only when changed
+        run: |
+          git config user.name "stock-research-bot"
+          git config user.email "stock-research-bot@users.noreply.github.com"
+          git add data/realestate.json
+          if git diff --cached --quiet; then
+            echo "No change"
+            exit 0
+          fi
+          git commit -q -m "Update real estate indicators [skip ci]"
+          for attempt in 1 2 3 4; do
+            if git pull --rebase origin main && git push origin HEAD:main; then
+              exit 0
+            fi
+            sleep 15
+          done
+          exit 1
