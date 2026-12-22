@@ -6,6 +6,7 @@ on:
       - "markets.html"
       - "us.html"
       - "leading.html"
+      - "investor-trend.html"
       - "data/leading-indicators.json"
       - "index.html"
       - "scripts/us-market-ui.js"
