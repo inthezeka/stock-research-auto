@@ -900,6 +900,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 #market .kpi:has(.market-spark)>:is(.label,.value){grid-column:1}
 #market .kpi:has(.market-spark)>.delta{grid-column:1/-1}
 #market .kpi .market-flow{grid-column:1/-1}
+#market .kpi .kpi-more{grid-column:1/-1;display:block;margin-top:12px;padding:8px 10px;border:1px solid #d4dfed;border-radius:9px;background:#fff;color:#175fc6;font-size:12.5px;font-weight:800;line-height:1.4;text-align:center;text-decoration:none}
+#market .kpi .kpi-more:hover{background:#eef4fd}#market .kpi .kpi-more:focus-visible{outline:2px solid #1769E0;outline-offset:1px}
 #market .kpi .market-spark{grid-column:2;grid-row:1/3;align-self:center;display:flex;align-items:center;justify-content:center;height:62px;padding:0 7%;background:#f7f9fc;border:1px solid #eef1f6;border-radius:10px;color:#7086a6}
 #market .kpi .market-spark svg{display:block;width:100%;height:auto;max-height:38px;overflow:visible}
 @container(max-width:244px){#market .kpi .market-spark{height:54px}#market .kpi:has(.market-spark)>.value{font-size:clamp(21px,12cqw,28px)}}
@@ -1172,7 +1174,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 <section id="market" class="section-track" data-name="MARKET">
   <div class="section-head"><div><h2 class="section-title">① 오늘의 시장 판단</h2><p class="section-desc">거시환경과 수급을 먼저 보고 종목 추천의 공격성을 조절합니다.</p></div></div>
   <div class="grid-5">
-    <div class="card kpi"><div class="label">KOSPI</div><div class="value" data-edit data-key="kospi">7,004</div><div class="delta up" data-edit data-key="kospiDelta">+0.46% · 10/02</div><div class="market-flow" data-edit data-key="kospiFlow">외국인 -1,367억 · 기관 +3,814억</div></div>
+    <div class="card kpi"><div class="label">KOSPI</div><div class="value" data-edit data-key="kospi">7,004</div><div class="delta up" data-edit data-key="kospiDelta">+0.46% · 10/02</div><div class="market-flow" data-edit data-key="kospiFlow">외국인 -1,367억 · 기관 +3,814억</div><a class="kpi-more" href="./investor-trend.html">수급상세 ›</a></div>
     <div class="card kpi"><div class="label">KOSDAQ</div><div class="value" data-edit data-key="kosdaq">893</div><div class="delta down" data-edit data-key="kosdaqDelta">-0.11% · 10/02</div><div class="market-flow" data-edit data-key="kosdaqFlow">외국인 -1,742억 · 기관 +937억</div></div>
     <div class="card kpi"><div class="label">NASDAQ</div><div class="value" data-edit data-key="nasdaq">27,477</div><div class="delta up" data-edit data-key="nasdaqDelta">+1.05% · 10/05</div></div>
     <div class="card kpi"><div class="label">USD/KRW 환율</div><div class="value" data-edit data-key="fx">1,351</div><div class="delta up" data-edit data-key="fxDelta">-7.8원 · 원화 강세</div></div>
