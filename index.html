@@ -852,6 +852,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 #flow05 summary{cursor:pointer;font-weight:750;color:#1456ad;font-size:13px}
 #flow05 .f5-links{gap:6px 14px;margin-top:5px}#flow05 a{font-size:13px;color:#154f9e;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#bad0ee}
 #flow05 a:hover{text-decoration-color:currentColor}#flow05 a:after{content:' ↗';font-size:11px}
+#flow05 .f5-use{margin:0 0 12px;padding-left:19px;font-size:13px;line-height:1.75}#flow05 .f5-use li+li{margin-top:5px}
+#flow05 .f5-h{margin:20px 0 6px;font-size:14px;font-weight:750;color:var(--navy)}
+#flow05 .f5-tbl{width:100%;min-width:0;border-collapse:collapse;table-layout:fixed;font-size:13px;line-height:1.5;background:none}
+#flow05 .f5-tbl th,#flow05 .f5-tbl td{padding:8px 6px;border:0;border-bottom:1px solid #e4eaf1;text-align:right;vertical-align:top;white-space:normal;background:none}
+#flow05 .f5-tbl th{font-size:12px;font-weight:650;color:#536882}#flow05 .f5-tbl tr>:first-child{text-align:left;padding-left:0;width:46%}#flow05 .f5-tbl tr>:last-child{padding-right:0}
+#flow05 .f5-tbl .g th{padding-top:14px;color:#1456ad;font-weight:750}#flow05 .f5-tbl small{display:block;font-size:11px}
 #flow05 .f5-groups{margin-top:10px}#flow05 .f5-groups b{font-size:12px;color:#536882}
 #flow05 .f5-bar{display:flex;gap:8px 18px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 12px}
 #flow05 .f5-bar b{font-size:13px}#flow05 .f5-box+div{background:#f6f6fe}
@@ -1571,6 +1577,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
   <p class="f5-note">당일은 각 시장의 표시 기준일입니다. 누적은 해당일 포함, 연속은 같은 방향의 순매매가 이어진 거래일 수입니다. 휴장·집계 대기 중에는 최근 자료를 표시합니다.</p>
   <details><summary>지표 해석하기</summary>
     <div style="margin:14px 0 8px;font-size:14px;line-height:1.75"><strong>먼저 5일 누적 수급을 봅니다.</strong> 개인은 순매도(−), 외국인은 순매수(+)인 경우가 기본 조건입니다. 하루 수급이 반대여도 5일 합계로 판단하며, 5일 내내 같은 방향일 필요는 없습니다.</div>
+    <ul class="f5-use">
+      <li><strong>조건이 맞으면</strong> 다음 거래일 시가에 사서 5거래일째 종가에 파는 것이 기본 시험 방식입니다. 코스닥150 ETF도 코스피200 수급으로 판단했습니다.</li>
+      <li><strong>미결제약정·베이시스·VKOSPI는 참고만 합니다.</strong> KODEX 200을 5거래일 보유할 때는 어떤 조건을 더해도 승률과 누적 수익이 수급만 볼 때보다 낮았습니다.</li>
+      <li><strong>공포탐욕지수는 국내 종합이 25점 아래로 처음 내려간 날을 봅니다.</strong> 5거래일보다 20·60거래일 보유의 성과가 좋았습니다.</li>
+    </ul>
     <p style="margin:6px 0 12px;font-size:13px">아래 두 사례는 모두 <strong>코스피200 선물 순매수 계약 수</strong>로 검증했습니다. 위 패널의 시장별 순매수 금액(억원)과 기준이 다르며, 코스닥150 자체 선물 수급으로 검증한 결과는 아닙니다.</p>
     <div class="f5-groups">
       <div class="f5-box"><strong>KODEX 200 · 3거래일 보유</strong>
@@ -1586,6 +1597,42 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
     </div>
     <p style="font-size:13px"><strong>조건이 많을수록 유리했을까요?</strong> 5거래일 보유 시 미결제약정 증가·베이시스 상승·VKOSPI 하락을 모두 요구하면, 수급만 볼 때보다 승률이 낮았습니다. KODEX 200은 52.0%에서 44.6%로, KODEX 코스닥150은 51.3%에서 46.7%로 내려갔습니다.</p>
     <small>2018.01~2026.12.11 · 신호 다음 거래일 시가 매수, 보유 마지막 날 종가 매도 · 왕복 비용 0.1% · 중복 보유 및 분기 만기 전후 제외. 과거 조합을 비교한 사례이며, 위 누적 기간을 바꿔도 이 수치는 변하지 않습니다.</small>
+    <div class="f5-h">수급 조건별 과거 성과</div>
+    <table class="f5-tbl">
+      <thead><tr><th scope="col">조건</th><th scope="col">승률</th><th scope="col">누적 수익</th></tr></thead>
+      <tbody>
+        <tr class="g"><th colspan="3" scope="colgroup">수급 두 조건만 (개인 5일 순매도 · 외국인 5일 순매수)</th></tr>
+        <tr><td>KODEX 200<small>5거래일 보유</small></td><td><strong>55.2%</strong><small>239회</small></td><td><strong>+96.3%</strong><small>건당 +0.33% · 낙폭 −30.7%</small></td></tr>
+        <tr><td>KODEX 200<small>20거래일 보유</small></td><td><strong>53.8%</strong><small>93회</small></td><td><strong>+124.6%</strong><small>건당 +1.12% · 낙폭 −41.4%</small></td></tr>
+        <tr><td>KODEX 코스닥150<small>5거래일 보유</small></td><td><strong>51.5%</strong><small>239회</small></td><td><strong>+51.4%</strong><small>건당 +0.26% · 낙폭 −43.6%</small></td></tr>
+        <tr class="g"><th colspan="3" scope="colgroup">보조지표를 더한 경우 (5거래일 보유)</th></tr>
+        <tr><td>KODEX 200<small>+ 베이시스 상승</small></td><td><strong>52.8%</strong><small>193회</small></td><td><strong>+76.1%</strong><small>건당 +0.35% · 낙폭 −32.8%</small></td></tr>
+        <tr><td>KODEX 200<small>+ 보조지표 2개 이상</small></td><td><strong>51.5%</strong><small>202회</small></td><td><strong>+75.0%</strong><small>건당 +0.34% · 낙폭 −37.4%</small></td></tr>
+        <tr><td>KODEX 200<small>+ VKOSPI 하락</small></td><td><strong>51.3%</strong><small>199회</small></td><td><strong>+5.4%</strong><small>건당 +0.07% · 낙폭 −40.6%</small></td></tr>
+        <tr><td>KODEX 200<small>+ 미결제약정 증가</small></td><td><strong>51.0%</strong><small>198회</small></td><td><strong>+22.9%</strong><small>건당 +0.16% · 낙폭 −37.3%</small></td></tr>
+        <tr><td>KODEX 코스닥150<small>+ 보조지표 2개 이상</small></td><td><strong>52.0%</strong><small>202회</small></td><td><strong>+20.7%</strong><small>건당 +0.17% · 낙폭 −32.6%</small></td></tr>
+        <tr class="g"><th colspan="3" scope="colgroup">분기 만기 전후를 뺀 경우</th></tr>
+        <tr><td>KODEX 200<small>수급만 · 3거래일 보유</small></td><td><strong>51.2%</strong><small>328회</small></td><td><strong>+22.2%</strong><small>건당 +0.09% · 낙폭 −36.1%</small></td></tr>
+        <tr><td>KODEX 200<small>수급만 · 5거래일 보유</small></td><td><strong>52.0%</strong><small>229회</small></td><td><strong>+32.2%</strong><small>건당 +0.16% · 낙폭 −31.4%</small></td></tr>
+        <tr><td>KODEX 코스닥150<small>+ 보조지표 2개 이상 · 5거래일 보유</small></td><td><strong>52.6%</strong><small>194회</small></td><td><strong>+28.8%</strong><small>건당 +0.21% · 낙폭 −33.5%</small></td></tr>
+      </tbody>
+    </table>
+    <p>같은 기간 그냥 보유했다면 KODEX 200은 +138.4%, KODEX 코스닥150은 −22.8%였습니다. 앞 두 묶음은 만기 전후를 포함한 계산이라, 만기를 뺀 위쪽 설명의 52.0%·51.3%와 수치가 다릅니다. 기간·매매 방식·비용은 위와 같습니다.</p>
+    <div class="f5-h">공포탐욕지수 25점 미만일 때 과거 성과</div>
+    <table class="f5-tbl">
+      <thead><tr><th scope="col">조건</th><th scope="col">승률</th><th scope="col">평균 수익</th></tr></thead>
+      <tbody>
+        <tr class="g"><th colspan="3" scope="colgroup">국내 종합이 25점 아래로 처음 내려간 날</th></tr>
+        <tr><td>5거래일 보유</td><td><strong>52.4%</strong><small>21회 중 11회</small></td><td><strong>+0.80%</strong><small>낙폭 −20.4%</small></td></tr>
+        <tr><td>20거래일 보유</td><td><strong>69.2%</strong><small>13회 중 9회</small></td><td><strong>+4.37%</strong><small>낙폭 −30.95%</small></td></tr>
+        <tr><td>60거래일 보유</td><td><strong>90.9%</strong><small>11회 중 10회</small></td><td><strong>+9.48%</strong><small>낙폭 −30.95%</small></td></tr>
+        <tr class="g"><th colspan="3" scope="colgroup">25점 미만을 확인한 요일별 (7거래일 보유)</th></tr>
+        <tr><td>월요일</td><td><strong>85.7%</strong><small>14회 중 12회</small></td><td><strong>+4.64%</strong><small>낙폭 −17.9%</small></td></tr>
+        <tr><td>화요일</td><td><strong>53.8%</strong><small>13회 중 7회</small></td><td><strong>+1.03%</strong><small>낙폭 −18.4%</small></td></tr>
+      </tbody>
+    </table>
+    <p>2017~2026.12.11 · 국내 2,770종목을 같은 금액으로 다음 거래일 시가 매수 · 왕복 비용 0.2%. 횟수가 적고 지금 상장된 종목만 써서 실제보다 좋게 나왔을 수 있습니다. 월요일의 우위는 2020년 3월을 빼면 사라집니다.</p>
+    <p>낙폭은 최대 낙폭입니다. 모두 과거 결과를 본 연구 참고이며 매매 규칙이 아닙니다.</p>
   </details>
 <script>
 (()=>{
