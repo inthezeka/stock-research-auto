@@ -23,7 +23,7 @@
     const recent=rows.slice(-60), minimum=recent.length===60 && recent.every(([,v])=>good(v)) ? recent.reduce((a,r)=>a[1]<r[1]?a:r) : null;
     let streak=0;
     for(let j=last;j>=0 && good(rows[j][1]) && rows[j][1]<25;j--)streak++;
-    return {date,score,rank,count:sample.length,minimum,streak,both:bar.kospi<25&&bar.kosdaq<25,pi:bar.kospi<25,q:bar.kosdaq<25,provisional:!!kr.intraday};
+    return {date,score,rank,count:sample.length,minimum,streak,both:bar.kospi<25&&bar.kosdaq<25,pi:bar.kospi<25,q:bar.kosdaq<25,provisional:!!kr.intraday,rows};
   }
   const dec=(n,k=1)=>Number(n).toFixed(k), md=d=>d.slice(5).replace('-','/');
   const badge=(txt,sub)=>'<div class="fr-metric"><b>'+txt+'</b><small>'+sub+'</small></div>';
@@ -86,6 +86,7 @@
   function render(kr){
     const root=document.getElementById('krFearResearch');if(!root)return;
     const r=readState(kr);
+    window.dispatchEvent(new CustomEvent('kr-fear-state',{detail:r}));
     root.innerHTML='<div class="fr-heading"><h3>종합 25점 기준</h3><small>'+(r?r.date.replaceAll('-','.')+' 마감 기준'+(r.provisional?' · 장중 값 제외':''):'마감 자료 확인 중')+'</small></div>'+
       (r?metrics(r)+streakReturns(r.streak)+weekdayReturns(r):'');
   }
