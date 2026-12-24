@@ -32,6 +32,20 @@ h2{margin:34px 0 13px;font-size:19px;letter-spacing:-.4px}h2 small{color:var(--s
 .badges{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
 .bd{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;border:1px solid}
 .bd.g{color:var(--ok);background:#eafaf3;border-color:#b5e5d4}.bd.a{color:#8a5207;background:#fff7e6;border-color:#f3dfb1}.bd.n{color:#4d5e74;background:#f1f4f8;border-color:#dbe2eb}
+.card.core{border:2px solid #39b48c;background:#fbfffd}
+.eqb{margin:12px 0 0;padding:11px 13px;border-radius:11px;background:#eef4ff;border:1px solid #cfe0fb}
+.eqb .h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.eqb .h span{font-size:12.5px;font-weight:800;color:#2a4b7c}.eqb .h b{font-size:18px;font-weight:900;letter-spacing:-.4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.eqb p{margin:4px 0 0;font-size:12px;line-height:1.55;color:#44597a}
+.eqb .f{display:flex;justify-content:space-between;gap:10px;margin:5px 0 0;font-size:12px;color:#44597a;font-variant-numeric:tabular-nums}.eqb .f b{color:var(--text)}
+.c3{margin:10px 0 0;padding:10px 13px;border-radius:11px;background:#f7f9fc;border:1px solid var(--border)}
+.c3 .h{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;font-weight:800;color:#3b4c62}.c3 .h b{white-space:nowrap}
+.c3 ul{list-style:none;display:flex;flex-wrap:wrap;gap:3px 14px;margin:5px 0 0;padding:0;font-size:12px;font-weight:700;color:var(--sub)}
+.c3 li.ok{color:var(--ok)}.c3 li.no{color:#8a5207}
+.c3.all{background:#eafaf3;border-color:#a5dfc9}.c3.all .h,.c3.all .h b{color:var(--ok)}
+.key{display:flex;gap:9px;align-items:flex-start;margin:0 0 13px;font-size:13px;line-height:1.65;color:#33445b}.key i{flex:none;width:15px;height:15px;margin-top:4px;border:2px solid #39b48c;border-radius:4px;background:#eafaf3}
+tr.core td{background:#effbf6}tbody tr.core:hover td{background:#e2f6ed}
+.ck{display:inline-block;font-size:12px;font-weight:850;padding:2px 9px;border-radius:999px;color:var(--ok);background:#d9f4e9}.cx{font-size:12.5px;color:var(--sub);font-weight:700}
+td small.q{display:block;font-size:11.5px;color:var(--sub);font-weight:600}
 .foot{margin:12px 0 0;padding-top:10px;border-top:1px dashed #dbe2eb;font-size:12px;color:var(--sub);line-height:1.6}
 .scroll{overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:#fff}
 table{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums}
@@ -41,7 +55,7 @@ th:first-child,td:first-child,.t-list th:nth-child(2){text-align:left}
 td.nm{text-align:left;font-weight:750}td.nm small{color:var(--sub);font-weight:600;margin-left:4px}
 tbody tr:last-child td{border-bottom:0}tbody tr:hover td{background:#f5f8fd}
 td small.p{margin-left:4px;font-weight:700}
-.t-list{min-width:1050px}.t-stat{min-width:720px}
+.t-list{min-width:1330px}.t-stat{min-width:720px}
 .up{color:var(--up)}.down{color:var(--down)}
 .more{display:block;width:100%;margin-top:10px;padding:10px;border:1px solid var(--border);border-radius:10px;background:#fff;font:inherit;font-weight:800;font-size:13px;color:#33445b;cursor:pointer}.more:hover{background:#eaf0f8}
 .note{font-size:12.5px;color:var(--sub);line-height:1.8;margin:12px 0 0}
@@ -68,14 +82,16 @@ td small.p{margin-left:4px;font-weight:700}
   <p class="asof" id="asof" aria-live="polite">공모주 데이터를 불러오는 중입니다.</p>
   <div id="content" hidden>
     <h2>청약 일정<small id="upSub"></small></h2>
+    <p class="key"><i aria-hidden="true"></i><span><b>수익 공통점 충족</b> = 기관이 많이 몰렸고(경쟁률 800:1 이상, 공모가 희망가 상단 이상 확정) 바로 팔지 않겠다고 약속한 비율(의무보유확약)도 10% 이상인 종목. 스팩은 제외하며, 수요예측 결과가 나온 뒤 청약 전에 자동으로 판정합니다.</span></p>
     <div class="grid" id="cards"></div>
 
     <h2>청약 전 체크 기준<small id="statSub"></small><span class="seg" id="spacSeg" role="group" aria-label="스팩 포함 여부"><button type="button" data-v="0" aria-pressed="true">스팩 제외</button><button type="button" data-v="1" aria-pressed="false">스팩 포함</button></span></h2>
     <div class="scroll" tabindex="0" role="region" aria-label="조건별 상장 첫날 결과"><table class="t-stat"><thead><tr><th>청약 전에 알 수 있는 조건</th><th>종목 수</th><th>시초가 ≥ 공모가</th><th>첫날 종가 ≥ 공모가</th><th>시초가 평균</th><th>첫날 종가 평균</th></tr></thead><tbody id="stat"></tbody></table></div>
     <p class="note">확정공모가가 희망가의 어디에서 정해졌는지, 기관 경쟁률, 의무보유확약 비율은 수요예측이 끝난 뒤 청약 시작 전에 공시됩니다. 위 표는 최근 상장 종목에서 이 조건별로 상장 첫날 결과를 센 과거 관찰이며, 앞으로의 수익을 보장하지 않습니다. 수익률은 공모가 대비이고 청약 수수료는 빼지 않았습니다.</p>
+    <p class="note" id="eqNote"></p>
 
-    <h2>최근 상장 결과<small>공모가 대비 · 현재가는 수집 시점 값</small></h2>
-    <div class="scroll" tabindex="0" role="region" aria-label="최근 상장 종목"><table class="t-list"><thead><tr><th>상장일</th><th>종목</th><th>공모가</th><th>공모가 위치</th><th>기관 경쟁률</th><th>확약</th><th>일반 경쟁률</th><th>시초가</th><th>첫날 종가</th><th>현재가</th></tr></thead><tbody id="list"></tbody></table></div>
+    <h2>최근 상장 결과<small>공모가 대비 · 현재가는 수집 시점 값</small><span class="seg" id="coreSeg" role="group" aria-label="종목 구분"><button type="button" data-v="0" aria-pressed="true">전체</button><button type="button" data-v="1" aria-pressed="false">수익 공통점 충족만</button></span></h2>
+    <div class="scroll" tabindex="0" role="region" aria-label="최근 상장 종목"><table class="t-list"><thead><tr><th>상장일</th><th>종목</th><th>수익 공통점</th><th>균등 최대 필요금액</th><th>공모가</th><th>공모가 위치</th><th>기관 경쟁률</th><th>확약</th><th>일반 경쟁률</th><th>시초가</th><th>첫날 종가</th><th>현재가</th></tr></thead><tbody id="list"></tbody></table></div>
     <button type="button" class="more" id="more" hidden></button>
     <p class="note" id="src"></p>
   </div>
@@ -97,7 +113,46 @@ td small.p{margin-left:4px;font-weight:700}
   const today=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
   const dd=(a,b)=>Math.round((new Date(b+'T00:00:00Z')-new Date(a+'T00:00:00Z'))/864e5);
   const pos=x=>{const p=x.price,lo=x.band_lo,hi=x.band_hi;if(p==null||lo==null||hi==null)return null;if(lo===hi)return p===lo?'고정':p>hi?'상단 초과':'하단 미만';if(p>hi)return '상단 초과';if(p===hi)return '상단';if(p===lo)return '하단';if(p<lo)return '하단 미만';return '밴드 안'};
-  let data=null,shown=30,spac=false;
+  let data=null,shown=30,spac=false,onlyCore=false;
+  const exact=v=>{v=Math.round(v);const a=Math.floor(v/1e4),b=v%1e4;return a?a.toLocaleString('ko-KR')+'만'+(b?' '+b.toLocaleString('ko-KR'):'')+'원':won(v)+'원'};
+  const cntf=n=>n>=1e4?(n/1e4).toFixed(n>=1e5?0:1).replace(/\.0$/,'')+'만 건':(n>=1000?Math.round(n/100)*100:n).toLocaleString('ko-KR')+'건';
+
+  // 수익 공통점: 희망가 상단 이상 확정 + 기관 800:1 이상 + 의무보유확약 10% 이상 (스팩 제외)
+  function core(x){
+    if(/스팩/.test(x.name))return {spac:true,all:false,n:0,items:[]};
+    const p=pos(x),known=x.inst_comp!=null;
+    const items=[['기관 800:1 이상',known?x.inst_comp>=800:null],['확약 10% 이상',known?x.lockup!=null&&x.lockup>=10:null],['희망가 상단 확정',x.price!=null&&p!=null?p==='상단'||p==='상단 초과':null]];
+    const n=items.filter(i=>i[1]===true).length;
+    return {items,n,all:n===3,wait:items.some(i=>i[1]===null)};
+  }
+  function coreBox(x){
+    const c=core(x);
+    if(c.spac)return '<div class="c3"><div class="h"><b>수익 공통점</b><span>스팩은 판정 제외</span></div></div>';
+    const fail=c.items.some(i=>i[1]===false);
+    const head=c.all?'3가지 모두 충족':c.wait&&!fail?'수요예측 뒤 판정'+(x.fc_end?' ('+md(x.fc_end)+' 마감)':''):`3가지 중 ${c.n}가지 · 미충족`;
+    return `<div class="c3 ${c.all?'all':''}"><div class="h"><b>수익 공통점${c.all?' 충족':''}</b><span>${head}</span></div><ul>${c.items.map(([s,v])=>`<li class="${v===true?'ok':v===false?'no':''}">${v===true?'✓':v===false?'✕':'·'} ${s}</li>`).join('')}</ul></div>`;
+  }
+
+  // 균등 최대 필요금액: 청약증거금(청약주수 × 공모가 × 증거금률)이 1인당 균등 몫을 모두 덮는 금액
+  function eqDone(x){ // 배정이 끝난 종목: 증권발행실적보고서
+    const d=x.eq&&x.eq.done;if(!d||!x.price||!d.min)return null;
+    const m=d.m/100,q=d.need||d.min;
+    return {q,amt:q*x.price*m,min:d.min,over:!!(d.need&&d.need>d.min),open:!d.max,max:d.max,avg:d.avg,cnt:d.cnt,firm:d.firm};
+  }
+  const got=e=>e.avg<1?'1인당 평균 '+e.avg.toFixed(2)+'주':e.max?'1인당 최대 '+e.max.toLocaleString('ko-KR')+'주':'1인당 평균 '+e.avg+'주';
+  function eqBox(x,P){
+    const lab='균등 최대 필요금액',box=(b,t)=>`<div class="eqb"><div class="h"><span>${lab}</span><b>${b}</b></div>${t}</div>`;
+    const e=eqDone(x);
+    if(e)return box(exact(e.amt),`<p>${e.q}주 청약 · 확정가 기준. 실제 신청 ${cntf(e.cnt)}, ${got(e)} 배정${e.firm?' ('+esc(e.firm)+' 기준)':''}.</p>`);
+    const B=x.eq&&x.eq.brokers;
+    if(!P)return box('공모가 미정','');
+    if(!B||!B.length){const m=(x.margin_pct||50)/100;return box(exact(P*10*m),'<p>10주 청약 기준입니다. 증권사별 최소 청약 주수는 아직 공시에서 확인하지 못했습니다.</p>')}
+    const r=B.map(b=>{const m=b.m/100,cover=b.min*m;return {n:b.n,q:b.min,amt:b.min*P*m,cover,cut:Math.floor(b.lo/2/cover),same:b.min*m}});
+    const lo=Math.min(...r.map(i=>i.amt)),hi=Math.max(...r.map(i=>i.amt)),base=x.price==null?'희망가 상단 기준':'확정가 기준';
+    const main=lo===hi?exact(lo):exact(lo)+'~'+exact(hi);
+    if(r.length===1){const a=r[0];return box(main,`<p>${a.q}주 청약 · ${base}. 1인당 균등 ${a.cover}주까지 이 금액으로 모두 받습니다.<br>신청이 ${cntf(a.cut)}보다 적으면 더 필요합니다 (${cntf(Math.floor(a.cut/2))}이면 ${exact(a.amt*2)}).</p>`)}
+    return box(main,`<p>${base} · 증권사 한 곳에만 청약 가능. 신청이 오른쪽 건수보다 적으면 더 필요합니다.</p>`+r.map(a=>`<div class="f"><span><b>${esc(a.n)}</b> ${a.q}주 ${exact(a.amt)}</span><span>${cntf(a.cut)}</span></div>`).join(''));
+  }
 
   function status(x,t){
     if(x.sub_start&&t<x.sub_start){const fcDone=x.inst_comp!=null||x.price!=null;const fcOn=x.fc_start&&t>=x.fc_start&&(!x.fc_end||t<=x.fc_end);
@@ -108,10 +163,8 @@ td small.p{margin-left:4px;font-weight:700}
   function badges(x){
     const b=[];const p=pos(x);
     if(/스팩/.test(x.name))b.push(['n','스팩']);
-    if(x.inst_comp==null&&x.price==null){b.push(['n','수요예측 결과 대기'+(x.fc_end?' ('+md(x.fc_end)+' 마감)':'')]);return b}
+    if(x.inst_comp==null&&x.price==null)return b;
     if(x.lockup!=null&&x.lockup>=20)b.push(['g','확약 20% 이상']);
-    if((p==='상단'||p==='상단 초과')&&x.inst_comp>=800)b.push(['g','상단 이상 확정 + 기관 800:1 이상']);
-    else if(p==='상단'||p==='상단 초과')b.push(['g','상단 이상 확정']);
     if(p==='하단')b.push(['a','하단 확정']);
     if(p==='하단 미만')b.push(['a','희망가 하단 미만']);
     if(x.inst_comp!=null&&x.inst_comp<100)b.push(['a','기관 경쟁률 100:1 미만']);
@@ -127,32 +180,38 @@ td small.p{margin-left:4px;font-weight:700}
     if(x.retail_comp!=null)kv.push(['일반 경쟁률',comp(x.retail_comp)+(x.prop_comp!=null?' (비례 '+comp(x.prop_comp)+')':'')]);
     kv.push(['공모 규모',eokM(x.amount_m)]);
     if(x.retail_shares)kv.push(['일반 배정 주식',esc(x.retail_shares)+'주']);
-    if(P)kv.push(['10주 청약 증거금'+(x.price==null?' (상단 기준)':''),money(P*10*m)+' <small style="color:var(--sub);font-weight:600">증거금 '+Math.round(m*100)+'%</small>']);
     if(x.prop_comp!=null&&x.price!=null)kv.push(['비례로 1주 받는 데 필요한 증거금',money(x.prop_comp*x.price*m)]);
     if(x.limit)kv.push(['1인 청약 한도',esc(x.limit)+'주']);
     kv.push(['주관사',esc(x.underwriters||'–')]);
-    return `<div class="card ${sk==='live'?'live':''}"><div class="ct"><h3>${esc(x.name)}<small>${esc([x.market,x.industry].filter(Boolean).join(' · '))}</small></h3><span class="st ${sk}">${sl}</span></div>`+
+    const bs=badges(x);
+    return `<div class="card ${core(x).all?'core':sk==='live'?'live':''}"><div class="ct"><h3>${esc(x.name)}<small>${esc([x.market,x.industry].filter(Boolean).join(' · '))}</small></h3><span class="st ${sk}">${sl}</span></div>`+
       `<div class="price">${x.price!=null?won(x.price)+'원<small>확정 · 희망 '+won(x.band_lo)+'~'+won(x.band_hi)+'</small>':won(x.band_lo)+'~'+won(x.band_hi)+'원<small>희망공모가</small>'}</div>`+
       `<div class="tl">${step('수요예측',x.fc_start,x.fc_end,x.fc_start&&t>=x.fc_start&&!fcDone,fcDone)}${step('청약',x.sub_start,x.sub_end,subOn,subDone)}${step('환불',x.refund_date,null,false,x.refund_date&&t>x.refund_date)}${step('상장',x.list_date_plan,null,false,false)}</div>`+
+      eqBox(x,P)+coreBox(x)+
       `<div class="kv">${kv.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`+
-      `<div class="badges">${badges(x).map(([c,s])=>`<span class="bd ${c}">${s}</span>`).join('')}</div>`+
+      (bs.length?`<div class="badges">${bs.map(([c,s])=>`<span class="bd ${c}">${s}</span>`).join('')}</div>`:'')+
       `<a class="foot" style="display:block;text-decoration:none" href="https://www.38.co.kr/html/fund/?o=v&no=${x.no}" target="_blank" rel="noopener">38커뮤니케이션 상세 ›</a></div>`;
   }
   function statRows(){
     const t=today(),from=new Date(Date.now()+9*3600e3-365*864e5).toISOString().slice(0,10);
     const L=data.listed.filter(x=>x.list_date>=from&&x.list_date<=t&&x.price&&x.open&&x.close1&&(spac||!x.spac));
     const P=x=>pos(x);
-    const conds=[['전체',()=>true],['의무보유확약 20% 이상',x=>x.lockup!=null&&x.lockup>=20],['상단 이상 확정 + 기관 800:1 이상',x=>(P(x)==='상단'||P(x)==='상단 초과')&&x.inst_comp>=800],['상단 이상 확정 (전체)',x=>P(x)==='상단'||P(x)==='상단 초과'],['희망가 밴드 안',x=>P(x)==='밴드 안'],['하단 확정',x=>P(x)==='하단'],['희망가 하단 미만',x=>P(x)==='하단 미만'],['기관 경쟁률 100:1 미만',x=>x.inst_comp!=null&&x.inst_comp<100]];
+    const conds=[['전체',()=>true],['수익 공통점 충족 (상단 이상 + 기관 800:1 이상 + 확약 10% 이상)',x=>core(x).all,1],['수익 공통점 미충족',x=>!core(x).all],['의무보유확약 20% 이상',x=>x.lockup!=null&&x.lockup>=20],['상단 이상 확정 + 기관 800:1 이상',x=>(P(x)==='상단'||P(x)==='상단 초과')&&x.inst_comp>=800],['상단 이상 확정 (전체)',x=>P(x)==='상단'||P(x)==='상단 초과'],['희망가 밴드 안',x=>P(x)==='밴드 안'],['하단 확정',x=>P(x)==='하단'],['희망가 하단 미만',x=>P(x)==='하단 미만'],['기관 경쟁률 100:1 미만',x=>x.inst_comp!=null&&x.inst_comp<100]];
     const yd=s=>s?"'"+s.slice(2,4)+'.'+Number(s.slice(5,7))+'.'+Number(s.slice(8,10)):'–';
     $('statSub').textContent=`최근 1년 상장 ${L.length}개 (${yd(L.length?L[L.length-1].list_date:null)}~${yd(L.length?L[0].list_date:null)})`;
-    $('stat').innerHTML=conds.map(([nm,f])=>{const a=L.filter(f);if(!a.length)return `<tr><td>${nm}</td><td>0</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>`;
+    const E=data.listed.filter(x=>x.list_date>=from&&x.list_date<=t).map(x=>({x,e:eqDone(x)})).filter(i=>i.e),C=E.filter(i=>core(i.x).all),ok=a=>a.filter(i=>!i.e.over&&!i.e.open).length;
+    const med=a=>{const s=a.map(i=>i.e.cnt).sort((p,q)=>p-q);return s.length?s[Math.floor(s.length/2)]:null};
+    $('eqNote').innerHTML=E.length?`<b>균등 최대 필요금액</b>: 최근 1년 상장 종목 중 공시로 확인한 ${E.length}개(스팩 포함)에서 ${ok(E)}개는 최소 청약 금액만으로 균등을 모두 받을 수 있었습니다.${C.length?` 수익 공통점 충족 종목은 ${C.length}개 중 ${ok(C)}개가 그랬고, 신청 건수 중앙값은 ${cntf(med(C))}이었습니다.`:''} 신청이 적은 비인기 종목일수록 1인당 균등 주수가 늘어 필요금액도 커집니다.`:'';
+    $('stat').innerHTML=conds.map(([nm,f,hl])=>{const a=L.filter(f);if(!a.length)return `<tr><td>${nm}</td><td>0</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>`;
       const o=a.filter(x=>x.open>=x.price).length,c=a.filter(x=>x.close1>=x.price).length;const mo=a.reduce((s,x)=>s+pct(x.open,x.price),0)/a.length,mc=a.reduce((s,x)=>s+pct(x.close1,x.price),0)/a.length;
-      return `<tr><td>${nm}</td><td>${a.length}</td><td>${o}개 <small class="p">${Math.round(o/a.length*100)}%</small></td><td>${c}개 <small class="p">${Math.round(c/a.length*100)}%</small></td><td class="${cls(mo)}">${pf(mo)}</td><td class="${cls(mc)}">${pf(mc)}</td></tr>`}).join('');
+      return `<tr${hl?' class="core"':''}><td>${hl?'<b>'+nm+'</b>':nm}</td><td>${a.length}</td><td>${o}개 <small class="p">${Math.round(o/a.length*100)}%</small></td><td>${c}개 <small class="p">${Math.round(c/a.length*100)}%</small></td><td class="${cls(mo)}">${pf(mo)}</td><td class="${cls(mc)}">${pf(mc)}</td></tr>`}).join('');
   }
   function listRows(){
-    const L=data.listed;
+    const L=onlyCore?data.listed.filter(x=>core(x).all):data.listed;
+    const ct=x=>{const c=core(x);return c.spac?'<span class="cx">스팩</span>':c.all?'<span class="ck">✓ 충족</span>':c.wait?'<span class="cx">자료 없음</span>':`<span class="cx">${c.n}/3</span>`};
+    const et=x=>{const e=eqDone(x);return e?`<b>${exact(e.amt)}</b><small class="q"${e.firm?` title="청약 건수가 가장 많은 ${esc(e.firm)} 기준"`:''}>${e.q.toLocaleString('ko-KR')}주 청약 · ${got(e)}</small>`:'–'};
     $('list').innerHTML=L.slice(0,shown).map(x=>{const o=pct(x.open,x.price),c=pct(x.close1,x.price),n=pct(x.cur,x.price);
-      return `<tr><td>${esc(x.list_date||'')}</td><td class="nm">${esc(x.name)}${x.code?'<small>'+esc(x.code)+'</small>':''}</td><td>${won(x.price)}</td><td>${pos(x)||'–'}</td><td>${comp(x.inst_comp)}</td><td>${x.lockup!=null?x.lockup.toFixed(2)+'%':'–'}</td><td>${comp(x.retail_comp)}</td>`+
+      return `<tr${core(x).all?' class="core"':''}><td>${esc(x.list_date||'')}</td><td class="nm">${esc(x.name)}${x.code?'<small>'+esc(x.code)+'</small>':''}</td><td>${ct(x)}</td><td>${et(x)}</td><td>${won(x.price)}</td><td>${pos(x)||'–'}</td><td>${comp(x.inst_comp)}</td><td>${x.lockup!=null?x.lockup.toFixed(2)+'%':'–'}</td><td>${comp(x.retail_comp)}</td>`+
         `<td>${won(x.open)}<small class="p ${cls(o)}">${pf(o)}</small></td><td>${won(x.close1)}<small class="p ${cls(c)}">${pf(c)}</small></td><td>${won(x.cur)}<small class="p ${cls(n)}">${pf(n)}</small></td></tr>`}).join('');
     const rest=L.length-shown;$('more').hidden=rest<=0;$('more').textContent=`더 보기 (${Math.min(30,rest)}개 · 남은 ${rest}개)`;
   }
@@ -168,10 +227,11 @@ td small.p{margin-left:4px;font-weight:700}
     $('upSub').textContent=`상장 전 ${up.length}개 · 청약 중 ${up.filter(x=>status(x,t)[0]==='live').length}개`;
     $('cards').innerHTML=up.length?up.map(x=>card(x,t)).join(''):'<div class="card">예정된 공모주 청약이 없습니다.</div>';
     statRows();listRows();
-    $('src').innerHTML=`출처: <a href="https://www.38.co.kr/html/fund/?o=k" target="_blank" rel="noopener">38커뮤니케이션 공모주 청약일정</a>, 수요예측 결과, 신규상장 메뉴. ${esc(d.note||'')} 10주 청약 증거금은 균등배정 최소 단위로 흔히 쓰이는 10주 기준이며 증권사마다 최소 수량이 다를 수 있습니다. 비례 1주 증거금 = 비례 경쟁률 × 공모가 × 증거금률입니다.`;
+    $('src').innerHTML=`출처: <a href="https://www.38.co.kr/html/fund/?o=k" target="_blank" rel="noopener">38커뮤니케이션 공모주 청약일정</a>, 수요예측 결과, 신규상장 메뉴. ${esc(d.note||'')} 균등 최대 필요금액은 <a href="https://dart.fss.or.kr/" target="_blank" rel="noopener">DART</a> 증권신고서(증권사별 최소 청약 주수·배정물량·증거금률)와 증권발행실적보고서(신청 건수·균등배정 주수)로 계산합니다. 증거금률이 50%면 10주를 청약해도 추가납입 없이 받는 주식은 5주까지라, 증거금이 1인당 균등 몫을 모두 덮는 금액으로 잡았습니다. 신청 건수는 청약이 끝나야 정해지며, 청약 수수료는 넣지 않았습니다. 비례 1주 증거금 = 비례 경쟁률 × 공모가 × 증거금률입니다.`;
     $('content').hidden=false;
   });
   $('more').addEventListener('click',()=>{shown+=30;listRows()});
+  $('coreSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;onlyCore=b.dataset.v==='1';shown=30;[...$('coreSeg').children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));listRows()});
   $('spacSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;spac=b.dataset.v==='1';[...$('spacSeg').children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));statRows()});
 })();
 </script>
