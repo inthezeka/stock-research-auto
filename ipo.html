@@ -39,6 +39,7 @@ h2{margin:34px 0 13px;font-size:19px;letter-spacing:-.4px}h2 small{color:var(--s
 .eqb .f{display:flex;justify-content:space-between;gap:10px;margin:5px 0 0;font-size:12px;color:#44597a;font-variant-numeric:tabular-nums}.eqb .f b{color:var(--text)}
 .c3{margin:10px 0 0;padding:10px 13px;border-radius:11px;background:#f7f9fc;border:1px solid var(--border)}
 .c3 .h{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;font-weight:800;color:#3b4c62}.c3 .h b{white-space:nowrap}
+.c3 .wt{flex:none;white-space:nowrap;padding:1px 10px;border-radius:999px;background:#fff4e0;border:1px solid #f0d9a8;color:var(--warn);font-weight:850}
 .c3 ul{list-style:none;display:flex;flex-wrap:wrap;gap:3px 14px;margin:5px 0 0;padding:0;font-size:12px;font-weight:700;color:var(--sub)}
 .c3 li.ok{color:var(--ok)}.c3 li.no{color:#8a5207}
 .c3.all{background:#eafaf3;border-color:#a5dfc9}.c3.all .h,.c3.all .h b{color:var(--ok)}
@@ -125,12 +126,15 @@ td small.p{margin-left:4px;font-weight:700}
     const n=items.filter(i=>i[1]===true).length;
     return {items,n,all:n===3,wait:items.some(i=>i[1]===null)};
   }
+  // 판정 전 종목의 남은 날짜: 수요예측 마감일까지 (결과는 마감 뒤 공시)
+  const waiting=x=>{const c=core(x);return !c.spac&&c.wait&&!c.items.some(i=>i[1]===false)};
+  const left=x=>{if(!x.fc_end)return '';const d=dd(today(),x.fc_end);return d>0?'D-'+d:d===0?'D-Day':'결과 대기'};
   function coreBox(x){
     const c=core(x);
     if(c.spac)return '<div class="c3"><div class="h"><b>수익 공통점</b><span>스팩은 판정 제외</span></div></div>';
     const fail=c.items.some(i=>i[1]===false);
-    const head=c.all?'3가지 모두 충족':c.wait&&!fail?'수요예측 뒤 판정'+(x.fc_end?' ('+md(x.fc_end)+' 마감)':''):`3가지 중 ${c.n}가지 · 미충족`;
-    return `<div class="c3 ${c.all?'all':''}"><div class="h"><b>수익 공통점${c.all?' 충족':''}</b><span>${head}</span></div><ul>${c.items.map(([s,v])=>`<li class="${v===true?'ok':v===false?'no':''}">${v===true?'✓':v===false?'✕':'·'} ${s}</li>`).join('')}</ul></div>`;
+    const wt=waiting(x),head=c.all?'3가지 모두 충족':wt?'판정 전'+(left(x)?' · '+left(x):''):`3가지 중 ${c.n}가지 · 미충족`;
+    return `<div class="c3 ${c.all?'all':''}"><div class="h"><b>수익 공통점${c.all?' 충족':''}</b><span${wt?' class="wt"':''}>${head}</span></div>${wt&&x.fc_end?`<p style="margin:4px 0 0;font-size:12px;color:var(--sub)">기관 수요예측 ${md(x.fc_end)} 마감 뒤 결과가 공시되면 판정합니다.</p>`:''}<ul>${c.items.map(([s,v])=>`<li class="${v===true?'ok':v===false?'no':''}">${v===true?'✓':v===false?'✕':'·'} ${s}</li>`).join('')}</ul></div>`;
   }
 
   // 균등 최대 필요금액: 청약증거금(청약주수 × 공모가 × 증거금률)이 1인당 균등 몫을 모두 덮는 금액
@@ -225,7 +229,8 @@ td small.p{margin-left:4px;font-weight:700}
     data=d;const t=today();
     $('asof').textContent=`38커뮤니케이션 기준 · ${d.generated_at.slice(5,10).replace('-','/')} ${d.generated_at.slice(11,16)} 수집 · 평일 08:20·12:20·16:50·20:30 자동 갱신`;
     const up=d.upcoming.filter(x=>!(x.list_date_plan&&x.list_date_plan<t));
-    $('upSub').textContent=`상장 전 ${up.length}개 · 청약 중 ${up.filter(x=>status(x,t)[0]==='live').length}개`;
+    const wl=up.filter(waiting),nx=wl.filter(x=>x.fc_end&&x.fc_end>=t).sort((a,b)=>a.fc_end<b.fc_end?-1:1)[0];
+    $('upSub').textContent=`상장 전 ${up.length}개 · 청약 중 ${up.filter(x=>status(x,t)[0]==='live').length}개 · 수익 공통점 충족 ${up.filter(x=>core(x).all).length}개, 판정 전 ${wl.length}개`+(nx?` (다음 판정 ${nx.name} ${left(nx)})`:'');
     $('cards').innerHTML=up.length?up.map(x=>card(x,t)).join(''):'<div class="card">예정된 공모주 청약이 없습니다.</div>';
     statRows();listRows();
     $('src').innerHTML=`출처: <a href="https://www.38.co.kr/html/fund/?o=k" target="_blank" rel="noopener">38커뮤니케이션 공모주 청약일정</a>, 수요예측 결과, 신규상장 메뉴. ${esc(d.note||'')} 균등 최대 필요금액은 <a href="https://dart.fss.or.kr/" target="_blank" rel="noopener">DART</a> 증권신고서(증권사별 최소 청약 주수·배정물량·증거금률)와 증권발행실적보고서(신청 건수·균등배정 주수)로 계산합니다. 증거금률이 50%면 10주를 청약해도 추가납입 없이 받는 주식은 5주까지라, 증거금이 1인당 균등 몫을 모두 덮는 금액으로 잡았습니다. 신청 건수는 청약이 끝나야 정해지며, 청약 수수료는 넣지 않았습니다. 비례 1주 증거금 = 비례 경쟁률 × 공모가 × 증거금률입니다.`;
