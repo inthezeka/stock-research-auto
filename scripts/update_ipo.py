@@ -42,6 +42,7 @@ MISSING = []
 PAGE_V = {}
 DART = 'https://dart.fss.or.kr'
 DART_STATE = {'fail': 0, 'last': 0.0, 'calls': 0, 'left': 0}
+PARSER = 2  # 실적보고서 파서 버전. 올리면 max를 읽지 못했던 종목만 다시 읽는다
 
 
 def fetch(query):
@@ -403,6 +404,7 @@ def plan(no, old):
 def broker_rows(c, margin):
     """청약단위별 배정 표 한 개 -> 균등 상한(max)과 추가납입 없이 그만큼 받는 최소 청약주수(need)"""
     rows, i = [], 0
+    c = [re.sub(r'^([\d,]+) ?(?:주|건|DR)$', r'\1', x) for x in c]
     while i + 7 < len(c):
         u, n, s, al = (intn(c[i + j]) for j in range(4))
         if u and n and s and u >= 5 and u * n == s and (al is None or al <= n) and (not rows or u > rows[-1]['u']):
@@ -413,12 +415,11 @@ def broker_rows(c, margin):
             i += 1
     if not rows:
         return None
-    top = max(x['per'] for x in rows)
-    at = [x for x in rows if x['per'] == top]
-    if len(rows) >= 4 and len(at) == 1 and top > 1:
+    pers = sorted((x['per'] for x in rows), reverse=True)
+    if len(rows) >= 4 and pers[0] > 1.4 * pers[1] and pers[0] > 5:
         cap = None  # 청약 미달: 상한 없이 신청한 만큼 배정
     else:
-        cap = top + (1 if any(x['add'] > 0 and x['addper'] == 1 for x in at) else 0)
+        cap = max(x['per'] + (1 if x['add'] > 0 and x['addper'] == 1 else 0) for x in rows)
         if not cap and any(x['sum'] > 0 for x in rows):
             cap = 1
     out = {'total': sum(x['n'] for x in rows), 'min': rows[0]['u'], 'max': cap}
@@ -458,7 +459,10 @@ def parse_report(t, margin):
 def result(no, old, sub_end, list_date, spac):
     """배정 후 실제 균등배정 결과 (증권발행실적보고서, 납입일 무렵 공시)."""
     old = dict(old or {})
-    if old.get('done') or old.get('try', 0) >= 4 or not (sub_end or list_date):
+    d0 = old.get('done')
+    if d0 and (d0.get('max') or d0.get('v', 1) >= PARSER):
+        return old
+    if old.get('try', 0) >= 4 or not (sub_end or list_date):
         return old or None
     if not OFFLINE and (DART_STATE['left'] <= 0 or DART_STATE['fail'] >= 3):
         return old or None
@@ -484,9 +488,13 @@ def result(no, old, sub_end, list_date, spac):
     margin = (old.get('brokers') or [{}])[0].get('m') or (100 if spac else 50)
     for rcp in hits[:2]:
         _, nodes = dart_doc(rcp)
-        got = parse_report(dart_section(rcp, nodes, r'청약 및 배정'), margin)
+        t = dart_section(rcp, nodes, r'청약 및 배정')
+        got = parse_report(t, margin)
+        if not OFFLINE:  # 공시 표 형식이 바뀌면 로그에서 바로 보이도록 앞부분을 남긴다
+            k = t.find('세부')
+            print(f'report {no} {rcp} {got} | {t[max(k, 0):][:260 if got and got.get("max") else 1500]}')
         if got:
-            old['done'] = {'rcp': rcp, 'm': margin, **got}
+            old['done'] = {'rcp': rcp, 'm': margin, 'v': PARSER, **got}
             old.pop('try', None)
             return old
     if DART_STATE['fail'] == 0 and list_date:  # 접속은 됐는데 보고서가 없거나 표를 읽지 못함: 4번까지만 다시 시도
