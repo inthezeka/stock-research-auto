@@ -6382,9 +6382,11 @@ boot();
 #market .kpi .fxm-box .p{color:#cf293b}#market .kpi .fxm-box .n{color:#175fc6}
 #market .kpi .fxm-dir{font-size:11px;font-weight:700;color:#334155;line-height:1.3;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #market .kpi .fxm-src{font-size:10px;color:#98a2b3;line-height:1.3;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#market .kpi .fxm-h{font-size:11px;font-weight:800;color:#586a82;letter-spacing:.2px;margin-bottom:2px}
+#market .kpi .fxm-r.fxm-gap{margin-top:5px}
 </style>
 <script>
-// ① 오늘의 시장 판단 · USD/KRW 환율 카드: DXY · 국고채 3년/10년 · 한미 10년 금리차 · 한은 기준금리 (참고 수치, 신호 아님)
+// ① 오늘의 시장 판단 · USD/KRW 환율 카드: DXY · 한미 10년 금리차 / NASDAQ 카드 아래: 국고채 3년·10년 · 한은 기준금리 (참고 수치, 신호 아님)
 // (data/macro-rates.json, Actions us10y-filter.yml 평일 07:40·08:40·16:30, Naver 증권)
 (()=>{
   const fxEl=document.querySelector('#market [data-key="fx"]');
@@ -6417,33 +6419,45 @@ boot();
     return got[0]||null;
   }
   let data=null;
+  // 2026-12-24: 환율 카드에는 달러 요인(DXY·한미 10년차)만 두고, 국내 금리(韓3년·韓10년·기준금리)는 옆 NASDAQ 카드 아래로 옮김(가독성)
+  const nqEl=document.querySelector('#market [data-key="nasdaq"]');
+  const nqTile=nqEl&&nqEl.closest('.card.kpi');
+  function box(t,cls){let b=t.querySelector('.'+cls);if(!b){b=document.createElement('div');b.className='fxm-box '+cls;t.append(b)}return b}
   function render(){
     if(!data)return;
     const X=data.dxy,K3=data.kr3y,K10=data.kr10y,S=data.spread10y,B=data.bok;
-    let box=tile.querySelector('.fxm-box');
-    if(!box){box=document.createElement('div');box.className='fxm-box';tile.append(box)}
     const dir=direction(X.change_pct,fxPct());
-    box.title='참고 수치 · 백테스트 안 함 · 신호 아님\n'+
+    const fb=box(tile,'fxm-fx');
+    fb.title='참고 수치 · 백테스트 안 함 · 신호 아님\n'+
       'DXY '+X.value.toFixed(2)+' · 전일 대비 '+sgn(X.change_pct,2)+'% · 5일 '+sgn(X.chg5_pct,2)+'% · 20일 '+sgn(X.chg20_pct,2)+'% ('+X.at_kst+' KST, '+(X.delay||'지연')+')\n'+
       (dir?'1일 방향: '+dir+' (원/달러는 카드 기준일 등락)\n':'')+
-      '韓3년 '+K3.value.toFixed(3)+'% · 1일 '+sgn(K3.bp1,1)+' · 5일 '+sgn(K3.bp5,1)+' · 20일 '+sgn(K3.bp20,1)+'bp ('+md(K3.date)+' 종가)\n'+
-      '韓10년 '+K10.value.toFixed(3)+'% · 1일 '+sgn(K10.bp1,1)+' · 5일 '+sgn(K10.bp5,1)+' · 20일 '+sgn(K10.bp20,1)+'bp ('+md(K10.date)+' 종가)\n'+
       (S&&ok(S.bp)?'한미 10년 금리차 '+sgn(S.bp,1)+'bp (美10년 − 韓10년, '+md(S.date)+' 기준: 美 '+md(S.us_date)+' 종가 '+S.us10y.toFixed(3)+'% − 韓 '+S.kr10y.toFixed(3)+'%)'+(ok(S.bp20_change)?' · 20일 '+sgn(S.bp20_change,1)+'bp':'')+'\n':'')+
-      (B&&ok(B.rate)?'한국은행 기준금리 '+B.rate.toFixed(2)+'% ('+B.date+(ok(B.change)&&B.change!==0?' '+sgn(B.change,2)+'%p':'')+')\n':'')+
       '환율 요인 참고: 한미 금리차↑·DXY↑ → 원화 약세 압력\n출처: '+(data.source||'');
-    box.innerHTML=
+    fb.innerHTML=
       '<div class="fxm-r"><span>DXY</span><b>'+X.value.toFixed(2)+'</b><em class="'+cl(X.change_pct)+'">'+sgn(X.change_pct,2)+'%</em></div>'+
       '<div class="fxm-s">5일 <b class="'+cl(X.chg5_pct)+'">'+sgn(X.chg5_pct,2)+'%</b> · 20일 <b class="'+cl(X.chg20_pct)+'">'+sgn(X.chg20_pct,2)+'%</b></div>'+
       (dir?'<div class="fxm-dir">'+dir+'</div>':'')+
+      (S&&ok(S.bp)?'<div class="fxm-r fxm-gap"><span>한미 10년차</span><b class="'+cl(S.bp)+'">'+sgn(S.bp,1)+'bp</b></div>'+
+        (ok(S.bp20_change)?'<div class="fxm-s">美10년 − 韓10년 · 20일 <b class="'+cl(S.bp20_change)+'">'+sgn(S.bp20_change,1)+'</b>bp</div>':''):'')+
+      '<div class="fxm-src">참고 · Naver · DXY '+X.at_kst.slice(11)+'</div>';
+    const host=nqTile||tile;
+    const rb=box(host,'fxm-rate');
+    rb.title='참고 수치 · 백테스트 안 함 · 신호 아님\n'+
+      '韓3년 '+K3.value.toFixed(3)+'% · 1일 '+sgn(K3.bp1,1)+' · 5일 '+sgn(K3.bp5,1)+' · 20일 '+sgn(K3.bp20,1)+'bp ('+md(K3.date)+' 종가)\n'+
+      '韓10년 '+K10.value.toFixed(3)+'% · 1일 '+sgn(K10.bp1,1)+' · 5일 '+sgn(K10.bp5,1)+' · 20일 '+sgn(K10.bp20,1)+'bp ('+md(K10.date)+' 종가)\n'+
+      (B&&ok(B.rate)?'한국은행 기준금리 '+B.rate.toFixed(2)+'% ('+B.date+(ok(B.change)&&B.change!==0?' '+sgn(B.change,2)+'%p':'')+')\n':'')+
+      '출처: '+(data.source||'');
+    rb.innerHTML=
+      (nqTile?'<div class="fxm-h">국내 금리</div>':'')+
       '<div class="fxm-r"><span>韓 3년</span><b>'+K3.value.toFixed(3)+'%</b><em class="'+cl(K3.bp1)+'">'+sgn(K3.bp1,1)+'</em></div>'+
       '<div class="fxm-s">5일 <b class="'+cl(K3.bp5)+'">'+sgn(K3.bp5,1)+'</b> · 20일 <b class="'+cl(K3.bp20)+'">'+sgn(K3.bp20,1)+'</b>bp</div>'+
       '<div class="fxm-r"><span>韓 10년</span><b>'+K10.value.toFixed(3)+'%</b><em class="'+cl(K10.bp1)+'">'+sgn(K10.bp1,1)+'</em></div>'+
       '<div class="fxm-s">5일 <b class="'+cl(K10.bp5)+'">'+sgn(K10.bp5,1)+'</b> · 20일 <b class="'+cl(K10.bp20)+'">'+sgn(K10.bp20,1)+'</b>bp</div>'+
-      (S&&ok(S.bp)?'<div class="fxm-r"><span>한미 10년차</span><b class="'+cl(S.bp)+'">'+sgn(S.bp,1)+'bp</b></div>':'')+
-      (B&&ok(B.rate)?'<div class="fxm-r"><span>기준금리</span><b>'+B.rate.toFixed(2)+'%</b><em>'+md(B.date)+'</em></div>':'')+
-      '<div class="fxm-src">참고 · Naver · DXY '+X.at_kst.slice(11)+' · 채권 '+md(K3.date)+'</div>';
+      (B&&ok(B.rate)?'<div class="fxm-r"><span>기준금리</span><b>'+B.rate.toFixed(2)+'%</b><em>'+md(B.date)+(ok(B.change)&&B.change!==0?(B.change>0?' 인상':' 인하'):'')+'</em></div>':'')+
+      '<div class="fxm-src">참고 · Naver · 국고채 '+md(K3.date)+' 종가</div>';
   }
-  new MutationObserver(()=>{if(data&&!tile.querySelector('.fxm-box'))render()}).observe(tile,{childList:true});
+  new MutationObserver(()=>{if(data&&!tile.querySelector('.fxm-fx'))render()}).observe(tile,{childList:true});
+  if(nqTile)new MutationObserver(()=>{if(data&&!nqTile.querySelector('.fxm-rate'))render()}).observe(nqTile,{childList:true});
   const fd=document.querySelector('#market [data-key="fxDelta"]');
   if(fd)new MutationObserver(()=>{if(data)render()}).observe(fd,{childList:true,characterData:true,subtree:true});
   load().then(d=>{if(d){data=d;render()}});
