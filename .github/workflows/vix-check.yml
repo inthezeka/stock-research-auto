@@ -1,0 +1,46 @@
+name: VIX check (Cboe VIX / VIX3M)
+
+# VIX 실전 체크 3단계(변동폭 압축 · VIX/VIX3M 기간구조 · 저점권 상승) -> data/vix-check.json
+# (MY Stock Room ① 오늘의 시장 판단 맨 오른쪽 "VIX 체크" 카드와 탭형 상세 패널이 읽는다).
+# Only commits that file ([skip ci]); the page reads Pages or raw.githubusercontent.com, whichever is newer.
+on:
+  schedule:
+    - cron: "50 22 * * 0-4" # 07:50 KST Mon-Fri, after the New York close
+    - cron: "50 0 * * 1-5"  # 09:50 KST retry (Cboe history files are sometimes posted late)
+    - cron: "50 4 * * 1-5"  # 13:50 KST retry
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vix-check
+  cancel-in-progress: false
+
+jobs:
+  vix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Build VIX checks from Cboe daily closes (FRED fallback)
+        run: python3 scripts/update_vix_check.py
+      - name: Commit only when values changed
+        run: |
+          git config user.name "stock-research-bot"
+          git config user.email "stock-research-bot@users.noreply.github.com"
+          git add data/vix-check.json
+          if git diff --cached --quiet; then
+            echo "No change"
+            exit 0
+          fi
+          git commit -q -m "Update VIX check [skip ci]"
+          for attempt in 1 2 3 4; do
+            if git pull --rebase origin main && git push origin HEAD:main; then
+              exit 0
+            fi
+            sleep 15
+          done
+          exit 1
