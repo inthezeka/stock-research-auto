@@ -6371,19 +6371,19 @@ boot();
 </script>
 
 <style id="fxmCss">
-#market .kpi .fxm-box{grid-column:1/-1;margin-top:4px;padding-top:5px;border-top:1px solid #eef1f6;display:flex;flex-direction:column;gap:0;min-width:0;font-variant-numeric:tabular-nums}
-#market .kpi .fxm-r{display:flex;align-items:baseline;gap:5px;font-size:12px;line-height:1.3;margin-top:1px;white-space:nowrap}
-#market .kpi .fxm-r:first-child{margin-top:0}
+#market .kpi .fxm-box{grid-column:1/-1;margin-top:8px;padding-top:9px;border-top:1px solid #eef1f6;display:flex;flex-direction:column;gap:0;min-width:0;font-variant-numeric:tabular-nums}
+#market .kpi .fxm-r{display:flex;align-items:baseline;gap:5px;font-size:12.5px;line-height:1.5;margin-top:9px;white-space:nowrap}
+#market .kpi .fxm-r:first-child,#market .kpi .fxm-h+.fxm-r{margin-top:0}
 #market .kpi .fxm-r>span{color:#586a82;font-weight:700;flex:0 0 auto}
 #market .kpi .fxm-r>b{margin-left:auto;color:#0f1b2d;font-weight:800}
 #market .kpi .fxm-r>em{font-style:normal;font-weight:700;color:#586a82;font-size:11.5px}
-#market .kpi .fxm-s{font-size:11px;color:#7a8699;line-height:1.3;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#market .kpi .fxm-s{font-size:11.5px;color:#7a8699;line-height:1.5;margin-top:2px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #market .kpi .fxm-s b{font-weight:700}
 #market .kpi .fxm-box .p{color:#cf293b}#market .kpi .fxm-box .n{color:#175fc6}
-#market .kpi .fxm-dir{font-size:11px;font-weight:700;color:#334155;line-height:1.3;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#market .kpi .fxm-src{font-size:10px;color:#98a2b3;line-height:1.3;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#market .kpi .fxm-h{font-size:11px;font-weight:800;color:#586a82;letter-spacing:.2px;margin-bottom:2px}
-#market .kpi .fxm-r.fxm-gap{margin-top:5px}
+#market .kpi .fxm-dir{font-size:11.5px;font-weight:700;color:#334155;line-height:1.5;margin-top:2px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#market .kpi .fxm-src{font-size:10.5px;color:#98a2b3;line-height:1.4;margin-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#market .kpi .fxm-h{font-size:11.5px;font-weight:800;color:#586a82;letter-spacing:.2px;margin-bottom:6px}
+#market .kpi .fxm-r.fxm-gap{margin-top:12px}
 </style>
 <script>
 // ① 오늘의 시장 판단 · USD/KRW 환율 카드: DXY · 한미 10년 금리차 / NASDAQ 카드 아래: 국고채 3년·10년 · 한은 기준금리 (참고 수치, 신호 아님)
@@ -6438,7 +6438,7 @@ boot();
       '<div class="fxm-s">5일 <b class="'+cl(X.chg5_pct)+'">'+sgn(X.chg5_pct,2)+'%</b> · 20일 <b class="'+cl(X.chg20_pct)+'">'+sgn(X.chg20_pct,2)+'%</b></div>'+
       (dir?'<div class="fxm-dir">'+dir+'</div>':'')+
       (S&&ok(S.bp)?'<div class="fxm-r fxm-gap"><span>한미 10년차</span><b class="'+cl(S.bp)+'">'+sgn(S.bp,1)+'bp</b></div>'+
-        (ok(S.bp20_change)?'<div class="fxm-s">美10년 − 韓10년 · 20일 <b class="'+cl(S.bp20_change)+'">'+sgn(S.bp20_change,1)+'</b>bp</div>':''):'')+
+        (ok(S.bp20_change)?'<div class="fxm-s">美−韓 · 20일 <b class="'+cl(S.bp20_change)+'">'+sgn(S.bp20_change,1)+'</b>bp</div>':''):'')+
       '<div class="fxm-src">참고 · Naver · DXY '+X.at_kst.slice(11)+'</div>';
     const host=nqTile||tile;
     const rb=box(host,'fxm-rate');
