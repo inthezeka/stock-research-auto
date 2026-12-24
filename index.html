@@ -1028,6 +1028,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 #deepdive .roic-sub{color:#62738b;font-weight:600;font-size:11px}
 #deepdive .dd-roic-series{grid-column:span 3;min-width:0;display:flex;justify-content:space-around;gap:6px;align-items:center;padding:10px 16px;color:#52647d}
 #deepdive .dd-roic-series[hidden]{display:none}
+#deepdive .top-pick .metrics>.div-metric{grid-column:1}.div-metric .div-sub{font-size:11px;font-weight:600;color:#64748b;white-space:nowrap}
+.dd-div-series small{display:block;margin-top:4px;font-size:11px;line-height:1.4;color:#64748b}.dd-roic-series.dd-div-series>.none>b{color:#8a97a8;font-weight:600}
+@media(max-width:1080px){#deepdive .dd-roic-series.dd-div-series{grid-template-columns:repeat(2,minmax(0,1fr))}.dd-div-series small{margin-top:1px;font-size:10px}}
 .dd-roic-series>span{flex:1;min-width:0;font-size:12px;line-height:1.6;font-variant-numeric:tabular-nums}
 .dd-roic-series>span>b{display:block;color:#223955;font-size:14px}.dd-roic-series>span.est>b{color:#175bae}
 .dd-roic-series i{display:block;background:#e8edf5;height:5px;margin-top:6px;border-radius:6px;overflow:hidden}.dd-roic-series i::before{content:'';width:var(--len);height:100%;display:block;background:#6e8cb0;border-radius:6px}.dd-roic-series .est i::before{background:#2468d8}.dd-roic-series .negative i::before{background:#ce604d}
@@ -1999,6 +2002,8 @@ rules.flow=flowRule();drawRules();
       <div class="metric"><div class="m-label">CAPEX</div><div class="m-val" data-edit data-key="capexCard">—</div><div class="m-help" data-edit data-key="capexHelp">유형자산 투자(연간 확정) · 매출 대비 비중</div></div>
       <div class="metric roic-metric"><div class="m-label">ROIC <span class="roic-sub">투하자본이익률</span></div><div class="m-val" data-key="roicCard">-</div><div class="m-help" data-key="roicBadge"></div><div hidden data-key="roicHelp"></div><div hidden data-key="roicTrend"></div></div>
       <div class="dd-roic-series" id="ddRoicSeries" aria-label="ROIC 연도별 추이"></div>
+      <div class="metric div-metric"><div class="m-label">배당금 <span class="div-sub">최근 3분기</span></div><div class="m-val" data-key="divCard">-</div><div class="m-help" id="ddDivHelp"></div></div>
+      <div class="dd-roic-series dd-div-series" id="ddDivSeries" aria-label="분기별 주당 배당금" hidden></div>
     </div>
     <div class="note" style="margin-top:10px" data-edit data-key="metricSource">네이버증권 연계 FnGuide · Forward PER/EV·EBITDA: Fwd.12M · ROE: 2026E · 확인 2026-10-02</div>
   </div>
@@ -2749,6 +2754,12 @@ const ddMetricGlossary={
     "본업에 투입한 자본 100원으로 세후 영업이익을 얼마나 냈는지 보여줍니다.",
     "세후 영업이익(NOPLAT) ÷ 기초·기말 평균 영업투하자본 × 100\n자본비용을 지속해서 웃도는지 확인하세요. 증분 ROIC는 추가 투자로 늘어난 이익의 비율입니다. A는 실적, E는 추정치입니다.",
     "화면 등급 기준: 30% 이상 최우수, 15% 이상 우수, 10% 이상 양호, 5% 이상 자본비용 미달 가능, 5% 미만 부진."
+  ],
+  "divCard": [
+    "배당금 · 최근 3분기",
+    "최근에 끝난 3개 분기 동안 배당락이 있었던 주당 현금배당금의 합계(세전)입니다.",
+    "배당락일이 속한 달력 분기에 넣습니다. 그래서 2025년 결산배당도 배당락이 2026년 3월이면 2026년 1분기에 표시됩니다. 진행 중인 분기는 합계에서 뺍니다.",
+    "이후 증자나 분할이 있으면 지금 주식 수에 맞춘 수정 금액이라 공시 금액과 다를 수 있습니다. 출처: Yahoo Finance, 일부 Naver Stock."
   ]
 };
 function ddUpdateRoicHistory(profile){
@@ -2761,6 +2772,39 @@ function ddUpdateRoicHistory(profile){
     s.className=(x.est?'est ':'')+(x.v<0?'negative':'');s.textContent=x.year+(x.est?'E':'A');b.textContent=x.v.toFixed(1)+'%';
     bar.style.setProperty('--len',Math.abs(x.v)*100/max+'%');s.append(b,bar);el.append(s);
   });
+}
+let SR_DIV=null;
+function srLoadDividends(){
+  return SR_DIV||(SR_DIV=fetch('data/dividends.json?v='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).catch(e=>{console.warn('dividends.json load failed',e);SR_DIV=null;return null}));
+}
+// Dividends by the calendar quarter of the ex-date: three finished quarters plus the one in progress.
+function ddDividendView(rows,now=new Date()){
+  const [y,m]=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit'}).format(now).split('-').map(Number);
+  const won=v=>Math.round(v).toLocaleString('ko-KR')+'원',cur=y*4+Math.floor((m-1)/3),qOf=d=>+d.slice(0,4)*4+Math.floor((+d.slice(5,7)-1)/3);
+  const when=r=>r[2]===2?r[0].replace('-','.')+' 결산분(배당락일 미확인)':r[0].replaceAll('-','.')+' 배당락';
+  const boxes=[3,2,1,0].map(k=>{
+    const q=cur-k,hit=rows.filter(r=>qOf(r[0])===q),sum=hit.reduce((a,r)=>a+r[1],0);
+    // Year-end dividends are usually settled in February-March, after their December ex-date.
+    const wait=!hit.length&&q%4===3&&k<=1&&rows.some(r=>r[0].slice(5,7)==='12'&&qOf(r[0])===q-4);
+    return{label:Math.floor(q/4)+' '+(q%4+1)+'분기',open:!k,sum,hit,text:sum?won(sum):wait?'확정 전':k?'없음':'아직 없음',
+      note:(k?[]:['진행 중']).concat(hit.map(r=>r[2]===2?'배당락일 미확인':(+r[0].slice(5,7))+'/'+(+r[0].slice(8))+' 배당락')).join(' · ')};
+  });
+  const done=boxes.filter(b=>!b.open),paid=done.flatMap(b=>b.hit),total=done.reduce((a,b)=>a+b.sum,0),last=rows[rows.length-1];
+  const help=total?[paid.length>1?paid.length+'회 합계':'배당 1회',boxes[3].sum?'이번 분기 '+boxes[3].text+' 별도':'',paid.some(r=>r[2]===1)?'증자·분할 반영':''].filter(Boolean).join(' · ')
+    :last?'마지막 배당 '+won(last[1])+' · '+when(last):'최근 2년 배당 기록 없음';
+  return{card:total?won(total):'없음',help,boxes};
+}
+async function ddUpdateDividends(profile){
+  const val=document.querySelector('#deepdive [data-key="divCard"]'),help=document.getElementById('ddDivHelp'),el=document.getElementById('ddDivSeries');if(!val||!help||!el)return;
+  const code=String(profile.stock_code||'').replace(/\D/g,'').padStart(6,'0');
+  el.dataset.code=code;val.textContent='-';help.textContent='';el.hidden=true;
+  const data=await srLoadDividends();if(el.dataset.code!==code)return;
+  const item=data?.items?.[code];
+  if(!item){val.textContent='N/A';help.textContent=data?'배당 자료 없음':'배당 자료를 불러오지 못했습니다';return}
+  const v=ddDividendView(item.d),max=Math.max(1,...v.boxes.map(b=>b.sum));
+  val.textContent=v.card;help.textContent=v.help;el.replaceChildren();el.hidden=false;
+  v.boxes.forEach(b=>{const s=document.createElement('span'),t=document.createElement('b'),bar=document.createElement('i'),n=document.createElement('small');
+    s.className=(b.open?'est ':'')+(b.sum?'':'none');s.textContent=b.label;t.textContent=b.text;bar.style.setProperty('--len',b.sum*100/max+'%');n.textContent=b.note||'\u00a0';s.append(t,bar,n);el.append(s)});
 }
 function ddInitMetricTips(){
   const grid=document.querySelector('#deepdive .top-pick .metrics');if(!grid||grid.dataset.tips)return;
@@ -2791,7 +2835,7 @@ function ddInitMetricTips(){
     const list=[val];
     if(key==='roicCard'){
       list.push(...[...card.querySelectorAll('.roic-chip')].map(c=>c.textContent),...Array.from(card.querySelectorAll('[hidden][data-key]')).map(c=>c.textContent));
-    }else if(key==='epsCard'||key==='capexCard'||card.hasAttribute('data-ratio'))list.push(help);
+    }else if(key==='epsCard'||key==='capexCard'||key==='divCard'||card.hasAttribute('data-ratio'))list.push(help);
     if(card.dataset.valuationNote&&card.dataset.valuationNote!==help&&card.dataset.valuationNote.includes(' · '))list.push(card.dataset.valuationNote);
     put('div',list.filter(Boolean).join('\n'),'tip-values');
     card.classList.add('tip-open');card.setAttribute('aria-expanded','true');card.setAttribute('aria-describedby',tip.id);tip.hidden=false;tip.scrollTop=0;place();
@@ -3180,6 +3224,7 @@ function applyProfileText(profile){
   srDisplayStockDay(profile);
   srDisplayValuations(profile);
   ddUpdateRoicHistory(profile);
+  ddUpdateDividends(profile);
   krBands(profile);
   updateProfileLinks(profile);srApplyFundScoreColor(profile);calcRR();applyTradingStateColors();srApplyRiskLevelClasses(document.getElementById('catalyst')||document);srRenderFundamentalDetail(profile);srRenderEarningsTrend(profile);srRefreshMarginCards(profile);srRenderAnalystResearch(profile);srLoadCapitalDisclosureRisk(profile);srRenderDeepDiveInvestorFlow(profile);srRenderAnnualConsensus(profile.fundItem||srFundItem(profile.stock_code));srRenderFundExtras(profile);
 }
