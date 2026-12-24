@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0B1F3A"><title>매수 환경 체크 | MY Stock Room</title>
+<style>
+:root{--navy:#0b1f3a;--blue:#1769e0;--text:#18263a;--sub:#5b6b80;--bg:#f6f8fb;--border:#e1e7ef;--buy:#cf293b;--sell:#175fc6;--ok:#067a5d;--warn:#b25e00;--bad:#c92a2a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 Pretendard,"Noto Sans KR",system-ui,sans-serif;word-break:keep-all}a{color:var(--blue)}
+.layout{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:100vh}
+.side{position:fixed;inset:0 auto 0 0;width:245px;background:linear-gradient(180deg,#0b1f3a,#091526);padding:25px 16px;overflow:auto;color:#fff;z-index:10}
+.brand{font-size:20px;font-weight:900;margin:0 7px 22px}
+.side a{display:flex;align-items:center;border-radius:10px;padding:11px 12px;margin:3px 0;text-decoration:none;color:#cad5e2;font-weight:750}
+.side a:hover,.side a.active{background:#223d61;color:#fff}
+.main{grid-column:2;min-width:0;max-width:1500px;width:100%;margin:auto;padding:30px 31px 70px}
+h1{margin:0;font-size:32px;line-height:1.2;letter-spacing:-1px}h2{margin:34px 0 13px;font-size:19px;letter-spacing:-.4px}h2 small{color:var(--sub);font-size:12.5px;font-weight:500;margin-left:10px;letter-spacing:0}
+.asof{margin:7px 0 0;color:var(--sub);font-size:13px}
+.card{border:1px solid var(--border);background:#fff;border-radius:15px;padding:19px;min-width:0}
+.verdict{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;margin-top:22px;border-width:2px}
+.verdict.on{border-color:#8fd3b8}.verdict.off{border-color:#f0c97a}.verdict.bad{border-color:#f0a3a3}
+.vbadge{display:inline-flex;align-items:center;gap:9px;font-size:30px;font-weight:900;letter-spacing:-1px;line-height:1.2}
+.vbadge i{width:16px;height:16px;border-radius:50%;flex:none}
+.on .vbadge{color:var(--ok)}.on .vbadge i{background:#12b886}
+.off .vbadge{color:var(--warn)}.off .vbadge i{background:#f59f00}
+.bad .vbadge{color:var(--bad)}.bad .vbadge i{background:#fa5252}
+.vsub{margin:8px 0 0;font-size:15px;font-weight:750}
+.vwhy{margin:12px 0 0;display:grid;gap:6px;font-size:13.5px}
+.vwhy div{display:flex;gap:8px;align-items:baseline}.vwhy b{white-space:nowrap}
+.mark{display:inline-block;min-width:38px;text-align:center;border-radius:6px;padding:0 6px;font-size:12px;font-weight:850}
+.mark.y{background:#e6f7ef;color:var(--ok)}.mark.n{background:#fff0f0;color:var(--bad)}.mark.w{background:#fff4e0;color:var(--warn)}
+.vguide{margin:12px 0 0;font-size:13px;color:var(--sub)}
+.past{background:#f7f9fc;border-radius:12px;padding:15px 16px}
+.past h3{margin:0 0 10px;font-size:13.5px;color:#33445b}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kpi{background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.kpi span{display:block;font-size:12px;color:var(--sub);font-weight:700}
+.kpi b{display:block;font-size:22px;font-weight:900;letter-spacing:-.5px;font-variant-numeric:tabular-nums;margin-top:2px}
+.kpi small{display:block;font-size:11.5px;color:var(--sub);font-variant-numeric:tabular-nums}
+.past p{margin:10px 0 0;font-size:12.5px;color:var(--sub);line-height:1.7}
+.scroll{overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:#fff;margin-top:14px}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:760px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 13px;border-bottom:1px solid #e8edf3;text-align:right;font-size:13.5px;white-space:nowrap}
+th{background:#f7f9fc;color:#4a5b70;font-size:12.5px;font-weight:800}
+th:first-child,td:first-child{text-align:left;font-weight:750}
+td small{color:var(--sub);font-weight:600;margin-left:3px}
+tbody tr:last-child td{border-bottom:0}
+tr.cur td{background:#fffbea}tr.cur td:first-child{box-shadow:inset 4px 0 0 #f59f00}
+tr.cur.on td:first-child{box-shadow:inset 4px 0 0 #12b886}tr.cur.bad td:first-child{box-shadow:inset 4px 0 0 #fa5252}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ch{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ch h3{margin:0;font-size:15px}
+.ev{display:inline-flex;white-space:nowrap;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:800;border:1px solid}
+.ev.ok{color:var(--ok);background:#eafaf3;border-color:#b5e5d4}
+.ev.mixed{color:#8a5207;background:#fff7e6;border-color:#f3dfb1}
+.ev.no{color:#4d5e74;background:#f1f4f8;border-color:#dbe2eb}
+.ev.bad{color:var(--bad);background:#fff0f0;border-color:#f5c2c2}
+.big{margin:10px 0 2px;font-size:26px;font-weight:900;letter-spacing:-.6px;font-variant-numeric:tabular-nums;line-height:1.25}
+.big.y{color:var(--ok)}.big.n{color:var(--bad)}.big.w{color:var(--warn)}
+.lines{margin:8px 0 0;display:grid;gap:3px;font-size:13px;font-variant-numeric:tabular-nums}
+.lines div{display:flex;justify-content:space-between;gap:10px}.lines span{color:var(--sub)}.lines b{font-weight:800;text-align:right}
+.evid{margin:12px 0 0;padding-top:10px;border-top:1px dashed #dbe2eb;font-size:12.5px;color:var(--sub);line-height:1.65}
+.gauge{position:relative;height:10px;border-radius:6px;margin:12px 0 4px;background:linear-gradient(90deg,#d3f2e3 0 50%,#ffe9bf 50% 75%,#ffd4d4 75% 100%)}
+.gauge i{position:absolute;top:-4px;width:4px;height:18px;border-radius:2px;background:#0b1f3a;transform:translateX(-2px)}
+.gscale{display:flex;justify-content:space-between;font-size:11px;color:var(--sub);font-variant-numeric:tabular-nums}
+.more{display:inline-block;margin-top:10px;font-size:12.5px;font-weight:800;text-decoration:none}
+.buy{color:var(--buy)}.sell{color:var(--sell)}
+.note{font-size:12.5px;color:var(--sub);line-height:1.8;margin:26px 0 0}
+.err{color:var(--bad);font-weight:800}
+[hidden]{display:none!important}
+@media (max-width:1180px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){.layout{display:block}.side{position:static;width:auto;display:flex;flex-wrap:wrap;gap:4px;padding:12px}.brand{width:100%;margin:0 4px 6px;font-size:17px}.side a{padding:7px 10px;font-size:13px;margin:0}.main{padding:20px 16px 50px}h1{font-size:26px}.verdict{grid-template-columns:1fr}.grid2,.grid3{grid-template-columns:1fr}.vbadge{font-size:26px}.kpis{gap:7px}.kpi{padding:9px 9px}.kpi b{font-size:18px}}
+</style></head>
+<body><div class="layout">
+<nav class="side" aria-label="사이트 메뉴">
+  <div class="brand">MY Stock Room</div>
+  <a href="./markets.html">시장 선택</a>
+  <a href="./index.html?market=kr">국내주식</a>
+  <a href="./investor-trend.html">수급상세</a>
+  <a href="./market-check.html" class="active" aria-current="page">매수 환경 체크</a>
+  <a href="./us.html">미국주식</a>
+  <a href="./leading.html">선행지표</a>
+</nav>
+<main class="main">
+  <h1>매수 환경 체크</h1>
+  <p class="asof" id="asof" aria-live="polite">데이터를 불러오는 중입니다.</p>
+  <div id="content" hidden>
+    <section class="card verdict" id="verdict" aria-label="종합 판정">
+      <div>
+        <div class="vbadge" id="vTitle"><i></i><span></span></div>
+        <p class="vsub" id="vSub"></p>
+        <div class="vwhy" id="vWhy"></div>
+        <p class="vguide" id="vGuide"></p>
+      </div>
+      <div class="past">
+        <h3 id="pastHead"></h3>
+        <div class="kpis" id="pastKpi"></div>
+        <p id="pastNote"></p>
+      </div>
+    </section>
+    <div class="scroll" tabindex="0" role="region" aria-label="상태별 과거 성과 표"><table><thead><tr><th>상태 (판정 기준)</th><th>과거 일수</th><th>20일 뒤 평균</th><th>05~15 / 16~26</th><th>오른 비율</th><th>20일 안 −5% 하락</th><th>20일 안 −10% 하락</th><th>05~15 / 16~26</th></tr></thead><tbody id="tb"></tbody></table></div>
+
+    <h2>판정에 쓰는 조건<small>과거 두 기간(2005~2015, 2016~2026) 모두 같은 방향으로 확인된 것만</small></h2>
+    <div class="grid2" id="core"></div>
+
+    <h2>참고 지표<small>판정에 넣지 않음 · 근거 수준을 함께 표시</small></h2>
+    <div class="grid3" id="refs"></div>
+
+    <h2>오늘의 이벤트<small>코스피 종가 기준 · 과거에 효과가 확인된 것</small></h2>
+    <div class="grid2" id="events"></div>
+
+    <p class="note" id="method"></p>
+  </div>
+</main></div>
+<script>
+// 매수 환경 체크: 기존 수집 JSON(us10y-filter, foreign-flow, credit-balance, macro-rates, investor-trend, market-data, vix-check)을 읽어 화면에서 계산.
+// 판정 = 美10년 20일 변화(+30bp) × 외국인 알상무 누적선 순풍(확정 주). 과거 통계 = 2005-01-03~2026-12-18 코스피200 백테스트(연구 참고, 매매 규칙 아님).
+(()=>{
+  const STATS={"period":"2005-01-03~2026-12-18","groups":{"U+외국인 역풍":{"A":{"n":1482,"mean":0.75,"up":57,"worst10":-6.5,"dd5":32,"dd10":11},"B":{"n":1405,"mean":1.31,"up":60,"worst10":-6.1,"dd5":28,"dd10":11},"ALL":{"n":2887,"mean":1.02,"up":59,"worst10":-6.2,"dd5":30,"dd10":11}},"전체":{"A":{"n":2666,"mean":0.57,"up":56,"worst10":-6,"dd5":29,"dd10":9},"B":{"n":2667,"mean":1.09,"up":58,"worst10":-5.8,"dd5":26,"dd10":8},"ALL":{"n":5333,"mean":0.83,"up":57,"worst10":-5.9,"dd5":28,"dd10":9}},"U+외국인 순풍":{"A":{"n":930,"mean":0.54,"up":55,"worst10":-4.6,"dd5":23,"dd10":4},"B":{"n":977,"mean":1.01,"up":55,"worst10":-5,"dd5":22,"dd10":3},"ALL":{"n":1907,"mean":0.78,"up":55,"worst10":-4.8,"dd5":22,"dd10":4}},"부적합(美10년 급등)":{"A":{"n":254,"mean":-0.36,"up":50,"worst10":-8.6,"dd5":41,"dd10":15},"B":{"n":285,"mean":0.29,"up":53,"worst10":-6.9,"dd5":32,"dd10":12},"ALL":{"n":539,"mean":-0.01,"up":52,"worst10":-8,"dd5":36,"dd10":13}}},"timing":{"bh":{"A":{"cagr":6.2,"sharpe":0.39,"mdd":-52.9,"expo":100},"B":{"cagr":11.8,"sharpe":0.56,"mdd":-51,"expo":100},"ALL":{"cagr":9,"sharpe":0.48,"mdd":-52.9,"expo":100}},"u":{"A":{"cagr":7,"sharpe":0.43,"mdd":-44.3,"expo":90},"B":{"cagr":14.9,"sharpe":0.69,"mdd":-40.2,"expo":89},"ALL":{"cagr":10.9,"sharpe":0.57,"mdd":-44.3,"expo":90}}}};
+  const $=id=>document.getElementById(id);
+  const RAW='https://raw.githubusercontent.com/inthezeka/stock-research-auto/main/';
+  const get=async p=>{for(const u of [RAW+p+'?cb='+Date.now(),p]){try{const r=await fetch(u,{cache:'no-store'});if(r.ok)return await r.json()}catch(e){}}return null};
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const sg=v=>v>0?'+':v<0?'−':'';
+  const cls=v=>v>0?'buy':v<0?'sell':'';
+  const num=(v,d=0)=>Math.abs(v).toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});
+  const eok=v=>Math.abs(v)>=10000?sg(v)+num(v/10000,2)+'조':sg(v)+num(Math.round(v))+'억';
+  const bp=v=>v==null?'–':sg(v)+num(v,1)+'bp';
+  const pct=(v,d=1)=>v==null?'–':sg(v)+num(v,d)+'%';
+  const md=s=>s?Number(s.slice(5,7))+'/'+Number(s.slice(8,10)):'–';
+  const kstNow=()=>new Date(Date.now()+9*3600e3);
+  const monday=s=>{const t=new Date(s+'T00:00:00Z');t.setUTCDate(t.getUTCDate()-(t.getUTCDay()+6)%7);return t.toISOString().slice(0,10)};
+
+  // 알상무 외국인 누적선 (MY Stock Room 외국인 카드와 같은 계산). 빨간선 > 파란선 <=> 3w0+2w1+w2>0, 파란선 상승 <=> 4주 합>0
+  const LABEL={on:'순풍',try:'전환 시도(관망)',fade:'약화(관망)',off:'역풍(관망)'};
+  function foreign(rows){
+    rows=(rows||[]).filter(x=>x&&Number.isFinite(x[1]));
+    const map=new Map();
+    for(const [d,v] of rows){const k=monday(d);const w=map.get(k)||{key:k,sum:0,n:0,first:d,last:d,days:[]};w.sum+=v;w.n++;w.last=d;w.days.push([d,v]);map.set(k,w)}
+    const W=[...map.values()].sort((a,b)=>a.key<b.key?-1:1);let c=0;
+    W.forEach((w,i)=>{c+=w.sum;w.cum=c;if(i>=3){const ma=(W[i].cum+W[i-1].cum+W[i-2].cum+W[i-3].cum)/4;w.gap=w.cum-ma;w.s4=W[i].sum+W[i-1].sum+W[i-2].sum+W[i-3].sum;w.st=w.gap>0&&w.s4>0?'on':w.gap>0?'try':w.s4>0?'fade':'off'}});
+    W.forEach((w,i)=>{if(i<4)return;const a=W[i-1].sum,b=W[i-2].sum,c3=W[i-3].sum;w.need=Math.max(-(a+b+c3),-(2*a+b)/3);if(W[i-1].st==='on')return;let s=0;for(const [d,v] of w.days){s+=v;if(s>=w.need){w.hit=d;break}}});
+    const k=kstNow(),today=k.toISOString().slice(0,10),tdow=k.getUTCDay();
+    const last=W[W.length-1];
+    const partial=monday(today)===last.key&&tdow>=1&&tdow<=5&&new Date(last.last+'T00:00:00Z').getUTCDay()!==5;
+    const done=partial?W.slice(0,-1):W;const C=done[done.length-1];
+    const [w1,w2,w3]=[1,2,3].map(i=>done[done.length-i].sum);
+    const need=Math.max(-(w1+w2+w3),-(2*w1+w2)/3);
+    const P=partial?last:null;
+    return{st:C.st,label:LABEL[C.st],gap:C.gap,s4:C.s4,week:md(C.first)+'~'+md(C.last),need,partial:P?{n:P.n,sum:P.sum,rest:need-P.sum,hit:C.st!=='on'?P.hit:null}:null};
+  }
+  const sma=(a,n,i=a.length-1)=>i<n-1?null:a.slice(i-n+1,i+1).reduce((s,x)=>s+x,0)/n;
+
+  function card(o){
+    return `<div class="card"><div class="ch"><h3>${o.title}</h3><span class="ev ${o.ev[0]}">${o.ev[1]}</span></div>`+
+      `<div class="big ${o.tone||''}">${o.big}</div>${o.sub?`<div style="font-size:12.5px;color:var(--sub)">${o.sub}</div>`:''}${o.extra||''}`+
+      `<div class="lines">${(o.lines||[]).map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`+
+      `<div class="evid">${o.evid}</div>${o.link?`<a class="more" href="${o.link[0]}">${o.link[1]} ›</a>`:''}</div>`;
+  }
+
+  async function main(){
+    const [u10,ff,cb,mr,it,md0,vx]=await Promise.all(['data/us10y-filter.json','data/foreign-flow.json','data/credit-balance.json','data/macro-rates.json','data/investor-trend.json','data/market-data.json','data/vix-check.json'].map(get));
+    if(!u10||!ff){$('asof').innerHTML='<span class="err">핵심 데이터(美10년·외국인)를 불러오지 못했습니다. 잠시 뒤 새로고침하세요.</span>';return}
+    const L=u10.latest||{};const U=L.bp20!=null&&L.bp20<30;
+    const F=foreign(ff.markets&&ff.markets.KOSPI);
+    const key=!U?'bad':F.st==='on'?'on':'off';
+    const G=STATS.groups;const GK={on:'U+외국인 순풍',off:'U+외국인 역풍',bad:'부적합(美10년 급등)'};
+    const TXT={
+      on:['매수 적합','美10년 안정 + 외국인 순풍 · 과거에 큰 하락이 가장 적었던 구간','참고: 매수 신호가 나오면 평소 비중으로 따라가도 되는 환경입니다.'],
+      off:['분할 매수','美10년은 안정적이지만 외국인이 순풍이 아닌 구간 · 오를 때도 많지만 흔들림이 큼','참고: 사도 되지만 나눠서 사고, 손절을 지키는 환경입니다. 외국인이 순풍으로 바뀌면 "매수 적합"이 됩니다.'],
+      bad:['매수 부적합','美10년 금리가 20거래일 동안 +30bp 이상 급등한 구간 · 과거 수익이 가장 나빴음','참고: 새 매수를 쉬는 환경입니다. 20일 변화가 +30bp 아래로 내려오면 해제됩니다.']
+    }[key];
+    const V=$('verdict');V.classList.add(key);
+    $('vTitle').querySelector('span').textContent=TXT[0];$('vSub').textContent=TXT[1];$('vGuide').textContent=TXT[2];
+    const mU=U?(L.bp20>=20?'w':'y'):'n';
+    $('vWhy').innerHTML=
+      `<div><span class="mark ${mU}">${U?(L.bp20>=20?'주의':'통과'):'불통과'}</span><b>美10년 20일</b><span>${bp(L.bp20)} (기준 +30bp 미만${U?', 여유 '+num(30-L.bp20,1)+'bp':''}) · ${md(L.date)} 판정</span></div>`+
+      `<div><span class="mark ${F.st==='on'?'y':'n'}">${F.st==='on'?'통과':'불통과'}</span><b>외국인 코스피</b><span>${F.label} (${F.week} 주 마감 확정)</span></div>`+
+      (F.partial&&F.partial.hit?`<div><span class="mark w">잠정</span><b>이번 주</b><span>${md(F.partial.hit)} 순풍 필요액 달성 · 주말 확정되면 판정이 바뀝니다</span></div>`:'');
+    const g=G[GK[key]].ALL,gA=G[GK[key]].A,gB=G[GK[key]].B;
+    $('pastHead').textContent=`과거 같은 상태였던 ${num(g.n)}거래일 (2005~2026) · 다음날 시가에 코스피200을 샀다면`;
+    $('pastKpi').innerHTML=
+      `<div class="kpi"><span>20일 뒤 평균</span><b class="${cls(g.mean)}">${pct(g.mean,2)}</b><small>전체 평균 ${pct(G['전체'].ALL.mean,2)}</small></div>`+
+      `<div class="kpi"><span>오른 비율</span><b>${g.up}%</b><small>전체 ${G['전체'].ALL.up}%</small></div>`+
+      `<div class="kpi"><span>20일 안 −10% 하락</span><b class="${g.dd10>G['전체'].ALL.dd10?'buy':'sell'}">${g.dd10}%</b><small>전체 ${G['전체'].ALL.dd10}%</small></div>`;
+    $('pastNote').textContent=`기간별: 2005~2015 평균 ${pct(gA.mean,2)} · −10% 하락 ${gA.dd10}% / 2016~2026 평균 ${pct(gB.mean,2)} · −10% 하락 ${gB.dd10}%. 외국인 순풍은 수익을 더 주기보다 큰 하락을 줄였고, 美10년 급등 구간은 두 기간 모두 수익이 가장 낮았습니다.`;
+    const rowsDef=[['on','매수 적합 · 美10년 안정 + 외국인 순풍'],['off','분할 매수 · 美10년 안정 + 순풍 아님'],['bad','매수 부적합 · 美10년 20일 +30bp 이상'],['all','전체 (조건 없음)']];
+    $('tb').innerHTML=rowsDef.map(([k,nm])=>{const s=k==='all'?G['전체']:G[GK[k]];const a=s.ALL;return `<tr class="${k===key?'cur '+k:''}"><td>${nm}${k===key?' <small>← 지금</small>':''}</td><td>${num(a.n)}</td><td class="${cls(a.mean)}">${pct(a.mean,2)}</td><td>${pct(s.A.mean,2)} / ${pct(s.B.mean,2)}</td><td>${a.up}%</td><td>${a.dd5}%</td><td>${a.dd10}%</td><td>${s.A.dd10}% / ${s.B.dd10}%</td></tr>`}).join('');
+
+    // 핵심 조건 카드
+    const g40=Math.max(0,Math.min(40,L.bp20||0));
+    const STN={hold:'보유 가능',warn:'주의',cash:'금리 급등 · 현금 신호',release:'급등 해제'};
+    const tu=STATS.timing;
+    $('core').innerHTML=card({title:'美10년 국채금리 20일 변화',ev:['ok','과거 검증 유효'],tone:U?(L.bp20>=20?'w':'y'):'n',big:bp(L.bp20),
+      sub:`${STN[L.state]||L.state||''} · 기준 +30bp${U?' · 여유 '+num(30-L.bp20,1)+'bp':''}`,
+      extra:`<div class="gauge"><i style="left:${g40/40*100}%"></i></div><div class="gscale"><span>0</span><span>+20 주의</span><span>+30 급등</span><span>+40</span></div>`,
+      lines:[['美 종가 ('+md(L.us_date)+')',(L.value!=null?L.value.toFixed(3)+'%':'–')],['1일 · 5일',bp(L.bp1)+' · '+bp(L.bp5)],['20일 전 기준',(L.base_value!=null?L.base_value.toFixed(3)+'% ('+md(L.base_us_date)+')':'–')]],
+      evid:`+30bp 이상일 때만 쉬고 나머지는 보유: Sharpe ${tu.u.ALL.sharpe} (매수후보유 ${tu.bh.ALL.sharpe}), 최대 낙폭 ${tu.u.ALL.mdd}% (매수후보유 ${tu.bh.ALL.mdd}%). 2005~2015, 2016~2026 두 기간 모두 우위였던 유일한 지표입니다. 값은 네이버 Reuters 종가라 백테스트(TradingView) 값과 1~4bp 다를 수 있습니다.`,
+      link:['./index.html?market=kr#us10yFilter','US 10Y 상세']})+
+      card({title:'외국인 누적 순매수선 (코스피)',ev:['ok','하락 위험 축소'],tone:F.st==='on'?'y':'n',big:F.label,sub:`${F.week} 주 마감 확정 · 빨간선(누적 순매수) vs 파란선(4주 이평)`,
+      lines:[['빨간선 − 파란선',`<span class="${cls(F.gap)}">${eok(F.gap)}</span>`],['파란선 방향 (4주 합)',`<span class="${cls(F.s4)}">${F.s4>0?'상승':'하락'} ${eok(F.s4)}</span>`],
+        ...(F.partial?[['이번 주 '+F.partial.n+'거래일',`<span class="${cls(F.partial.sum)}">${eok(F.partial.sum)}</span>`],[F.st==='on'?'순풍 유지 기준':'순풍 전환까지 남은 금액',F.partial.rest>0?eok(F.partial.rest):'충족']]:[[F.st==='on'?'다음 주 유지 기준':'다음 주 순풍 필요액',eok(F.need)]])],
+      evid:`순풍(빨간선이 파란선 위 + 파란선 상승) 구간은 20일 안에 −10% 이상 빠진 비율이 ${G['U+외국인 순풍'].A.dd10}%/${G['U+외국인 순풍'].B.dd10}%로, 순풍이 아닐 때 ${G['U+외국인 역풍'].A.dd10}%/${G['U+외국인 역풍'].B.dd10}%의 약 1/3이었습니다(05~15/16~26). 다만 평균 수익을 높이지는 않았습니다. 주중 필요액 달성(잠정 순풍)으로 미리 사는 방법은 성과 개선이 없어 판정은 주말 확정 기준입니다.`,
+      link:['./index.html?market=kr#foreignWeekly','외국인 카드 상세']});
+
+    // 참고 지표
+    const refs=[];
+    let closes=[],dates=[];
+    if(cb&&cb.rows){const ci=cb.columns.indexOf('kospi_close');for(const r of cb.rows){if(r[ci]!=null){dates.push(r[0]);closes.push(r[ci])}}}
+    const ks=md0&&md0.meta&&md0.meta.market_sources&&md0.meta.market_sources.kospi;
+    if(ks&&ks.value&&ks.date&&(!dates.length||ks.date>dates[dates.length-1])){dates.push(ks.date);closes.push(ks.value)}
+    const n=closes.length,cl=closes[n-1];
+    if(n>=120){const m60=sma(closes,60),m120=sma(closes,120);
+      refs.push(card({title:'코스피 60일선',ev:['mixed','국면 의존'],tone:cl>m60?'y':'n',big:(cl>m60?'60일선 위 ':'60일선 아래 ')+pct((cl/m60-1)*100),sub:`${md(dates[n-1])} 종가 ${num(cl,2)}`,
+        lines:[['60일선',num(m60,0)],['120일선',num(m120,0)+' ('+pct((cl/m120-1)*100)+')']],
+        evid:'60일선 위에서만 보유: 2016~2026 Sharpe 0.77로 좋았지만 2005~2015(박스장)는 0.31로 매수후보유(0.42)보다 나빴습니다. 그래서 판정에서 뺐습니다.'}))}
+    if(mr&&mr.kr3y){const k3=mr.kr3y;
+      refs.push(card({title:'韓 국고채 3년',ev:['no','미검정'],tone:k3.bp20<0?'y':k3.bp20>0?'n':'',big:k3.value.toFixed(3)+'%',sub:`${md(k3.date)} 종가 · 20일 ${bp(k3.bp20)}`,
+        lines:[['1일 · 5일',bp(k3.bp1)+' · '+bp(k3.bp5)],['韓 10년',mr.kr10y?mr.kr10y.value.toFixed(3)+'% (20일 '+bp(mr.kr10y.bp20)+')':'–'],['기준금리',mr.bok&&mr.bok.rate!=null?mr.bok.rate.toFixed(2)+'%'+(mr.bok.date?' ('+md(mr.bok.date)+(mr.bok.change?' '+(mr.bok.change>0?'인상':'인하'):'')+')':''):'–']],
+        evid:'금리가 내리면 기관이 가진 채권값이 올라 손실 부담이 줄고, 주식을 살 여력이 생긴다는 해석이 있습니다. 코스피 수익과의 관계는 아직 백테스트하지 않았습니다.'}))}
+    if(it&&it.markets&&it.markets.KOSPI){const d=it.markets.KOSPI.daily,c=it.columns;const ix=nm=>c.indexOf(nm)+1;
+      const sum=(nm,k)=>d.slice(-k).reduce((s,r)=>s+(r[ix(nm)]||0),0)/100;const lastD=d[d.length-1][0];
+      const inst20=sum('institution',20),pen20=sum('pension',20);
+      refs.push(card({title:'기관 수급 (코스피)',ev:['no','미검정'],tone:inst20>0?'y':'n',big:'20일 '+eok(inst20),sub:`기관계 · ${md(lastD)}까지${it.stage==='intraday'&&lastD===kstNow().toISOString().slice(0,10)?' (오늘 값은 장중 잠정)':''}`,
+        lines:[['연기금등 20일',`<span class="${cls(pen20)}">${eok(pen20)}</span>`],['보험 · 투신(사모) 20일',`${eok(sum('insurance',20))} · ${eok(sum('trust',20))}`],['기관계 5일',`<span class="${cls(sum('institution',5))}">${eok(sum('institution',5))}</span>`]],
+        evid:'"채권 숨통 → 1월 기관 주식 비중 확대" 같은 해석은 이 숫자로 확인합니다. 기관 수급으로 지수 방향을 맞히는지는 아직 백테스트하지 않았습니다.',link:['./investor-trend.html','수급상세']}))}
+    if(cb&&cb.rows&&cb.rows.length>250){const ci=cb.columns.indexOf('credit_total');const v=cb.rows.map(r=>r[ci]).filter(x=>x!=null);const y=v.slice(-250),lo=Math.min(...y),hi=Math.max(...y),cur=v[v.length-1];
+      const p=Math.round((cur-lo)/(hi-lo)*100),c20=(cur/v[v.length-21]-1)*100;
+      refs.push(card({title:'신용융자 레버리지',ev:['bad','방향 신호 아님'],big:num(cur/1e6,2)+'조',sub:`${md(cb.as_of)} 기준 · 1년 범위의 ${p}% 위치`,
+        lines:[['1년 범위',num(lo/1e6,2)+' ~ '+num(hi/1e6,2)+'조'],['20거래일 변화',pct(c20)]],
+        evid:'신용이 20일에 +10% 이상 급증한 뒤에도 코스피는 평소보다 더 올랐습니다(반증). 그래서 늘고 줄어드는 방향으로 판단하지 않고, 레버리지가 얼마나 쌓였는지 수준만 봅니다.',link:['./index.html?market=kr#creditCard','신용 카드 상세']}))}
+    const se=md0&&md0.sentiment&&md0.sentiment.kr&&md0.sentiment.kr.kospi;
+    if(se&&se.available){refs.push(card({title:'공포탐욕 (코스피)',ev:['mixed','사후 탐색만'],tone:se.score<25?'y':se.score>75?'n':'',big:num(se.score,1)+' · '+esc(se.rating),sub:'0 극단적 공포 ~ 100 극단적 탐욕 · 자체 계산',
+        lines:[['한국 종합',md0.sentiment.kr.score!=null?num(md0.sentiment.kr.score,1)+' · '+esc(md0.sentiment.kr.rating||''):'–']],
+        evid:'25 미만에서 사면 60일 수익이 좋았다는 결과가 있지만, 여러 기준을 사후에 골라 본 것이라 검증된 신호로 보지 않습니다.',link:['./index.html?market=kr#sentiment','공포탐욕 상세']}))}
+    if(vx&&vx.latest){const lv=vx.latest;const LV={calm:'평온',watch:'주의',caution:'주의',alert:'경계',stress:'스트레스 발생'};
+      const zn=((vx.rule&&vx.rule.zones)||[]).find(z=>z.key===lv.zone);const RS={none:'없음',low_rise:'저점권 상승',spike:'급등 진행'};
+      refs.push(card({title:'VIX 체크 (미국 변동성)',ev:['no','미검정'],tone:lv.level==='calm'?'y':lv.level==='alert'||lv.level==='stress'?'n':'w',big:esc(LV[lv.level]||lv.level||'–'),sub:esc((lv.date?md(lv.date)+' 기준 · ':'')+'경고 조건 '+(lv.points!=null?lv.points:'–')+'/3'),
+        lines:[['VIX',lv.vix!=null?lv.vix.toFixed(2):'–'],['VIX/VIX3M',lv.ratio!=null?lv.ratio.toFixed(3)+(zn?' ('+esc(zn.label)+')':''):'–'],['변동성 압축 · 급등',(lv.compressed?'압축':'아님')+' · '+(RS[lv.rise_state]||esc(lv.rise_state||'–'))]],evid:'미국 변동성 압축·역전·급등 여부입니다. 코스피 매수 시점과의 관계는 백테스트하지 않았습니다.',link:['./index.html?market=kr#vixCheck','VIX 상세']}))}
+    else refs.push(card({title:'VIX 체크 (미국 변동성)',ev:['no','미검정'],big:'준비 중',sub:'VIX 체크 데이터가 올라오면 자동으로 표시됩니다.',evid:'미국 변동성 압축·역전·급등 여부입니다. 코스피 매수 시점과의 관계는 백테스트하지 않았습니다.'}));
+    const fx=md0&&md0.meta&&md0.meta.market_sources&&md0.meta.market_sources.usdkrw;
+    if(fx&&fx.value){const sp=fx.sparkline||[];refs.push(card({title:'원/달러 · 달러인덱스',ev:['no','판정 미반영'],big:num(fx.value,1)+'원',sub:`${md(fx.date)} · 전일 ${pct(fx.change_pct,2)}`,
+        lines:[['DXY',mr&&mr.dxy?mr.dxy.value.toFixed(2)+' (20일 '+pct(mr.dxy.chg20_pct,2)+')':'–'],['한미 10년 금리차',mr&&mr.spread10y&&mr.spread10y.bp!=null?bp(mr.spread10y.bp):'–']],
+        evid:'원화 강세(환율 20일선 아래·하락)를 외국인 순풍의 선행 신호로 써 본 백테스트는 성과가 나빠 채택하지 않았습니다.'}))}
+    $('refs').innerHTML=refs.join('');
+
+    // 이벤트
+    const ev=[];
+    if(n>=32){const chg=(cl/closes[n-2]-1)*100;const crash=chg<=-7;
+      ev.push(card({title:'급락일 매수 중단 (−7% 이하 종가)',ev:[crash?'bad':'ok',crash?'발생':'해당 없음'],tone:crash?'n':'',big:crash?'오늘 매수 중단':'해당 없음',sub:`${md(dates[n-1])} 코스피 ${pct(chg,2)}`,
+        evid:'코스피가 하루 −7% 이하로 마감한 14번 중 9번은 20일 안에 −7% 이상 더 빠졌습니다. 반면 −5% 이하 마감 뒤에는 20일 평균 +6.1%로 반등도 컸습니다.'}));
+      const bb=i=>{const m=sma(closes,20,i);let s=0;for(let k=i-19;k<=i;k++)s+=(closes[k]-m)**2;return m+2*Math.sqrt(s/20)};
+      const up=closes.map((_,i)=>i>=19?bb(i):null);const t=i=>up[i]!=null&&closes[i]>=up[i];
+      let first=t(n-1);for(let k=n-11;k<n-1;k++)if(t(k))first=false;
+      ev.push(card({title:'볼린저 상단 첫 터치 (20일, 2σ)',ev:[first?'ok':'no',first?'발생':'해당 없음'],tone:first?'y':'',big:first?'5일 강세 경향':'해당 없음',sub:`상단 밴드 ${num(up[n-1],0)} · 종가 ${num(cl,0)} (${pct((cl/up[n-1]-1)*100)})`,
+        evid:'10거래일 만에 처음 종가가 상단 밴드에 닿으면, 그 뒤 5일 수익이 평소보다 +0.86%p 높았고 오른 비율은 65%였습니다(두 기간 같은 방향). 추격 매수 금지 신호가 아니라는 뜻입니다.'}))}
+    $('events').innerHTML=ev.join('');
+
+    $('method').innerHTML=`<b>판정 방법</b> · 美10년 20일 변화가 +30bp 이상이면 "매수 부적합", 아니면서 외국인 코스피 누적선이 순풍(주말 확정)이면 "매수 적합", 순풍이 아니면 "분할 매수"입니다. 과거 통계는 ${STATS.period} 코스피200 지수로, 종가에 판정하고 다음날 시가에 산 뒤 20거래일 뒤 종가까지의 수익입니다. 처음엔 60일선을 넣은 4단계를 미리 정해 시험했지만, 기간마다 순서가 뒤집혀 60일선은 판정에서 뺐습니다. `+
+      `이 페이지는 지수 환경을 보는 연구 참고 자료이며, 매매 규칙이나 개별 종목 매수 신호를 대신하지 않습니다.<br><b>출처</b> · 美10년: 네이버 Reuters US10YT=RR · 외국인·기관: 네이버 투자자별 매매동향(KRX 정규장) · 신용: 금융투자협회 FreeSIS · 국고채·DXY: 네이버 증권 · 공포탐욕: MY Stock Room 자체 계산 · VIX: Cboe.`;
+    const asofs=[['美10년',u10.as_of],['외국인',ff.as_of],['신용',cb&&cb.as_of],['국고채',mr&&mr.kr3y&&mr.kr3y.date],['기관',it&&it.as_of]].filter(x=>x[1]).map(([a,b])=>a+' '+md(b)).join(' · ');
+    $('asof').textContent=`판정 ${md(L.date)} · 데이터 기준 ${asofs}`;
+    $('content').hidden=false;
+  }
+  main().catch(e=>{$('asof').innerHTML='<span class="err">계산 중 오류: '+esc(e.message||e)+'</span>'});
+})();
+</script>
+</body></html>
