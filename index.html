@@ -6105,6 +6105,270 @@ boot();
 })();
 </script>
 
+<style id="vxCss">
+/* ① 오늘의 시장 판단 · VIX 체크 카드(맨 오른쪽) + 탭형 상세 패널 · data/vix-check.json · 2026-12-24 */
+#market .grid-5.vx6{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:1180px){#market .grid-5.vx6{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:820px){#market .grid-5.vx6{grid-template-columns:1fr}}
+#market .kpi.vx-card{display:grid;grid-template-columns:minmax(0,1fr) min(50%,140px);grid-template-rows:auto auto auto auto;column-gap:8px;align-content:start}
+#market .kpi.vx-card>:is(.label,.value){grid-column:1}
+#market .kpi.vx-card>.delta{grid-column:1/-1}
+#market .kpi .vx-spark{grid-column:2;grid-row:1/3;align-self:center;display:flex;align-items:center;justify-content:center;height:62px;padding:0 7%;background:#f7f9fc;border:1px solid #eef1f6;border-radius:10px;color:#7086a6}
+#market .kpi .vx-spark svg{display:block;width:100%;height:auto;max-height:38px;overflow:visible}
+@container(max-width:244px){#market .kpi .vx-spark{height:54px}#market .kpi.vx-card>.value{font-size:clamp(21px,12cqw,28px)}}
+@container(max-width:185px){#market .kpi .vx-spark{grid-column:1/-1;grid-row:4;height:46px;margin-top:7px}}
+#market .kpi .vx-box{grid-column:1/-1;margin-top:10px;padding-top:9px;border-top:1px solid #eef1f6;display:flex;flex-direction:column;gap:6px;min-width:0}
+#market .kpi .vx-chk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 7px;align-items:start;font-size:11.5px;line-height:1.4;color:#586a82}
+#market .kpi .vx-chk .vx-dot{grid-row:1/3;margin-top:3px;width:9px;height:9px;border-radius:50%;background:#cdd6e2}
+#market .kpi .vx-chk b{color:#0f1b2d;font-weight:800}
+#market .kpi .vx-chk .vx-sub{grid-column:2;font-size:11px;color:#7a8699}
+.vx-dot.on{background:#e2b93b!important}.vx-dot.hot{background:#EA7A12!important}.vx-dot.stress{background:#cf293b!important}.vx-dot.info{background:#7aa7e6!important}
+#market .kpi .vx-row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:2px}
+.vx-badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;line-height:1.3;padding:3px 8px;border-radius:999px;border:1px solid transparent}
+.vx-badge.calm{background:#eef6f0;color:#2f6b45;border-color:#d4e9da}
+.vx-badge.watch{background:#fff6d6;color:#8a5a00;border-color:#f3d77a}
+.vx-badge.alert{background:#fff1e6;color:#9a4a07;border-color:#f6b77e}
+.vx-badge.stress{background:#cf293b;color:#fff;border-color:#cf293b;box-shadow:0 0 0 3px rgba(207,41,59,.18)}
+#market .kpi .vx-more{font:inherit;font-size:11.5px;font-weight:700;color:#175fc6;background:none;border:0;padding:0;cursor:pointer}
+#market .kpi .vx-more:hover{text-decoration:underline}
+#market .kpi .vx-foot{font-size:11px;color:#7a8699;line-height:1.4}
+#market .card.kpi.vx-watch{border-color:#e2b93b;box-shadow:0 0 0 1px #e2b93b,0 3px 12px rgba(15,23,42,.024)}
+#market .card.kpi.vx-alert{border-color:#EA7A12;box-shadow:0 0 0 2px #EA7A12,0 3px 12px rgba(15,23,42,.024)}
+#market .card.kpi.vx-stress{border-color:#cf293b;box-shadow:0 0 0 3px #cf293b,0 3px 12px rgba(15,23,42,.024);background:#fff7f7}
+#vixCheck{margin-top:12px;padding:16px 18px;color:#0f1b2d;font-variant-numeric:tabular-nums;word-break:keep-all}
+#vixCheck[hidden]{display:none}
+#vixCheck .vx-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+#vixCheck h3{margin:0;font-size:15px;font-weight:900;color:#0B1F3A;letter-spacing:-.01em}
+#vixCheck h3 span{font-size:11px;font-weight:800;color:#7a8699;letter-spacing:.06em;margin-right:8px}
+#vixCheck .vx-stamp{font-size:12px;color:#7a8699}
+#vixCheck .vx-verdict{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 12px;font-size:13.5px;font-weight:700}
+#vixCheck .vx-verdict .vx-badge{font-size:13px;padding:5px 11px}
+#vixCheck .vx-tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid #e6ebf2;margin-bottom:12px}
+#vixCheck .vx-tabs button{font:inherit;font-size:13px;font-weight:800;color:#52637b;background:none;border:0;border-bottom:2px solid transparent;padding:7px 10px 8px;margin-bottom:-1px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+#vixCheck .vx-tabs button[aria-selected="true"]{color:#0B1F3A;border-bottom-color:#0B1F3A}
+#vixCheck .vx-tabs .vx-dot{width:8px;height:8px;border-radius:50%;background:#cdd6e2;display:inline-block}
+#vixCheck .vx-pane[hidden]{display:none}
+#vixCheck .vx-head{font-size:14px;font-weight:700;line-height:1.55;margin:0 0 4px}
+#vixCheck .vx-rule{font-size:12px;color:#586a82;margin:0 0 10px;line-height:1.55}
+#vixCheck .vx-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:10px}
+#vixCheck .vx-k{background:#f7f9fc;border:1px solid #eef1f6;border-radius:10px;padding:8px 10px;min-width:0}
+#vixCheck .vx-k small{display:block;font-size:11px;color:#7a8699;font-weight:700}
+#vixCheck .vx-k b{display:block;font-size:16px;font-weight:900;margin-top:2px}
+#vixCheck .vx-k b.p{color:#cf293b}#vixCheck .vx-k b.n{color:#175fc6}
+#vixCheck .vx-k em{display:block;font-style:normal;font-size:11px;color:#7a8699;margin-top:2px}
+#vixCheck .vx-chart{position:relative;border:1px solid #eef1f6;border-radius:12px;background:#fbfcfe;padding:6px 4px 2px}
+#vixCheck .vx-chart svg{display:block;width:100%;height:auto}
+#vixCheck .vx-tip{position:absolute;pointer-events:none;background:#0f1b2d;color:#fff;font-size:11.5px;line-height:1.45;padding:5px 8px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-100%);display:none;z-index:2}
+#vixCheck .vx-cap{font-size:12px;color:#586a82;margin:8px 0 0;line-height:1.55}
+#vixCheck .vx-stat{margin-top:10px;font-size:12.5px;line-height:1.6;background:#f7f9fc;border:1px solid #eef1f6;border-radius:10px;padding:9px 11px}
+#vixCheck table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+#vixCheck th,#vixCheck td{padding:6px 8px;border-bottom:1px solid #eef1f6;text-align:right;white-space:nowrap}
+#vixCheck th:first-child,#vixCheck td:first-child{text-align:left;white-space:normal}
+#vixCheck th{font-size:11.5px;color:#7a8699;font-weight:800;background:#f7f9fc}
+#vixCheck tr.cur td{background:#fffbea;font-weight:800}
+#vixCheck .vx-tblwrap{overflow-x:auto}
+#vixCheck ul{margin:6px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:#334155}
+#vixCheck .vx-src{font-size:11.5px;color:#7A8699;margin-top:10px;line-height:1.5}
+@media(max-width:900px){#vixCheck .vx-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){#vixCheck{padding:14px}#vixCheck .vx-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#vixCheck .vx-tabs button{padding:6px 7px 7px;font-size:12.5px}}
+</style>
+<script>
+// ① 오늘의 시장 판단 · VIX 체크 카드(맨 오른쪽): 변동폭 압축 → 기간구조(VIX/VIX3M) → 저점권 상승, 상세는 탭.
+// data/vix-check.json (Actions vix-check.yml 평일 07:50·09:50·13:50 KST, Cboe VIX/VIX3M 일별 종가). 참고 지표, 매매 규칙 아님.
+(()=>{
+  const anchor=document.querySelector('#market [data-key="us10y"]');
+  const grid=anchor&&anchor.closest('.grid-5');
+  if(!grid)return;
+  const URLS=['data/vix-check.json','https://raw.githubusercontent.com/inthezeka/stock-research-auto/main/data/vix-check.json'];
+  const ok=Number.isFinite;
+  const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const md=s=>s?Number(s.slice(5,7))+'/'+Number(s.slice(8,10)):'—';
+  const pc=(v,d=1)=>!ok(v)?'—':(v>0?'+':v<0?'−':'±')+Math.abs(v*100).toFixed(d)+'%';
+  const sp=(v,d=1)=>!ok(v)?'—':(v>0?'+':v<0?'−':'±')+Math.abs(v).toFixed(d)+'%';
+  const cl=v=>v>0?'p':v<0?'n':'';
+  const LEVEL={calm:['calm','평온'],watch:['watch','주의'],alert:['alert','경계'],stress:['stress','스트레스 발생']};
+  const ZTXT={calm:'가파른 콘탱고 · 안심 과다',normal:'정상 콘탱고',flat:'평탄화 · 스트레스 누적',inverted:'역전 · 스트레스 발생'};
+  function checks(L){
+    const c1=L.compressed?{d:'on',t:L.compress_new?'압축 신호(10일 만에 진입)':'압축 진행'}:{d:'',t:'압축 아님'};
+    const z=L.zone,c2={d:z==='inverted'?'stress':z==='flat'?'hot':z==='calm'?'info':'',t:ZTXT[z]||'자료 없음'};
+    const r=L.rise_state,c3=r==='spike'?{d:'stress',t:'급등 진행 (63일 저점 대비 '+pc(L.rise,0)+')'}:r==='rising'?{d:'on',t:'저점권 상승 (20일선 10일째 상승)'}:r==='floor'?{d:'',t:'바닥권 (63일 저점 부근)'}:{d:'',t:'해당 없음 (20일선 '+(ok(L.ma)&&ok(L.ma5)&&L.ma<L.ma5?'하락':'횡보')+')'};
+    return [c1,c2,c3];
+  }
+  async function getJson(u){try{const r=await fetch(u+(u.includes('?')?'&':'?')+'v='+Date.now(),{cache:'no-store'});if(r.ok)return await r.json()}catch(e){}return null}
+  async function load(){const got=(await Promise.all(URLS.map(getJson))).filter(d=>d&&d.latest&&Array.isArray(d.rows));got.sort((a,b)=>String(b.generated_at).localeCompare(String(a.generated_at)));return got[0]||null}
+
+  // ---- tile (grid 맨 오른쪽)
+  let tile=document.getElementById('vxTile');
+  function ensureTile(){
+    if(!tile){tile=document.createElement('div');tile.className='card kpi vx-card';tile.id='vxTile'}
+    if(tile.parentElement!==grid)grid.append(tile);
+    grid.classList.add('vx6');
+  }
+  function spark(rows){
+    const vals=rows.slice(-6).map(r=>r[1]).filter(ok);if(vals.length<2)return '';
+    const lo=Math.min(...vals),hi=Math.max(...vals),y=v=>hi===lo?'16':(29-(v-lo)*26/(hi-lo)).toFixed(1);
+    const pts=vals.map((v,i)=>(3+100*i/(vals.length-1)).toFixed(1)+','+y(v)).join(' ');
+    const tip='VIX · 최근 '+vals.length+'거래일\n'+rows.slice(-6).map(r=>md(r[0])+'  '+r[1].toFixed(2)).join('\n');
+    return '<div class="vx-spark" role="img" title="'+esc(tip)+'" aria-label="'+esc(tip)+'"><svg aria-hidden="true" viewBox="0 0 106 32"><polyline points="'+pts+'" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/><circle cx="103" cy="'+y(vals.at(-1))+'" r="3" fill="currentColor"/></svg></div>';
+  }
+  function tileHtml(d){
+    const L=d.latest,[c1,c2,c3]=checks(L),[lc,lt]=LEVEL[L.level]||LEVEL.calm;
+    tile.classList.remove('vx-watch','vx-alert','vx-stress');if(lc!=='calm')tile.classList.add('vx-'+lc);
+    tile.title='VIX 실전 체크 · 참고 지표(매매 규칙 아님)';
+    return '<div class="label">VIX 체크</div><div class="value">'+L.vix.toFixed(2)+'</div>'+spark(d.rows)+
+      '<div class="delta"><strong class="'+(L.chg1>0?'mkt-pos':L.chg1<0?'mkt-neg':'mkt-even')+'">'+pc(L.chg1,2)+'</strong> <small>· '+esc(L.date.slice(5))+'</small></div>'+
+      '<div class="vx-box">'+
+        '<div class="vx-chk"><span class="vx-dot '+c1.d+'"></span><span>① 변동폭 <b>σ20 '+L.sd.toFixed(2)+'</b> · 하위 '+Math.round(L.sd_pct)+'%</span><span class="vx-sub">'+esc(c1.t)+' · 기준 ≤'+L.sd_cut.toFixed(2)+'</span></div>'+
+        '<div class="vx-chk"><span class="vx-dot '+c2.d+'"></span><span>② VIX/VIX3M <b>'+(ok(L.ratio)?L.ratio.toFixed(3):'—')+'</b></span><span class="vx-sub">'+esc(c2.t)+'</span></div>'+
+        '<div class="vx-chk"><span class="vx-dot '+c3.d+'"></span><span>③ 저점권 상승 <b>'+(L.rise_state==='rising'||L.rise_state==='spike'?'예':'아니오')+'</b></span><span class="vx-sub">'+esc(c3.t)+'</span></div>'+
+        '<div class="vx-row"><span class="vx-badge '+lc+'">'+lt+(L.level==='stress'?'':' · '+L.points+'/3')+'</span><button type="button" class="vx-more" aria-controls="vixCheck" aria-expanded="false">상세 ▾</button></div>'+
+        '<div class="vx-foot">美 '+md(L.date)+' 종가 · 참고 지표</div>'+
+      '</div>';
+  }
+
+  // ---- chart (공통)
+  function lineChart(box,o){
+    const rows=o.rows,n=rows.length;if(n<5){box.innerHTML='';return}
+    const W=Math.round(Math.max(300,Math.min(1600,(box.clientWidth||panel.clientWidth||900)-8))),H=W<560?170:210,pl=8,pr=52,pt=10,pb=22;
+    const vals=[];o.series.forEach(s=>rows.forEach(r=>{const v=s.get(r);if(ok(v))vals.push(v)}));(o.refs||[]).forEach(r=>vals.push(r.v));
+    let lo=o.lo??Math.min(...vals),hi=o.hi??Math.max(...vals);const pad=(hi-lo)*.08||1;if(o.lo==null)lo-=pad;if(o.hi==null)hi+=pad;
+    const x=i=>pl+(W-pl-pr)*(i/(n-1)),y=v=>pt+(H-pt-pb)*(1-(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)),step=(W-pl-pr)/(n-1);
+    let s='';
+    (o.bands||[]).forEach(b=>{const y1=y(Math.min(hi,b.to)),y0=y(Math.max(lo,b.from));if(y0>y1)s+='<rect x="'+pl+'" y="'+y1.toFixed(1)+'" width="'+(W-pl-pr)+'" height="'+(y0-y1).toFixed(1)+'" fill="'+b.color+'" fill-opacity="'+(b.op||.12)+'"/>'});
+    if(o.shade){let i=0;while(i<n){const c=o.shade(rows[i]);if(c){let j=i;while(j+1<n&&o.shade(rows[j+1])===c)j++;s+='<rect x="'+(x(i)-step/2).toFixed(1)+'" y="'+pt+'" width="'+Math.max(3,x(j)-x(i)+step).toFixed(1)+'" height="'+(H-pt-pb)+'" fill="'+c+'" fill-opacity=".16"/>';i=j+1}else i++}}
+    const ticks=o.ticks||[];ticks.forEach(t=>{s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(t).toFixed(1)+'" y2="'+y(t).toFixed(1)+'" stroke="#e6ebf2"/><text x="'+(W-pr+6)+'" y="'+(y(t)+4).toFixed(1)+'" font-size="11" fill="#7a8699">'+o.fmt(t)+'</text>'});
+    (o.refs||[]).forEach(r=>{s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(r.v).toFixed(1)+'" y2="'+y(r.v).toFixed(1)+'" stroke="'+r.color+'" stroke-width="1.4" stroke-dasharray="6 4"/><text x="'+(W-pr+6)+'" y="'+(y(r.v)+4).toFixed(1)+'" font-size="11" fill="'+r.color+'" font-weight="800">'+esc(r.label)+'</text>'});
+    let lastM='',mc=0;rows.forEach((r,k)=>{const m=r[0].slice(5,7);if(m!==lastM){if(lastM&&(W>=600||(mc++)%2===0))s+='<text x="'+x(k).toFixed(1)+'" y="'+(H-6)+'" font-size="11" fill="#7a8699" text-anchor="middle">'+Number(m)+'월</text>';lastM=m}});
+    o.series.forEach(se=>{let path='',pen=false;rows.forEach((r,k)=>{const v=se.get(r);if(ok(v)){path+=(pen?'L':'M')+x(k).toFixed(1)+','+y(v).toFixed(1);pen=true}else pen=false});s+='<path d="'+path+'" fill="none" stroke="'+se.color+'" stroke-width="'+(se.w||1.6)+'" stroke-linejoin="round"'+(se.dash?' stroke-dasharray="'+se.dash+'"':'')+'/>'});
+    const lv=o.series[0].get(rows[n-1]);if(ok(lv))s+='<circle cx="'+x(n-1).toFixed(1)+'" cy="'+y(lv).toFixed(1)+'" r="3.5" fill="'+o.series[0].color+'"/>';
+    s+='<line class="vx-hl" x1="0" x2="0" y1="'+pt+'" y2="'+(H-pb)+'" stroke="#0B1F3A" stroke-opacity=".35" visibility="hidden"/>';
+    box.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(o.label)+'">'+s+'</svg><div class="vx-tip"></div>';
+    const svg=box.querySelector('svg'),tip=box.querySelector('.vx-tip'),hl=svg.querySelector('.vx-hl');
+    const at=ev=>{const b=svg.getBoundingClientRect(),cx=ev.touches?ev.touches[0].clientX:ev.clientX,vx=(cx-b.left)/b.width*W,k=Math.max(0,Math.min(n-1,Math.round((vx-pl)/step)));
+      hl.setAttribute('x1',x(k));hl.setAttribute('x2',x(k));hl.setAttribute('visibility','visible');
+      tip.style.display='block';tip.style.left=Math.max(80,Math.min(b.width-80,x(k)/W*b.width))+'px';tip.style.top='14px';tip.innerHTML=o.tip(rows[k])};
+    const off=()=>{tip.style.display='none';hl.setAttribute('visibility','hidden')};
+    svg.addEventListener('mousemove',at);svg.addEventListener('touchstart',at,{passive:true});svg.addEventListener('touchmove',at,{passive:true});svg.addEventListener('mouseleave',off);
+  }
+
+  // ---- panel (탭)
+  let panel=document.getElementById('vixCheck');
+  if(!panel){panel=document.createElement('div');panel.className='card';panel.id='vixCheck';panel.setAttribute('role','region');panel.setAttribute('aria-label','VIX 실전 체크 상세');panel.hidden=true}
+  function placePanel(){const u=document.getElementById('us10yFilter');const ref=u&&u.parentElement===grid.parentElement?u:grid;if(ref.nextElementSibling!==panel)ref.after(panel)}
+  const statTxt=(s,base)=>!s||!s.n?'사례 없음':'<b>'+s.n.toLocaleString()+'일</b> · 15거래일 안 +30% 급등 <b>'+s.hit+'%</b> (전체 '+base.hit+'%) · 21거래일 뒤 VIX 중앙값 <b>'+sp(s.med21)+'</b> (전체 '+sp(base.med21)+')';
+  const splitTxt=(s,base)=>!s||!s.p1?'':'<br>기간 분할: '+s.p1.n+'일 '+s.p1.hit+'% (전체 '+base.p1.hit+'%) · '+(s.p2.n)+'일 '+s.p2.hit+'% (전체 '+base.p2.hit+'%)';
+  const TABS=[['c1','① 변동폭 압축'],['c2','② 기간구조'],['c3','③ 저점권 상승'],['ev','근거·해석']];
+  function panelHtml(d){
+    const L=d.latest,S=d.stats,R=d.rule,B=S.base,[c1,c2,c3]=checks(L),[lc,lt]=LEVEL[L.level]||LEVEL.calm,dots=[c1.d,c2.d,c3.d,''];
+    const per=S.from.slice(0,4)+'~'+S.to.slice(0,4)+' (분할 '+S.from.slice(0,4)+'~'+(Number(S.split.slice(0,4))-1)+' / '+S.split.slice(0,4)+'~)';
+    const z=S.zones,zrow=(k)=>'<tr'+(L.zone===k?' class="cur"':'')+'><td>'+esc(z[k].label)+' ('+(k==='calm'?'&lt; 0.85':k==='inverted'?'≥ 1.00':z[k].lo.toFixed(2)+'~'+z[k].hi.toFixed(2))+')</td><td>'+z[k].n.toLocaleString()+'</td><td>'+z[k].hit+'%</td><td>'+sp(z[k].med21)+'</td><td>'+z[k].p1.hit+'% / '+z[k].p2.hit+'%</td></tr>';
+    const srow=(name,s,note)=>'<tr><td>'+name+(note?'<br><small style="color:#7a8699">'+note+'</small>':'')+'</td><td>'+s.n.toLocaleString()+'</td><td>'+s.hit+'%</td><td>'+sp(s.med21)+'</td><td>'+s.p1.hit+'% / '+s.p2.hit+'%</td></tr>';
+    const th='<tr><th>조건</th><th>일수</th><th>15일 안 +30%</th><th>21일 뒤 VIX 중앙값</th><th>앞/뒤 기간 +30%</th></tr>';
+    return '<div class="vx-top"><h3><span>VIX</span>VIX 실전 체크 · 변동폭 → 기간구조 → 저점권 상승</h3><div class="vx-stamp">美 '+md(L.date)+' 종가 · VIX '+L.vix.toFixed(2)+' · VIX3M '+(ok(L.vix3m)?L.vix3m.toFixed(2):'—')+'</div></div>'+
+      '<div class="vx-verdict"><span class="vx-badge '+lc+'">'+lt+(L.level==='stress'?'':' · '+L.points+'/3')+'</span><span>'+
+        (L.level==='stress'?'기간구조 역전이나 급등이 이미 진행 중입니다. 경고가 아니라 확인 단계입니다.':L.points>=2?'급등 전 징후가 겹쳤습니다. 변동성 확대에 대비할 구간입니다.':L.points===1?'징후 1개. 아직 단독 신호는 근거가 약하니 나머지 체크를 같이 보세요.':'급등 전 징후 없음. VIX가 낮다는 사실만으로는 하락 신호가 아닙니다.')+'</span></div>'+
+      '<div class="vx-tabs" role="tablist">'+TABS.map(([k,t],i)=>'<button type="button" role="tab" data-t="'+k+'" aria-selected="false">'+(i<3?'<span class="vx-dot '+dots[i]+'"></span>':'')+t+'</button>').join('')+'</div>'+
+      // ① 변동폭
+      '<div class="vx-pane" data-p="c1" role="tabpanel">'+
+        '<p class="vx-head">VIX 20일 표준편차 '+L.sd.toFixed(2)+' · 2006년 이후 하위 '+Math.round(L.sd_pct)+'% · '+esc(c1.t)+'</p>'+
+        '<p class="vx-rule">VIX가 오르내림 없이 잠잠해져 20일 표준편차(볼린저밴드 폭)가 하위 15%('+L.sd_cut.toFixed(2)+') 이하로 줄면 "압축". 쓰나미 전에 물이 빠지듯 급등 전에 변동폭이 좁아지는 경우가 많다는 관찰(Thrasher 2017, Thrasher 기준선 0.86)을 옮긴 체크입니다.</p>'+
+        '<div class="vx-kpis">'+
+          '<div class="vx-k"><small>20일 표준편차</small><b>'+L.sd.toFixed(2)+'</b><em>VIX 종가 20개 기준</em></div>'+
+          '<div class="vx-k"><small>분포 위치</small><b>하위 '+Math.round(L.sd_pct)+'%</b><em>2006년 이후</em></div>'+
+          '<div class="vx-k"><small>압축 기준 (하위 15%)</small><b>≤ '+L.sd_cut.toFixed(2)+'</b><em>Thrasher 0.86</em></div>'+
+          '<div class="vx-k"><small>기준까지</small><b>'+(L.compressed?'도달':'−'+L.sd_cut_gap.toFixed(2))+'</b><em>'+(L.compressed?'압축 진행 중':'더 줄어야 압축')+'</em></div>'+
+          '<div class="vx-k"><small>상태</small><b>'+(L.compressed?'압축':'아님')+'</b><em>'+(L.compress_new?'10일 만에 신규 진입':'신규 신호 기준: 10일 만에 진입')+'</em></div>'+
+        '</div><div class="vx-chart" data-c="c1"></div>'+
+        '<p class="vx-cap">최근 1년 VIX 20일 표준편차 · 점선 = 압축 기준 · 노란 음영 = 압축 구간</p>'+
+        '<div class="vx-stat"><b>압축 구간</b>: '+statTxt(S.compressed,B)+splitTxt(S.compressed,B)+'<br><b>신규 진입일만</b>: '+statTxt(S.compress_new,B)+'<br>해석: 급등 확률은 전체보다 약 5%p 높은 정도지만, 한 달 뒤 VIX가 오른 쪽으로 기우는 경향(중앙값 +6~8%)은 두 기간 모두 유지됐습니다.</div>'+
+      '</div>'+
+      // ② 기간구조
+      '<div class="vx-pane" data-p="c2" role="tabpanel" hidden>'+
+        '<p class="vx-head">VIX/VIX3M '+(ok(L.ratio)?L.ratio.toFixed(3):'—')+' · '+esc(c2.t)+(L.ratio_date?' ('+md(L.ratio_date)+' 기준)':'')+'</p>'+
+        '<p class="vx-rule">1개월 VIX ÷ 3개월 VIX. 1 미만이 정상(콘탱고), 0.95를 넘으면 단기 불안이 쌓이는 중, 1 이상(역전)이면 스트레스가 이미 터진 상태입니다. 위험을 미리 알려주기보다 "지금 터졌는지" 확인하는 용도이고, 0.85 미만의 가파른 콘탱고는 안심이 과해 한 달 뒤 VIX가 오를 확률이 조금 높았습니다.</p>'+
+        '<div class="vx-kpis">'+
+          '<div class="vx-k"><small>VIX (1개월)</small><b>'+L.vix.toFixed(2)+'</b><em>美 '+md(L.date)+'</em></div>'+
+          '<div class="vx-k"><small>VIX3M (3개월)</small><b>'+(ok(L.vix3m)?L.vix3m.toFixed(2):'—')+'</b><em>Cboe</em></div>'+
+          '<div class="vx-k"><small>VIX / VIX3M</small><b>'+(ok(L.ratio)?L.ratio.toFixed(3):'—')+'</b><em>1.00 이상 = 역전</em></div>'+
+          '<div class="vx-k"><small>구간</small><b>'+esc((z[L.zone]||{}).label||'—')+'</b><em>'+esc(c2.t)+'</em></div>'+
+          '<div class="vx-k"><small>역전까지</small><b>'+(ok(L.ratio)?(L.ratio>=1?'역전 중':'+'+(1-L.ratio).toFixed(3)):'—')+'</b><em>0.95부터 경계</em></div>'+
+        '</div><div class="vx-chart" data-c="c2"></div>'+
+        '<p class="vx-cap">최근 1년 VIX/VIX3M · 파랑 0.85 미만(가파른 콘탱고) · 노랑 0.95~1.00(평탄화) · 빨강 1.00 이상(역전)</p>'+
+        '<div class="vx-tblwrap"><table>'+th+['calm','normal','flat','inverted'].map(zrow).join('')+'</table></div>'+
+        '<p class="vx-cap">'+per+' · 노란 줄 = 지금 구간. 역전·평탄화 뒤 VIX가 크게 내린 건 급등이 이미 진행된 뒤 평균으로 돌아갔기 때문입니다.</p>'+
+      '</div>'+
+      // ③ 저점권 상승
+      '<div class="vx-pane" data-p="c3" role="tabpanel" hidden>'+
+        '<p class="vx-head">'+esc(c3.t)+' · VIX '+L.vix.toFixed(2)+' / 63일 저점 '+L.low.toFixed(2)+' ('+md(L.low_date)+', '+pc(L.rise,1)+')</p>'+
+        '<p class="vx-rule">큰 급등 전에는 VIX가 바닥에서 서서히 먼저 오르는 경우가 많다는 관찰(Thrasher)을 옮긴 체크. VIX 20일 이평이 10일째 오르고(오늘 > 5일 전 > 10일 전) VIX가 20 미만이며 63일 저점 대비 +30% 미만이면 "저점권 상승", 저점 뒤 20거래일 안에 +30% 이상이면 "급등 진행"입니다.</p>'+
+        '<div class="vx-kpis">'+
+          '<div class="vx-k"><small>VIX 20일 이평</small><b>'+(ok(L.ma)?L.ma.toFixed(2):'—')+'</b><em>VIX 대비 '+pc(L.vix_vs_ma,1)+'</em></div>'+
+          '<div class="vx-k"><small>5일 전 / 10일 전 이평</small><b>'+(ok(L.ma5)?L.ma5.toFixed(2):'—')+' / '+(ok(L.ma10)?L.ma10.toFixed(2):'—')+'</b><em>'+(L.ma_up?'10일째 상승':'상승 조건 아님')+'</em></div>'+
+          '<div class="vx-k"><small>63일 저점</small><b>'+L.low.toFixed(2)+'</b><em>'+md(L.low_date)+' · '+L.since+'거래일 전</em></div>'+
+          '<div class="vx-k"><small>저점 대비</small><b class="'+cl(L.rise)+'">'+pc(L.rise,1)+'</b><em>+30% 이상 = 급등 진행</em></div>'+
+          '<div class="vx-k"><small>상태</small><b>'+(L.rise_state==='rising'?'저점권 상승':L.rise_state==='spike'?'급등 진행':L.rise_state==='floor'?'바닥권':'해당 없음')+'</b><em>VIX 20 미만에서만 판정</em></div>'+
+        '</div><div class="vx-chart" data-c="c3"></div>'+
+        '<p class="vx-cap">최근 1년 VIX(진한 선)와 20일 이평(점선) · 노란 음영 = 저점권 상승 · 빨간 음영 = 급등 진행</p>'+
+        '<div class="vx-stat"><b>저점권 상승</b>: '+statTxt(S.rising,B)+splitTxt(S.rising,B)+'<br><b>① 압축과 동시</b>: '+statTxt(S.both,B)+'<br>주의: 변형 8개 중 성적이 가장 나은 정의를 골라서 과최적화 위험이 있고, 2016년 이후에는 우위가 거의 사라졌습니다. ①과 함께 볼 때만 참고하세요.</div>'+
+      '</div>'+
+      // 근거
+      '<div class="vx-pane" data-p="ev" role="tabpanel" hidden>'+
+        '<p class="vx-head">VIX는 평균으로 돌아가지만, 낮은 VIX 자체는 급락 신호가 아닙니다.</p>'+
+        '<ul>'+
+          '<li>VIX 15 미만 구간은 1개월 안 5% 넘는 하락 확률 2.5%로 가장 낮았음 (1990~2026, Riemann Research). 2017년엔 1년 내내 16 아래였고, 2020년 2월 폭락은 VIX 14에서 시작.</li>'+
+          '<li>저변동 국면은 평균 약 80주 지속 (ECB 2018). 그래서 "낮으니 곧 튄다"는 타이밍 도구로 쓰기 어렵습니다.</li>'+
+          '<li>평균 회귀는 높은 쪽에서 강함: VIX 40 이상 13번 중 12번은 약 10주 안에 30 아래 복귀.</li>'+
+          '<li>방향 예측은 사실상 동전 던지기: 학술 모형(HAR)의 1~21일 방향 적중률 48~51%.</li>'+
+          '<li>근거가 있는 건 ① 변동폭 압축(Thrasher, CMT Dow Award)과 ② 기간구조(역전 = 지금 스트레스). ③은 보조.</li>'+
+        '</ul>'+
+        '<p class="vx-head" style="margin-top:12px">이 페이지의 자체 점검 · '+per+'</p>'+
+        '<div class="vx-tblwrap"><table>'+th+
+          srow('전체 날짜 (기준선)',B)+
+          srow('① 압축 (하위 15%)',S.compressed)+srow('① 신규 진입일',S.compress_new,'10거래일 만에 처음 압축')+srow('① Thrasher 0.86 이하',S.thrasher_086)+
+          srow('③ 저점권 상승',S.rising,'과최적화 위험')+srow('① + ③ 동시',S.both)+
+          ['calm','normal','flat','inverted'].map(k=>srow('② '+z[k].label,z[k])).join('')+
+        '</table></div>'+
+        '<p class="vx-cap">15일 안 +30% = 그날 이후 15거래일 중 VIX 최고치가 그날 종가보다 30% 이상 높았던 비율. 앞/뒤 기간 = '+S.from.slice(0,4)+'~'+(Number(S.split.slice(0,4))-1)+' / '+S.split.slice(0,4)+'~'+S.to.slice(0,4)+'.</p>'+
+        '<p class="vx-head" style="margin-top:12px">읽는 법</p>'+
+        '<ul><li>0개: 평온. VIX가 낮아도 그대로 둡니다.</li><li>1개: 주의. 단독 신호는 근거가 약하니 변동성 확대 가능성만 염두에 둡니다.</li><li>2개 이상: 경계. ①+③이 겹치면 급등 확률이 가장 높았던 조합입니다.</li><li>스트레스 발생(②역전 또는 급등 진행): 경고가 아니라 확인. 역사적으로는 이후 VIX가 내려간 경우가 많았습니다.</li></ul>'+
+      '</div>'+
+      '<div class="vx-src">출처: '+esc(d.source)+' · 참고 지표, 매매 규칙 아님 · 평일 07:50·09:50·13:50 KST 갱신 · 생성 '+esc(String(d.generated_at||'').replace('T',' ').slice(0,16))+'</div>';
+  }
+  function drawPane(d,k){
+    const rows=d.rows,box=panel.querySelector('.vx-chart[data-c="'+k+'"]');if(!box||box.offsetParent===null)return;
+    const R=d.rule;
+    if(k==='c1')lineChart(box,{rows,label:'VIX 20일 표준편차 최근 1년',series:[{get:r=>r[4],color:'#0B1F3A'}],lo:0,refs:[{v:R.sd_cut,color:'#b8860b',label:'≤'+R.sd_cut.toFixed(2)}],ticks:[0,2,4,6,8,10,12].filter(t=>t<=Math.max(...rows.map(r=>r[4]||0))+1),fmt:t=>t,shade:r=>r[8]?'#e2b93b':null,tip:r=>md(r[0])+' · VIX '+r[1].toFixed(2)+'<br>σ20 <b>'+r[4].toFixed(2)+'</b> · 하위 '+Math.round(r[5])+'%'+(r[8]?' · 압축':'')});
+    if(k==='c2'){const rr=rows.filter(r=>ok(r[3]));lineChart(box,{rows:rr,label:'VIX/VIX3M 최근 1년',series:[{get:r=>r[3],color:'#0B1F3A'}],bands:[{from:0,to:.85,color:'#7aa7e6',op:.12},{from:.95,to:1,color:'#e2b93b',op:.18},{from:1,to:9,color:'#cf293b',op:.14}],refs:[{v:1,color:'#cf293b',label:'1.00'}],ticks:[.8,.9],fmt:t=>t.toFixed(2),tip:r=>md(r[0])+' · VIX '+r[1].toFixed(2)+' / VIX3M '+r[2].toFixed(2)+'<br>비율 <b>'+r[3].toFixed(3)+'</b>'})}
+    if(k==='c3'){const mx=Math.max(...rows.map(r=>r[1]));lineChart(box,{rows,label:'VIX와 20일 이평 최근 1년',series:[{get:r=>r[1],color:'#0B1F3A'},{get:r=>r[6],color:'#7086a6',dash:'4 3',w:1.3}],lo:Math.max(0,Math.floor(Math.min(...rows.map(r=>r[1]))/5)*5-2),refs:[{v:20,color:'#b8860b',label:'20'}],ticks:[10,15,25,30,40,50,60].filter(t=>t<mx+3),fmt:t=>t,shade:r=>r[9]==='rising'?'#e2b93b':r[9]==='spike'?'#cf293b':null,tip:r=>md(r[0])+' · VIX <b>'+r[1].toFixed(2)+'</b><br>20일 이평 '+(ok(r[6])?r[6].toFixed(2):'—')+' · 저점 대비 '+pc(r[7],0)+(r[9]==='rising'?' · 저점권 상승':r[9]==='spike'?' · 급등 진행':'')})}
+  }
+  let data=null,tabSel=localStorage.getItem('vxTab')||'c1';
+  function selectTab(k){
+    if(!TABS.some(t=>t[0]===k))k='c1';tabSel=k;localStorage.setItem('vxTab',k);
+    panel.querySelectorAll('.vx-tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===k)));
+    panel.querySelectorAll('.vx-pane').forEach(p=>p.hidden=p.dataset.p!==k);
+    if(!panel.hidden)drawPane(data,k);
+  }
+  function render(){
+    if(!data)return;
+    ensureTile();placePanel();
+    tile.innerHTML=tileHtml(data);
+    panel.innerHTML=panelHtml(data);
+    panel.querySelectorAll('.vx-tabs button').forEach(b=>b.onclick=()=>selectTab(b.dataset.t));
+    const open=data.latest.level==='stress'||localStorage.getItem('vxOpen')==='1';
+    panel.hidden=!open;
+    const btn=tile.querySelector('.vx-more');
+    const sync=()=>{btn.setAttribute('aria-expanded',String(!panel.hidden));btn.textContent=panel.hidden?'상세 ▾':'접기 ▴'};
+    btn.onclick=()=>{panel.hidden=!panel.hidden;localStorage.setItem('vxOpen',panel.hidden?'0':'1');sync();if(!panel.hidden){selectTab(tabSel);panel.scrollIntoView({block:'nearest',behavior:'smooth'})}};
+    sync();selectTab(tabSel);
+  }
+  ensureTile();
+  tile.innerHTML='<div class="label">VIX 체크</div><div class="value">—</div><div class="vx-box"><div class="vx-foot">VIX 자료 불러오는 중 (data/vix-check.json)</div></div>';
+  new MutationObserver(()=>{if(!data)return;if(!grid.contains(tile)||!tile.querySelector('.vx-box'))render()}).observe(grid,{childList:true,subtree:false});
+  let rt=0,lw=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!data||panel.hidden)return;const w=panel.clientWidth;if(Math.abs(w-lw)<40)return;lw=w;drawPane(data,tabSel)},200)});
+  load().then(d=>{if(!d){tile.querySelector('.vx-foot').textContent='VIX 체크: 자료 대기 (data/vix-check.json)';return}data=d;render()});
+})();
+</script>
+
 <style id="fxmCss">
 #market .kpi .fxm-box{grid-column:1/-1;margin-top:4px;padding-top:5px;border-top:1px solid #eef1f6;display:flex;flex-direction:column;gap:0;min-width:0;font-variant-numeric:tabular-nums}
 #market .kpi .fxm-r{display:flex;align-items:baseline;gap:5px;font-size:12px;line-height:1.3;margin-top:1px;white-space:nowrap}
