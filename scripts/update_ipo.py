@@ -16,7 +16,7 @@
 Offline test: python update_ipo.py --offline DIR --now 2026-12-24T22:00 --out x.json
   (DIR has k1.html k2.html r1_1.html ... nw1.html ... v<no>.html as raw bytes, dart_*.html as UTF-8;
    files that were needed but missing are listed in DIR/missing.txt)
-증권발행실적보고서는 최근 --backfill일(기본 400) 상장 종목 중 아직 읽지 못한 것을 최신순으로 한 번에 --limit개(기본 20)씩만 읽는다.
+증권발행실적보고서는 최근 --backfill일(기본 400) 상장 종목 중 아직 읽지 못한 것을 최신순으로 한 번에 --limit개(기본 30)씩만 읽는다.
 """
 import argparse
 import html
@@ -42,7 +42,7 @@ MISSING = []
 PAGE_V = {}
 DART = 'https://dart.fss.or.kr'
 DART_STATE = {'fail': 0, 'last': 0.0, 'calls': 0, 'left': 0}
-PARSER = 2  # 실적보고서 파서 버전. 올리면 max를 읽지 못했던 종목만 다시 읽는다
+PARSER = 3  # 실적보고서 파서 버전. 올리면 max를 읽지 못했던 종목만 다시 읽는다
 
 
 def fetch(query):
@@ -407,7 +407,9 @@ def broker_rows(c, margin):
     c = [re.sub(r'^([\d,]+) ?(?:주|건|DR)$', r'\1', x) for x in c]
     while i + 7 < len(c):
         u, n, s, al = (intn(c[i + j]) for j in range(4))
-        if u and n and s and u >= 5 and u * n == s and (al is None or al <= n) and (not rows or u > rows[-1]['u']):
+        # 균등 배정은 청약주수를 넘을 수 없다. 이 조건이 비례배정 칸을 새 줄로 잘못 읽는 것을 막는다
+        if (u and n and s and u >= 5 and u * n == s and (al is None or al <= n) and (intn(c[i + 4]) or 0) <= u
+                and (not rows or u > rows[-1]['u'])):
             rows.append({'u': u, 'n': n, 'per': intn(c[i + 4]) or 0, 'add': intn(c[i + 5]) or 0,
                          'addper': intn(c[i + 6]) or 0, 'sum': intn(c[i + 7]) or 0})
             i += 7
@@ -415,14 +417,16 @@ def broker_rows(c, margin):
             i += 1
     if not rows:
         return None
-    pers = sorted((x['per'] for x in rows), reverse=True)
-    if len(rows) >= 4 and pers[0] > 1.4 * pers[1] and pers[0] > 5:
+    top = max(x['per'] for x in rows)
+    if len(rows) >= 4 and top > 5 and sum(1 for x in rows if x['per'] >= top - 1) < 2:
         cap = None  # 청약 미달: 상한 없이 신청한 만큼 배정
     else:
         cap = max(x['per'] + (1 if x['add'] > 0 and x['addper'] == 1 else 0) for x in rows)
         if not cap and any(x['sum'] > 0 for x in rows):
             cap = 1
     out = {'total': sum(x['n'] for x in rows), 'min': rows[0]['u'], 'max': cap}
+    if cap is None:
+        out['open'] = True
     if cap:
         out['need'] = next((x['u'] for x in rows if x['u'] * margin >= cap * 100), None)
     return out
@@ -437,8 +441,8 @@ def parse_report(t, margin):
     if not r or not q or not intn(r.group(2)):
         return None
     out = {'cnt': intn(r.group(2)), 'avg': round(intn(q.group(1)) / intn(r.group(2)), 2)}
-    d = t.find('세부', q.end())
-    body = t[d if d >= 0 else q.end():]
+    d = t.find('세부', r.end())  # 배정방식별 요약표와 세부표의 순서는 문서마다 다르다
+    body = t[d if d >= 0 else r.end():]
     end = re.search(r'\d\. ?기관투자자', body)
     body = body[:end.start()] if end else body
     parts = re.split(r'[\[【<]\s*([^\[\]【】<>|]{0,40}증권[^\[\]【】<>|]{0,20})\s*[\]】>]', body)
@@ -450,7 +454,7 @@ def parse_report(t, margin):
             found.append((b['total'], name, b))
     if found:
         _, name, b = max(found, key=lambda x: x[0])
-        out.update({k2: b[k2] for k2 in ('min', 'max', 'need') if b.get(k2)})
+        out.update({k2: b[k2] for k2 in ('min', 'max', 'need', 'open') if b.get(k2)})
         if len(found) > 1 and name:
             out['firm'] = name
     return out
@@ -460,7 +464,7 @@ def result(no, old, sub_end, list_date, spac):
     """배정 후 실제 균등배정 결과 (증권발행실적보고서, 납입일 무렵 공시)."""
     old = dict(old or {})
     d0 = old.get('done')
-    if d0 and (d0.get('max') or d0.get('v', 1) >= PARSER):
+    if d0 and (d0.get('max') or d0.get('open') or d0.get('v', 1) >= PARSER):
         return old
     if old.get('try', 0) >= 4 or not (sub_end or list_date):
         return old or None
@@ -492,7 +496,8 @@ def result(no, old, sub_end, list_date, spac):
         got = parse_report(t, margin)
         if not OFFLINE:  # 공시 표 형식이 바뀌면 로그에서 바로 보이도록 앞부분을 남긴다
             k = t.find('세부')
-            print(f'report {no} {rcp} {got} | {t[max(k, 0):][:260 if got and got.get("max") else 1500]}')
+            odd = not got or not got.get('max') or got['max'] > 3 * got['avg'] + 1
+            print(f'report {no} {rcp} {got} | {t[max(k, 0):][:2500 if odd else 200]}')
         if got:
             old['done'] = {'rcp': rcp, 'm': margin, 'v': PARSER, **got}
             old.pop('try', None)
@@ -509,7 +514,7 @@ def main():
     ap.add_argument('--now')
     ap.add_argument('--out')
     ap.add_argument('--backfill', type=int, default=400)
-    ap.add_argument('--limit', type=int, default=20)
+    ap.add_argument('--limit', type=int, default=30)
     a = ap.parse_args()
     DART_STATE['left'] = a.limit
     if a.offline:
