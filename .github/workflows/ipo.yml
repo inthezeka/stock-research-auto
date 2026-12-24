@@ -1,0 +1,46 @@
+name: IPO schedule (38.co.kr)
+
+# 공모주 청약일정 · 수요예측 결과 · 신규상장 결과 -> data/ipo.json (MY Stock Room "공모주" 페이지)
+# Only commits data/ipo.json ([skip ci]); the page reads raw.githubusercontent.com first.
+on:
+  schedule:
+    - cron: "20 23 * * 0-4" # 08:20 KST Mon-Fri: overnight schedule changes, yesterday's demand forecast results
+    - cron: "20 3 * * 1-5"  # 12:20 KST: subscription competition during subscription days
+    - cron: "50 7 * * 1-5"  # 16:50 KST: first-day open/close of new listings, final subscription competition
+    - cron: "30 11 * * 1-5" # 20:30 KST: evening demand forecast / price confirmation posts
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ipo
+  cancel-in-progress: false
+
+jobs:
+  ipo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Collect IPO schedule, demand forecast results and new listings
+        run: python3 scripts/update_ipo.py
+      - name: Commit only when values changed
+        run: |
+          git config user.name "stock-research-bot"
+          git config user.email "stock-research-bot@users.noreply.github.com"
+          git add data/ipo.json
+          if git diff --cached --quiet; then
+            echo "No change"
+            exit 0
+          fi
+          git commit -q -m "Update IPO schedule [skip ci]"
+          for attempt in 1 2 3 4; do
+            if git pull --rebase origin main && git push origin HEAD:main; then
+              exit 0
+            fi
+            sleep 15
+          done
+          exit 1
