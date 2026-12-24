@@ -135,14 +135,15 @@ td small.p{margin-left:4px;font-weight:700}
 
   // 균등 최대 필요금액: 청약증거금(청약주수 × 공모가 × 증거금률)이 1인당 균등 몫을 모두 덮는 금액
   function eqDone(x){ // 배정이 끝난 종목: 증권발행실적보고서
-    const d=x.eq&&x.eq.done;if(!d||!x.price||!d.min)return null;
+    const d=x.eq&&x.eq.done;if(!d||!x.price||!d.min||!(d.max||d.open))return null;
     const m=d.m/100,q=d.need||d.min;
-    return {q,amt:q*x.price*m,min:d.min,over:!!(d.need&&d.need>d.min),open:!d.max,max:d.max,avg:d.avg,cnt:d.cnt,firm:d.firm};
+    return {q,amt:q*x.price*m,min:d.min,over:!!(d.need&&d.need>d.min),open:!!d.open,max:d.max,avg:d.avg,cnt:d.cnt,firm:d.firm};
   }
   const got=e=>e.avg<1?'1인당 평균 '+e.avg.toFixed(2)+'주':e.max?'1인당 최대 '+e.max.toLocaleString('ko-KR')+'주':'1인당 평균 '+e.avg+'주';
   function eqBox(x,P){
     const lab='균등 최대 필요금액',box=(b,t)=>`<div class="eqb"><div class="h"><span>${lab}</span><b>${b}</b></div>${t}</div>`;
     const e=eqDone(x);
+    if(e&&e.open)return box('상한 없음',`<p>청약 미달(신청 ${cntf(e.cnt)})이라 신청한 만큼 배정됐습니다. 최소 청약은 ${e.min}주입니다.</p>`);
     if(e)return box(exact(e.amt),`<p>${e.q}주 청약 · 확정가 기준. 실제 신청 ${cntf(e.cnt)}, ${got(e)} 배정${e.firm?' ('+esc(e.firm)+' 기준)':''}.</p>`);
     const B=x.eq&&x.eq.brokers;
     if(!P)return box('공모가 미정','');
@@ -209,7 +210,7 @@ td small.p{margin-left:4px;font-weight:700}
   function listRows(){
     const L=onlyCore?data.listed.filter(x=>core(x).all):data.listed;
     const ct=x=>{const c=core(x);return c.spac?'<span class="cx">스팩</span>':c.all?'<span class="ck">✓ 충족</span>':c.wait?'<span class="cx">자료 없음</span>':`<span class="cx">${c.n}/3</span>`};
-    const et=x=>{const e=eqDone(x);return e?`<b>${exact(e.amt)}</b><small class="q"${e.firm?` title="청약 건수가 가장 많은 ${esc(e.firm)} 기준"`:''}>${e.q.toLocaleString('ko-KR')}주 청약 · ${got(e)}</small>`:'–'};
+    const et=x=>{const e=eqDone(x);if(e&&e.open)return '<b>상한 없음</b><small class="q">청약 미달 · 신청한 만큼 배정</small>';return e?`<b>${exact(e.amt)}</b><small class="q"${e.firm?` title="청약 건수가 가장 많은 ${esc(e.firm)} 기준"`:''}>${e.q.toLocaleString('ko-KR')}주 청약 · ${got(e)}</small>`:'–'};
     $('list').innerHTML=L.slice(0,shown).map(x=>{const o=pct(x.open,x.price),c=pct(x.close1,x.price),n=pct(x.cur,x.price);
       return `<tr${core(x).all?' class="core"':''}><td>${esc(x.list_date||'')}</td><td class="nm">${esc(x.name)}${x.code?'<small>'+esc(x.code)+'</small>':''}</td><td>${ct(x)}</td><td>${et(x)}</td><td>${won(x.price)}</td><td>${pos(x)||'–'}</td><td>${comp(x.inst_comp)}</td><td>${x.lockup!=null?x.lockup.toFixed(2)+'%':'–'}</td><td>${comp(x.retail_comp)}</td>`+
         `<td>${won(x.open)}<small class="p ${cls(o)}">${pf(o)}</small></td><td>${won(x.close1)}<small class="p ${cls(c)}">${pf(c)}</small></td><td>${won(x.cur)}<small class="p ${cls(n)}">${pf(n)}</small></td></tr>`}).join('');
