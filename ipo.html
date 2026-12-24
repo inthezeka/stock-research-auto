@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0B1F3A"><title>공모주 | MY Stock Room</title>
+<style>
+:root{--navy:#0b1f3a;--blue:#1769e0;--text:#18263a;--sub:#5b6b80;--bg:#f6f8fb;--border:#e1e7ef;--up:#cf293b;--down:#175fc6;--ok:#067a5d;--warn:#b25e00}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 Pretendard,"Noto Sans KR",system-ui,sans-serif;word-break:keep-all}a{color:var(--blue)}
+.layout{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:100vh}
+.side{position:fixed;inset:0 auto 0 0;width:245px;background:linear-gradient(180deg,#0b1f3a,#091526);padding:25px 16px;overflow:auto;color:#fff;z-index:10}
+.brand{font-size:20px;font-weight:900;margin:0 7px 22px}
+.side a{display:flex;align-items:center;border-radius:10px;padding:11px 12px;margin:3px 0;text-decoration:none;color:#cad5e2;font-weight:750}
+.side a:hover,.side a.active{background:#223d61;color:#fff}
+.main{grid-column:2;min-width:0;max-width:1500px;width:100%;margin:auto;padding:30px 31px 70px}
+h1{margin:0;font-size:32px;line-height:1.2;letter-spacing:-1px}
+h2{margin:34px 0 13px;font-size:19px;letter-spacing:-.4px}h2 small{color:var(--sub);font-size:12.5px;font-weight:500;margin-left:10px;letter-spacing:0}
+.asof{margin:7px 0 0;color:var(--sub);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{border:1px solid var(--border);background:#fff;border-radius:15px;padding:18px;min-width:0}
+.card.live{border:2px solid #f0c97a}
+.ct{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ct h3{margin:0;font-size:17px;letter-spacing:-.3px;line-height:1.35}
+.ct h3 small{display:block;font-size:12px;color:var(--sub);font-weight:600;margin-top:2px;letter-spacing:0}
+.st{flex:none;white-space:nowrap;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:850}
+.st.live{background:#fff4e0;color:var(--warn)}.st.soon{background:#e8f1ff;color:#1554b3}.st.fc{background:#f1f4f8;color:#4d5e74}.st.wait{background:#eafaf3;color:var(--ok)}
+.price{margin:12px 0 0;font-size:22px;font-weight:900;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.price small{font-size:12.5px;color:var(--sub);font-weight:650;margin-left:6px;letter-spacing:0}
+.tl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0 0}
+.tl div{background:#f7f9fc;border-radius:9px;padding:7px 8px;text-align:center;min-width:0}
+.tl div.on{background:#fff4e0}.tl div.done{opacity:.6}
+.tl span{display:block;font-size:11px;color:var(--sub);font-weight:700}
+.tl b{display:block;font-size:12.5px;font-weight:850;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kv{margin:12px 0 0;display:grid;gap:5px;font-size:13px;font-variant-numeric:tabular-nums}
+.kv div{display:flex;justify-content:space-between;gap:10px;line-height:1.5}.kv span{color:var(--sub)}.kv b{font-weight:800;text-align:right}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.bd{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;border:1px solid}
+.bd.g{color:var(--ok);background:#eafaf3;border-color:#b5e5d4}.bd.a{color:#8a5207;background:#fff7e6;border-color:#f3dfb1}.bd.n{color:#4d5e74;background:#f1f4f8;border-color:#dbe2eb}
+.foot{margin:12px 0 0;padding-top:10px;border-top:1px dashed #dbe2eb;font-size:12px;color:var(--sub);line-height:1.6}
+.scroll{overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:#fff}
+table{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:9px 12px;border-bottom:1px solid #e8edf3;text-align:right;font-size:13.5px;white-space:nowrap}
+th{background:#f7f9fc;color:#4a5b70;font-size:12.5px;font-weight:800}
+th:first-child,td:first-child,.t-list th:nth-child(2){text-align:left}
+td.nm{text-align:left;font-weight:750}td.nm small{color:var(--sub);font-weight:600;margin-left:4px}
+tbody tr:last-child td{border-bottom:0}tbody tr:hover td{background:#f5f8fd}
+td small.p{margin-left:4px;font-weight:700}
+.t-list{min-width:1050px}.t-stat{min-width:720px}
+.up{color:var(--up)}.down{color:var(--down)}
+.more{display:block;width:100%;margin-top:10px;padding:10px;border:1px solid var(--border);border-radius:10px;background:#fff;font:inherit;font-weight:800;font-size:13px;color:#33445b;cursor:pointer}.more:hover{background:#eaf0f8}
+.note{font-size:12.5px;color:var(--sub);line-height:1.8;margin:12px 0 0}
+.err{color:var(--up);font-weight:800}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:9px;overflow:hidden;background:#fff;flex:none;vertical-align:middle;margin-left:10px}
+.seg button{border:0;background:transparent;padding:5px 12px;font:inherit;font-size:12.5px;font-weight:800;color:#4d5e74;cursor:pointer}
+.seg button+button{border-left:1px solid var(--border)}.seg button[aria-pressed=true]{background:#0b1f3a;color:#fff}
+[hidden]{display:none!important}
+@media (max-width:1250px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){.layout{display:block}.side{position:static;width:auto;display:flex;flex-wrap:wrap;gap:4px;padding:12px}.brand{width:100%;margin:0 4px 6px;font-size:17px}.side a{padding:7px 10px;font-size:13px;margin:0}.main{padding:20px 16px 50px}h1{font-size:26px}.grid{grid-template-columns:1fr}.tl{gap:4px}.tl div{padding:6px 3px}.tl b{font-size:11.5px;letter-spacing:-.3px}}
+</style></head>
+<body><div class="layout">
+<nav class="side" aria-label="사이트 메뉴">
+  <div class="brand">MY Stock Room</div>
+  <a href="./markets.html">시장 선택</a>
+  <a href="./index.html?market=kr">국내주식</a>
+  <a href="./ipo.html" class="active" aria-current="page">공모주</a>
+  <a href="./market-check.html">매수 환경 체크</a>
+  <a href="./us.html">미국주식</a>
+  <a href="./leading.html">선행지표</a>
+</nav>
+<main class="main">
+  <h1>공모주</h1>
+  <p class="asof" id="asof" aria-live="polite">공모주 데이터를 불러오는 중입니다.</p>
+  <div id="content" hidden>
+    <h2>청약 일정<small id="upSub"></small></h2>
+    <div class="grid" id="cards"></div>
+
+    <h2>청약 전 체크 기준<small id="statSub"></small><span class="seg" id="spacSeg" role="group" aria-label="스팩 포함 여부"><button type="button" data-v="0" aria-pressed="true">스팩 제외</button><button type="button" data-v="1" aria-pressed="false">스팩 포함</button></span></h2>
+    <div class="scroll" tabindex="0" role="region" aria-label="조건별 상장 첫날 결과"><table class="t-stat"><thead><tr><th>청약 전에 알 수 있는 조건</th><th>종목 수</th><th>시초가 ≥ 공모가</th><th>첫날 종가 ≥ 공모가</th><th>시초가 평균</th><th>첫날 종가 평균</th></tr></thead><tbody id="stat"></tbody></table></div>
+    <p class="note">확정공모가가 희망가의 어디에서 정해졌는지, 기관 경쟁률, 의무보유확약 비율은 수요예측이 끝난 뒤 청약 시작 전에 공시됩니다. 위 표는 최근 상장 종목에서 이 조건별로 상장 첫날 결과를 센 과거 관찰이며, 앞으로의 수익을 보장하지 않습니다. 수익률은 공모가 대비이고 청약 수수료는 빼지 않았습니다.</p>
+
+    <h2>최근 상장 결과<small>공모가 대비 · 현재가는 수집 시점 값</small></h2>
+    <div class="scroll" tabindex="0" role="region" aria-label="최근 상장 종목"><table class="t-list"><thead><tr><th>상장일</th><th>종목</th><th>공모가</th><th>공모가 위치</th><th>기관 경쟁률</th><th>확약</th><th>일반 경쟁률</th><th>시초가</th><th>첫날 종가</th><th>현재가</th></tr></thead><tbody id="list"></tbody></table></div>
+    <button type="button" class="more" id="more" hidden></button>
+    <p class="note" id="src"></p>
+  </div>
+</main></div>
+<script>
+// data/ipo.json (Actions ipo.yml, scripts/update_ipo.py · 38커뮤니케이션)
+(()=>{
+  const $=id=>document.getElementById(id);
+  const URLS=['https://raw.githubusercontent.com/inthezeka/stock-research-auto/main/data/ipo.json','data/ipo.json'];
+  const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const won=v=>v==null?'–':Math.round(v).toLocaleString('ko-KR');
+  const md=s=>s?Number(s.slice(5,7))+'/'+Number(s.slice(8,10)):'–';
+  const pct=(a,b)=>a==null||!b?null:(a/b-1)*100;
+  const pf=v=>v==null?'–':(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1)+'%';
+  const cls=v=>v>0?'up':v<0?'down':'';
+  const comp=v=>v==null?'–':v.toLocaleString('ko-KR',{maximumFractionDigits:2})+':1';
+  const eokM=m=>m==null?'–':(m>=100000?(m/100000).toFixed(2)+'조':Math.round(m/100).toLocaleString('ko-KR')+'억');
+  const money=v=>v>=1e8?(v/1e8).toFixed(2)+'억원':v>=1e4?Math.round(v/1e4).toLocaleString('ko-KR')+'만원':won(v)+'원';
+  const today=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+  const dd=(a,b)=>Math.round((new Date(b+'T00:00:00Z')-new Date(a+'T00:00:00Z'))/864e5);
+  const pos=x=>{const p=x.price,lo=x.band_lo,hi=x.band_hi;if(p==null||lo==null||hi==null)return null;if(lo===hi)return p===lo?'고정':p>hi?'상단 초과':'하단 미만';if(p>hi)return '상단 초과';if(p===hi)return '상단';if(p===lo)return '하단';if(p<lo)return '하단 미만';return '밴드 안'};
+  let data=null,shown=30,spac=false;
+
+  function status(x,t){
+    if(x.sub_start&&t<x.sub_start){const fcDone=x.inst_comp!=null||x.price!=null;const fcOn=x.fc_start&&t>=x.fc_start&&(!x.fc_end||t<=x.fc_end);
+      return fcOn&&!fcDone?['fc','수요예측 중']:!fcDone?['fc','수요예측 전 · 청약 D-'+dd(t,x.sub_start)]:['soon','청약 D-'+dd(t,x.sub_start)]}
+    if(x.sub_start&&x.sub_end&&t>=x.sub_start&&t<=x.sub_end)return['live','청약 중'];
+    return['wait',x.list_date_plan?'상장 '+(t<x.list_date_plan?'D-'+dd(t,x.list_date_plan):'예정'):'상장 대기'];
+  }
+  function badges(x){
+    const b=[];const p=pos(x);
+    if(/스팩/.test(x.name))b.push(['n','스팩']);
+    if(x.inst_comp==null&&x.price==null){b.push(['n','수요예측 결과 대기'+(x.fc_end?' ('+md(x.fc_end)+' 마감)':'')]);return b}
+    if(x.lockup!=null&&x.lockup>=20)b.push(['g','확약 20% 이상']);
+    if((p==='상단'||p==='상단 초과')&&x.inst_comp>=800)b.push(['g','상단 이상 확정 + 기관 800:1 이상']);
+    else if(p==='상단'||p==='상단 초과')b.push(['g','상단 이상 확정']);
+    if(p==='하단')b.push(['a','하단 확정']);
+    if(p==='하단 미만')b.push(['a','희망가 하단 미만']);
+    if(x.inst_comp!=null&&x.inst_comp<100)b.push(['a','기관 경쟁률 100:1 미만']);
+    return b;
+  }
+  function card(x,t){
+    const [sk,sl]=status(x,t);const P=x.price??x.band_hi;const m=(x.margin_pct||50)/100;
+    const rng=(a,b)=>!a?'미정':md(a)+(b&&b!==a?'~'+(b.slice(5,7)===a.slice(5,7)?Number(b.slice(8,10)):md(b)):'');
+    const step=(lab,a,b,on,done)=>`<div class="${on?'on':done?'done':''}"><span>${lab}</span><b>${rng(a,b)}</b></div>`;
+    const fcDone=x.fc_end&&t>x.fc_end,subOn=sk==='live',subDone=x.sub_end&&t>x.sub_end;
+    const kv=[];
+    kv.push(['기관 경쟁률 · 확약',x.inst_comp!=null?comp(x.inst_comp)+' · '+(x.lockup!=null?x.lockup.toFixed(2)+'%':'–'):'수요예측 후 공개']);
+    if(x.retail_comp!=null)kv.push(['일반 경쟁률',comp(x.retail_comp)+(x.prop_comp!=null?' (비례 '+comp(x.prop_comp)+')':'')]);
+    kv.push(['공모 규모',eokM(x.amount_m)]);
+    if(x.retail_shares)kv.push(['일반 배정 주식',esc(x.retail_shares)+'주']);
+    if(P)kv.push(['10주 청약 증거금'+(x.price==null?' (상단 기준)':''),money(P*10*m)+' <small style="color:var(--sub);font-weight:600">증거금 '+Math.round(m*100)+'%</small>']);
+    if(x.prop_comp!=null&&x.price!=null)kv.push(['비례로 1주 받는 데 필요한 증거금',money(x.prop_comp*x.price*m)]);
+    if(x.limit)kv.push(['1인 청약 한도',esc(x.limit)+'주']);
+    kv.push(['주관사',esc(x.underwriters||'–')]);
+    return `<div class="card ${sk==='live'?'live':''}"><div class="ct"><h3>${esc(x.name)}<small>${esc([x.market,x.industry].filter(Boolean).join(' · '))}</small></h3><span class="st ${sk}">${sl}</span></div>`+
+      `<div class="price">${x.price!=null?won(x.price)+'원<small>확정 · 희망 '+won(x.band_lo)+'~'+won(x.band_hi)+'</small>':won(x.band_lo)+'~'+won(x.band_hi)+'원<small>희망공모가</small>'}</div>`+
+      `<div class="tl">${step('수요예측',x.fc_start,x.fc_end,x.fc_start&&t>=x.fc_start&&!fcDone,fcDone)}${step('청약',x.sub_start,x.sub_end,subOn,subDone)}${step('환불',x.refund_date,null,false,x.refund_date&&t>x.refund_date)}${step('상장',x.list_date_plan,null,false,false)}</div>`+
+      `<div class="kv">${kv.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`+
+      `<div class="badges">${badges(x).map(([c,s])=>`<span class="bd ${c}">${s}</span>`).join('')}</div>`+
+      `<a class="foot" style="display:block;text-decoration:none" href="https://www.38.co.kr/html/fund/?o=v&no=${x.no}" target="_blank" rel="noopener">38커뮤니케이션 상세 ›</a></div>`;
+  }
+  function statRows(){
+    const t=today(),from=new Date(Date.now()+9*3600e3-365*864e5).toISOString().slice(0,10);
+    const L=data.listed.filter(x=>x.list_date>=from&&x.list_date<=t&&x.price&&x.open&&x.close1&&(spac||!x.spac));
+    const P=x=>pos(x);
+    const conds=[['전체',()=>true],['의무보유확약 20% 이상',x=>x.lockup!=null&&x.lockup>=20],['상단 이상 확정 + 기관 800:1 이상',x=>(P(x)==='상단'||P(x)==='상단 초과')&&x.inst_comp>=800],['상단 이상 확정 (전체)',x=>P(x)==='상단'||P(x)==='상단 초과'],['희망가 밴드 안',x=>P(x)==='밴드 안'],['하단 확정',x=>P(x)==='하단'],['희망가 하단 미만',x=>P(x)==='하단 미만'],['기관 경쟁률 100:1 미만',x=>x.inst_comp!=null&&x.inst_comp<100]];
+    const yd=s=>s?"'"+s.slice(2,4)+'.'+Number(s.slice(5,7))+'.'+Number(s.slice(8,10)):'–';
+    $('statSub').textContent=`최근 1년 상장 ${L.length}개 (${yd(L.length?L[L.length-1].list_date:null)}~${yd(L.length?L[0].list_date:null)})`;
+    $('stat').innerHTML=conds.map(([nm,f])=>{const a=L.filter(f);if(!a.length)return `<tr><td>${nm}</td><td>0</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>`;
+      const o=a.filter(x=>x.open>=x.price).length,c=a.filter(x=>x.close1>=x.price).length;const mo=a.reduce((s,x)=>s+pct(x.open,x.price),0)/a.length,mc=a.reduce((s,x)=>s+pct(x.close1,x.price),0)/a.length;
+      return `<tr><td>${nm}</td><td>${a.length}</td><td>${o}개 <small class="p">${Math.round(o/a.length*100)}%</small></td><td>${c}개 <small class="p">${Math.round(c/a.length*100)}%</small></td><td class="${cls(mo)}">${pf(mo)}</td><td class="${cls(mc)}">${pf(mc)}</td></tr>`}).join('');
+  }
+  function listRows(){
+    const L=data.listed;
+    $('list').innerHTML=L.slice(0,shown).map(x=>{const o=pct(x.open,x.price),c=pct(x.close1,x.price),n=pct(x.cur,x.price);
+      return `<tr><td>${esc(x.list_date||'')}</td><td class="nm">${esc(x.name)}${x.code?'<small>'+esc(x.code)+'</small>':''}</td><td>${won(x.price)}</td><td>${pos(x)||'–'}</td><td>${comp(x.inst_comp)}</td><td>${x.lockup!=null?x.lockup.toFixed(2)+'%':'–'}</td><td>${comp(x.retail_comp)}</td>`+
+        `<td>${won(x.open)}<small class="p ${cls(o)}">${pf(o)}</small></td><td>${won(x.close1)}<small class="p ${cls(c)}">${pf(c)}</small></td><td>${won(x.cur)}<small class="p ${cls(n)}">${pf(n)}</small></td></tr>`}).join('');
+    const rest=L.length-shown;$('more').hidden=rest<=0;$('more').textContent=`더 보기 (${Math.min(30,rest)}개 · 남은 ${rest}개)`;
+  }
+  async function load(){
+    for(const u of URLS){try{const r=await fetch(u+'?v='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&j.upcoming)return j}}catch(e){}}
+    return null;
+  }
+  load().then(d=>{
+    if(!d){$('asof').innerHTML='<span class="err">공모주 데이터를 불러오지 못했습니다. 잠시 뒤 새로고침하세요.</span>';return}
+    data=d;const t=today();
+    $('asof').textContent=`38커뮤니케이션 기준 · ${d.generated_at.slice(5,10).replace('-','/')} ${d.generated_at.slice(11,16)} 수집 · 평일 08:20·12:20·16:50·20:30 자동 갱신`;
+    const up=d.upcoming.filter(x=>!(x.list_date_plan&&x.list_date_plan<t));
+    $('upSub').textContent=`상장 전 ${up.length}개 · 청약 중 ${up.filter(x=>status(x,t)[0]==='live').length}개`;
+    $('cards').innerHTML=up.length?up.map(x=>card(x,t)).join(''):'<div class="card">예정된 공모주 청약이 없습니다.</div>';
+    statRows();listRows();
+    $('src').innerHTML=`출처: <a href="https://www.38.co.kr/html/fund/?o=k" target="_blank" rel="noopener">38커뮤니케이션 공모주 청약일정</a>, 수요예측 결과, 신규상장 메뉴. ${esc(d.note||'')} 10주 청약 증거금은 균등배정 최소 단위로 흔히 쓰이는 10주 기준이며 증권사마다 최소 수량이 다를 수 있습니다. 비례 1주 증거금 = 비례 경쟁률 × 공모가 × 증거금률입니다.`;
+    $('content').hidden=false;
+  });
+  $('more').addEventListener('click',()=>{shown+=30;listRows()});
+  $('spacSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;spac=b.dataset.v==='1';[...$('spacSeg').children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));statRows()});
+})();
+</script>
+</body></html>
