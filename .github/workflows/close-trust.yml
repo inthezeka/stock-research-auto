@@ -1,0 +1,46 @@
+name: KOSPI close trust (Samsung/SK hynix 2x ETF rebalancing)
+
+# 코스피 종가 신뢰 체크 -> data/close-trust.json
+# (MY Stock Room ① 오늘의 시장 판단 KOSPI 카드의 "종가 신뢰" 줄과 탭형 상세 패널이 읽는다).
+# 15:45 KST 장 마감 판정(+16:30 재시도), 다음 거래일 10:10 KST에 10:00 되돌림 기록. data/close-trust.json만 커밋 [skip ci].
+on:
+  schedule:
+    - cron: "45 6 * * 1-5"  # 15:45 KST, after the KRX close
+    - cron: "30 7 * * 1-5"  # 16:30 KST retry
+    - cron: "10 1 * * 1-5"  # 10:10 KST next-day 10:00 check
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: close-trust
+  cancel-in-progress: false
+
+jobs:
+  close-trust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Build close-trust check from Naver minute bars
+        run: python3 scripts/update_close_trust.py
+      - name: Commit only when values changed
+        run: |
+          git config user.name "stock-research-bot"
+          git config user.email "stock-research-bot@users.noreply.github.com"
+          git add data/close-trust.json
+          if git diff --cached --quiet; then
+            echo "No change"
+            exit 0
+          fi
+          git commit -q -m "Update KOSPI close trust [skip ci]"
+          for attempt in 1 2 3 4; do
+            if git pull --rebase origin main && git push origin HEAD:main; then
+              exit 0
+            fi
+            sleep 15
+          done
+          exit 1
