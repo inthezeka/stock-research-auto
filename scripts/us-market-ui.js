@@ -144,6 +144,10 @@ function factorTitle(r){
 function renderSectorRank(){
  const sr=fund.sector_rank||{},rows=sr.rows||[];
  const top=(sr.top10||[]).map(k=>rows.find(r=>r.key===k)).filter(Boolean);
+ if(window.RoomCompare)RoomCompare.sectors(top,sr.as_of||fund.meta?.as_of,r=>{
+   const s=[...$('sectorButtons').querySelectorAll('[data-sector]')].find(b=>b.dataset.sector===r.key);
+   if(s){s.click();$('fundamental').scrollIntoView({block:'start',behavior:'smooth'});}
+ });
  const capped=rows.filter(r=>r.capped);
  $('cycleTitle').textContent='미국 Sector TOP10 · 펀더멘털 기준';
  $('cycleNotice').innerHTML=esc(sr.method||'Sector 순위 데이터를 불러오는 중입니다.')+
