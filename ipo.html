@@ -39,7 +39,6 @@ h2{margin:34px 0 13px;font-size:19px;letter-spacing:-.4px}h2 small{color:var(--s
 .eqb .f{display:flex;justify-content:space-between;gap:10px;margin:5px 0 0;font-size:12px;color:#44597a;font-variant-numeric:tabular-nums}.eqb .f b{color:var(--text)}
 .ex{margin:10px 0 0;padding:10px 13px;border-radius:11px;background:#fff;border:1px solid var(--border)}
 .ex .h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12.5px;font-weight:800;color:#3b4c62}.ex .h b{font-size:18px;font-weight:900;letter-spacing:-.4px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.ex .r{margin-top:3px;font-weight:700}.ex .r b{font-size:14px}
 .ex p{margin:4px 0 0;font-size:12px;line-height:1.55;color:var(--sub)}
 .c3{margin:10px 0 0;padding:10px 13px;border-radius:11px;background:#f7f9fc;border:1px solid var(--border)}
 .c3 .h{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;font-weight:800;color:#3b4c62}.c3 .h b{white-space:nowrap}
@@ -177,7 +176,7 @@ td small.p{margin-left:4px;font-weight:700}
     const sg=v=>(v<0?'−':'+')+exact(Math.abs(v)),one=P*k.r;
     const net=q==null?null:q*one-q*P*(1+k.r)*.002-2000*Math.min(1,q); // 거래세 0.2%, 청약 수수료 2,000원
     const main=net==null?'1주당 '+sg(one):sg(Math.round(net/1000)*1000);
-    return `<div class="ex"><div class="h"><span>예상수익 (시초가 매도)</span><b class="${cls(net??one)}">${main}</b></div><div class="h r"><span>예상수익률 · 26년 ${k.t} ${k.n}개 평균</span><b class="${cls(k.r)}">${pf(k.r*100)}</b></div>`+
+    return `<div class="ex"><div class="h"><span>예상수익 (시초가 매도)</span><b class="${cls(net??one)}">${main}</b></div>`+
       (q==null?'':`<p>1주당 ${sg(one)} × ${d&&d.avg?'균등 평균':'예상 배정'} ${q<1?q.toFixed(2):q.toFixed(1).replace(/\.0$/,'')}주${q<1?'(추첨)':''} − 수수료·세금</p>`)+'</div>';
   }
 
