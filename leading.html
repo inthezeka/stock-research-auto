@@ -54,6 +54,12 @@ h2{margin:0;font-size:25px;letter-spacing:-.7px}h3{margin:0 0 10px;font-size:16p
 @media(max-width:560px){.grid4{grid-template-columns:1fr}.kpi strong{font-size:23px}h2{font-size:21px}}
 .chip.backup{background:#edf5ff;border-color:#bfdaff;color:#1857a8}.chip.partial{color:#9e5e0a;background:#fff7e6;border-color:#f3dfb1}
 #feedHealth{font-size:12px;color:#405a75;margin-top:12px;line-height:1.8;overflow-wrap:anywhere}#feedHealth .warn{color:var(--warn);font-weight:750}#feedHealth details{margin-top:4px}#feedHealth summary{cursor:pointer;font-weight:750}#feedHealth .detail{padding:8px 12px;border-left:2px solid #c7d8ee}
+
+/* AI and PCB cross-checks */
+.lead-quick{margin:13px 0 0;gap:12px}.lead-quick a{display:block;background:white;color:inherit;text-decoration:none;border:1px solid var(--border);border-radius:13px;padding:14px 16px;min-width:0;transition:border-color .15s,box-shadow .15s}
+.lead-quick a:hover,.lead-quick a:focus-visible{border-color:#86afe8;box-shadow:0 4px 16px #0b458411}.lead-quick b{display:block;font-size:12px;color:#526984}.lead-quick b:after{float:right;content:'↗';color:var(--blue)}.lead-quick strong{display:block;font-size:21px;font-weight:850;line-height:1.4;margin:4px 0;font-variant-numeric:tabular-nums;letter-spacing:-.5px}.lead-quick small,.s-note{font-size:12px;color:var(--sub);line-height:1.65}.s-note{margin:9px 0 0}.s-note a,.source-link{font-weight:700;text-underline-offset:3px}.s-num{font-size:clamp(22px,2vw,29px);line-height:1.38;letter-spacing:-.6px;font-weight:850;font-variant-numeric:tabular-nums}.s-diff{font-size:13px;font-weight:700}.s-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 12px}.s-metrics{margin:14px 0 10px}.s-metrics>div{padding:12px 0;border-top:1px solid #e8edf3}.s-metrics b{font-size:15px}.s-metrics small{display:block;font-size:12px;color:var(--sub)}.s-label{color:#40658e;font-size:11.5px;font-weight:800;letter-spacing:.02em}.s-tight{margin-top:14px}.s-table td,.s-table th{padding:10px 12px}.s-table .s-total td{font-weight:850;background:#f2f7fe}.s-mini{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:10px}.s-mini>span{flex:1;min-width:59px;display:grid;justify-items:center;background:#f5f8fc;border:1px solid #e8edf3;border-radius:9px;padding:8px 4px;font-weight:800;font-size:13px}.s-mini small{font-weight:500;color:#627991;font-size:11px}.s-mini .rise{background:#fff4ef;color:#ac4923}.s-mini .fall{background:#e8f5ff;color:#125cb1}.s-mini .hold{color:#45607d}.s-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.s-tile{padding:13px 15px;border-radius:11px;background:#f4f8fd}.s-tile p{font-size:12px;color:#566a82;margin:4px 0}.s-tile strong{display:block;font-size:19px;font-variant-numeric:tabular-nums}.s-table a{font-size:11.5px}.s-bar{display:inline-flex;gap:3px;align-items:center;justify-content:end}.s-bar i{font-style:normal;font-weight:bold;width:21px;text-align:center;border-radius:5px;background:#eff3f7;color:#91a0b6}.s-bar i.buy{background:#e3f7f1;color:#067a5d}.s-bar i.sell{background:#ffedee;color:#bb4050}.s-panel .read{margin-bottom:0}.s-panel .scroll{margin-top:14px}.s-panel .desc{max-width:820px}.s-refs{display:flex;gap:6px 12px;flex-wrap:wrap;font-size:12px;margin-top:9px}.s-refs a{text-underline-offset:3px}.s-panel summary{cursor:pointer;color:#21588e;font-weight:750}.s-panel .chart{max-height:255px}.s-panel details{margin-top:12px}.s-table .subhead td{text-align:left;background:#eff5fb;font-weight:800;color:#405c79;font-size:12px}
+@media(max-width:900px){.s-panel{scroll-margin-top:155px}.side{scrollbar-width:thin}.top{position:static}section{scroll-margin-top:10px}}
+@media(max-width:560px){.lead-quick{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.lead-quick a{padding:11px}.lead-quick strong{font-size:17px}.lead-quick small{font-size:11px}.s-tiles{grid-template-columns:1fr}.s-panel .card{padding:14px}.s-panel{padding:21px 0;scroll-margin-top:12px}.s-panel .s-table th,.s-panel .s-table td{font-size:12px;padding:9px}.s-panel .tbl td:first-child,.s-panel .tbl th:first-child{position:sticky;left:0;background:#f7f9fc;box-shadow:1px 0 #e5edf5}.s-panel .s-table .subhead td{position:static}.s-panel .seg button{font-size:11px;padding:5px 9px}}
 </style></head>
 <body><div class="layout">
 <nav class="side" aria-label="사이트 메뉴">
@@ -69,6 +75,10 @@ h2{margin:0;font-size:25px;letter-spacing:-.7px}h3{margin:0 0 10px;font-size:16p
   <a href="#taiwan">대만 기판사 월매출</a>
   <a href="#exports">관세청 수출</a>
   <a href="#capex">하이퍼스케일러 Capex</a>
+  <a href="#fcf">빅테크 FCF</a>
+  <a href="#ai-demand">AI 매출·서버 출하</a>
+  <a href="#chip-flow">반도체 외국인 수급</a>
+  <a href="#fed">미국 기준금리</a>
   <a href="#calendar">발표 일정</a>
 </nav>
 <main class="main">
@@ -78,8 +88,14 @@ h2{margin:0;font-size:25px;letter-spacing:-.7px}h3{margin:0 0 10px;font-size:16p
   <section class="hero" id="summary">
     <div class="eyebrow">LEADING INDICATORS</div>
     <h1>애널리스트보다 한 발 먼저</h1>
-    <p>증권사 리포트는 데이터가 나온 뒤에 움직입니다. 메모리 가격, 대만 기판사 월매출, 관세청 수출 잠정치, 빅테크 설비투자를 직접 확인하고 리포트의 방향 전환을 먼저 가늠합니다.</p>
+    <p>증권사 리포트는 데이터가 나온 뒤에 움직입니다. 메모리 가격, 대만 기판사 월매출, 관세청 수출 잠정치, 빅테크 설비투자에 더해 AI 기업 매출과 서버 출하 전망, 잉여현금흐름, 외국인 수급, 연준 금리 결정을 비교합니다.</p>
     <div class="grid4" id="kpis" style="margin-top:24px"></div>
+    <div class="grid4 lead-quick" aria-label="반도체·PCB 추가 지표">
+      <a href="#fcf"><b>빅테크 5사 FCF</b><strong id="cfK">확인 중</strong><small id="cfKsub">영업현금흐름 − Capex</small></a>
+      <a href="#ai-demand"><b>AI 서버 출하 전망</b><strong>+28~29%</strong><small>2027년 YoY · 2026.12.23 전망</small></a>
+      <a href="#chip-flow"><b>외국인 5일 순매수</b><strong id="frK">확인 중</strong><small id="frKsub">반도체·PCB 6개 종목</small></a>
+      <a href="#fed"><b>미국 기준금리</b><strong id="fedK">확인 중</strong><small id="fedKsub">연준 목표 범위</small></a>
+    </div>
   </section>
 
   <section id="memory">
@@ -113,12 +129,49 @@ h2{margin:0;font-size:25px;letter-spacing:-.7px}h3{margin:0 0 10px;font-size:16p
     <div class="notice" id="cxNote"></div>
   </section>
 
+  <section class="s-panel" id="fcf">
+    <div class="section-head"><div><h2>빅테크 잉여현금흐름 <span class="muted">FCF</span></h2><p class="desc">설비투자를 집행한 뒤 남는 현금입니다. 5개사 모두 공시한 달력 분기끼리 비교합니다.</p></div><span id="cfTag" class="chip"></span></div>
+    <div class="card"><div class="chead"><h3>5사 합산 추이 · 십억 달러</h3><div class="seg" id="cfModes"></div></div><div id="cfPlot"></div></div>
+    <div class="scroll" id="cfBody"></div>
+    <p class="s-note" id="cfSrc"></p>
+    <div class="read"><b>읽는 법</b> · FCF가 개선되면 영업현금이 늘었는지, 설비투자를 줄였는지 구분하세요. 투자 축소로 현금이 남아도 서버·메모리 기판 발주에는 부담일 수 있습니다. 분기 변동이 커서 최근 4분기 합계도 함께 봅니다.</div>
+  </section>
+  <section class="s-panel" id="ai-demand">
+    <div class="section-head"><div><h2>AI 서비스 성장과 서버 출하</h2><p class="desc">서비스 매출이 실제 서버와 기판 발주로 이어지는지 확인합니다. 실적과 전망은 구분해 읽으세요.</p></div><span class="chip">공개 자료 · 수동 갱신</span></div>
+    <div class="grid2">
+      <div class="card"><div class="s-row"><h3>AI 기업 분기 매출</h3><span class="s-label">2026년 3분기 · 전년 동기 대비</span></div>
+        <div class="s-metrics">
+          <div class="s-row"><div><b>Anthropic · 앤트로픽</b><small>13.82억 → 169.56억 달러</small></div><span class="s-num pos">+1,126.9%</span></div>
+          <div class="s-row"><div><b>OpenAI · 오픈AI</b><small>39억 → 약 100억 달러</small></div><span class="s-num pos">약 +156.4%</span></div>
+        </div>
+        <p class="s-note">분기 매출 기준으로 연환산 매출(ARR)이 아닙니다. 앤트로픽은 SEC 제출 자료, 오픈AI는 CFO 발표와 전년 보도치를 이용한 근사치입니다.</p>
+        <div class="s-refs"><a href="https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm#i9c225587ed91426fa43b31f7895fd360_106" target="_blank" rel="noopener">SEC 11.19</a><a href="https://www.linkedin.com/posts/sarah-friar_openai-had-its-first-10b-quarter-with-q3-activity-7526846765388591104-VV_Y" target="_blank" rel="noopener">OpenAI CFO 11.13</a><a href="https://www.computing.co.uk/news/2026/ai/openai-narrows-revenue-gap-anthropic-but-increased-losses" target="_blank" rel="noopener">전년 매출 11.11</a></div>
+      </div>
+      <div class="card"><div class="s-row"><h3>글로벌 AI 서버 출하량</h3><span class="s-label">TrendForce · 2026.12.23 전망</span></div>
+        <div class="s-tiles s-tight"><div class="s-tile"><div class="s-label">2027년 전망 · 하향</div><strong>+28~29%</strong><p>전년 대비 출하 대수</p></div><div class="s-tile"><div class="s-label">2028년 전망</div><strong>약 +8%</strong><p>증가세 둔화 예상</p></div></div>
+        <p class="s-note">미국의 수출 규제, 데이터센터 정책과 부품 공급 제약으로 출하 전망이 낮아졌습니다. 매출 증가율과 출하량 증가율은 다릅니다.</p>
+        <div class="s-refs"><a href="https://www.trendforce.com/presscenter/news/20261223-13370.html" target="_blank" rel="noopener">AI 서버 출하 전망 원문</a><a href="https://www.trendforce.com/research/download/RP261202YC" target="_blank" rel="noopener">서버 DRAM 동향 12.02</a></div>
+      </div>
+    </div>
+    <div class="read"><b>고부가 기판 수요</b> · 2026년 3분기는 고용량 메모리 모듈 비중과 고객사 재고가 함께 늘었습니다. 선구매가 섞일 수 있으니 <a href="#capex">고객사 투자계획</a>, <a href="#taiwan">대만 기판사 월매출</a>, <a href="#exports">반도체 수출</a>을 교차 확인하세요. 이 지표는 국내 개별사의 직접 수주액이 아닙니다.</div>
+  </section>
+  <section class="s-panel" id="chip-flow">
+    <div class="section-head"><div><h2>반도체·PCB 외국인 순매수</h2><p class="desc">메모리 2사와 기판 4종목의 수급을 구분합니다. 종목별 순매수 수량이며 업종 전체 금액이 아닙니다.</p></div><span class="chip" id="frTag">조회 중</span></div>
+    <div id="frInfo" aria-live="polite"></div><div class="scroll" id="frTbl"></div>
+    <p class="s-note" id="frSrc"></p>
+  </section>
+  <section class="s-panel" id="fed">
+    <div class="section-head"><div><h2>미국 기준금리와 인상 흐름</h2><p class="desc">FOMC 결정과 연방기금금리 목표 범위입니다. 장기 국채금리나 시장 예상치와 구분합니다.</p></div><span class="chip" id="fedTag"></span></div>
+    <div class="grid2" id="fedBody"></div>
+    <div class="read"><b>인상 종료 판단</b> · 한 번의 동결만으로 종료를 확정할 수 없습니다. 마지막 인상 뒤 연속 동결 횟수와 실제 인하 전환 여부, 다음 회의 성명을 함께 확인하세요.</div>
+  </section>
+
   <section id="calendar">
     <div class="section-head"><div><h2>발표 일정</h2><p class="desc">다음 데이터가 나오는 날. 리포트보다 먼저 확인할 시점입니다.</p></div></div>
     <div class="scroll" id="calTbl"></div>
   </section>
 
-  <div class="foot" id="foot">출처: DRAMeXchange(TrendForce), FinMind(TWSE·TPEx 월매출), 관세청 보도자료, SEC EDGAR XBRL, Yahoo Finance(대체 검증), 각 사 실적발표. 잠정치는 정정될 수 있으며 투자 판단의 유일한 근거로 쓰지 마세요.</div>
+  <div class="foot" id="foot">출처: DRAMeXchange(TrendForce), FinMind(TWSE·TPEx 월매출), 관세청 보도자료, SEC EDGAR XBRL, Yahoo Finance(대체 검증), 각 사 실적발표, 연준·FRED, 네이버증권, TrendForce, Anthropic SEC 제출 자료, OpenAI CFO 발표와 언론 보도. 잠정치는 정정될 수 있으며 투자 판단의 유일한 근거로 쓰지 마세요.</div>
 </main></div>
 
 <script>
@@ -186,9 +239,71 @@ function spotTable(t,withHist){
   return `<div class="scroll"><table class="tbl"><thead><tr><th>품목</th><th>평균</th><th>세션 변화</th>${withHist?'<th>5회 전 대비</th><th>20회 전 대비</th>':''}<th>고 / 저</th></tr></thead><tbody>${t.rows.map(r=>`<tr><td>${esc(r.item)}</td><td><b>${fmt(r.avg,3)}</b></td><td>${sp(r.chg_pct,2)}</td>${withHist?`<td>${sp(r.chg_5)}</td><td>${sp(r.chg_20)}</td>`:''}<td>${fmt(r.session_high,2)} / ${fmt(r.session_low,2)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
+function renderCash(d){
+  const companies=d.fcf?.companies||[], num=v=>Number.isFinite(v), unit=n=>num(n)?fmt(n/1e9,2):'—';
+  const signed=n=>!num(n)?'—':`<span class="${n>0?'pos':n<0?'neg':'muted'}">${n>0?'+':''}${unit(n)}</span>`;
+  const matches=companies.map(c=>new Map((c.quarters||[]).filter(q=>/^\d{4}Q[1-4]$/.test(q.cq)&&[q.fcf,q.ocf,q.capex].every(num)&&q.ocf-q.capex===q.fcf).map(q=>[q.cq,q])));
+  const names=companies.map(c=>c.ticker),full=names.length===5&&['MSFT','GOOGL','META','ORCL','AMZN'].every(s=>names.includes(s));
+  const periods=full?[...matches[0].keys()].filter(k=>matches.every(m=>m.has(k))).sort():[];
+  const qnum=k=>Number(k.slice(0,4))*4+Number(k.slice(5));
+  const n=periods.length,last=periods.at(-1),stale=companies.some(c=>c.stale)||['stale','partial'].includes(d.meta?.status?.fcf);
+  const missing='공통 분기 미확인';
+  if(!n){$('cfK').textContent='자료 확인 중';$('cfKsub').textContent=$('cfTag').textContent=missing;$('cfPlot').textContent='5개사의 같은 분기 자료가 모이면 합계를 표시합니다.';['cfModes','cfBody','cfSrc'].forEach(k=>$(k).replaceChildren());return}
+  const rows=matches.map(m=>periods.map(k=>m.get(k)));
+  const calc=(series,i)=>{const p=series[i],a=series[i-1],trail=i>=3&&qnum(periods[i])-qnum(periods[i-3])===3;
+    return {...p,delta:a&&qnum(periods[i])-qnum(periods[i-1])===1?p.fcf-a.fcf:null,ttm:trail?series.slice(i-3,i+1).reduce((u,v)=>u+v.fcf,0):null}};
+  const totals=periods.map((cq,i)=>{const sum=k=>rows.reduce((s,series)=>s+series[i][k],0);return {cq,ocf:sum('ocf'),capex:sum('capex'),fcf:sum('fcf')}});
+  const all=totals.map((_,i)=>calc(totals,i)),t=all.at(-1);
+  $('cfK').textContent=fmt(t.fcf/1e8,2)+'억 달러';$('cfKsub').textContent=(stale?'이전값 · ':'')+last+' · '+(num(t.delta)?'전분기 대비 '+(t.delta>0?'+':'')+fmt(t.delta/1e8,2)+'억 달러':'직전 분기 미확인');
+  $('cfTag').textContent=last+' · '+n+'개 분기'+(qnum(last)-qnum(periods[0])+1!==n?' · 중간 자료 누락':'')+(stale?' · 이전값 포함':'');
+  modeToggle('cfModes','cfPlot',[['quarter','분기 FCF'],['ttm','최근 4분기'],['compare','현금흐름 비교']],mode=>{
+    const compare=mode==='compare',ttm=mode==='ttm',items=ttm?all.filter(v=>v.ttm!=null):all;
+    const fields=compare?[['ocf','영업현금흐름','#1458bd'],['capex','현금 Capex','#d78925']]:[[ttm?'ttm':'fcf',ttm?'최근 4분기 합계':'분기 FCF','#1769c9']];
+    if(!items.length)return note('연속 네 분기가 필요합니다.');
+    const key=fields[0][0],val=items.at(-1)[key];
+    const hero=`<div class="s-row"><div class="s-num">${esc(items.at(-1).cq)} · ${unit(val)}${compare?' / '+unit(t.capex):''}</div><span class="s-diff">${!compare&&!ttm?'전분기 대비 '+signed(t.delta):compare?'영업현금흐름 / Capex':'4개 분기 합계'}</span></div>`;
+    const chart=lineBarChart({labels:items.map(v=>v.cq.slice(2)),W:Math.max(430,items.length*63),H:194,unit:'',td:2,ad:1,lines:fields.map(([k,label,color])=>({color,values:items.map(v=>v[k]/1e9),width:3,r:3.8})),title:'빅테크 5사 '+fields.map(v=>v[1]).join(', ')+' 추이'});
+    return hero+chart+leg(fields.map(([,name,color])=>[color,name]))+note(items.map(v=>v.cq.slice(2)+' '+fields.map(([k])=>unit(v[k])).join('/')).join(' · '));
+  });
+  const cells=p=>`<td>${unit(p.ocf)}</td><td>${unit(p.capex)}</td><td><b>${signed(p.fcf)}</b></td><td>${signed(p.delta)}</td><td>${signed(p.ttm)}</td>`;
+  $('cfBody').innerHTML=`<table class="tbl s-table"><thead><tr><th>기업 · ${esc(last)}</th><th>분기 말</th><th>영업현금흐름</th><th>현금 Capex</th><th>FCF</th><th>전분기 대비 증감</th><th>최근 4분기 FCF</th></tr></thead><tbody>${companies.map((c,i)=>{const p=calc(rows[i],n-1),isSEC=p.source==='SEC',url=isSEC?'https://data.sec.gov/api/xbrl/companyconcept/CIK'+encodeURIComponent(c.cik)+'/us-gaap/NetCashProvidedByUsedInOperatingActivities.json':'https://finance.yahoo.com/quote/'+encodeURIComponent(c.ticker)+'/cash-flow/';return `<tr><td><b>${esc(c.name)}</b><small><a href="${url}" target="_blank" rel="noopener">${esc(p.source)}</a>${c.stale?' · 이전값':''}</small></td><td>${esc(p.end)}</td>${cells(p)}</tr>`}).join('')}<tr class="s-total"><td>5사 합산</td><td>${esc(last)}</td>${cells(t)}</tr></tbody></table>`;
+  $('cfSrc').textContent='단위: 십억 달러(USD) · FCF = 영업현금흐름 − 현금 기준 유형자산 취득액. 기업별 리스 포함 가이던스와 다릅니다. Oracle은 분기 말이 한 달 빠릅니다. 전분기 대비 증감은 비율이 아닌 금액입니다.';
+}
+
+function renderChipFlow(data){
+  const list=[['005930','삼성전자'],['000660','SK하이닉스'],['356860','티엘비'],['222800','심텍'],['007810','코리아써키트'],['353200','대덕전자']];
+  const cutoff=data?.meta?.published_cutoff||data?.meta?.market_date,items=data?.items||{};
+  const days=[...new Set(Object.values(items).flatMap(x=>x.rows||[]).map(r=>r.date).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x)&&x<=cutoff))].sort().slice(-5),end=days.at(-1);
+  if(!end||data?.meta?.unit!=='shares'){
+    $('frK').textContent='자료 미확인';$('frKsub').textContent=$('frTag').textContent='갱신 대기';$('frInfo').textContent='외국인 수급을 불러오지 못했습니다. 다른 지표는 계속 볼 수 있습니다.';$('frTbl').replaceChildren();$('frSrc').replaceChildren();return;
+  }
+  const signed=v=>v==null?'—':`<span class="${v>0?'pos':v<0?'neg':'muted'}">${v>0?'+':''}${fmt(v,0)}</span>`;
+  const flows=list.map(([code,name])=>{const item=items[code],v=days.map(day=>{const found=(item?.rows||[]).filter(r=>r.date===day);return !item?.stale&&item?.unit==='shares'&&found.length===1&&Number.isSafeInteger(found[0].foreign)?found[0].foreign:null});
+    const complete=v.length===5&&v.every(n=>n!=null);
+    return {code,name,v,total:complete?v.reduce((s,n)=>s+n,0):null,positive:complete?v.filter(n=>n>0).length:null};});
+  const count=arr=>{const ok=arr.filter(f=>f.total!=null);return ok.length?`${ok.filter(f=>f.total>0).length}/${ok.length}종목`:'자료 부족'};
+  const meta=days[0]+' ~ '+end+(end<cutoff?' · 최근 수집분':''),coverage=flows.filter(f=>f.total!=null).length;
+  $('frTag').textContent=meta+' · 단위: 주';$('frK').textContent=count(flows);$('frKsub').textContent=end+' · '+(coverage===6?'누적 순매수':'5일 확인 '+coverage+'/6');
+  $('frInfo').innerHTML='<div class="s-tiles">'+[flows.slice(0,2),flows.slice(2)].map((group,i)=>`<div class="s-tile"><div class="s-label">${i?'기판 4사':'메모리 2사'} · 5일 누적 순매수</div><strong>${count(group)}</strong><p>${group.filter(f=>f.total>0).map(f=>f.name).join(' · ')||(group.some(f=>f.total!=null)?'확인된 순매수 종목 없음':'5일 이력 부족')}</p></div>`).join('')+'</div>';
+  $('frTbl').innerHTML=`<table class="tbl s-table"><thead><tr><th>종목</th><th>최근 1일</th><th>5일 누적</th><th>순매수 일수</th><th>과거 → 최근</th></tr></thead><tbody>${flows.map((f,i)=>`${i===0||i===2?'<tr class="subhead"><td colspan="5">'+(i===0?'메모리':'PCB 기판')+'</td></tr>':''}<tr><td><b>${f.name}</b><small>${f.code}</small></td><td>${signed(f.v.at(-1))}</td><td><b>${signed(f.total)}</b></td><td>${f.positive==null?'—':f.positive+' / 5일'}</td><td><span class="s-bar">${f.v.map((v,j)=>`<i title="${days[j]} · ${v==null?'미확인':fmt(v,0)+'주'}" class="${v>0?'buy':v<0?'sell':''}">${v==null?'?':v>0?'+':v<0?'−':'0'}</i>`).join('')}</span></td></tr>`).join('')}</tbody></table>`;
+  $('frSrc').innerHTML=`<a href="data/investor-flow.json" target="_blank" rel="noopener">종목별 수급 데이터</a> · ${esc(data.meta.source)} · + 순매수 / − 순매도 / ? 미확인. 5거래일 이력이 부족하면 누적값과 집계에서 제외합니다. 종목별 주식 수는 합산하지 않습니다.`;
+}
+
+function renderFed(d){
+  const f=d.fed||{},history=f.decisions||[],last=history.at(-1),range=r=>fmt(r[1],2)+'~'+fmt(r[2],2)+'%',next=f.next_dates?.[0],decision=bp=>bp===0?'동결':(bp>0?'인상 +':'인하 ')+bp+'bp';
+  if(!last){$('fedK').textContent=$('fedTag').textContent='확인 대기';$('fedKsub').textContent='금리 정보 미수집';$('fedBody').textContent='연준 공식 일정과 목표금리를 대조한 뒤 표시합니다.';return}
+  const lastHike=(f.changes||[]).filter(r=>r[3]>0).at(-1),move=(f.changes||[]).at(-1),stale=d.meta?.status?.fed==='stale';
+  let holds=0;for(const r of [...history].reverse()){if(r[3]!==0)break;holds++}
+  const stance=last[3]>0?'최근 결정은 인상':last[3]<0?'최근 결정은 인하':move?.[3]>0?'인상 뒤 동결':'동결 중';
+  const url='https://www.federalreserve.gov/newsevents/pressreleases/monetary'+String(f.decision).replaceAll('-','')+'a.htm';
+  $('fedK').textContent=range(last);$('fedKsub').textContent=(stale?'이전값 · ':'')+last[0]+' · '+decision(last[3]);$('fedTag').textContent=(stale?'이전값 · ':'')+f.asof+' · '+f.source;
+  $('fedBody').innerHTML=`<div class="card"><div class="s-row"><h3>목표 범위</h3><span class="chip flat">${stance}</span></div><div class="s-num">${range(last)}</div><div class="s-metrics"><div class="s-row"><span>직전 결정 · ${esc(last[0])}</span><b>${esc(decision(last[3]))}</b></div><div class="s-row"><span>마지막 인상 적용일</span><b>${esc(lastHike?.[0]||'이력 내 없음')}</b></div><div class="s-row"><span>연속 동결</span><b>${holds}회${holds===history.length?' 이상':''}</b></div></div><div class="s-refs"><a href="${esc(url)}" target="_blank" rel="noopener">FOMC 성명</a><a href="https://www.federalreserve.gov/monetarypolicy/openmarket.htm" target="_blank" rel="noopener">금리 변경 이력</a><a href="https://fred.stlouisfed.org/series/DFEDTARL" target="_blank" rel="noopener">FRED 하단</a><a href="https://fred.stlouisfed.org/series/DFEDTARU" target="_blank" rel="noopener">상단</a></div></div>
+    <div class="card"><h3>최근 FOMC 결정 · 미국 현지일</h3><div class="s-mini">${history.slice(-4).map(r=>`<span class="${r[3]>0?'rise':r[3]<0?'fall':'hold'}"><small>${esc(r[0].slice(2).replaceAll('-','.'))}</small>${r[3]===0?'동결':(r[3]>0?'+':'')+r[3]+'bp'}<small>상단 ${fmt(r[2],2)}%</small></span>`).join('')}</div><div class="s-label s-tight">다음 정책 결정 예정일</div><div class="s-num">${esc(next||'일정 확인 중')}</div><p class="s-note">미국 현지 시간 기준 잠정 일정입니다. 1bp는 0.01%p입니다. <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener">연준 회의 일정</a></p></div>`;
+}
+
 function render(d){
   const meta=d.meta||{},st=meta.status||{};
-  const names={memory:'메모리',taiwan_pcb:'대만 기판',kr_exports:'관세청',capex:'Capex'};
+  const names={memory:'메모리',taiwan_pcb:'대만 기판',kr_exports:'관세청',capex:'Capex',fcf:'FCF',fed:'연준'};
   const state={ok:'정상',backup:'대체 검증',partial:'일부 실패',stale:'이전값',missing:'수집 실패',disabled:'미연결'};
   const stamp=v=>esc((v||'').replace('T',' ').slice(0,16)||'기록 없음');
   const keys=Object.keys(names),hsState=st.hs||(d.kr_exports?.hs_monthly?.enabled?'ok':'disabled');
@@ -321,6 +436,9 @@ function render(d){
   ].join('');
 
   renderCalendar(d);
+  for(const [fn,key] of [[renderCash,'cfK'],[renderFed,'fedK']]){
+    try{fn(d)}catch(e){$(key).textContent='자료 확인 필요';console.warn('leading',key,e)}
+  }
   $('foot').querySelector('.err')?.remove();
   if((meta.errors||[]).length)$('foot').insertAdjacentHTML('beforeend',`<div class="err" style="margin-top:8px">수집 경고: ${esc(meta.errors.join(' / '))}</div>`);
 }
@@ -332,6 +450,10 @@ function renderCalendar(d){
   const tw=day<10?ymd(y,m,10):ymd(y,m+1,10);
   const qMonths=[0,3,6,9];let ce='';for(const k of [0,1,2,3]){const mm=m+k;if(qMonths.includes(((mm%12)+12)%12)&&!(k===0&&day>28)){ce=ymd(y,mm,22)+' ~ '+ymd(y,mm+1,5);break;}}
   const rows=[
+    ['미국 기준금리','다음 FOMC 결정: '+esc(d.fed?.next_dates?.[0]||'발표 대기')+' (현지일)','연준 회의 일정과 FRED 목표금리 상·하단 자동 확인'],
+    ['외국인 반도체·PCB 수급','거래일 마감 데이터 반영 시','최근 1·5거래일 순매수 수량 · 6종목'],
+    ['빅테크 FCF','분기 실적 공시 후','영업현금흐름과 현금 Capex의 분기 말 대조 · 자동 수집'],
+    ['AI 매출·서버 출하 전망','기업 실적 및 산업 보고서 발표 시','공개 자료 확인 후 수동 갱신 · 개별 기준일 참조'],
     ['DRAM 현물가','매 영업일 19:10 KST 전후 (대만 18:10)','매일 07:00·평일 20:00 예약 (KST). 작업 완료 후 게시'],
     ['NAND 칩·웨이퍼 현물가','주 1회 (최근 '+esc(((d.memory||{}).tables||{}).wafer?.as_of||'—')+')','주간 변화율 확인'],
     ['대만 기판사 월매출','다음: '+tw+' 까지 (매월 10일 이전 공시)','FinMind 등록일은 실제 공시 시각과 다를 수 있습니다.'],
@@ -343,10 +465,16 @@ function renderCalendar(d){
   $('calTbl').innerHTML=`<table class="tbl cal"><thead><tr><th>지표</th><th style="text-align:left">발표 시점</th><th style="text-align:left">메모</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="muted">${r[2]}</td></tr>`).join('')}</tbody></table>`;
 }
 
+let inflightFlow=0;
 function load(bust){
+  const requestId=++inflightFlow;
+  fetch('data/investor-flow.json?t='+Date.now(),{cache:'no-store'})
+    .then(r=>{if(!r.ok)throw new Error('수급 파일 오류');return r.json();})
+    .then(data=>{if(requestId===inflightFlow)renderChipFlow(data)})
+    .catch(()=>{if(requestId===inflightFlow)renderChipFlow(null)});
   fetch('data/leading-indicators.json?t='+Date.now(),{cache:'no-store'})
     .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
-    .then(render)
+    .then(d=>{if(requestId===inflightFlow)render(d)})
     .catch(e=>{$('statusBar').innerHTML=`<span class="err">데이터를 불러오지 못했습니다: ${esc(e.message)}</span>`;});
 }
 load(false);
