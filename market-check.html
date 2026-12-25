@@ -66,7 +66,8 @@ tr.cur.on td:first-child{box-shadow:inset 4px 0 0 #12b886}tr.cur.bad td:first-ch
 [hidden]{display:none!important}
 @media (max-width:1180px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:900px){.layout{display:block}.side{position:static;width:auto;display:flex;flex-wrap:wrap;gap:4px;padding:12px}.brand{width:100%;margin:0 4px 6px;font-size:17px}.side a{padding:7px 10px;font-size:13px;margin:0}.main{padding:20px 16px 50px}h1{font-size:26px}.verdict{grid-template-columns:1fr}.grid2,.grid3{grid-template-columns:1fr}.vbadge{font-size:26px}.kpis{gap:7px}.kpi{padding:9px 9px}.kpi b{font-size:18px}}
-</style></head>
+</style><script src="./scripts/room-compare.js?v=20261225-1"></script>
+</head>
 <body><div class="layout">
 <nav class="side" aria-label="사이트 메뉴">
   <div class="brand">MY Stock Room</div>
@@ -94,6 +95,7 @@ tr.cur.on td:first-child{box-shadow:inset 4px 0 0 #12b886}tr.cur.bad td:first-ch
         <p id="pastNote"></p>
       </div>
     </section>
+    <div id="roomRisk" hidden></div>
     <div class="scroll" tabindex="0" role="region" aria-label="상태별 과거 성과 표"><table><thead><tr><th>상태 (판정 기준)</th><th>과거 일수</th><th>20일 뒤 평균</th><th>05~15 / 16~26</th><th>오른 비율</th><th>20일 안 −5% 하락</th><th>20일 안 −10% 하락</th><th>05~15 / 16~26</th></tr></thead><tbody id="tb"></tbody></table></div>
 
     <h2>판정에 쓰는 조건<small>과거 두 기간(2005~2015, 2016~2026) 모두 같은 방향으로 확인된 것만</small></h2>
@@ -183,6 +185,17 @@ tr.cur.on td:first-child{box-shadow:inset 4px 0 0 #12b886}tr.cur.bad td:first-ch
     const rowsDef=[['on','매수 적합 · 美10년 안정 + 외국인 순풍'],['off','분할 매수 · 美10년 안정 + 순풍 아님'],['bad','매수 부적합 · 美10년 20일 +30bp 이상'],['all','전체 (조건 없음)']];
     $('tb').innerHTML=rowsDef.map(([k,nm])=>{const s=k==='all'?G['전체']:G[GK[k]];const a=s.ALL;return `<tr class="${k===key?'cur '+k:''}"><td>${nm}${k===key?' <small>← 지금</small>':''}</td><td>${num(a.n)}</td><td class="${cls(a.mean)}">${pct(a.mean,2)}</td><td>${pct(s.A.mean,2)} / ${pct(s.B.mean,2)}</td><td>${a.up}%</td><td>${a.dd5}%</td><td>${a.dd10}%</td><td>${s.A.dd10}% / ${s.B.dd10}%</td></tr>`}).join('');
 
+    if(window.RoomCompare){
+      const labels=['매수 적합','분할 매수','매수 부적합','전체'];
+      const compRows=rowsDef.map(([k],i)=>{const a=(k==='all'?G['전체']:G[GK[k]]).ALL;
+        return {...a,name:labels[i],sub:num(a.n)+'거래일',current:k===key,muted:k==='all'};});
+      const period=STATS.period.replace('~',' ~ ');
+      RoomCompare.draw('roomRisk',{title:'매수 환경별 과거 성과',rows:compRows,modes:[
+        {key:'dd10',name:'10% 하락 빈도',values:r=>[r.dd10],digits:0,unit:'%',note:period+' · 코스피200을 다음 날 시가에 매수한 뒤 20거래일 안에 10% 이상 하락한 비율입니다. 낮을수록 큰 하락이 드물었습니다.'},
+        {key:'mean',name:'평균 수익률',values:r=>[r.mean],digits:2,both:true,signed:true,unit:'%',note:period+' · 다음 날 시가 대비 20거래일 뒤 평균 수익률입니다. 가운데 선은 0%입니다.'},
+        {key:'up',name:'상승 비율',values:r=>[r.up],digits:0,unit:'%',max:100,note:period+' · 다음 날 시가보다 20거래일 뒤 가격이 높았던 비율입니다. 과거 통계이며 향후 상승 확률은 아닙니다.'}
+      ]});
+    }
     // 핵심 조건 카드
     const g40=Math.max(0,Math.min(40,L.bp20||0));
     const STN={hold:'보유 가능',warn:'주의',cash:'금리 급등 · 현금 신호',release:'급등 해제'};

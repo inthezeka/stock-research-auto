@@ -75,7 +75,8 @@ td small.p{margin-left:4px;font-weight:700}
 [hidden]{display:none!important}
 @media (max-width:1250px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:900px){.layout{display:block}.side{position:static;width:auto;display:flex;flex-wrap:wrap;gap:4px;padding:12px}.brand{width:100%;margin:0 4px 6px;font-size:17px}.side a{padding:7px 10px;font-size:13px;margin:0}.main{padding:20px 16px 50px}h1{font-size:26px}.grid{grid-template-columns:1fr}.tl{gap:4px}.tl div{padding:6px 3px}.tl b{font-size:11.5px;letter-spacing:-.3px}}
-</style></head>
+</style><script src="./scripts/room-compare.js?v=20261225-1"></script>
+</head>
 <body><div class="layout">
 <nav class="side" aria-label="사이트 메뉴">
   <div class="brand">MY Stock Room</div>
@@ -95,6 +96,7 @@ td small.p{margin-left:4px;font-weight:700}
     <div class="grid" id="cards"></div>
 
     <h2>청약 전 체크 기준<small id="statSub"></small><span class="seg" id="spacSeg" role="group" aria-label="스팩 포함 여부"><button type="button" data-v="0" aria-pressed="true">스팩 제외</button><button type="button" data-v="1" aria-pressed="false">스팩 포함</button></span></h2>
+    <div id="roomIpo" hidden></div>
     <div class="scroll" tabindex="0" role="region" aria-label="조건별 상장 첫날 결과"><table class="t-stat"><thead><tr><th>청약 전에 알 수 있는 조건</th><th>종목 수</th><th>시초가 ≥ 공모가</th><th>첫날 종가 ≥ 공모가</th><th>시초가 평균</th><th>첫날 종가 평균</th></tr></thead><tbody id="stat"></tbody></table></div>
     <p class="note">확정공모가가 희망가의 어디에서 정해졌는지, 기관 경쟁률, 의무보유확약 비율은 수요예측이 끝난 뒤 청약 시작 전에 공시됩니다. 위 표는 최근 상장 종목에서 이 조건별로 상장 첫날 결과를 센 과거 관찰이며, 앞으로의 수익을 보장하지 않습니다. 수익률은 공모가 대비이고 청약 수수료는 빼지 않았습니다.</p>
     <p class="note" id="eqNote"></p>
@@ -237,6 +239,19 @@ td small.p{margin-left:4px;font-weight:700}
     const E=data.listed.filter(x=>x.list_date>=from&&x.list_date<=t).map(x=>({x,e:eqDone(x)})).filter(i=>i.e),C=E.filter(i=>core(i.x).all),ok=a=>a.filter(i=>!i.e.over&&!i.e.open).length;
     const med=a=>{const s=a.map(i=>i.e.cnt).sort((p,q)=>p-q);return s.length?s[Math.floor(s.length/2)]:null};
     $('eqNote').innerHTML=E.length?`<b>균등 최대 필요금액</b>: 최근 1년 상장 종목 중 공시로 확인한 ${E.length}개(스팩 포함)에서 ${ok(E)}개는 최소 청약 금액만으로 균등을 모두 받을 수 있었습니다.${C.length?` 수익 공통점 충족 종목은 ${C.length}개 중 ${ok(C)}개가 그랬고, 신청 건수 중앙값은 ${cntf(med(C))}이었습니다.`:''} 신청이 적은 비인기 종목일수록 1인당 균등 주수가 늘어 필요금액도 커집니다.`:'';
+    if(window.RoomCompare){
+      const summary=(name,a)=>{
+        const share=k=>a.length?a.filter(x=>x[k]>=x.price).length/a.length*100:null;
+        const avg=k=>a.length?a.reduce((s,x)=>s+pct(x[k],x.price),0)/a.length:null;
+        return {name,sub:a.length+'개',good:[share('open'),share('close1')],mean:[avg('open'),avg('close1')]};
+      };
+      const group=[summary('전체',L),summary('조건 충족',L.filter(x=>core(x).all)),summary(spac?'그 외 (스팩 포함)':'그 외',L.filter(x=>!core(x).all))];
+      const pair=['시초가','첫날 종가'];
+      RoomCompare.draw('roomIpo',{title:'청약 조건과 상장 첫날 결과',rows:L.length?group:[],modes:[
+        {key:'good',name:'공모가 이상 비율',values:r=>r.good,pair,max:100,unit:'%',digits:0,note:'최근 1년 · 공모가와 같은 경우도 포함합니다. 각 그룹의 종목 수와 함께 보세요.'},
+        {key:'mean',name:'평균 수익률',values:r=>r.mean,pair,unit:'%',signed:true,note:'최근 1년 · 공모가 대비 단순평균입니다. 수수료는 제외했으며 일부 종목의 큰 등락에 영향을 받습니다.'}
+      ]});
+    }
     $('stat').innerHTML=conds.map(([nm,f,hl])=>{const a=L.filter(f);if(!a.length)return `<tr><td>${nm}</td><td>0</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>`;
       const o=a.filter(x=>x.open>=x.price).length,c=a.filter(x=>x.close1>=x.price).length;const mo=a.reduce((s,x)=>s+pct(x.open,x.price),0)/a.length,mc=a.reduce((s,x)=>s+pct(x.close1,x.price),0)/a.length;
       return `<tr${hl?' class="core"':''}><td>${hl?'<b>'+nm+'</b>':nm}</td><td>${a.length}</td><td>${o}개 <small class="p">${Math.round(o/a.length*100)}%</small></td><td>${c}개 <small class="p">${Math.round(c/a.length*100)}%</small></td><td class="${cls(mo)}">${pf(mo)}</td><td class="${cls(mc)}">${pf(mc)}</td></tr>`}).join('');
