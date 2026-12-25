@@ -538,12 +538,17 @@ def main():
     fcs = forecasts()
     lst = listings(stop)
 
-    # 상장 전 종목: 청약일정에 있고 신규상장 표에 없으며 청약 종료가 45일 이내이거나 미래
+    # 신규상장 표에는 상장일이 잡힌 종목이 거래 전부터 올라온다. 시초가가 나오기 전까지는 상장 전으로 본다
+    t0 = today.isoformat()
+    pending = {no for no, x in lst.items() if no in sch and x['list_date']
+               and (x['list_date'] > t0 or (x['list_date'] == t0 and not x['open']))}
+
+    # 상장 전 종목: 청약일정에 있고 아직 상장하지 않은 종목 (청약이 끝나도 상장할 때까지 남긴다. 60일은 공모 철회 대비)
     upcoming = []
     for no, s in sch.items():
-        if no in lst:
+        if no in lst and no not in pending:
             continue
-        if s['sub_end'] and s['sub_end'] < (today - timedelta(days=45)).isoformat():
+        if no not in pending and s['sub_end'] and s['sub_end'] < (today - timedelta(days=60)).isoformat():
             continue
         item = dict(s)
         f = fcs.get(no)
@@ -553,6 +558,8 @@ def main():
         for k, v in det.items():
             if v is not None and (item.get(k) is None or k in ('retail_comp', 'prop_comp', 'inst_comp', 'lockup')):
                 item[k] = v
+        if no in pending:
+            item['list_date_plan'] = lst[no]['list_date']
         eq = plan(no, old_eq.get(no))
         if s['sub_end'] and s['sub_end'] < today.isoformat():
             eq = result(no, eq, s['sub_end'], None, '스팩' in s['name'])
@@ -563,6 +570,8 @@ def main():
 
     listed = []
     for no, l in sorted(lst.items(), key=lambda kv: kv[1].get('list_date') or '', reverse=True):
+        if no in pending:
+            continue
         item = dict(l)
         f = fcs.get(no)
         if f:
