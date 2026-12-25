@@ -13,6 +13,9 @@ Sources (all public, no paid data):
   4) Hyperscaler capex       SEC XBRL companyconcept PaymentsToAcquirePropertyPlantAndEquipment
                              + company guidance kept in config/leading_guidance.json (manual, sourced).
 
+  5) Free cash flow        Reported operating cash flow less matched cash Capex, USD.
+  6) US policy rates       FRED target bounds and the Fed meeting calendar.
+
 Every block fails independently: a broken source keeps the previous values and is reported in meta.errors.
 Standard library only, so it can run anywhere.  LEADING_FIXTURE_DIR=<dir> replays saved responses for tests.
 """
@@ -596,11 +599,173 @@ def update_capex(prev: dict) -> dict:
             "note": "SEC 수치는 현금 기준 유형자산 취득액이라 회사가 말하는 capex(금융리스 포함 등)와 다를 수 있습니다. Oracle·Microsoft는 회계연도가 달라 달력 분기로 묶었습니다."}
 
 
+
+# Match cash flow and cash Capex on the exact reporting end, not fiscal labels.
+def quarterly_ocf(c, costs):
+    symbol = c['ticker']
+    tag = 'NetCashProvidedByUsedInOperatingActivities'
+    url = f"https://data.sec.gov/api/xbrl/companyconcept/CIK{c['cik']}/us-gaap/{tag}.json"
+    try:
+        raw = get(url, headers={'User-Agent': SEC_UA, 'Accept-Encoding': 'gzip'}, timeout=8, tries=1)
+        js = json.loads(raw)
+        if int(js['cik']) == int(c['cik']) and js['tag'] == tag:
+            ocf = {q['end']: int(q['value']) for q in quarters_from_concept(js) if q['end'] in costs}
+            if len(ocf) >= 2 and max(costs) in ocf:
+                return ocf, 'SEC'
+    except Exception:
+        pass
+    # On EDGAR rate limits, verify the Yahoo 3M USD statement against both
+    # published PPE payments and the provider's own free cash flow identity.
+    end = int(time.time())
+    fields = ('quarterlyOperatingCashFlow', 'quarterlyPurchaseOfPPE',
+              'quarterlyCapitalExpenditure', 'quarterlyFreeCashFlow')
+    url = (f'https://query1.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/{symbol}'
+           f"?symbol={symbol}&type={','.join(fields)}&period1={end-3*366*86400}&period2={end}")
+    raw = (Path(FIXTURE) / ('cash_' + symbol)).read_text('utf-8') if FIXTURE else get(url, timeout=9, tries=2)
+    data = {key: {} for key in fields}
+    for block in json.loads(raw)['timeseries']['result']:
+        if block.get('meta', {}).get('symbol') != [symbol]:
+            continue
+        for key in fields:
+            for r in block.get(key) or []:
+                if r and r.get('currencyCode') == 'USD' and r.get('periodType') == '3M':
+                    data[key][r['asOfDate']] = int(r['reportedValue']['raw'])
+    flow, ppe, spend, cash = (data[k] for k in fields)
+    verified = {}
+    for day in flow.keys() & costs.keys():
+        cost = int(costs[day]['value'])
+        if ppe.get(day, spend.get(day)) == -cost and cash.get(day) == flow[day] - cost:
+            verified[day] = flow[day]
+    if len(verified) < 2 or max(costs) not in verified:
+        raise ValueError('cash flow mismatch')
+    return verified, 'Yahoo Finance'
+
+
+def update_fcf(prev, capex):
+    prior = {c['ticker']: c for c in prev.get('fcf', {}).get('companies', [])}
+    by_ticker = {c['ticker']: c for c in capex.get('companies', [])}
+    companies = []
+    for c in CAPEX_COMPANIES:
+        sym = c['ticker']
+        old = prior.get(sym, {})
+        try:
+            base = by_ticker[sym]
+            costs = {q['end']: q for q in base['quarters']}
+            if base.get('stale') or (date.today() - date.fromisoformat(max(costs))).days > 150:
+                raise ValueError('stale cash Capex')
+            values, source = quarterly_ocf(c, costs)
+            rows = {r['end']: r for r in old.get('quarters', []) if r['end'] in costs
+                    and r['capex'] == costs[r['end']]['value']}
+            for day, ocf in values.items():
+                q = costs[day]
+                cost = int(q['value'])
+                rows[day] = dict(cq=q['cq'], end=day, ocf=ocf, capex=cost, fcf=ocf-cost, source=source)
+            result = sorted(rows.values(), key=lambda r: r['end'])[-12:]
+            if len({q['cq'] for q in result}) != len(result) or (old.get('quarters') and
+                    result[-1]['end'] < old['quarters'][-1]['end']):
+                raise ValueError('reporting quarter mismatch')
+            companies.append(dict(ticker=sym, name=c['name'], cik=c['cik'], source=source, quarters=result))
+        except Exception:
+            errors.append('FCF ' + sym + ': 동일 분기 현금흐름 검증 실패')
+            companies.append(dict(old or dict(ticker=sym, name=c['name'], cik=c['cik'], quarters=[]), stale=True))
+        if not FIXTURE:
+            time.sleep(0.25)
+    return {'companies': companies, 'unit': 'USD'}
+
+
+FED_SITE = 'https://www.federalreserve.gov/monetarypolicy/'
+
+
+def target_history():
+    try:
+        series = []
+        for code in ('DFEDTARL', 'DFEDTARU'):
+            url = 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=' + code + '&cosd=2024-01-01'
+            txt = get(url, timeout=9, tries=2)
+            if code not in txt.splitlines()[0]:
+                raise ValueError('FRED series')
+            series.append({d: float(v) for d, v in re.findall(r'(?m)^(\d{4}-\d\d-\d\d),([0-9.]+)\s*$', txt) if v != '.'})
+        lo, hi = series
+        dates = sorted(lo.keys() & hi.keys())
+        if len(dates) < 90 or (date.today() - date.fromisoformat(dates[-1])).days > 7:
+            raise ValueError('FRED data incomplete')
+        changes = []
+        for a, b in zip(dates, dates[1:]):
+            if not 0 <= lo[b] <= hi[b] <= 30 or hi[b] - lo[b] > 1:
+                raise ValueError('target range')
+            if (lo[a], hi[a]) != (lo[b], hi[b]):
+                changes.append([b, lo[b], hi[b], round(100*(hi[b]-hi[a]))])
+        if changes:
+            return changes, dates[-1], 'FRED'
+    except Exception:
+        pass
+    raw = get(FED_SITE + 'openmarket.htm', timeout=10, tries=2)
+    changes = []
+    for year, table in re.findall(r'<h4>(20\d\d)</h4>(.*?)</table>', raw, re.S):
+        if int(year) < 2024:
+            continue
+        for row in re.findall(r'<tr[^>]*>(.*?)</tr>', table, re.S):
+            cells = [_cell_text(v) for v in re.findall(r'<td[^>]*>(.*?)</td>', row, re.S)]
+            if len(cells) != 4:
+                continue
+            month, day = cells[0].split()[:2]
+            dt = date(int(year), MONTHS[month[:3]], int(day)).isoformat()
+            low, high = map(float, re.split(r'[-–]', cells[3]))
+            if dt <= date.today().isoformat() and 0 <= low <= high <= 30:
+                changes.append([dt, low, high, int(cells[1])-int(cells[2])])
+    if len(changes) < 2:
+        raise ValueError('Fed target table unavailable')
+    return sorted(changes), date.today().isoformat(), 'Federal Reserve'
+
+
+def update_fed(prev):
+    changes, asof, source = target_history()
+    last = changes[-1]
+    old = prev.get('fed') or {}
+    if old.get('changes') and last[0] < old['changes'][-1][0]:
+        raise ValueError('Fed data older than previous release')
+    raw = get(FED_SITE + 'fomccalendars.htm', timeout=10, tries=2)
+    released = sorted({datetime.strptime(s, '%Y%m%d').date().isoformat()
+                       for s in re.findall(r'/pressreleases/monetary(20\d{6})a\.htm', raw)})
+    if not released or released[-1] < old.get('decision', ''):
+        raise ValueError('FOMC release list stale')
+    next_dates = set()
+    parts = re.split(r'(20\d\d) FOMC Meetings', raw)
+    for year, section in zip(parts[1::2], parts[2::2]):
+        for meeting in section.split('fomc-meeting__month')[1:]:
+            if 'Monetary Policy Strategy Meeting' in meeting:
+                continue
+            m = re.search(r'<strong>([^<]+)</strong>.*?fomc-meeting__date[^>]*>([^<]+)', meeting, re.S)
+            if m:
+                month = MONTHS.get(m[1].strip().split('/')[-1][:3])
+                days = re.findall(r'\d+', m[2])
+                if month and days:
+                    ds = date(int(year), month, int(days[-1])).isoformat()
+                    if ds > released[-1]:
+                        next_dates.add(ds)
+    if released[-1] > asof or (next_dates and min(next_dates) < (date.today()-timedelta(days=3)).isoformat()):
+        raise ValueError('FOMC meeting and rates not synchronized')
+    # Changes take effect on the next day. Do not infer decisions from unchanged daily observations.
+    decisions = []
+    for ds in released[-8:]:
+        until = (date.fromisoformat(ds)+timedelta(days=1)).isoformat()
+        if until > asof:
+            raise ValueError('FOMC target pending')
+        ch = [q for q in changes if q[0] <= until]
+        if ch:
+            d, low, high, bp = ch[-1]
+            decisions.append([ds, low, high, bp if ds <= d <= until else 0])
+    if not decisions:
+        raise ValueError('no FOMC decisions')
+    return dict(asof=asof, source=source, decision=decisions[-1][0], decisions=decisions,
+                next_dates=sorted(next_dates)[:8], changes=changes[-16:])
+
 # --------------------------------------------------------------------------- main
 def main() -> int:
     prev = load_prev()
-    out = {"meta": {"generated_at": datetime.now(KST).isoformat(timespec="seconds"), "version": 2}}
-    blocks = [("memory", update_memory), ("taiwan_pcb", update_taiwan), ("kr_exports", update_customs), ("capex", update_capex)]
+    out = {"meta": {"generated_at": datetime.now(KST).isoformat(timespec="seconds"), "version": 3}}
+    blocks = [("memory", update_memory), ("taiwan_pcb", update_taiwan), ("kr_exports", update_customs), ("capex", update_capex),
+              ("fcf", lambda p: update_fcf(p, out.get("capex", {}))), ("fed", update_fed)]
     status = {}
     for key, fn in blocks:
         before = len(errors)
@@ -608,7 +773,7 @@ def main() -> int:
             out[key] = fn(prev)
             out[key]["updated_at"] = out["meta"]["generated_at"]
             status[key] = 'partial' if len(errors) > before else 'ok'
-            if key == 'capex' and status[key] == 'ok' and any(c.get('source') == 'Yahoo Finance' for c in out[key]['companies']):
+            if key in ('capex', 'fcf') and status[key] == 'ok' and any(c.get('source') == 'Yahoo Finance' for c in out[key]['companies']):
                 status[key] = 'backup'
             if status[key] == 'partial':
                 out[key]['updated_at'] = (prev.get(key) or {}).get('updated_at')
