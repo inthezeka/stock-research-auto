@@ -19,12 +19,15 @@ h2{margin:34px 0 13px;font-size:19px;letter-spacing:-.4px}h2 small{color:var(--s
 .ct h3{margin:0;font-size:17px;letter-spacing:-.3px;line-height:1.35}
 .ct h3 small{display:block;font-size:12px;color:var(--sub);font-weight:600;margin-top:2px;letter-spacing:0}
 .st{flex:none;white-space:nowrap;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:850}
-.st.live{background:#fff4e0;color:var(--warn)}.st.soon{background:#e8f1ff;color:#1554b3}.st.fc{background:#f1f4f8;color:#4d5e74}.st.wait{background:#eafaf3;color:var(--ok)}
+.st.live{background:#fff4e0;color:var(--warn)}.st.soon{background:#e8f1ff;color:#1554b3}.st.fc{background:#f1f4f8;color:#4d5e74}.st.wait{background:#eafaf3;color:var(--ok)}.st.end{background:#55647a;color:#fff}
 .price{margin:12px 0 0;font-size:22px;font-weight:900;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
 .price small{font-size:12.5px;color:var(--sub);font-weight:650;margin-left:6px;letter-spacing:0}
 .tl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0 0}
-.tl div{background:#f7f9fc;border-radius:9px;padding:7px 8px;text-align:center;min-width:0}
-.tl div.on{background:#fff4e0}.tl div.done{opacity:.6}
+.tl div{background:#f7f9fc;border-radius:9px;padding:7px 3px;text-align:center;min-width:0}
+.tl div.on{background:#fff4e0}.tl div.done{opacity:.6}.tl div.ls{background:#dfe9ff}.tl div.ls span,.tl div.ls b{color:#1554b3}
+.ld{display:flex;align-items:center;gap:10px;margin:12px 0 0;padding:10px 13px;border-radius:11px;background:#1554b3;color:#fff}
+.ld span{font-size:12.5px;font-weight:800;opacity:.88}.ld b{font-size:18px;font-weight:900;letter-spacing:-.3px;white-space:nowrap}.ld i{margin-left:auto;flex:none;padding:2px 11px;border-radius:999px;background:#ffd84d;color:#1b2a40;font-style:normal;font-size:13px;font-weight:900;white-space:nowrap}
+.ld.now{background:var(--up)}.ld.late{background:#55647a}
 .tl span{display:block;font-size:11px;color:var(--sub);font-weight:700}
 .tl b{display:block;font-size:12.5px;font-weight:850;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kv{margin:12px 0 0;display:grid;gap:5px;font-size:13px;font-variant-numeric:tabular-nums}
@@ -184,7 +187,13 @@ td small.p{margin-left:4px;font-weight:700}
     if(x.sub_start&&t<x.sub_start){const fcDone=x.inst_comp!=null||x.price!=null;const fcOn=x.fc_start&&t>=x.fc_start&&(!x.fc_end||t<=x.fc_end);
       return fcOn&&!fcDone?['fc','수요예측 중']:!fcDone?['fc','수요예측 전 · 청약 D-'+dd(t,x.sub_start)]:['soon','청약 D-'+dd(t,x.sub_start)]}
     if(x.sub_start&&x.sub_end&&t>=x.sub_start&&t<=x.sub_end)return['live','청약 중'];
-    return['wait',x.list_date_plan?'상장 '+(t<x.list_date_plan?'D-'+dd(t,x.list_date_plan):'예정'):'상장 대기'];
+    return x.sub_end&&t>x.sub_end?['end','청약 종료']:['wait','일정 확인 중'];
+  }
+  // 상장일이 확정된 종목: 카드 위쪽에 크게 표시. 시초가가 나오면 수집기가 최근 상장 목록으로 옮긴다
+  function listBox(x,t){
+    const s=x.list_date_plan;if(!s)return '';
+    const n=dd(t,s),w='일월화수목금토'[new Date(s+'T00:00:00Z').getUTCDay()];
+    return `<div class="ld ${n===0?'now':n<0?'late':''}"><span>${n===0?'오늘 상장':'상장일 확정'}</span><b>${Number(s.slice(5,7))}월 ${Number(s.slice(8,10))}일(${w})</b><i>${n>0?'D-'+n:n===0?'D-Day':'상장 확인 중'}</i></div>`;
   }
   function badges(x){
     const b=[];const p=pos(x);
@@ -199,7 +208,7 @@ td small.p{margin-left:4px;font-weight:700}
   function card(x,t){
     const [sk,sl]=status(x,t);const P=x.price??x.band_hi;const m=(x.margin_pct||50)/100;
     const rng=(a,b)=>!a?'미정':md(a)+(b&&b!==a?'~'+(b.slice(5,7)===a.slice(5,7)?Number(b.slice(8,10)):md(b)):'');
-    const step=(lab,a,b,on,done)=>`<div class="${on?'on':done?'done':''}"><span>${lab}</span><b>${rng(a,b)}</b></div>`;
+    const step=(lab,a,b,on,done,ls)=>`<div class="${ls?'ls':on?'on':done?'done':''}"><span>${lab}</span><b>${rng(a,b)}</b></div>`;
     const fcDone=x.fc_end&&t>x.fc_end,subOn=sk==='live',subDone=x.sub_end&&t>x.sub_end;
     const kv=[];
     kv.push(['기관 경쟁률 · 확약',x.inst_comp!=null?comp(x.inst_comp)+' · '+(x.lockup!=null?x.lockup.toFixed(2)+'%':'–'):'수요예측 후 공개']);
@@ -211,8 +220,8 @@ td small.p{margin-left:4px;font-weight:700}
     kv.push(['주관사',esc(x.underwriters||'–')]);
     const bs=badges(x);
     return `<div class="card ${core(x).all?'core':sk==='live'?'live':failed(x)?'fail':''}"><div class="ct"><h3>${esc(x.name)}<small>${esc([x.market,x.industry].filter(Boolean).join(' · '))}</small></h3><span class="st ${sk}">${sl}</span></div>`+
-      `<div class="price">${x.price!=null?won(x.price)+'원<small>확정 · 희망 '+won(x.band_lo)+'~'+won(x.band_hi)+'</small>':won(x.band_lo)+'~'+won(x.band_hi)+'원<small>희망공모가</small>'}</div>`+
-      `<div class="tl">${step('수요예측',x.fc_start,x.fc_end,x.fc_start&&t>=x.fc_start&&!fcDone,fcDone)}${step('청약',x.sub_start,x.sub_end,subOn,subDone)}${step('환불',x.refund_date,null,false,x.refund_date&&t>x.refund_date)}${step('상장',x.list_date_plan,null,false,false)}</div>`+
+      listBox(x,t)+`<div class="price">${x.price!=null?won(x.price)+'원<small>확정 · 희망 '+won(x.band_lo)+'~'+won(x.band_hi)+'</small>':won(x.band_lo)+'~'+won(x.band_hi)+'원<small>희망공모가</small>'}</div>`+
+      `<div class="tl">${step('수요예측',x.fc_start,x.fc_end,x.fc_start&&t>=x.fc_start&&!fcDone,fcDone)}${step('청약',x.sub_start,x.sub_end,subOn,subDone)}${step('환불',x.refund_date,null,false,x.refund_date&&t>x.refund_date)}${step('상장',x.list_date_plan,null,false,false,!!x.list_date_plan)}</div>`+
       eqBox(x,P)+expBox(x,P)+coreBox(x)+
       `<div class="kv">${kv.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`+
       (bs.length?`<div class="badges">${bs.map(([c,s])=>`<span class="bd ${c}">${s}</span>`).join('')}</div>`:'')+
@@ -249,9 +258,9 @@ td small.p{margin-left:4px;font-weight:700}
     if(!d){$('asof').innerHTML='<span class="err">공모주 데이터를 불러오지 못했습니다. 잠시 뒤 새로고침하세요.</span>';return}
     data=d;const t=today();
     $('asof').textContent=`38커뮤니케이션 기준 · ${d.generated_at.slice(5,10).replace('-','/')} ${d.generated_at.slice(11,16)} 수집 · 평일 08:20·12:20·16:50·20:30 자동 갱신`;
-    const up=d.upcoming.filter(x=>!(x.list_date_plan&&x.list_date_plan<t));
+    const up=d.upcoming,ended=up.filter(x=>status(x,t)[0]==='end'),fixed=up.filter(x=>x.list_date_plan);
     const wl=up.filter(waiting),nx=wl.filter(x=>x.fc_end&&x.fc_end>=t).sort((a,b)=>a.fc_end<b.fc_end?-1:1)[0];
-    $('upSub').textContent=`상장 전 ${up.length}개 · 청약 중 ${up.filter(x=>status(x,t)[0]==='live').length}개 · 수익 공통점 충족 ${up.filter(x=>core(x).all).length}개, 미충족 ${up.filter(failed).length}개, 판정 전 ${wl.length}개`+(nx?` (다음 판정 ${nx.name} ${left(nx)})`:'');
+    $('upSub').textContent=`상장 전 ${up.length}개 · 청약 중 ${up.filter(x=>status(x,t)[0]==='live').length}개 · ${ended.length?`청약 종료 ${ended.length}개 · `:''}${fixed.length?`상장일 확정 ${fixed.length}개 · `:''}수익 공통점 충족 ${up.filter(x=>core(x).all).length}개, 미충족 ${up.filter(failed).length}개, 판정 전 ${wl.length}개`+(nx?` (다음 판정 ${nx.name} ${left(nx)})`:'');
     $('cards').innerHTML=up.length?up.map(x=>card(x,t)).join(''):'<div class="card">예정된 공모주 청약이 없습니다.</div>';
     statRows();listRows();
     $('src').innerHTML=`출처: <a href="https://www.38.co.kr/html/fund/?o=k" target="_blank" rel="noopener">38커뮤니케이션 공모주 청약일정</a>, 수요예측 결과, 신규상장 메뉴. ${esc(d.note||'')} 균등 최대 필요금액은 <a href="https://dart.fss.or.kr/" target="_blank" rel="noopener">DART</a> 증권신고서(증권사별 최소 청약 주수·배정물량·증거금률)와 증권발행실적보고서(신청 건수·균등배정 주수)로 계산합니다. 증거금률이 50%면 10주를 청약해도 추가납입 없이 받는 주식은 5주까지라, 증거금이 1인당 균등 몫을 모두 덮는 금액으로 잡았습니다. 신청 건수는 청약이 끝나야 정해지며, 필요금액에 청약 수수료는 넣지 않았습니다. 예상수익은 최소 수량을 청약해 균등 배정분을 시초가에 판다고 보고, 2026년 상장 종목의 평균 시초가 수익률과 평균 신청 건수로 계산한 값입니다(수수료 2,000원·거래세 0.2% 차감, 상장 전에는 희망가 상단 기준). 판정이 나오면 충족·미충족 종목 평균으로 바뀝니다. 2026년 일반 공모주 60개 중 17개는 수수료·세금을 빼면 손실이었으므로 수익을 보장하지 않습니다. 비례 1주 증거금 = 비례 경쟁률 × 공모가 × 증거금률입니다.`;
