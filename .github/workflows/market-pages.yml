@@ -12,6 +12,7 @@ on:
       - "data/leading-indicators.json"
       - "index.html"
       - "scripts/us-market-ui.js"
+      - "scripts/sector-stock-map.js"
       - "scripts/update_us_market.py"
       - "data/us-market.json"
       - ".github/workflows/market-pages.yml"

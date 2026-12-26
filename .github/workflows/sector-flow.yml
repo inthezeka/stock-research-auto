@@ -1,7 +1,7 @@
 name: KR sector flow (TradingView close + Naver investor flow)
 
-# 현재 주도 섹터 (index.html ①-2) and sector-flow.html.
-# Only commits data/sector-flow* and data/sector-lead.json ([skip ci]) and never deploys: both pages compare the
+# 현재 주도 섹터 (index.html ①-2), 종목 포지셔닝맵 (index.html ③) and sector-flow.html.
+# Only commits data/sector-flow*, data/sector-lead.json and data/sector-stocks.json ([skip ci]) and never deploys: both pages compare the
 # copy on Pages with raw.githubusercontent.com and use the newer one.
 on:
   schedule:
@@ -37,7 +37,7 @@ jobs:
         run: |
           git config user.name "stock-research-bot"
           git config user.email "stock-research-bot@users.noreply.github.com"
-          git add data/sector-flow data/sector-flow.json data/sector-lead.json
+          git add data/sector-flow data/sector-flow.json data/sector-lead.json data/sector-stocks.json
           if git diff --cached --quiet; then
             echo "No change"
             exit 0
