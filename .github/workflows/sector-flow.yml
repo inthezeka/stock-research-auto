@@ -1,0 +1,52 @@
+name: KR sector flow (TradingView close + Naver investor flow)
+
+# 현재 주도 섹터 (index.html ①-2) and sector-flow.html.
+# Only commits data/sector-flow* and data/sector-lead.json ([skip ci]) and never deploys: both pages compare the
+# copy on Pages with raw.githubusercontent.com and use the newer one.
+on:
+  schedule:
+    - cron: "25 7 * * 1-5"  # 16:25 KST, preliminary investor flows after the close
+    - cron: "50 10 * * 1-5" # 19:50 KST, settled investor flows
+  # Also after each market release, which is started by an external scheduler as well.
+  workflow_run:
+    workflows: ["Daily stock research update + GitHub Pages"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kr-sector-flow
+  cancel-in-progress: false
+
+jobs:
+  flow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Collect closes and investor flows, then rank sectors
+        run: node scripts/update_sector_flow.mjs
+      - name: Commit only when a value changed
+        run: |
+          git config user.name "stock-research-bot"
+          git config user.email "stock-research-bot@users.noreply.github.com"
+          git add data/sector-flow data/sector-flow.json data/sector-lead.json
+          if git diff --cached --quiet; then
+            echo "No change"
+            exit 0
+          fi
+          git commit -q -m "Update KR sector flow [skip ci]"
+          for attempt in 1 2 3 4; do
+            if git pull --rebase origin main && git push origin HEAD:main; then
+              exit 0
+            fi
+            sleep 15
+          done
+          exit 1
