@@ -1161,6 +1161,22 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .fund-attr-legend-item .fund-val-answer{min-width:0;padding:4px 8px}
 .fund-attr-legend-sep{color:#D0D5DD;font-weight:900;user-select:none}
 @media (max-width:640px){.fund-attr-legend{gap:6px;padding:8px 10px}.fund-attr-legend-sep{display:none}.fund-attr-legend-scale{flex-basis:100%}}
+#fundRankModes{margin:0 0 10px;align-items:center}
+#fundRankModes[hidden]{display:none}
+#fundRankExplain,#fundModelMeta,#fundModelGuide{overflow-wrap:anywhere;line-height:1.65}
+#fundRankExplain{margin:0 0 14px;font-size:12px}
+#fundModelMeta{display:block;font-size:12px;font-weight:700;margin-top:4px}
+#fundModelGuide summary{cursor:pointer;font-weight:800}
+#fundModelGuide p,.fund-model-method{white-space:pre-line;overflow-wrap:anywhere;margin:6px 0}
+#fundamentalScoreDetail .fund-score-summary-meta{white-space:normal;overflow-wrap:anywhere;max-width:none}
+#fundExtras .fund-row-badges .frb{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#fundTop10Body .fund-model-name{white-space:normal;overflow-wrap:anywhere}
+#fundRankHeader{width:64px}
+#selectedPickBadge{display:inline-block;white-space:normal;overflow-wrap:anywhere}
+#fundamentalScoreDetail .fund-score-summary-main{display:block}
+#fundamentalScoreDetail .fund-score-summary-title{white-space:normal;overflow-wrap:anywhere}
+#fundamentalScoreDetail .fund-score-summary-meta{margin-top:4px}
+@media(max-width:540px){#fundamentalScoreDetail .fund-score-toggle>summary{flex-wrap:wrap}#fundamentalScoreDetail .fund-score-summary-right{width:100%;justify-content:space-between}}
 </style>
 <style>@media(max-width:900px){#fundExtras .fund-row-badges .frb{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;border-radius:9px}}</style>
 <script src="./scripts/room-compare.js?v=20261225-1"></script>
@@ -1900,7 +1916,7 @@ rules.flow=flowRule();drawRules();
   <div class="section-head">
     <div>
       <h2 class="section-title">③ 종목 선정 · Fundamental</h2>
-      <p class="section-desc">종목 선정은 <b>Fundamental만</b> 사용합니다. <span data-kr-coverage>편입 종목 확인 중</span>의 재무 데이터를 매일 수집해 <b>성장성 25 · 수익성 20 · 밸류에이션 25 · 실적 전망·Revision 20 · 재무안정성 10</b>의 100점으로 평가하고, 금융·보험·바이오·지주와 경기민감 업종(메모리·화학·철강·비철·조선·해운·정유·디스플레이)은 업종 전용 모델을 적용합니다. 기본점수에서 Fundamental Risk Penalty(적자·고부채·자본잠식·유동성·이익 연속 감소·경기민감 이익 정점)만 최대 15점 감점하며, 차트·기술지표·단기 수급은 점수에 넣지 않습니다.</p>
+      <p class="section-desc"><span data-kr-coverage>편입 종목 확인 중</span>의 <b>Fundamental 점수</b>를 높은 순으로 정렬합니다. <b>추천 TOP 20</b>은 이 중 추천 자격을 충족한 종목만 보여 줍니다. <span id="fundModelMeta"></span></p>
     </div>
   </div>
 
@@ -1957,14 +1973,19 @@ rules.flow=flowRule();drawRules();
         <div><b>Sub-sector</b><div id="fundSubsectorList" class="taxonomy-chip-list"></div></div>
         <div><b>Theme</b><div id="fundPrimaryThemeList" class="taxonomy-chip-list"></div></div>
       </div>
-      <details id="krMembers" hidden><summary>편입 종목 보기</summary><p>연관: 대표 업종이 다른 종목 · 순위 제외: 재무 자료 미수집 또는 평가 기준 미달. 종목을 누르면 상세분석으로 이동합니다.</p><div></div></details>
+      <details id="krMembers" hidden><summary>편입 종목 보기</summary><p>연관: 대표 업종이 다른 종목 · 미산출: 점수가 없어 순위에 포함하지 않는 종목. 종목을 누르면 상세분석으로 이동합니다.</p><div></div></details>
     </div>
     <div class="scan-toolbar">
       <button type="button" class="btn dark" id="fundamentalScanBtn">최신 데이터 새로고침</button>
       <span class="scan-status" id="fundamentalScanStatus">Fundamental 데이터를 불러오는 중입니다...</span>
     </div>
     <div class="card">
-      <h3 class="subhead" id="fundThemeTop10Title">② 반도체 / 메모리 / AI Chip · Fundamental TOP 20</h3>
+      <h3 class="subhead" id="fundThemeTop10Title">② Fundamental · 추천 TOP 20</h3>
+      <div id="fundRankModes" class="fund-market-filter" role="group" aria-label="Fundamental 목록 선택">
+        <button type="button" class="fund-market-btn active" data-fund-mode="recommend" aria-pressed="true">추천 TOP 20</button>
+        <button type="button" class="fund-market-btn" data-fund-mode="score" aria-pressed="false">점수순 TOP 20</button>
+      </div>
+      <p id="fundRankExplain" aria-live="polite"></p>
       <div class="fund-attr-legend" id="fundAttrLegend" aria-label="투자매력 7단계 · 최종점수 기준">
         <span class="fund-attr-legend-scale">투자매력 <small>최종점수 기준</small></span>
         <span class="fund-attr-legend-item" title="최종점수 85점 이상"><span class="fund-val-answer fund-val-violet">Best</span>100~85</span>
@@ -1986,15 +2007,16 @@ rules.flow=flowRule();drawRules();
         <div role="group" aria-label="이동평균선 대비 위치"><b>위치</b><button type="button" data-near-dir="all">전체</button><button type="button" data-near-dir="up">선 위 (+)</button><button type="button" data-near-dir="down">선 아래 (−)</button></div>
       </div>
       <nav class="fund-pager" id="fundPagerTop" aria-label="구성종목 페이지" hidden></nav>
-      <div class="table-wrap"><table class="table fund-top10-table"><thead><tr><th>순위</th><th>종목 / 종가</th><th>최종점수</th><th>영역별 점수 · 100</th><th>핵심 지표</th><th>투자매력</th></tr></thead><tbody id="fundTop10Body"><tr><td colspan="6">Fundamental 데이터를 불러오는 중입니다...</td></tr></tbody></table></div>
+      <div class="table-wrap"><table class="table fund-top10-table"><thead><tr><th id="fundRankHeader">추천</th><th>종목 / 종가</th><th>최종점수</th><th>영역별 점수 · 100</th><th>핵심 지표</th><th>투자매력</th></tr></thead><tbody id="fundTop10Body"><tr><td colspan="6">Fundamental 데이터를 불러오는 중입니다...</td></tr></tbody></table></div>
       <nav class="fund-pager bottom" id="fundPagerBottom" aria-label="구성종목 페이지" hidden></nav>
-      <p class="note" style="margin:10px 2px 0"><b>최종점수 = 기본점수(100) − Risk Penalty(최대 15)</b>. 항목별 점수는 실제 값(Forward PER·ROE·영업이익 성장률·추정치 Revision 등)을 업종 기준 구간으로 환산합니다. 결측 항목은 중립(배점의 50%)으로 처리해 데이터가 적을수록 50점 쪽으로 수렴하고, 데이터 Coverage 40% 미만 종목은 순위에서 제외합니다. 컨센서스가 없으면 Forward PER 대신 TTM PER을 씁니다. 실적 전망 20점 = 추정치 Revision 3M 10 + 1M 4 + 증권사별 목표가 변경 추이 3 + 상승여력 3(30% 상한)이며, 최근 3개월 커버 증권사가 1곳 이하면 이 영역을 중립 쪽으로 50% 줄입니다. 이익의 질(영업현금흐름 < 순이익 50%)·주식 희석(3년 +10% 초과)은 Risk Penalty로 반영합니다. <b>TOP 20 자격</b>: 컨센서스(추정치 추이 또는 목표가)가 있고 시총 1,000억 이상인 종목만 먼저 배치하고, 나머지는 제외 사유와 함께 뒤에 표시합니다. 투자의견은 점수에 넣지 않습니다. 종목을 누르면 아래 상세분석으로 이동합니다.</p>
+      <p class="note" style="margin:10px 2px 0"><b>Coverage</b>는 평가에 필요한 데이터가 확보된 비율입니다. <b>증권사 수</b>는 최근 3개월간 분석한 증권사 수입니다. <b>신뢰도</b>는 데이터 상태로, 제한은 일부 자료 부족, 이월은 이전 수집값 사용, 수집 오류는 자료를 가져오지 못한 경우입니다. 종목을 선택하면 세부 배점과 근거를 볼 수 있습니다.</p>
+      <details id="fundModelGuide" class="note" style="margin:8px 2px 0"><summary>모델별 산정 방식과 이력 비교 기준</summary><p id="fundModelMethod"></p><div id="fundModelWeights"></div><p id="fundModelHistory"></p></details>
     </div>
   </div>
 </section>
 
 <section id="deepdive" class="section-track" data-name="TOP PICK DEEP DIVE">
-  <div class="note" style="margin-bottom:12px">상단 Fundamental TOP 20 또는 종목검색에서 종목을 선택하면 이 영역의 상세분석이 해당 종목 기준으로 변경됩니다.</div>
+  <div class="note" style="margin-bottom:12px">상단 Fundamental 목록 또는 종목검색에서 종목을 선택하면 이 영역의 상세분석이 해당 종목 기준으로 변경됩니다.</div>
   <div id="fundamentalScoreDetail" class="card fund-score-detail" style="display:none;margin-bottom:14px"></div>
   <div class="card top-pick">
     <div class="top-pick-head"><div><span class="medal" id="selectedPickBadge">분석 종목</span><div class="stock-title-line"><div class="company-name" data-edit data-key="topPickName">삼성전기</div><span id="krMarketCap" aria-live="polite"></span><div id="stockDayCash" aria-label="종목 일별 투자자 수급" aria-live="polite"></div></div><div class="ticker" data-edit data-key="topPickTicker">009150 · KOSPI · 기준일 2026.10.02</div></div><div class="fund-head-values"><span class="score-pill fund-score-interest" id="topFundScorePill" data-edit data-key="topPickScore">92 / Strong Buy</span><span id="topFundRank" aria-live="polite" hidden></span></div></div>
@@ -2008,7 +2030,7 @@ rules.flow=flowRule();drawRules();
       <div class="metric dd-ratio" data-ratio="pbr"><div class="m-label">PBR<small>최근</small></div><div class="m-val" data-key="pbr">-</div><div class="m-help">최근 BPS 기준</div></div>
       <div class="metric dd-ratio dd-estimate" data-ratio="fpbr"><div class="m-label">FPBR<small>Forward</small></div><div class="m-val" data-key="fpbr">-</div><div class="m-help">예상 BPS 기준</div></div>
       <div class="metric"><div class="m-label">ROE</div><div class="m-val" data-edit data-key="roe">15.18% (2026E)</div><div class="m-help">자기자본 수익성 · 높고 지속될수록 우수</div></div>
-      <div class="metric"><div class="m-label">추정치 Revision</div><div class="m-val" data-edit data-key="revisionCard">—</div><div class="m-help">차기 영업이익 Consensus 변화 · 상향일수록 우수</div></div>
+      <div class="metric"><div class="m-label">추정치 Revision</div><div class="m-val" data-edit data-key="revisionCard">—</div><div class="m-help">차기 영업이익 추정치 변화율 원자료 · 점수용 가속도와 구분</div></div>
       <div class="metric"><div class="m-label">OPM</div><div class="m-val" data-edit data-key="opmCard">—</div><div class="m-help">영업이익률(최근 4분기) · 본업 수익성</div></div>
       <div class="metric"><div class="m-label">CAPEX</div><div class="m-val" data-edit data-key="capexCard">—</div><div class="m-help" data-edit data-key="capexHelp">유형자산 투자(연간 확정) · 매출 대비 비중</div></div>
       <div class="metric roic-metric"><div class="m-label">ROIC <span class="roic-sub">투하자본이익률</span></div><div class="m-val" data-key="roicCard">-</div><div class="m-help" data-key="roicBadge"></div><div hidden data-key="roicHelp"></div><div hidden data-key="roicTrend"></div></div>
@@ -2336,26 +2358,28 @@ function srRenderFundamentalDetail(profile){
   const el=document.getElementById('fundamentalScoreDetail');if(!el)return;
   const f=profile?.fundamentalScore;
   if(!f){
-    el.innerHTML='<div class="note" style="margin:0"><b>'+srEsc(profile?.name||'선택 종목')+'</b> · Fundamental 점수는 분석 대상(매일 자동 갱신) 종목에만 산출합니다. 아래 재무·컨센서스 링크로 원자료를 확인하세요.</div>';
+    const fi=profile?.fundItem;
+    el.innerHTML='<div class="note" style="margin:0"><b>'+srEsc(profile?.name||'선택 종목')+'</b> · Fundamental 점수 및 순위 미산출 · '+srEsc(fi?srQualityText(fi):'분석 대상 외 종목')+'</div>';
     el.style.display=profile?'block':'none';return;
   }
   const G=f.groupLabels||{};
-  const order=['growth','profitability','valuation','estimates','stability'];
+  const order=[...new Set([...Object.keys(f.groups||{}),...(f.detail||[]).map(x=>x.group)])];
   const groupBars=order.filter(k=>f.groups?.[k]).map(k=>{
     const [e,mx]=f.groups[k],pct=mx?Math.round(e/mx*100):0;
     return '<div class="fund-group-bar"><div class="fund-group-bar-head"><span>'+srEsc(G[k]||k)+'</span><b>'+Number(e).toFixed(1)+' / '+mx+'</b></div><div class="fund-group-track"><span style="width:'+pct+'%"></span></div></div>';
   }).join('');
   const rows=order.flatMap(k=>(f.detail||[]).filter(x=>x.group===k)).map(x=>
-    '<tr class="'+(x.has?'':'fund-row-missing')+'"><td>'+srEsc(G[x.group]||x.group)+'</td><td>'+srEsc(x.label)+'</td><td>'+x.weight+'</td><td><b>'+x.earned.toFixed(1)+'</b></td><td>'+srEsc(x.reason)+'</td></tr>').join('');
+    '<tr data-factor="'+srEsc(x.key)+'" class="'+(x.has?'':'fund-row-missing')+'"><td>'+srEsc(G[x.group]||x.group)+'</td><td>'+srEsc(x.label)+'</td><td>'+x.weight+'</td><td><b>'+x.earned.toFixed(2)+'</b></td><td>'+srEsc(x.reason||(!x.has?'자료 미확인':''))+(x.key==='peg'&&f.metrics?.peg_basis&&!x.reason.includes(f.metrics.peg_basis)?'<br>기간: '+srEsc(f.metrics.peg_basis):'')+'</td></tr>').join('');
   const list=a=>'<ol>'+((a||[]).slice(0,3).map(x=>'<li>'+srEsc(x)+'</li>').join('')||'<li>해당 없음</li>')+'</ol>';
   const name=srEsc(profile.name||'선택 종목'),score=Number(f.total).toFixed(1),grade=srEsc(srFundScoreAttractiveness(f.total));
-  const cov=Math.round((f.coverage||0)*100);
+  const fi=profile.fundItem||srFundItem(profile.stock_code),meta=SR_FUND?.meta||{};
   el.innerHTML=
     '<details class="fund-score-toggle">'+
       '<summary>'+
         '<div class="fund-score-summary-main">'+
           '<div class="fund-score-summary-title">'+name+' · 펀더멘탈 종합평가</div>'+
-          '<div class="fund-score-summary-meta">Sector '+srEsc(f.sectorLabel||'—')+' · '+srEsc(f.modelName||'—')+' · 데이터 Coverage '+cov+'% · 기준 '+srEsc(f.asOf||'—')+'</div>'+
+          '<div class="fund-score-summary-meta">'+srEsc([f.sectorLabel,f.modelName,meta.model_version,'평가 기준 '+(meta.as_of||f.asOf),f.asOf&&f.asOf!==meta.as_of?'자료 '+f.asOf:''].filter(Boolean).join(' · '))+'</div>'+
+          '<div class="fund-score-summary-meta" id="fundQualityDetail">'+srEsc(srQualityText(fi)+' · '+srEligibilityText(fi))+'</div>'+
         '</div>'+
         '<div class="fund-score-summary-right">'+
           '<div class="fund-score-summary-score">'+score+' / 100</div>'+
@@ -2364,10 +2388,12 @@ function srRenderFundamentalDetail(profile){
         '</div>'+
       '</summary>'+
       '<div class="fund-score-expanded">'+
+        '<p class="note fund-model-method">'+srEsc(meta.method||f.modelName)+'</p>'+
+        (f.modelWeights?'<details class="note"><summary>'+srEsc(f.modelName)+' 배점</summary><p class="fund-model-method">'+srEsc(f.modelWeights)+'</p></details>':'')+
         '<div class="fund-group-bars">'+groupBars+'</div>'+
         '<div class="table-wrap"><table class="fund-score-table"><thead><tr><th>영역</th><th>평가항목</th><th>배점</th><th>획득</th><th>근거 (실제 값)</th></tr></thead><tbody>'+rows+
-        '<tr><td colspan="2"><b>기본 Fundamental Score</b></td><td><b>100</b></td><td><b>'+Number(f.base).toFixed(1)+'</b></td><td>5개 영역 합계 · 결측 항목은 배점의 50%(중립)로 처리(회색)</td></tr>'+
-        '<tr><td colspan="2">Risk Penalty</td><td>최대 -15</td><td><b>-'+Number(f.riskPenalty||0).toFixed(0)+'</b></td><td>'+srEsc((f.riskReasons||[]).map(x=>x.label+' -'+x.pts).join(' · ')||'해당 없음')+'</td></tr>'+
+        '<tr><td colspan="2"><b>기본 Fundamental Score</b></td><td><b>100</b></td><td><b>'+Number(f.base).toFixed(1)+'</b></td><td>영역별 점수 합계 · 자료가 없는 항목은 회색으로 표시</td></tr>'+
+        '<tr><td colspan="2">Risk Penalty</td><td>감점</td><td><b>−'+Number(f.riskPenalty||0).toFixed(1)+'</b></td><td>'+srEsc((f.riskReasons||[]).map(x=>x.label+' -'+x.pts).join(' · ')||'해당 없음')+'</td></tr>'+
         '<tr><td colspan="2"><b>최종 Fundamental Score</b></td><td><b>100</b></td><td><b>'+score+'</b></td><td><b>'+grade+'</b> · 차트·기술지표·단기수급 미반영</td></tr></tbody></table></div>'+
         '<div class="fund-factor-grid">'+
           '<div class="fund-factor-box"><h4>점수를 가장 많이 올린 요인 TOP 3</h4>'+list(f.topUp)+'</div>'+
@@ -2559,9 +2585,9 @@ async function srRefreshMarginCards(profile){
   const m=profile.fundItem?.metrics||{};
   const revNode=root.querySelector('[data-key="revisionCard"]'),opmNode=root.querySelector('[data-key="opmCard"]');
   if(revNode){
-    const parts=[];
-    if(m.rev_op_1m!=null)parts.push('1M '+(m.rev_op_1m>=0?'+':'')+Number(m.rev_op_1m).toFixed(1)+'%');
-    if(m.rev_op_3m!=null)parts.push('3M '+(m.rev_op_3m>=0?'+':'')+Number(m.rev_op_3m).toFixed(1)+'%');
+    const parts=[],rev1=m.revision_1m??m.rev_op_1m,rev3=m.revision_3m??m.rev_op_3m;
+    if(rev1!=null)parts.push('1M '+srPc(rev1));
+    if(rev3!=null)parts.push('3M '+srPc(rev3));
     revNode.textContent=parts.length?parts.join(' · '):'Consensus 없음';
     revNode.classList.toggle('up',(m.revision??0)>0);revNode.classList.toggle('down',(m.revision??0)<0);
   }
@@ -2592,20 +2618,57 @@ function srApplyFundScoreColor(profile){
   srWriteFundRank(profile);
 }
 
-// Index rankings reuse the complete table order, not the current 20-row page.
-var srRankScope;
+// The same score order drives every list and the selected stock. Eligibility never changes a score rank.
+var srRankScope,srScoreBook;
+function srKrCode(code){return String(code??'').trim().toUpperCase().split('.')[0].replace(/^A(?=\d{6}$)/,'').padStart(6,'0')}
+function srScored(fi){
+  const s=fi?.score;
+  return !!s&&!fi.detail_only&&s.status!=='INSUFFICIENT'&&s.total!=null&&String(s.total).trim()!==''&&Number.isFinite(Number(s.total));
+}
+function srExcluded(fi){
+  const v=fi?.score?.excluded;
+  return (Array.isArray(v)?v:[v]).filter(Boolean).join(', ');
+}
+function srRecommendable(fi){return srScored(fi)&&fi.score.eligible===true&&!srExcluded(fi)}
+function srEligibilityText(fi){
+  if(!srScored(fi))return '점수 미산출';
+  if(srRecommendable(fi)){
+    const r=fi.trend?.recommendation_rank;
+    return '추천 자격 충족'+(srModelV4()&&Number.isInteger(r)&&r>0?' · 전체 추천 '+r+'위':'');
+  }
+  const why=srExcluded(fi);
+  return '추천 제외'+(why?': '+why:fi.score.eligible===false?'':' · 자격 미확인');
+}
+function srTrendRank(fi){const r=fi?.trend?.rank;return Number.isInteger(r)&&r>0?r:Infinity}
+function srCompareScore(a,b){
+  return b.score.total-a.score.total||srTrendRank(a)-srTrendRank(b)||
+    (Number(b.marketcap)||0)-(Number(a.marketcap)||0)||String(a.code).localeCompare(String(b.code),'en');
+}
+function srAllScoreBook(){
+  if(srScoreBook&&srScoreBook.source===SR_FUND)return srScoreBook;
+  const items=SR_FUND?.items||{},codes=Object.keys(items).filter(c=>srScored(items[c])).sort((a,b)=>srCompareScore(items[a],items[b]));
+  return srScoreBook={source:SR_FUND,codes,ranks:new Map(codes.map((c,i)=>[c,i+1]))};
+}
+function srModelV4(){return SR_FUND?.meta?.model_version==='fundamental-v4.0-20261226'}
+function srComparable(fi,period='1d'){
+  const meta=SR_FUND?.meta||{},dates=meta.history_dates,t=fi?.trend,day=t?.['date_'+period];
+  if(!srModelV4()||!srScored(fi)||!day||!dates||!(day<meta.as_of))return false;
+  return period==='1d'?day===dates.prev:period==='4w'&&day===dates.base_4w;
+}
+function srPriorRank(fi){
+  const t=fi?.trend,r=t?.prev_rank_1d??t?.prev_rank;
+  return srComparable(fi)&&Number.isInteger(r)&&r>0?r:null;
+}
 function srSetRankScope(key,reports=[]){
   const def=SR_INDEX_DEFS[key];
   srRankScope=null;
   if(def){
     const members=new Set(srIndexMemberRows(key).map(r=>String(r[0])));
     const ranks=new Map(reports.map((x,i)=>[String(x.item.code),i+1]));
-    const prior=new Map(),asOf=SR_FUND?.meta?.as_of,prev=SR_FUND?.meta?.history_dates?.prev;
-    // Restrict the prior close to the same constituents. Don't mix dates or infer missing comparisons.
-    const rows=reports.map(x=>[String(x.item.code),x.fi?.trend]);
-    if(prev&&prev<asOf&&rows.every(([,t])=>t?.date_1d===prev&&Number.isInteger(t?.prev_rank_1d)&&t.prev_rank_1d>0)
-       &&new Set(rows.map(([,t])=>t.prev_rank_1d)).size===rows.length){
-      rows.sort((a,b)=>a[1].prev_rank_1d-b[1].prev_rank_1d).forEach(([code],i)=>prior.set(code,i+1));
+    const prior=new Map(),rows=reports.map(x=>[String(x.item.code),srPriorRank(x.fi)]);
+    // No inferred previous index positions when the comparison universe is incomplete.
+    if(rows.length===members.size&&rows.every(([,r])=>r)&&new Set(rows.map(([,r])=>r)).size===rows.length){
+      rows.sort((a,b)=>a[1]-b[1]).forEach(([code],i)=>prior.set(code,i+1));
     }
     srRankScope={label:def.label,members,ranks,prior};
   }
@@ -2620,12 +2683,11 @@ function srSetRankScope(key,reports=[]){
     }
   }
 }
-function srFundRankInfo(fi,code){
-  const scope=srRankScope,t=fi?.trend||{};
-  if(!scope)return {label:'전체',rank:t.rank,prev:t.prev_rank_1d,count:SR_FUND?.meta?.scored,isNew:t.new_top20};
-  const c=String(code||fi?.code||'').split('.')[0].padStart(6,'0');
-  const rank=scope.ranks.get(c),prev=scope.prior.get(c);
-  return {label:scope.label,rank,prev,count:scope.members.size,out:!scope.members.has(c),isNew:rank<=20&&prev>20};
+function srFundRankInfo(fi,code,scope=srRankScope){
+  const c=srKrCode(code||fi?.code),book=srAllScoreBook();
+  const rank=srScored(fi)?(scope||book).ranks.get(c):null;
+  const prev=rank?(scope?scope.prior.get(c):srPriorRank(fi)):null;
+  return {label:scope?.label||'전체',rank,prev,count:(scope||book).ranks.size,out:!!scope&&!scope.members.has(c),isNew:!!rank&&rank<=20&&prev>20};
 }
 function srWriteFundRank(profile){
   const el=document.getElementById('topFundRank');if(!el)return;
@@ -2634,17 +2696,18 @@ function srWriteFundRank(profile){
   const known=Number.isInteger(rank)&&rank>0&&!fi?.detail_only&&(!srRankScope||rank<=count);
   const total=known&&Number.isInteger(count)&&count>=rank?count.toLocaleString('ko-KR')+'종목':'';
   el.hidden=false;
-  el.textContent=known?label+' '+rank.toLocaleString('ko-KR')+'위':out?label+' 미편입':(srRankScope?label+' ':'')+'순위 미산출';
+  el.textContent=known?label+' 점수 '+rank.toLocaleString('ko-KR')+'위':out?label+' 미편입':(srRankScope?label+' ':'')+'점수 순위 미산출';
   if(total){const suffix=document.createElement('small');suffix.textContent='/ '+total;el.append(suffix);}
-  el.title=known?'Fundamental '+label+' 순위 · '+(total?total+' 중 ':'')+rank+'위':el.textContent;
+  el.title=known?'Fundamental '+label+' 점수 순위 · '+(total?total+' 중 ':'')+rank+'위':el.textContent;
 }
 function srRankDetail(fi){
   const tr=fi?.trend||{},v=srFundRankInfo(fi);
-  if(!srRankScope&&!v.rank)return '';
-  const title=v.out?v.label+' 미편입':v.label+' '+(v.rank?v.rank+'위':'순위 미산출');
-  return title+(v.rank&&v.prev?' · 전일 '+v.prev+'위':'')+
-    (tr.d_score_1d!=null?' · 전일 대비 '+(tr.d_score_1d>=0?'+':'')+Number(tr.d_score_1d).toFixed(1)+'점':'')+
-    (tr.d_score_4w!=null?' · 4주 '+(tr.d_score_4w>=0?'+':'')+Number(tr.d_score_4w).toFixed(1)+'점('+(tr.date_4w||'')+' 대비)':'');
+  const rankText=r=>r.out?r.label+' 미편입':r.label+' 점수 '+(r.rank?r.rank+'위':'순위 미산출')+(r.prev?' (전일 '+r.prev+'위)':'');
+  const parts=[rankText(v)];
+  if(srRankScope&&srScored(fi))parts.push(rankText(srFundRankInfo(fi,fi.code,null)));
+  if(srComparable(fi)&&Number.isFinite(tr.d_score_1d))parts.push('전일 대비 '+(tr.d_score_1d>=0?'+':'')+tr.d_score_1d.toFixed(1)+'점');
+  if(srComparable(fi,'4w')&&Number.isFinite(tr.d_score_4w))parts.push('4주 '+(tr.d_score_4w>=0?'+':'')+tr.d_score_4w.toFixed(1)+'점 ('+tr.date_4w+' 대비)');
+  return parts.join(' · ');
 }
 
 
@@ -2805,7 +2868,7 @@ const ddMetricGlossary={
   "revisionCard": [
     "Revision · 실적 추정치 변화",
     "증권사들이 같은 기간의 예상 영업이익을 얼마나 올리거나 내렸는지 보여줍니다.",
-    "1M은 한 달 전, 3M은 세 달 전 추정치와 비교한 값입니다. +는 상향, −는 하향입니다. 주가 수익률이나 실제 이익 증가율이 아닙니다."
+    "1M은 한 달 전, 3M은 세 달 전 추정치와 비교한 값입니다. +는 상향, −는 하향입니다. 점수용 가속도는 최근 1개월 변화율에서 3개월 월복리 평균을 뺀 값(%p)으로, 1개월 변화율과 다릅니다."
   ],
   "opmCard": [
     "OPM · 영업이익률",
@@ -4051,6 +4114,7 @@ async function srLoadFundamentals(force=false){
       const r=await fetch(FUNDAMENTALS_URL+'?v='+Date.now(),{cache:'no-store'});
       if(!r.ok)throw new Error('HTTP '+r.status);
       SR_FUND=await r.json();
+      srRenderModelGuide();
       // Older published snapshots predate the compact previous-session field.
       const rank=SR_FUND?.sector_rank, prev=SR_FUND?.meta?.history_dates?.prev;
       if(rank && !rank.previous && prev && prev<rank.as_of){
@@ -4145,38 +4209,69 @@ function srRoicText(code,alt){
   out.roicTrend='추이 '+V.map((x,i)=>x!=null?"'"+String(P[i]).slice(2)+(E[i]?'E':'')+' '+Number(x).toFixed(1):'').filter(Boolean).join(' → ')+'%';
   return out;
 }
-function srFundItem(code){return SR_FUND?.items?.[String(code||'').replace(/\D/g,'').padStart(6,'0')]||null}
+function srFundItem(code){return SR_FUND?.items?.[srKrCode(code)]||null}
 const SR_FUND_UP_COND={
   op_growth_fwd:'차기 영업이익 Consensus 상향',eps_growth_fwd:'차기 EPS Consensus 상향',sales_growth_fwd:'매출 성장 Consensus 상향',
   op_yoy_q:'다음 분기 영업이익 전년동기 대비 증가 확인',np_yoy_q:'다음 분기 순이익 전년동기 대비 증가 확인',roe:'ROE 개선(이익 증가·자본효율)',
   opm_ttm:'영업이익률 상승',opm_delta:'영업이익률 전년동기 대비 개선',fper:'이익 증가로 Forward PER 하락',peg:'성장률 대비 PER 부담 완화',
   book_yield:'ROE 개선 또는 PBR 부담 완화',div_yield:'배당 확대',psr:'매출 증가로 PSR 부담 완화',revision:'영업이익 추정치 상향 전환',
   upside:'목표주가 상향',recomm:'투자의견 상향',debt_ratio:'부채비율 축소',quick_ratio:'단기 유동성 개선',consistency:'흑자 분기 누적',
-  op_growth_fwd2:'내후년 영업이익 성장 지속 확인',revision_3m:'영업이익 추정치 3M 상향 전환',revision_1m:'최근 1M 추정치 상향',pbr:'ROE 개선 또는 PBR 부담 완화',norm_per:'다년 평균 이익 증가(정상화 PER 하락)'
+  revision_accel:'최근 추정치 변화율이 3개월 월복리 평균 대비 개선',pbr_relative:'자사 과거 PBR 대비 부담 완화',op_growth_fwd2:'내후년 영업이익 성장 지속 확인',revision_3m:'영업이익 추정치 3M 상향 전환',revision_1m:'최근 1M 추정치 상향',pbr:'ROE 개선 또는 PBR 부담 완화',norm_per:'다년 평균 이익 증가(정상화 PER 하락)'
 };
 const SR_FUND_DOWN_COND={
   op_growth_fwd:'차기 영업이익 Consensus 하향 시',eps_growth_fwd:'차기 EPS Consensus 하향 시',sales_growth_fwd:'매출 성장 둔화 시',
   op_yoy_q:'분기 영업이익 역성장 시',np_yoy_q:'분기 순이익 역성장 시',roe:'ROE 하락 시',opm_ttm:'마진 하락 시',opm_delta:'마진 개선 둔화 시',
   fper:'주가 급등으로 Forward PER 상승 시',peg:'성장률 둔화로 PEG 상승 시',book_yield:'PBR 상승 대비 ROE 정체 시',div_yield:'배당 축소 시',
   psr:'PSR 상승 시',revision:'추정치 하향 전환 시',upside:'목표주가 하향/주가 선반영 시',recomm:'투자의견 하향 시',
-  op_growth_fwd2:'내후년 이익 성장 둔화 시',revision_3m:'3M 추정치 하향 전환 시',revision_1m:'1M 추정치 하향 시',pbr:'PBR 상승 시',norm_per:'정상화 PER 상승 시',
+  revision_accel:'최근 추정치 변화율이 3개월 월복리 평균 대비 둔화 시',pbr_relative:'자사 과거 PBR 대비 부담 확대 시',op_growth_fwd2:'내후년 이익 성장 둔화 시',revision_3m:'3M 추정치 하향 전환 시',revision_1m:'1M 추정치 하향 시',pbr:'PBR 상승 시',norm_per:'정상화 PER 상승 시',
   debt_ratio:'차입 확대 시',quick_ratio:'유동성 악화 시',consistency:'적자 분기 발생 시'
 };
+function srModelWeights(model){
+  const groups=new Map();
+  for(const row of (Array.isArray(model?.weights)?model.weights:[])){
+    if(!Array.isArray(row)||row.length<3)continue;
+    const [group,label,weight]=row;
+    if(!groups.has(group))groups.set(group,[]);
+    groups.get(group).push(label+' '+weight);
+  }
+  return [...groups].map(([g,items])=>g+': '+items.join(' · ')).join('\n');
+}
+function srRenderModelGuide(){
+  const meta=SR_FUND?.meta||{},version=meta.model_version||'버전 미표기';
+  const history=srModelV4()?'같은 모델의 이력만 비교합니다. 개편 첫날은 이전 모델의 점수·순위와 비교하지 않습니다.':'이전 모델 자료입니다. 현재 점수로 정렬하고, 기준이 다른 과거 순위와 등락은 표시하지 않습니다.';
+  const label='모델 '+version+' · 기준일 '+(meta.as_of||'미확인');
+  document.getElementById('fundModelMeta').textContent=label+(!srModelV4()?' · 이전 모델 이력 비교 제외':!meta.history_dates?.prev?' · 개편 첫날 등 동일 모델 전일 자료가 없으면 비교 제외':'');
+  document.getElementById('fundModelMethod').textContent=meta.method||'종목별 적용 모델과 배점은 상세분석에서 확인하세요.';
+  document.getElementById('fundModelHistory').textContent=label+' · '+history;
+  document.getElementById('fundModelWeights').innerHTML=Object.entries(meta.models||{}).map(([key,model])=>{
+    const text=srModelWeights(model);
+    return text?'<details><summary>'+srEsc(model.label||key)+'</summary><p>'+srEsc(text)+'</p></details>':'';
+  }).join('');
+}
+function srValuationInputs(m){
+  const parts=[];
+  if(m.peg!=null||m.peg_basis)parts.push('PEG '+(m.peg!=null?Number(m.peg).toFixed(2):'미산출')+(m.peg_basis?' ('+m.peg_basis+')':''));
+  if(m.pbr_relative!=null)parts.push('자사 결산 PBR 중앙값 대비 '+Number(m.pbr_relative).toFixed(2)+'배');
+  return parts;
+}
 function srFundFromServer(fi){
-  if(!fi?.score)return null;
+  if(!srScored(fi))return null;
   const s=fi.score,meta=SR_FUND?.meta||{},L=meta.labels||{};
-  const detail=(s.detail||[]).map(r=>({group:r[0],key:r[1],label:L[r[1]]||r[1],weight:Number(r[2])||0,earned:Number(r[3])||0,has:!!r[4],reason:String(r[5]||''),score:(Number(r[2])?Number(r[3])/Number(r[2])*5:0)}));
+  const model=meta.models?.[s.model]||{};
+  const detail=(s.detail||[]).map((r,i)=>{
+    const label=L[r[1]]||model.weights?.[i]?.[1]||r[1];
+    return {group:r[0],key:r[1],label,weight:Number(r[2])||0,earned:Number(r[3])||0,has:!!r[4],reason:String(r[5]||''),score:(Number(r[2])?Number(r[3])/Number(r[2])*5:0)};
+  });
   const ratio=d=>d.weight?d.earned/d.weight:0;
   const withData=detail.filter(d=>d.has);
-  const fmt=d=>d.label+' '+d.earned.toFixed(1)+'/'+d.weight+' · '+d.reason;
-  const model=(meta.models||{})[s.model]||{};
+  const fmt=d=>d.label+' '+d.earned.toFixed(2)+'/'+d.weight+(d.reason?' · '+d.reason:'');
   const sector=FUNDAMENTAL_THEMES.find(t=>t.key===fi.primary_sector);
   const low=[...withData].sort((a,b)=>ratio(a)-ratio(b)||b.weight-a.weight);
   const high=[...withData].sort((a,b)=>ratio(b)-ratio(a)||b.weight-a.weight);
   const m=fi.metrics||{};
   const valParts=[];
   if(m.fper!=null)valParts.push('Fwd PER '+Number(m.fper).toFixed(1)+'x');
-  if(m.peg!=null)valParts.push('PEG '+Number(m.peg).toFixed(2));
+  valParts.push(...srValuationInputs(m));
   if(m.pbr!=null)valParts.push('PBR '+Number(m.pbr).toFixed(2)+'x');
   const vg=(s.groups||{}).valuation;
   const vr=vg?vg[0]/vg[1]:null;
@@ -4184,8 +4279,8 @@ function srFundFromServer(fi){
     total:Number(s.total)||0,base:Number(s.base)||0,riskPenalty:Number(s.penalty)||0,
     riskReasons:(s.penalties||[]).map(p=>({pts:p[0],label:p[1]})),
     detail,modelDetail:detail,groups:s.groups||{},groupLabels:meta.groups||{},
-    modelName:model.label||s.model||'',sectorLabel:sector?.label||fi.primary_sector||'',
-    coverage:Number(s.coverage)||0,status:s.status||'',grade:s.grade||'',
+    modelName:model.label||s.model||'',modelWeights:srModelWeights(model),sectorLabel:sector?.label||fi.primary_sector||'',
+    coverage:s.coverage,status:s.status||'',grade:s.grade||'',
     topUp:high.slice(0,3).map(fmt),topDown:[...(s.penalties||[]).slice(0,1).map(p=>'Risk Penalty -'+p[0]+' · '+p[1]),...low.slice(0,3).map(fmt)].slice(0,3),
     upConditions:low.slice(0,3).map(d=>SR_FUND_UP_COND[d.key]||d.label+' 개선'),
     downConditions:high.slice(0,3).map(d=>SR_FUND_DOWN_COND[d.key]||d.label+' 악화 시'),
@@ -4237,8 +4332,8 @@ async function buildSearchProfile(item){
   p.fundamentalScore=fi?srFundFromServer(fi):null;
   t.topPickName=item.name;
   t.topPickTicker=code+' · '+(p.market||'')+' · 기준일 '+(priceDate||asOf)+' · SEARCH RESULT';
-  t.topPickScore=p.fundamentalScore?('Fundamental '+p.fundamentalScore.total.toFixed(1)+' / 100 · '+srFundScoreAttractiveness(p.fundamentalScore.total)):'Fundamental 미산출 · 유니버스 외 종목';
-  t.thesis='“Fundamental(성장성·수익성·밸류에이션·실적 전망·재무안정성) 기준 상세분석입니다. 차트·기술지표·단기수급은 점수에 반영하지 않습니다.”';
+  t.topPickScore=p.fundamentalScore?('Fundamental '+p.fundamentalScore.total.toFixed(1)+' / 100 · '+srFundScoreAttractiveness(p.fundamentalScore.total)):'Fundamental 미산출'+(fi?'':' · 유니버스 외 종목');
+  t.thesis='Fundamental 기준 상세분석입니다. 평가 모델과 각 항목의 실제 배점은 펀더멘탈 종합평가에서 확인할 수 있습니다.';
   t.currentPriceText=price!=null?srFmt(price)+'원':'시세 확인 필요';
   if(price!=null)p.inputs.currentPrice=String(Math.round(price));
   const pc=v=>(v>=0?'+':'')+Number(v).toFixed(1)+'%';
@@ -4248,7 +4343,8 @@ async function buildSearchProfile(item){
     t.pbr=m.pbr!=null?Number(m.pbr).toFixed(2)+'x':'N/A';
     t.roe=m.roe!=null?Number(m.roe).toFixed(1)+'% · '+(m.roe_basis||''):'N/A';
     t.opmCard=m.opm_ttm!=null?Number(m.opm_ttm).toFixed(1)+'% TTM':'N/A';
-    t.revisionCard=[m.rev_op_1m!=null?'1M '+pc(m.rev_op_1m):'',m.rev_op_3m!=null?'3M '+pc(m.rev_op_3m):''].filter(Boolean).join(' · ')||'Consensus 없음';
+    const rev1=m.revision_1m??m.rev_op_1m,rev3=m.revision_3m??m.rev_op_3m;
+    t.revisionCard=[rev1!=null?'1M '+pc(rev1):'',rev3!=null?'3M '+pc(rev3):''].filter(Boolean).join(' · ')||'Consensus 없음';
     {
       const won=v=>Math.round(v).toLocaleString('ko-KR')+'원',ann=fi.annual||[],epsOf=k=>{const r=ann.find(a=>a.p===k);return r&&r.eps!=null?Number(r.eps):null};
       const e0=epsOf(m.fy0),e1=epsOf(m.fy1),lastA=[...ann].reverse().find(a=>/A$/.test(a.p)&&a.eps!=null);
@@ -4322,9 +4418,9 @@ async function buildSearchProfile(item){
   t.disclosureTitle=item.name+' 최근 공시';t.disclosureDesc='네이버페이 증권의 선택 종목 전자공시 페이지에서 공시 원문을 확인합니다.';
   t.irTitle=item.name+' IR / 실적자료';t.irDesc=SR_OFFICIAL_IR_LINKS[code]?'기업 공식 IR 자료실로 연결합니다.':'공식 IR 링크 미등록 종목은 IRGO 종목별 IR 아카이브로 연결합니다.';
   t.consTitle=item.name+' Consensus / Valuation';
-  t.consDesc=m.has_consensus?('Consensus '+(m.fy0||'')+(m.fy1?'·'+m.fy1:'')+' · 목표가 '+(m.target?srFmt(m.target)+'원':'없음')+' · 영업이익 Revision 1M '+(m.revision_1m!=null?pc(m.revision_1m):'—')+' · 3M '+(m.revision_3m!=null?pc(m.revision_3m):'—')+(m.n_brokers_3m!=null?' · 3M 커버 증권사 '+m.n_brokers_3m+'곳':'')):'증권사 Consensus가 없는 종목입니다. 임의 목표주가를 만들지 않습니다.';
+  t.consDesc=m.has_consensus?('Consensus '+(m.fy0||'')+(m.fy1?'·'+m.fy1:'')+' · 목표가 '+(m.target?srFmt(m.target)+'원':'없음')+' · 영업이익 Revision 원자료 1M '+(m.revision_1m!=null?pc(m.revision_1m):'—')+' · 3M '+(m.revision_3m!=null?pc(m.revision_3m):'—')+(m.n_brokers_3m!=null?' · 3M 커버 증권사 '+m.n_brokers_3m+'곳':'')):'증권사 Consensus가 없는 종목입니다. 임의 목표주가를 만들지 않습니다.';
   t.newsTitle=item.name+' 최신 주요기사';t.newsDesc='네이버페이 증권의 선택 종목 뉴스 페이지에서 최신 기사를 확인합니다.';
-  t.finalLine='Fundamental 상세분석입니다. 추천 랭킹은 Fundamental TOP 20(Sector별·전체 통합)에서 산정합니다.';
+  t.finalLine='Fundamental 점수 순위는 추천 자격과 무관합니다. 추천 TOP 20은 자격 충족 종목만 대상으로 합니다.';
   t.sourceMarketDate=(priceDate||asOf)+' 종가';
   t.sourceKR=autoData?.text?.sourceKR||'—';t.sourceUS=autoData?.text?.sourceUS||'—';
   t.sourceTopPick=item.name+' · Fundamental 상세';
@@ -4338,7 +4434,7 @@ let stockUniverseLoading=null;
 function srUniverseItem(x){
   const market=x.market||srMarketOf(x.typeName||x.reutersCode,'');
   return{
-    code:String(x.code||x.stock_code||'').replace(/\D/g,'').padStart(6,'0').slice(-6),
+    code:srKrCode(x.code||x.stock_code).slice(-6),
     name:String(x.name||'').trim(),
     typeName:market,
     market,
@@ -4369,7 +4465,7 @@ async function loadStockUniverse(force=false){
       if(autoData?.meta?.market_date && d.as_of!==autoData.meta.market_date)
         throw new Error('시장 데이터와 종목 목록의 기준일 불일치');
       const arr=Array.isArray(d)?d:(d.items||[]);
-      fullStockUniverse=arr.map(srUniverseItem).filter(x=>/^\d{6}$/.test(x.code)&&x.name&&(x.market==='KOSPI'||x.market==='KOSDAQ'));
+      fullStockUniverse=arr.map(srUniverseItem).filter(x=>/^[0-9A-Z]{6}$/.test(x.code)&&x.name&&(x.market==='KOSPI'||x.market==='KOSDAQ'));
       // Sector prices use a dated daily OHLC candle. The Naver list quote is
       // kept as reference only and never overwrites the confirmed bar.
       sectorCloseCacheData=null;
@@ -4439,7 +4535,7 @@ function localSearchUniverse(q,market){
   for(const raw of primary){
     const x=srUniverseItem(raw);
     if(!srMarketAllowed(x,market))continue;
-    const nn=srNorm(x.name),code=x.code;
+    const nn=srNorm(x.name),code=srNorm(x.code);
     if(!(code.includes(nq)||nn.includes(nq)))continue;
     let rank=4;
     if(code===nq||nn===nq)rank=0;
@@ -4556,7 +4652,7 @@ async function analyzeSearchItem(item,status,box,quick=false){
     const top=document.getElementById('kqsInput');if(top&&document.activeElement!==top)top.value=p.name;
     const badge=document.getElementById('selectedPickBadge');if(badge)badge.textContent='🔎 SEARCH RESULT';
     const fs=Number(p.fundamentalScore?.total);
-    const fsTxt=Number.isFinite(fs)&&p.fundamentalScore?' · Fundamental '+fs.toFixed(1)+'/100 · '+srFundScoreAttractiveness(fs):' · Fundamental 미산출(유니버스 외)';
+    const fsTxt=Number.isFinite(fs)&&p.fundamentalScore?' · Fundamental '+fs.toFixed(1)+'/100 · '+srFundScoreAttractiveness(fs):' · Fundamental 미산출'+(p.fundItem?'':'(유니버스 외)');
     const note=document.getElementById('selectedStockNote');
     if(note)note.textContent=(p.market||'')+' · SEARCH · '+p.name+fsTxt;
     document.getElementById('stockSearchBadge')?.classList.add('show');
@@ -4708,7 +4804,24 @@ async function srMapLimit(arr,limit,fn){
 
 function srFundSectorMedianText(s){const m=s?.median||{},p=[];if(m.fper!=null)p.push('Fwd PER '+Number(m.fper).toFixed(1)+'x');if(m.roe!=null)p.push('ROE '+Number(m.roe).toFixed(1)+'%');if(m.op_growth_fwd!=null)p.push('OP성장 '+(m.op_growth_fwd>=0?'+':'')+Number(m.op_growth_fwd).toFixed(1)+'%');return p.length?'Sector 중앙값 '+p.join(' · '):''}
 const SR_FUND_ALL_KEY='__all__';
-let activeFundMarket='ALL';
+let activeFundMarket='ALL',srFundMode='recommend';
+function srFundModeLabel(key){return srFundMode==='recommend'?'추천 TOP 20':srIsIndexKey(key)?'구성종목 전체 점수순':'점수순 TOP 20'}
+function srSyncFundModes(theme){
+  const idx=srIsIndexKey(theme.key),rec=srFundMode==='recommend',box=document.getElementById('fundRankModes');
+  box.hidden=!!theme.near;
+  box.querySelectorAll('[data-fund-mode]').forEach(b=>{
+    const on=b.dataset.fundMode===srFundMode;
+    b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));
+    if(b.dataset.fundMode==='score')b.textContent=idx?'지수 전체 점수순':'점수순 TOP 20';
+  });
+  document.getElementById('fundRankHeader').textContent=theme.near?'순번':rec?'추천':'점수순';
+  const hint=document.getElementById('fundRankExplain');
+  hint.hidden=!!theme.near;
+  hint.textContent=rec?'첫 열은 선택 범위 내 추천 순번입니다. 추천 자격을 충족한 종목만 점수순으로 최대 20개 표시합니다.':
+    idx?'첫 열은 지수 내 점수 순위입니다. 추천 제외 종목도 점수순이며, 점수가 없는 종목은 맨 뒤에 순위 없이 표시합니다.':
+    '첫 열은 선택 범위 내 점수 순위입니다. 추천 자격과 관계없이 최종점수가 높은 순으로 최대 20개 표시합니다.';
+  if(!theme.near)hint.textContent+=' 종목명 아래의 '+(idx?theme.label:'전체')+' 점수 순위와 전일 순위는 추천 자격과 무관합니다.';
+}
 // 코스피200 · 코스닥150 구성종목 (config/index_members.json, 주 1회 자동 확인 · 아래는 내장 예비본)
 const SR_INDEX_DEFS={'__kospi200__':{id:'KOSPI200',label:'코스피200',market:'KOSPI',desc:'유가증권시장 대표 200종목',ma:200},'__kosdaq150__':{id:'KOSDAQ150',label:'코스닥150',market:'KOSDAQ',desc:'코스닥시장 대표 150종목',ma:120}};
 const SR_INDEX_PAGE_SIZE=20;
@@ -4769,7 +4882,7 @@ function srRenderIndexPage(){
   srSetFundPager(v.page,pages,v.rows.length,start);
   const title=document.getElementById('fundThemeTop10Title'),d=SR_INDEX_DEFS[v.key];
   if(title&&v.key===SR_NEAR_KEY)title.textContent='② 괴리율 0% 근접 · '+srNearLabel()+' · '+v.rows.length+'종목'+(v.rows.length>size?' · '+v.page+' / '+pages+'페이지':'');
-  else if(title&&d)title.textContent='② '+d.label+' · 구성종목 전체 Fundamental 순위 · '+v.page+' / '+pages+'페이지';
+  else if(title&&d)title.textContent='② '+d.label+' · 구성종목 전체 점수순 · '+v.page+' / '+pages+'페이지';
   if(!v.rows.length){const body=document.getElementById('fundTop10Body');if(body)body.innerHTML='<tr><td colspan="6">'+(v.key===SR_NEAR_KEY?'조건에 맞는 종목이 없습니다. 괴리율 범위를 넓히거나 위치·시장 필터를 바꿔 보세요.':'표시할 종목이 없습니다.')+'</td></tr>'}
 }
 // 괴리율 0% 근접: 코스피200(200일선)·코스닥150(120일선) 구성종목을 |괴리율| 작은 순으로
@@ -4800,7 +4913,11 @@ async function srRunNearView(theme,status){
   if(activeFundThemeKey!==theme.key)return [];
   const lim=srNearRange;
   const hits=G.items.filter(g=>(activeFundMarket==='ALL'||g.d.market===activeFundMarket)&&(lim==null||Math.abs(g.gap)<=lim)&&(srNearDir==='all'||(srNearDir==='up'?g.gap>=0:g.gap<0))).sort((a,b)=>Math.abs(a.gap)-Math.abs(b.gap));
-  const rows=hits.map(g=>{const fi=SR_FUND?.items?.[g.code],f=fi&&srFundFromServer(fi);return f?{item:srItemFromFund(fi),fi,f,maGap:g}:null}).filter(Boolean);
+  const rows=hits.map(g=>{
+    const fi=SR_FUND?.items?.[g.code];if(!fi?.score)return null;
+    const f=srFundFromServer(fi),item=srItemFromFund(fi);
+    return f?{item,fi,f,maGap:g}:{missing:true,known:true,code:item.code,name:item.name,market:item.market,item,fi,maGap:g};
+  }).filter(Boolean);
   const sig=[theme.key,activeFundMarket,lim,srNearDir].join('|');
   srIndexView={key:theme.key,rows,page:srIndexView.sig===sig?srIndexView.page:1,sig};
   srRenderIndexPage();
@@ -4876,11 +4993,11 @@ function srShowPeerMembers(theme){
   const rows=theme.codes.map(code=>{
     const fi=SR_FUND?.items?.[code],info=fi||byCode.get(code)||{};
     const primary=FUNDAMENTAL_THEMES.find(t=>t.key===fi?.primary_sector)||FUNDAMENTAL_THEMES.find(t=>t.codes.includes(code));
-    return {code,name:info.name||code,market:info.market,main:primary?.key===theme.key,primary:primary?.label||'확인 중',ranked:!!fi?.score&&fi.score.status!=='INSUFFICIENT'};
-  }).filter(it=>activeFundMarket==='ALL'||it.market===activeFundMarket).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+    return {code,name:info.name||code,market:info.market,main:primary?.key===theme.key,primary:primary?.label||'확인 중',ranked:srScored(fi)};
+  }).filter(it=>activeFundMarket==='ALL'||it.market===activeFundMarket).sort((a,b)=>(srAllScoreBook().ranks.get(a.code)??Infinity)-(srAllScoreBook().ranks.get(b.code)??Infinity)||a.name.localeCompare(b.name,'ko'));
   if(box.dataset.key!==theme.key)box.open=false;box.dataset.key=theme.key;
   box.querySelector('summary').textContent=theme.label+' · 편입 '+rows.length+'개 종목 보기 (순위 산출 '+rows.filter(t=>t.ranked).length+'개)';
-  box.querySelector('div').innerHTML=rows.map(t=>'<button type="button" data-code="'+srEsc(t.code)+'" title="'+srEsc(t.code+' · 대표 업종: '+t.primary)+'">'+srEsc(t.name)+(t.main?'':'<small>연관</small>')+(t.ranked?'':'<small>순위 제외</small>')+'</button>').join('');
+  box.querySelector('div').innerHTML=rows.map(t=>'<button type="button" data-code="'+srEsc(t.code)+'" title="'+srEsc(t.code+' · 대표 업종: '+t.primary)+'">'+srEsc(t.name)+(t.main?'':'<small>연관</small>')+(t.ranked?'':'<small>미산출</small>')+'</button>').join('');
   box.onclick=e=>{const btn=e.target.closest('button[data-code]');if(btn)srOpenScreeningStock(btn.dataset.code)};
 }
 function srRenderFundThemes(){
@@ -4890,8 +5007,9 @@ function srRenderFundThemes(){
   srSyncIndexButtons();
   const mk={ALL:'전체',KOSPI:'KOSPI',KOSDAQ:'KOSDAQ'}[activeFundMarket]||'전체';
   const badge=document.getElementById('fundThemeSelected');
-  if(badge)badge.textContent=isNear?'괴리율 0% 근접 · '+srNearLabel()+' · '+mk:isIdx?selected.label+' · 구성 '+selected.codes.length+'종목 전체 · 20개씩 보기':selected.label+' · '+mk+(selected.key===SR_FUND_ALL_KEY?' · 종목 중복 제외':'');
-  const title=document.getElementById('fundThemeTop10Title');if(title)title.textContent=isNear?'② 괴리율 0% 근접 · '+srNearLabel():isIdx?'② '+selected.label+' · 구성종목 전체 Fundamental 순위':'② '+selected.label+' · Fundamental TOP 20 · '+mk;
+  srSyncFundModes(selected);
+  if(badge)badge.textContent=isNear?'괴리율 0% 근접 · '+srNearLabel()+' · '+mk:isIdx?selected.label+' · 구성 '+selected.codes.length+'종목 · '+(srFundMode==='score'?'전체 · 20개씩 보기':'추천 TOP 20'):selected.label+' · '+mk+(selected.key===SR_FUND_ALL_KEY?' · 종목 중복 제외':'');
+  const title=document.getElementById('fundThemeTop10Title');if(title)title.textContent=isNear?'② 괴리율 0% 근접 · '+srNearLabel():'② '+selected.label+' · '+srFundModeLabel(selected.key)+(isIdx?'':' · '+mk);
   const heads=document.querySelectorAll('#fundTaxonomyDetail > div > b');
   if(heads[0])heads[0].textContent=(isIdx||isNear)?'대표 섹터 분포':'Sub-sector';
   if(heads[1])heads[1].textContent=(isIdx||isNear)?'구성 정보':'Theme';
@@ -4907,7 +5025,7 @@ function srRenderFundThemes(){
   const th=document.getElementById('fundPrimaryThemeList');
   if(th){
     if(isNear)th.innerHTML=['코스피200 → 200일선','코스닥150 → 120일선','괴리율 = 종가 ÷ 단순이동평균 − 1','|괴리율| 작은 순','구성종목 기준 '+srIndexAsOf()].map(x=>'<span class="taxonomy-chip theme">'+srEsc(x)+'</span>').join('');
-    else if(isIdx)th.innerHTML=[selected.desc,selected.maN+'일선 괴리율 표시','구성종목 기준 '+srIndexAsOf(),'출처 TradingView 지수 구성','점수순 · 20개씩'].map(x=>'<span class="taxonomy-chip theme">'+srEsc(x)+'</span>').join('');
+    else if(isIdx)th.innerHTML=[selected.desc,selected.maN+'일선 괴리율 표시','구성종목 기준 '+srIndexAsOf(),'출처 TradingView 지수 구성',srFundMode==='score'?'점수순 · 20개씩':'추천 TOP 20'].map(x=>'<span class="taxonomy-chip theme">'+srEsc(x)+'</span>').join('');
     else th.innerHTML=(selected.themes||[]).map(x=>'<span class="taxonomy-chip theme">'+srEsc(x)+'</span>').join('')||'<span class="taxonomy-chip">Theme 확인 중</span>';
   }
   document.querySelectorAll('[data-fund-market]').forEach(b=>{const on=b.dataset.fundMarket===activeFundMarket;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on?'true':'false');b.disabled=isIdx;if(isIdx)b.title='지수 구성종목 보기에서는 시장 필터를 쓰지 않습니다';else b.removeAttribute('title')});
@@ -4923,18 +5041,10 @@ function srRenderFundThemes(){
   }
 }
 function srFundRankedCodes(themeKey){
-  const F=SR_FUND||{};
-  let codes;
-  if(srIsIndexKey(themeKey)){
-    const order=new Map(srIndexMemberRows(themeKey).map((r,i)=>[String(r[0]),i]));
-    return [...order.keys()].filter(c=>{const s=F.items?.[c]?.score;return s&&s.status!=='INSUFFICIENT'}).sort((a,b)=>{const x=F.items[a].score,y=F.items[b].score;return ((y.eligible!==false)-(x.eligible!==false))||(y.total-x.total)||(order.get(a)-order.get(b))});
-  }
-  if(themeKey===SR_FUND_ALL_KEY){
-    codes=Object.values(F.items||{}).filter(x=>x.score&&x.score.status!=='INSUFFICIENT').sort((a,b)=>((b.score.eligible!==false)-(a.score.eligible!==false))||b.score.total-a.score.total).map(x=>x.code);
-  }else{
-    codes=(F.sectors?.[themeKey]?.ranked)||[];
-  }
-  return codes.filter(c=>{const fi=F.items?.[c];return fi&&(activeFundMarket==='ALL'||fi.market===activeFundMarket)});
+  const F=SR_FUND||{},idx=srIsIndexKey(themeKey);
+  const members=idx?new Set(srIndexMemberRows(themeKey).map(r=>String(r[0]))):
+    themeKey===SR_FUND_ALL_KEY?null:new Set(F.sectors?.[themeKey]?.ranked||srFundThemeByKey(themeKey)?.codes||[]);
+  return srAllScoreBook().codes.filter(c=>(!members||members.has(c))&&(idx||activeFundMarket==='ALL'||F.items[c].market===activeFundMarket));
 }
 async function srRunFundTheme(themeKey,status){
   const isIdx=srIsIndexKey(themeKey);
@@ -4943,19 +5053,19 @@ async function srRunFundTheme(themeKey,status){
   const theme=srFundThemeByKey(themeKey);
   activeFundThemeKey=theme.key;
   srRenderFundThemes();
-  if(!isIdx)srSetRankScope(null);
-  if(theme.near)return srRunNearView(theme,status);
+  if(theme.near){srSetRankScope(null);return srRunNearView(theme,status)}
   const codes=srFundRankedCodes(theme.key);
-  const reports=codes.map(c=>{const fi=SR_FUND.items[c];return{item:srItemFromFund(fi),fi,f:srFundFromServer(fi)}}).filter(x=>x.f);
-  const top20=reports.slice(0,20);
+  const reports=codes.map(c=>{const fi=SR_FUND.items[c];return{item:srItemFromFund(fi),fi,f:srFundFromServer(fi)}});
+  const candidates=reports.filter(x=>srRecommendable(x.fi)),rec=srFundMode==='recommend';
+  const top20=(rec?candidates:reports).slice(0,20);
+  srSetRankScope(isIdx?theme.key:null,reports);
   let idxMissing=[];
-  if(isIdx){
+  if(isIdx&&!rec){
     const seen=new Set(reports.map(x=>x.item.code));
     const byCode=new Map((typeof fullStockUniverse!=='undefined'?fullStockUniverse:[]).map(u=>[u.code,u]));
-    idxMissing=srIndexMemberRows(theme.key).filter(r=>!seen.has(String(r[0]))).map(r=>{const c=String(r[0]),u=byCode.get(c);return{missing:true,code:c,name:SR_FUND?.items?.[c]?.name||u?.name||r[1]||c,market:u?.market||theme.market,known:!!u}});
+    idxMissing=srIndexMemberRows(theme.key).filter(r=>!seen.has(String(r[0]))).map(r=>{const c=String(r[0]),u=byCode.get(c);return{missing:true,code:c,name:SR_FUND?.items?.[c]?.name||u?.name||r[1]||c,market:u?.market||theme.market,fi:SR_FUND?.items?.[c],known:!!u||!!SR_FUND?.items?.[c]}});
     const page=srIndexView.key===theme.key?srIndexView.page:1;
     srIndexView={key:theme.key,rows:[...reports,...idxMissing],page};
-    srSetRankScope(theme.key,reports);
     srRenderIndexPage();
   }else{
     srIndexView={key:null,rows:[],page:1};
@@ -4964,16 +5074,17 @@ async function srRunFundTheme(themeKey,status){
   }
   if(!top20.length&&!idxMissing.length){
     const body=document.getElementById('fundTop10Body');
-    if(body)body.innerHTML='<tr><td colspan="6">'+(SR_FUND?.meta?.as_of?'선택한 조건에 해당하는 종목이 없습니다.':'Fundamental 데이터(data/fundamentals.json)를 불러오지 못했습니다. 잠시 후 새로고침하세요.')+'</td></tr>';
+    if(body)body.innerHTML='<tr><td colspan="6">'+(SR_FUND?.meta?.as_of?(rec?'추천 자격을 충족한 종목이 없습니다. 점수순으로 전환해 확인하세요.':'선택한 조건에 해당하는 종목이 없습니다.'):'Fundamental 데이터(data/fundamentals.json)를 불러오지 못했습니다. 잠시 후 새로고침하세요.')+'</td></tr>';
   }
-  fundamentalScanResults={themeKey:theme.key,reports,top20};
-  const meta=SR_FUND?.meta||{};
-  const sec=SR_FUND?.sectors?.[theme.key];
-  const exN=top20.filter(x=>x.fi?.score?.eligible===false).length;
-  if(status&&isIdx){
-    const exAll=reports.filter(x=>x.fi?.score?.eligible===false).length;
-    status.textContent=theme.label+' 구성 '+(reports.length+idxMissing.length)+'종목 · 재무 평가 '+reports.length+'개'+(exAll?' (자격 미달 '+exAll+'개는 뒤쪽)':'')+(idxMissing.length?' · 재무 미수집 '+idxMissing.length+'개 맨 뒤':'')+' · 괴리율 '+theme.maN+'일선 기준 · 구성종목 기준 '+srIndexAsOf()+(meta.price_basis==='intraday'?' · ⚠ 장중 수집 가격':'')+' · 재무 기준 '+(meta.as_of||'—')+' · 갱신 '+String(meta.generated_at||'').replace('T',' ').slice(0,16);
-  }else if(status)status.textContent=(theme.key==='reits'?'리츠·인프라: 금융 모델 기준 (배당가능이익·순자산가치 전용 평가 아님) · ':'')+theme.label+' · '+reports.length+'개 평가 → TOP '+top20.length+(exN?' (자격 미달 '+exN+'개 포함·뒤쪽 표시)':'')+(meta.price_basis==='intraday'?' · ⚠ 장중 수집 가격':'')+(srFundSectorMedianText(sec)?' · '+srFundSectorMedianText(sec):'')+' · 재무 기준 '+(meta.as_of||'—')+' · 갱신 '+String(meta.generated_at||'').replace('T',' ').slice(0,16);
+  fundamentalScanResults={themeKey:theme.key,reports,top20,recommended:candidates.slice(0,20)};
+  const meta=SR_FUND?.meta||{},sec=SR_FUND?.sectors?.[theme.key];
+  if(status){
+    const info=[theme.label,isIdx?'구성 '+theme.codes.length+'종목':'','점수 산출 '+reports.length+'개','추천 자격 충족 '+candidates.length+'개'];
+    if(isIdx)info.push(idxMissing.length?'미산출 '+idxMissing.length+'개 맨 뒤':'','괴리율 '+theme.maN+'일선 기준','구성종목 기준 '+srIndexAsOf());
+    else if(sec)info.push(srFundSectorMedianText(sec));
+    info.push(meta.price_basis==='intraday'?'장중 수집 가격':'','재무 기준 '+(meta.as_of||'확인 중'),meta.generated_at?'갱신 '+String(meta.generated_at).replace('T',' ').slice(0,16):'');
+    status.textContent=info.filter(Boolean).join(' · ');
+  }
   return top20;
 }
 function srFindFundamentalResultByCode(code){
@@ -4994,6 +5105,8 @@ function srInitFundThemeUI(){
     const search=document.getElementById('krSectorSearch');
     if(search&&(fromRank||key===SR_FUND_ALL_KEY))search.value='';
     if(fromRank)activeFundMarket='ALL';
+    if(srIsIndexKey(key))srFundMode='score';
+    else if(srIsIndexKey(activeFundThemeKey)||activeFundThemeKey===SR_NEAR_KEY)srFundMode='recommend';
     activeFundThemeKey=key;
     await runFundamentalPipeline();
     const dest=document.getElementById('krSelectionBar');
@@ -5009,6 +5122,11 @@ function srInitFundThemeUI(){
       const btn=e.target.closest('[data-rank-peer]');
       if(btn)pick(btn.dataset.rankPeer,true);
     });
+    document.getElementById('fundRankModes')?.addEventListener('click',e=>{
+      const mode=e.target.closest('[data-fund-mode]')?.dataset.fundMode;
+      if(!mode||mode===srFundMode||activeFundThemeKey===SR_NEAR_KEY)return;
+      srFundMode=mode;runFundamentalPipeline();
+    });
   }
   document.querySelectorAll('[data-fund-market]').forEach(b=>{
     if(b.dataset.bound==='1')return;b.dataset.bound='1';
@@ -5020,19 +5138,29 @@ function srFundSnapshotPrice(item){
   if(!(p>0))return '종가 미확인';
   return (item.market?item.market+' · ':'')+Math.round(p).toLocaleString('ko-KR')+'원 · '+(item.closeDate||'')+' '+(item.priceBasis||'종가');
 }
-async function srApplyFundamentalTopPick(result){
-  if(!result?.item)return;
+async function srApplyFundamentalTopPick(results){
+  if(srSearchSeq>0||!results||results.themeKey===SR_NEAR_KEY||results.themeKey!==activeFundThemeKey)return;
+  const result=results.recommended?.[0],label=srFundThemeByKey(results.themeKey).label+(activeFundMarket==='ALL'?'':' · '+activeFundMarket);
+  const badge=document.getElementById('selectedPickBadge'),note=document.getElementById('selectedStockNote');
+  if(!result){
+    if(badge)badge.textContent='분석 종목';
+    if(note)note.textContent=label+' · 추천 자격 충족 종목 없음';
+    return;
+  }
   try{
-    if(srSearchSeq>0)return;
+    const last=window.__srFxLastProfile;
+    if(last?.fundItem===result.fi){
+      if(badge)badge.textContent=label+' · 추천 1위';
+      if(note)note.textContent=label+' · 추천 1위 · '+result.item.name+' · '+srRankDetail(result.fi);
+      return;
+    }
     const p=await buildSearchProfile(result.item);
-    if(srSearchSeq>0)return;
-    const score=Number(p.fundamentalScore?.total||0);
+    if(srSearchSeq>0||results!==fundamentalScanResults||results.themeKey!==activeFundThemeKey||!srRecommendable(p.fundItem))return;
     const t=p.text||{};
-    t.topPickTicker=result.item.code+' · '+(p.market||'')+' · 기준일 '+(result.fi?.price_date||SR_FUND?.meta?.as_of||'최신')+' · FUNDAMENTAL TOP 1';
-    t.topPickScore='Fundamental '+score.toFixed(1)+' / 100 · '+srFundScoreAttractiveness(score);
+    t.topPickTicker=result.item.code+' · '+(p.market||'')+' · 기준일 '+(result.fi?.price_date||SR_FUND?.meta?.as_of||'최신');
     applyProfileText(p);
-    const badge=document.getElementById('selectedPickBadge');if(badge)badge.textContent='🏅 FUNDAMENTAL TOP 1';
-    const note=document.getElementById('selectedStockNote');if(note)note.textContent='Fundamental · '+srFundThemeByKey(activeFundThemeKey).label+' · TOP 1 · '+result.item.name;
+    if(badge)badge.textContent=label+' · 추천 1위';
+    if(note)note.textContent=label+' · 추천 1위 · '+result.item.name+' · '+srRankDetail(result.fi);
   }catch(e){
     console.warn('Fundamental TOP1 Deep Dive 연결 실패',e);
   }
@@ -5424,10 +5552,15 @@ function srRenderEarningsReason(profile){
   }
 }
 
+function srCoverageText(v){return v==null||v===''||!Number.isFinite(Number(v))?'미확인':Math.round(Number(v)*100)+'%'}
+function srQualityText(fi){
+  const s=fi?.score||{},n=fi?.metrics?.n_brokers_3m;
+  return ['Coverage '+srCoverageText(s.coverage),'3개월 증권사 '+(n==null?'미확인':n+'곳'),'신뢰도 '+(s.reliability||'미확인'),fi?.quality?.note].filter(Boolean).join(' · ');
+}
 function srFundModelBreakdownHtml(f){
-  const G=f?.groupLabels||{},order=['growth','profitability','valuation','estimates','stability'];
-  const chips=order.filter(k=>f?.groups?.[k]).map(k=>{const [e,mx]=f.groups[k];return '<span class="fund-model-chip" title="'+srEsc(G[k]||k)+'">'+srEsc(G[k]||k)+' <b>'+Number(e).toFixed(1)+'/'+mx+'</b></span>'}).join('');
-  return '<div class="fund-model-name">'+srEsc(f?.modelName||'Sector Model')+' · Coverage '+Math.round((f?.coverage||0)*100)+'%</div><div class="fund-model-breakdown">'+chips+'</div>';
+  const G=f?.groupLabels||{},order=Object.keys(f?.groups||{});
+  const chips=order.map(k=>{const [e,mx]=f.groups[k];return '<span class="fund-model-chip" title="'+srEsc(G[k]||k)+'">'+srEsc(G[k]||k)+' <b>'+Number(e).toFixed(1)+'/'+srEsc(mx)+'</b></span>'}).join('');
+  return '<div class="fund-model-name">'+srEsc(f?.modelName||'Sector Model')+' · Coverage '+srCoverageText(f?.coverage)+'</div><div class="fund-model-breakdown">'+chips+'</div>';
 }
 function srFundKeyMetricsHtml(fi){
   const m=fi?.metrics||{},pc=v=>(v>=0?'+':'')+Number(v).toFixed(1)+'%';
@@ -5436,6 +5569,8 @@ function srFundKeyMetricsHtml(fi){
   parts.push('ROE '+(m.roe!=null?Number(m.roe).toFixed(1)+'%':'—'));
   parts.push('OP성장 '+(m.op_growth_fwd!=null?pc(m.op_growth_fwd):'—'));
   parts.push('Revision 3M '+(m.revision_3m!=null?pc(m.revision_3m):'—'));
+  if(m.revision_accel!=null)parts.push('Revision 가속도 '+pc(m.revision_accel)+'p');
+  parts.push(...srValuationInputs(m));
   if(m.upside!=null)parts.push('목표가 '+pc(m.upside));
   if(fi?.fin?.fcf_yield!=null)parts.push('FCF수익률 '+Number(fi.fin.fcf_yield).toFixed(1)+'%');
   return parts.map(x=>'<span class="fund-metric-chip">'+srEsc(x)+'</span>').join('');
@@ -5444,12 +5579,15 @@ function srPc(v,d=1){return v==null||!Number.isFinite(Number(v))?'—':(Number(v
 function srDaysTo(iso){if(!iso)return null;const base=new Date((SR_FUND?.meta?.as_of||'')+'T00:00:00+09:00'),d=new Date(iso+'T00:00:00+09:00');if(isNaN(d)||isNaN(base))return null;return Math.round((d-base)/86400000)}
 function srFundRowBadges(fi){
   if(!fi)return'';const b=[],s=fi.score||{},m=fi.metrics||{},tr=fi.trend||{};
-  if(s.eligible===false)b.push(['ex','TOP20 제외: '+(s.excluded||[]).join(', ')]);
-  const scopeRank=srFundRankInfo(fi);
-  if(scopeRank.isNew)b.push(['new','신규 TOP20']);
-  else if(scopeRank.prev&&scopeRank.rank){const d=scopeRank.prev-scopeRank.rank;if(d)b.push([d>0?'up':'down',(d>0?'▲':'▼')+Math.abs(d)+' (전일 '+scopeRank.prev+'위)'])}
-  if(tr.d_score_4w!=null)b.push(['info','4주 '+(tr.d_score_4w>=0?'+':'')+Number(tr.d_score_4w).toFixed(1)+'점']);
-  if(m.n_brokers_3m!=null)b.push([m.n_brokers_3m<=1?'warn':'info','커버 '+m.n_brokers_3m+'곳']);
+  const scopeRank=srFundRankInfo(fi),d=scopeRank.prev?scopeRank.prev-scopeRank.rank:0;
+  if(scopeRank.rank)b.push(['info',scopeRank.label+' 점수 '+scopeRank.rank+'위'+(scopeRank.prev?' · 전일 '+scopeRank.prev+'위':'')]);
+  if(!srRecommendable(fi))b.push(['ex',srEligibilityText(fi)]);
+  if(scopeRank.isNew)b.push(['new',scopeRank.label+' 점수 TOP 20 신규']);
+  else if(d)b.push([d>0?'up':'down',(d>0?'▲':'▼')+Math.abs(d)+'위']);
+  if(srComparable(fi,'4w')&&Number.isFinite(tr.d_score_4w))b.push(['info','4주 '+(tr.d_score_4w>=0?'+':'')+tr.d_score_4w.toFixed(1)+'점']);
+  const n=m.n_brokers_3m;
+  b.push([n!=null&&n<=1?'warn':'info','3개월 증권사 '+(n==null?'미확인':n+'곳')]);
+  if(s.reliability||fi.quality?.note)b.push([s.reliability==='정상'?'info':'warn',['신뢰도 '+(s.reliability||'미확인'),fi.quality?.note].filter(Boolean).join(' · ')]);
   if(fi.fin&&(fi.fin.ocf_ni_bad||0)>=2)b.push(['warn','이익의 질 주의']);
   const dd=srDaysTo(m.next_report_due);if(dd!=null&&dd>=0&&dd<=30)b.push(['info',(m.next_report_q||'')+' 공시기한 D-'+dd]);
   return b.length?'<div class="fund-row-badges">'+b.map(([c,t])=>'<span class="frb frb-'+c+'">'+srEsc(t)+'</span>').join('')+'</div>':'';
@@ -5475,7 +5613,7 @@ function srBandBar(b,label){
     '<div class="fx-band-scale"><span>최저 '+Number(b.min).toFixed(1)+'x</span><span>중앙 '+Number(b.med).toFixed(1)+'x</span><span>최고 '+Number(b.max).toFixed(1)+'x</span></div>'+
     '<div class="fx-band-note">과거 '+b.n+'개년 연말 '+label+' 범위'+(pos!=null?' · 범위 내 위치 '+pos+'%':'')+'</div></div>';
 }
-const SR_FX_TIPS=[["이익의 질 · 현금흐름","회계상 이익이 실제 현금으로 들어오는지 보는 칸입니다.\n좋은 모습: 영업현금흐름이 순이익과 비슷하거나 더 크고, FCF가 플러스로 꾸준함.\n나쁜 모습: 이익은 늘어나는데 현금은 안 들어옴(외상·재고 누적) → 이익의 지속성·회계 품질 의심."],["밸류에이션 밴드","지금 주가가 이 회사의 과거 5년 평가 수준과 비교해 싼지 비싼지 보는 칸입니다.\n막대 왼쪽(초록)일수록 과거 대비 저평가, 오른쪽(빨강)일수록 고평가.\n단, 이익이 구조적으로 커지는 회사는 과거 밴드를 뚫고 올라가는 것이 정상일 수 있습니다."],["재무 레버리지","빚을 얼마나 쓰고 있고 갚을 능력이 있는지 보는 칸입니다.\n낮을수록 금리 상승·업황 둔화에 버티는 힘이 큽니다. 빚이 늘더라도 FCF·영업이익이 같이 늘면 감당 가능, 이익이 줄면서 빚이 늘면 위험."],["주주환원 · 희석","이익이 주주에게 얼마나 돌아오는지(배당·자사주), 반대로 증자·CB로 내 지분이 얼마나 줄었는지 보는 칸입니다.\n배당 증가·주식수 감소 = 주주 친화적, 주식수 증가 = 주당 가치 희석."],["애널리스트 커버리지","증권사가 얼마나 많이 분석하고, 최근 목표가를 올리고 있는지 보는 칸입니다.\n커버가 많을수록 추정치 신뢰도가 높고, 같은 증권사가 목표가를 올리면 확신이 커지는 신호입니다."],["실적 일정","다음 실적 발표가 언제인지 보는 칸입니다. 실적 발표 전후로 추정치와 주가가 크게 움직이므로, 발표 직전 신규 매수는 서프라이즈/쇼크 위험을 감안합니다."],["Peer 비교","같은 Sector 안 경쟁 종목과 지표를 나란히 비교합니다. 성장(OP성장)·수익성(ROE·OPM)이 비슷한데 PER·PBR이 더 낮으면 상대적으로 저평가, 반대면 프리미엄이 붙은 상태입니다."],["영업활동현금흐름","본업(제품 판매·서비스)으로 실제 들어온 현금입니다.\n↑ 올라가면 좋음: 이익이 현금으로 회수되고 투자·배당·빚 상환 여력이 커짐.\n↓ 낮아지거나 마이너스면 주의: 외상매출(매출채권)이나 재고가 쌓여 이익만큼 돈이 안 들어온 것. 성장 초기엔 일시적일 수 있으니 2~3년 흐름으로 판단."],["지배 순이익","지배주주(우리 같은 주주) 몫의 회계상 순이익입니다.\n↑ 올라가면 좋음. 다만 자산 매각 등 일회성 이익이 섞일 수 있으므로 위의 영업현금흐름이 같이 늘었는지 꼭 확인합니다."],["영업CF ÷ 순이익","이익의 질 지표 = 영업현금흐름 ÷ 순이익.\n1.0배 이상: 이익이 현금으로 충분히 뒷받침됨(좋음).\n0.5~1.0배: 보통, 운전자본이 일부 묶임.\n0.5배 미만이 반복되거나 마이너스: 이익은 났는데 현금이 안 들어옴 → 재고·매출채권 누적 또는 공격적 회계 의심. 3년 중 2년 이상이면 -2점.\n※ 감가상각이 큰 장치산업은 1배를 크게 넘는 것이 정상."],["투자활동현금흐름","설비투자(CAPEX)·지분 인수·예금/금융상품 가입 등 투자에 쓴 돈(−)과 자산 매각·금융상품 회수로 들어온 돈(+)의 합입니다.\n성장기 기업은 마이너스가 정상. 영업현금흐름보다 훨씬 크게 빠져나가면 부족분을 재무활동(차입·증자)으로 메웠는지 확인하세요.\n주의: 남는 현금을 예금·금융상품에 넣어도 투자 유출로 잡히므로 CAPEX 줄과 함께 봅니다."],["재무활동현금흐름","차입·사채·유상증자로 들어온 돈(+)과 차입 상환·배당·자사주 매입으로 나간 돈(−)의 합입니다.\n+ 크면: 외부 자금으로 투자를 메우는 중 → 차입이면 부채 증가, 증자면 지분 희석 확인.\n− 이면: 빚을 갚거나 주주에게 돌려주는 중. 영업현금으로 감당하면 건강한 모습."],["현금 증감","영업 + 투자 + 재무 현금흐름의 합 = 그해 회사 현금이 늘거나 준 금액(환율효과 제외 근사).\n공식: 영업CF + 투자CF + 재무CF (+환율효과) = 현금 증감.\n현금이 그대로라면 투자 유출 ≈ 영업CF + 재무CF 가 되어, 투자 재원이 본업 현금인지 외부 조달인지 알 수 있습니다."],["생산성 · 공헌이익","직원 1명이 얼마를 팔고 버는지(생산성)와, 매출이 늘 때 이익이 얼마나 크게 늘어나는지(공헌이익·영업레버리지)를 보는 칸입니다."],["연결 인건비","DART 사업보고서 연결 주석 \"비용의 성격별 분류\"의 종업원급여(급여·퇴직급여·복리후생비 등) 합계입니다. 해외법인 직원 인건비까지 포함되며, 매출 대비 비중이 높을수록 노동집약적인 구조입니다."],["1인당 매출액","매출액 ÷ 기말 직원 수(본사 기준). 사업보고서 직원 현황은 본사(별도) 인원만 공시되므로 연결 매출이 아닌 본사 매출로 나눕니다(연결 매출 ÷ 본사 인원은 해외 매출만 더해져 부풀려짐). 높고 꾸준히 오를수록 같은 인력으로 더 많이 파는 효율적인 회사입니다. 업종마다 수준이 크게 다르므로 같은 업종끼리 비교하세요(장치산업·유통은 높고, 노동집약 업종은 낮음)."],["1인당 영업이익","영업이익 ÷ 직원 수. 직원 1명이 남기는 이익. 1인 평균 급여보다 충분히 크면 인건비를 감당하고도 이익을 내는 구조입니다."],["1인 평균 급여","사업보고서 기준 직원 1인 평균 연봉. 인당 매출·이익 대비 높으면 인건비 부담이 큰 구조입니다."],["직원 수","사업보고서 기준 본사(별도) 기말 인원. 매출보다 직원 수가 빠르게 늘면 생산성이 떨어지는 신호, 매출이 더 빨리 늘면 개선 신호입니다."],["공헌이익률","공헌이익 ÷ 매출 = 매출 1원이 늘 때 고정비를 메우고 이익에 보태는 몫.\n계산(연결 추정): (영업이익 + 상각비 + 인건비) ÷ 매출. 인건비·상각비는 DART 연결 주석 \"비용의 성격별 분류\" 값(해외법인 포함). 변동비는 공시되지 않아 인건비·상각비를 고정비로 가정했습니다. 연결 주석을 아직 못 모은 종목은 본사(별도) 기준으로 대신 표시합니다.\n높을수록 매출이 늘 때 이익이 크게 늘고, 반대로 매출이 줄 때도 이익이 크게 줄어듭니다."],["영업레버리지","DOL = 공헌이익 ÷ 영업이익. 매출이 1% 변할 때 영업이익이 몇 % 변하는지.\n2배면 매출 10% 증가 시 영업이익 약 20% 증가. 높을수록 업황 회복기에 이익이 빠르게 늘지만, 둔화기엔 이익이 빠르게 줄어듭니다."],["손익분기 매출","고정비 ÷ 공헌이익률 = 영업이익이 0이 되는 매출.\n안전한계 = 지금 매출이 손익분기보다 몇 % 위에 있는지. 클수록 매출이 줄어도 적자로 떨어지기 어렵습니다."],["CAPEX","설비투자(공장·장비)에 쓴 돈입니다.\n↑ 늘면: 증설로 미래 매출이 늘 수 있다는 신호지만 당장 현금이 빠져나가고, 수요가 꺾이면 고정비 부담으로 돌아옴. 수주·매출 성장과 같이 늘면 긍정적.\n↓ 줄면: 현금 여유가 생기지만 성장 투자가 끝났다는 뜻일 수도 있음."],["FCF","잉여현금흐름 = 영업현금흐름 − CAPEX. 빚 갚고 배당하고 자사주 살 수 있는 진짜 남는 돈입니다.\n플러스가 꾸준하면 좋음.\n마이너스: 증설기라면 일시적으로 괜찮지만, 3년 연속 마이너스이면서 차입금이 늘면 증자·차입 위험(차입금/자본 100% 초과 시 -1점)."],["PER","PER 밴드 = 주가 ÷ 주당순이익의 과거 5년 연말 범위 안에서 지금의 위치.\n왼쪽(하단)일수록 과거 대비 싸게 거래 중, 오른쪽(상단)일수록 비쌈.\n주의: 현재 값은 12M Forward(미래 이익) 기준이라 이익이 급증할 것으로 예상되면 낮게 나옵니다. 그 예상이 맞는지(추정치 Revision 방향)를 함께 확인하세요. 과거 이익이 작던 해는 PER이 비정상적으로 높게 찍혀 밴드가 넓어집니다."],["PBR","PBR 밴드 = 주가 ÷ 주당순자산의 과거 5년 범위 안 위치.\n왼쪽(하단)일수록 자산가치 대비 싸게 거래 중.\nROE(자본 수익성)가 같이 오르고 있다면 PBR 상단도 정당화될 수 있고, ROE는 떨어지는데 PBR만 상단이면 부담."],["이자발생부채","이자를 내야 하는 빚(차입금·사채)입니다. 외상매입 같은 무이자 부채는 제외.\n↓ 줄면 좋음. ↑ 늘 때는 이유를 봅니다: 증설 투자이고 이익이 따라오면 괜찮고, 적자·현금 부족을 메우려는 것이면 위험."],["차입금 ÷ 영업이익","지금 영업이익으로 빚을 다 갚는 데 몇 년이 걸리는지(상환 연수).\n낮을수록 좋음: 3년 이하 양호, 3~5년 보통, 5년 초과 부담.\n영업적자로 산출 불가면 상환 능력 자체가 의심되는 상태."],["차입금 ÷ 자본","자기자본 대비 이자 내는 빚의 비율.\n낮을수록 좋음: 50% 이하 양호, 100% 초과는 레버리지가 높아 금리 상승·업황 악화에 취약."],["부채비율","부채총계 ÷ 자본(무이자 부채 포함).\n낮을수록 안정적: 100% 이하 양호, 200% 초과 주의, 300% 초과 시 감점.\n조선(선수금)·금융업처럼 업종 특성상 높게 나오는 경우는 업종 평균과 비교."],["당좌비율","(유동자산 − 재고) ÷ 유동부채 = 재고를 팔지 않고도 1년 내 갚을 빚을 감당할 수 있는지.\n높을수록 좋음: 100% 이상 양호, 50% 미만이면 단기 유동성 위험(감점)."],["배당성향","순이익 중 배당으로 나눠준 비율.\n높을수록 주주환원이 적극적. 다만 100%를 넘으면 번 돈보다 많이 주는 것이라 지속성이 의문.\n고성장 기업은 낮은 게 자연스럽고, 그 돈을 성장 투자에 잘 쓰는지가 더 중요."],["주당배당금","1주당 받는 연간 배당금. 해마다 꾸준히 늘면 좋음(이익 성장과 주주환원 의지의 신호)."],["DPS 3년 변화","3년 전 대비 주당배당금 변화율. + 클수록 배당이 빠르게 늘고 있음. 이익 증가 속도와 비슷하게 따라오면 건강한 배당 성장."],["배당수익률","주당배당금 ÷ 현재 주가. 높을수록 주가 대비 현금 수익이 큼.\n주의: 주가가 급락해서 높아진 경우(배당 삭감 위험)인지 확인."],["주식수 3년 변화","주식분할·무상증자 효과를 뺀 실제 주식수 변화(순이익 ÷ EPS로 계산).\n+ (증가): 유상증자·CB/BW 전환 등으로 기존 주주 지분이 희석 → 나쁨. +10% 초과 시 -2점.\n− (감소): 자사주 매입·소각 → 주당 가치 상승, 좋음."],["발행주식수 3년 변화","분할·무상증자까지 포함한 단순 발행주식수 변화(참고용).\n위의 조정치와 차이가 크면 무상증자·액면분할 때문이며, 이 자체로는 주주가치 변화가 없습니다."],["3M 리포트 / 증권사","최근 3개월 리포트 수와 분석한 증권사 수.\n많을수록 컨센서스(추정치) 신뢰도가 높음. 1곳 이하면 추정치가 한 증권사 의견에 좌우되므로 실적 전망 점수를 50% 축소."],["목표가 변경","같은 증권사가 3개월 안에 목표가를 바꾼 방향과 평균 변화율.\n상향이 많으면 실적 확신이 커지는 신호(좋음), 하향이 많으면 실적 눈높이가 낮아지는 경고. 주가보다 먼저 움직이는 경우가 많습니다."],["Consensus 목표가","증권사 평균 목표가와 현재가 대비 상승여력(점수에 쓰는 값).\n높을수록 여력이 크지만, 주가 급락 때는 목표가가 늦게 내려와 상승여력이 기계적으로 커집니다. 그래서 점수는 30%까지만 인정."],["리포트 평균 목표가","최근 3개월 리포트들의 최신 목표가 평균. Consensus보다 높으면 최근 목표가가 올라가는 흐름, 낮으면 내려가는 흐름입니다."],["최근 리포트","가장 최근 리포트 날짜. 오래됐으면(2~3개월 이상) 추정치가 최근 상황을 반영하지 못했을 수 있습니다."],["최근 실적 분기","가장 최근에 발표된 분기 실적. 위 수치들의 기준입니다."],["다음 공시 대상","다음에 발표될 분기. 이 분기 추정치가 최근 올라가고 있으면(Revision 상향) 서프라이즈 가능성, 내려가고 있으면 쇼크 가능성에 대비."],["법정 제출기한","분기 종료 후 45일(연간은 90일)까지 내야 하는 법정 기한. 실제 잠정실적은 보통 이보다 빨리 나오므로 D-30 안쪽부터는 실적 발표 변동성을 감안합니다."],["가격:","점수 계산에 쓴 가격의 기준. \"종가\"면 장 마감 확정 가격, \"장중\"이면 15:30 전에 수집한 임시 가격이라 다음 수집 때 바뀔 수 있습니다."],["전체 ","전체 편입 종목의 Fundamental 순위(TOP20 자격 종목 우선). 전일·4주 대비 변화가 표시되면 순위가 오르는 종목이 이익 개선이 진행 중인 종목입니다."],["점수 이력","점수·순위 이력은 2026-12-11부터 매일 장 마감 후 기록됩니다. 다음 거래일부터 전일 대비, 약 4주 뒤부터 4주 대비 변화가 표시됩니다."],["이익의 질","감점 사유: 최근 3년 중 2년 이상 영업현금흐름이 순이익의 50% 미만. 이익이 현금으로 회수되지 않고 있다는 뜻이라 -2점. 고성장으로 재고·매출채권이 늘어난 경우라면 다음 해 현금 회수가 되는지 확인하세요."],["주식 희석","감점 사유: 분할·무상증자를 제외한 실제 주식수가 3년간 10% 넘게 증가(유상증자·CB 전환 등). 같은 이익을 더 많은 주식이 나눠 가져 주당 가치가 줄어듭니다."],["FCF 3년","감점 사유: FCF가 3년 연속 마이너스인데 차입금이 자본의 100%를 넘음. 투자 자금을 빚으로 메우는 상태라 증자·재무 위험이 있습니다."],["경기민감 이익률 상한","메모리·화학·조선 등 경기민감 업종은 이익률이 과거 최고치를 크게 넘으면 사이클 정점일 수 있어 수익성 점수를 제한합니다. 추정치가 계속 오르고 내후년 성장도 이어지면 75%, 아니면 50%까지만 인정."],["커버 증권사","최근 3개월 분석한 증권사가 1곳 이하라 추정치 신뢰도가 낮습니다. 그래서 실적 전망 점수를 중립 쪽으로 50% 축소했습니다."],["TOP20 제외","컨센서스(추정치 추이·목표가)가 없거나 시총 1,000억 미만이라 TOP20 순위에서 뒤로 뺐습니다. 점수 자체는 유효하지만 추정치 검증·유동성이 부족합니다."],["점수","Fundamental 종합점수(100점). 성장 25·수익성 20·밸류 25·실적전망 20·안정성 10 − 감점."],["Fwd PER","12개월 예상 이익 기준 PER. 낮을수록 이익 대비 싸다. 같은 업종 안에서 비교하세요."],["PEG","PER ÷ 이익성장률. 1 미만이면 성장 대비 싸다(0.5 이하 매우 매력), 2 이상이면 성장 대비 비쌈."],["OP성장","내년 영업이익 컨센서스 성장률. 높을수록 좋지만 추정치가 내려가고 있지 않은지(Revision) 확인."],["ROE","자기자본이익률. 높을수록 자본을 효율적으로 굴림(15% 이상 우수). 높은 ROE가 유지되면 높은 PBR도 정당화."],["OPM","영업이익률(최근 4분기). 높을수록 가격 결정력·경쟁우위. 추세가 오르는지가 중요."],["FCF수익률","FCF ÷ 시가총액. 주가 대비 실제로 남는 현금 비율. 5% 이상이면 매력, 마이너스면 투자 중이거나 현금 소진."],["시총","시가총액. 작을수록 성장 여지는 크지만 유동성·정보 부족 위험이 큼."]];
+const SR_FX_TIPS=[["이익의 질 · 현금흐름","회계상 이익이 실제 현금으로 들어오는지 보는 칸입니다.\n좋은 모습: 영업현금흐름이 순이익과 비슷하거나 더 크고, FCF가 플러스로 꾸준함.\n나쁜 모습: 이익은 늘어나는데 현금은 안 들어옴(외상·재고 누적) → 이익의 지속성·회계 품질 의심."],["밸류에이션 밴드","지금 주가가 이 회사의 과거 5년 평가 수준과 비교해 싼지 비싼지 보는 칸입니다.\n막대 왼쪽(초록)일수록 과거 대비 저평가, 오른쪽(빨강)일수록 고평가.\n단, 이익이 구조적으로 커지는 회사는 과거 밴드를 뚫고 올라가는 것이 정상일 수 있습니다."],["재무 레버리지","빚을 얼마나 쓰고 있고 갚을 능력이 있는지 보는 칸입니다.\n낮을수록 금리 상승·업황 둔화에 버티는 힘이 큽니다. 빚이 늘더라도 FCF·영업이익이 같이 늘면 감당 가능, 이익이 줄면서 빚이 늘면 위험."],["주주환원 · 희석","이익이 주주에게 얼마나 돌아오는지(배당·자사주), 반대로 증자·CB로 내 지분이 얼마나 줄었는지 보는 칸입니다.\n배당 증가·주식수 감소 = 주주 친화적, 주식수 증가 = 주당 가치 희석."],["애널리스트 커버리지","증권사가 얼마나 많이 분석하고, 최근 목표가를 올리고 있는지 보는 칸입니다.\n커버가 많을수록 추정치 신뢰도가 높고, 같은 증권사가 목표가를 올리면 확신이 커지는 신호입니다."],["실적 일정","다음 실적 발표가 언제인지 보는 칸입니다. 실적 발표 전후로 추정치와 주가가 크게 움직이므로, 발표 직전 신규 매수는 서프라이즈/쇼크 위험을 감안합니다."],["Peer 비교","같은 Sector 안 경쟁 종목과 지표를 나란히 비교합니다. 성장(OP성장)·수익성(ROE·OPM)이 비슷한데 PER·PBR이 더 낮으면 상대적으로 저평가, 반대면 프리미엄이 붙은 상태입니다."],["영업활동현금흐름","본업(제품 판매·서비스)으로 실제 들어온 현금입니다.\n↑ 올라가면 좋음: 이익이 현금으로 회수되고 투자·배당·빚 상환 여력이 커짐.\n↓ 낮아지거나 마이너스면 주의: 외상매출(매출채권)이나 재고가 쌓여 이익만큼 돈이 안 들어온 것. 성장 초기엔 일시적일 수 있으니 2~3년 흐름으로 판단."],["지배 순이익","지배주주(우리 같은 주주) 몫의 회계상 순이익입니다.\n↑ 올라가면 좋음. 다만 자산 매각 등 일회성 이익이 섞일 수 있으므로 위의 영업현금흐름이 같이 늘었는지 꼭 확인합니다."],["영업CF ÷ 순이익","이익의 질 지표 = 영업현금흐름 ÷ 순이익.\n1.0배 이상: 이익이 현금으로 충분히 뒷받침됨(좋음).\n0.5~1.0배: 보통, 운전자본이 일부 묶임.\n0.5배 미만이 반복되거나 마이너스: 이익은 났는데 현금이 안 들어옴 → 재고·매출채권 누적 또는 공격적 회계 의심. 3년 중 2년 이상이면 -2점.\n※ 감가상각이 큰 장치산업은 1배를 크게 넘는 것이 정상."],["투자활동현금흐름","설비투자(CAPEX)·지분 인수·예금/금융상품 가입 등 투자에 쓴 돈(−)과 자산 매각·금융상품 회수로 들어온 돈(+)의 합입니다.\n성장기 기업은 마이너스가 정상. 영업현금흐름보다 훨씬 크게 빠져나가면 부족분을 재무활동(차입·증자)으로 메웠는지 확인하세요.\n주의: 남는 현금을 예금·금융상품에 넣어도 투자 유출로 잡히므로 CAPEX 줄과 함께 봅니다."],["재무활동현금흐름","차입·사채·유상증자로 들어온 돈(+)과 차입 상환·배당·자사주 매입으로 나간 돈(−)의 합입니다.\n+ 크면: 외부 자금으로 투자를 메우는 중 → 차입이면 부채 증가, 증자면 지분 희석 확인.\n− 이면: 빚을 갚거나 주주에게 돌려주는 중. 영업현금으로 감당하면 건강한 모습."],["현금 증감","영업 + 투자 + 재무 현금흐름의 합 = 그해 회사 현금이 늘거나 준 금액(환율효과 제외 근사).\n공식: 영업CF + 투자CF + 재무CF (+환율효과) = 현금 증감.\n현금이 그대로라면 투자 유출 ≈ 영업CF + 재무CF 가 되어, 투자 재원이 본업 현금인지 외부 조달인지 알 수 있습니다."],["생산성 · 공헌이익","직원 1명이 얼마를 팔고 버는지(생산성)와, 매출이 늘 때 이익이 얼마나 크게 늘어나는지(공헌이익·영업레버리지)를 보는 칸입니다."],["연결 인건비","DART 사업보고서 연결 주석 \"비용의 성격별 분류\"의 종업원급여(급여·퇴직급여·복리후생비 등) 합계입니다. 해외법인 직원 인건비까지 포함되며, 매출 대비 비중이 높을수록 노동집약적인 구조입니다."],["1인당 매출액","매출액 ÷ 기말 직원 수(본사 기준). 사업보고서 직원 현황은 본사(별도) 인원만 공시되므로 연결 매출이 아닌 본사 매출로 나눕니다(연결 매출 ÷ 본사 인원은 해외 매출만 더해져 부풀려짐). 높고 꾸준히 오를수록 같은 인력으로 더 많이 파는 효율적인 회사입니다. 업종마다 수준이 크게 다르므로 같은 업종끼리 비교하세요(장치산업·유통은 높고, 노동집약 업종은 낮음)."],["1인당 영업이익","영업이익 ÷ 직원 수. 직원 1명이 남기는 이익. 1인 평균 급여보다 충분히 크면 인건비를 감당하고도 이익을 내는 구조입니다."],["1인 평균 급여","사업보고서 기준 직원 1인 평균 연봉. 인당 매출·이익 대비 높으면 인건비 부담이 큰 구조입니다."],["직원 수","사업보고서 기준 본사(별도) 기말 인원. 매출보다 직원 수가 빠르게 늘면 생산성이 떨어지는 신호, 매출이 더 빨리 늘면 개선 신호입니다."],["공헌이익률","공헌이익 ÷ 매출 = 매출 1원이 늘 때 고정비를 메우고 이익에 보태는 몫.\n계산(연결 추정): (영업이익 + 상각비 + 인건비) ÷ 매출. 인건비·상각비는 DART 연결 주석 \"비용의 성격별 분류\" 값(해외법인 포함). 변동비는 공시되지 않아 인건비·상각비를 고정비로 가정했습니다. 연결 주석을 아직 못 모은 종목은 본사(별도) 기준으로 대신 표시합니다.\n높을수록 매출이 늘 때 이익이 크게 늘고, 반대로 매출이 줄 때도 이익이 크게 줄어듭니다."],["영업레버리지","DOL = 공헌이익 ÷ 영업이익. 매출이 1% 변할 때 영업이익이 몇 % 변하는지.\n2배면 매출 10% 증가 시 영업이익 약 20% 증가. 높을수록 업황 회복기에 이익이 빠르게 늘지만, 둔화기엔 이익이 빠르게 줄어듭니다."],["손익분기 매출","고정비 ÷ 공헌이익률 = 영업이익이 0이 되는 매출.\n안전한계 = 지금 매출이 손익분기보다 몇 % 위에 있는지. 클수록 매출이 줄어도 적자로 떨어지기 어렵습니다."],["CAPEX","설비투자(공장·장비)에 쓴 돈입니다.\n↑ 늘면: 증설로 미래 매출이 늘 수 있다는 신호지만 당장 현금이 빠져나가고, 수요가 꺾이면 고정비 부담으로 돌아옴. 수주·매출 성장과 같이 늘면 긍정적.\n↓ 줄면: 현금 여유가 생기지만 성장 투자가 끝났다는 뜻일 수도 있음."],["FCF","잉여현금흐름 = 영업현금흐름 − CAPEX. 빚 갚고 배당하고 자사주 살 수 있는 진짜 남는 돈입니다.\n플러스가 꾸준하면 좋음.\n마이너스: 증설기라면 일시적으로 괜찮지만, 3년 연속 마이너스이면서 차입금이 늘면 증자·차입 위험(차입금/자본 100% 초과 시 -1점)."],["PER","PER 밴드 = 주가 ÷ 주당순이익의 과거 5년 연말 범위 안에서 지금의 위치.\n왼쪽(하단)일수록 과거 대비 싸게 거래 중, 오른쪽(상단)일수록 비쌈.\n주의: 현재 값은 12M Forward(미래 이익) 기준이라 이익이 급증할 것으로 예상되면 낮게 나옵니다. 그 예상이 맞는지(추정치 Revision 방향)를 함께 확인하세요. 과거 이익이 작던 해는 PER이 비정상적으로 높게 찍혀 밴드가 넓어집니다."],["PBR","PBR 밴드 = 주가 ÷ 주당순자산의 과거 5년 범위 안 위치.\n왼쪽(하단)일수록 자산가치 대비 싸게 거래 중.\nROE(자본 수익성)가 같이 오르고 있다면 PBR 상단도 정당화될 수 있고, ROE는 떨어지는데 PBR만 상단이면 부담."],["이자발생부채","이자를 내야 하는 빚(차입금·사채)입니다. 외상매입 같은 무이자 부채는 제외.\n↓ 줄면 좋음. ↑ 늘 때는 이유를 봅니다: 증설 투자이고 이익이 따라오면 괜찮고, 적자·현금 부족을 메우려는 것이면 위험."],["차입금 ÷ 영업이익","지금 영업이익으로 빚을 다 갚는 데 몇 년이 걸리는지(상환 연수).\n낮을수록 좋음: 3년 이하 양호, 3~5년 보통, 5년 초과 부담.\n영업적자로 산출 불가면 상환 능력 자체가 의심되는 상태."],["차입금 ÷ 자본","자기자본 대비 이자 내는 빚의 비율.\n낮을수록 좋음: 50% 이하 양호, 100% 초과는 레버리지가 높아 금리 상승·업황 악화에 취약."],["부채비율","부채총계 ÷ 자본. 업종별 차이가 크므로 비슷한 사업을 하는 기업과 비교하세요."],["당좌비율","(유동자산 − 재고) ÷ 유동부채. 재고를 팔지 않고도 단기 채무를 감당할 수 있는지 나타냅니다."],["배당성향","순이익 중 배당으로 나눠준 비율.\n높을수록 주주환원이 적극적. 다만 100%를 넘으면 번 돈보다 많이 주는 것이라 지속성이 의문.\n고성장 기업은 낮은 게 자연스럽고, 그 돈을 성장 투자에 잘 쓰는지가 더 중요."],["주당배당금","1주당 받는 연간 배당금. 해마다 꾸준히 늘면 좋음(이익 성장과 주주환원 의지의 신호)."],["DPS 3년 변화","3년 전 대비 주당배당금 변화율. + 클수록 배당이 빠르게 늘고 있음. 이익 증가 속도와 비슷하게 따라오면 건강한 배당 성장."],["배당수익률","주당배당금 ÷ 현재 주가. 높을수록 주가 대비 현금 수익이 큼.\n주의: 주가가 급락해서 높아진 경우(배당 삭감 위험)인지 확인."],["주식수 3년 변화","주식분할·무상증자 효과를 뺀 실제 주식수 변화(순이익 ÷ EPS로 계산).\n+ (증가): 유상증자·CB/BW 전환 등으로 기존 주주 지분이 희석 → 나쁨. +10% 초과 시 -2점.\n− (감소): 자사주 매입·소각 → 주당 가치 상승, 좋음."],["발행주식수 3년 변화","분할·무상증자까지 포함한 단순 발행주식수 변화(참고용).\n위의 조정치와 차이가 크면 무상증자·액면분할 때문이며, 이 자체로는 주주가치 변화가 없습니다."],["3M 리포트 / 증권사","최근 3개월 리포트 건수와 분석에 참여한 증권사 수입니다. 발행 건수가 많아도 증권사 수가 적으면 추정치가 일부 의견에 치우칠 수 있습니다."],["목표가 변경","같은 증권사가 3개월 안에 목표가를 바꾼 방향과 평균 변화율.\n상향이 많으면 실적 확신이 커지는 신호(좋음), 하향이 많으면 실적 눈높이가 낮아지는 경고. 주가보다 먼저 움직이는 경우가 많습니다."],["Consensus 목표가","평균 목표가와 현재가 대비 상승여력입니다. 주가가 급락하면 목표가 조정 전에 상승여력이 커질 수 있습니다."],["리포트 평균 목표가","최근 3개월 리포트들의 최신 목표가 평균. Consensus보다 높으면 최근 목표가가 올라가는 흐름, 낮으면 내려가는 흐름입니다."],["최근 리포트","가장 최근 리포트 날짜. 오래됐으면(2~3개월 이상) 추정치가 최근 상황을 반영하지 못했을 수 있습니다."],["최근 실적 분기","가장 최근에 발표된 분기 실적. 위 수치들의 기준입니다."],["다음 공시 대상","다음에 발표될 분기. 이 분기 추정치가 최근 올라가고 있으면(Revision 상향) 서프라이즈 가능성, 내려가고 있으면 쇼크 가능성에 대비."],["법정 제출기한","분기 종료 후 45일(연간은 90일)까지 내야 하는 법정 기한. 실제 잠정실적은 보통 이보다 빨리 나오므로 D-30 안쪽부터는 실적 발표 변동성을 감안합니다."],["가격:","점수 계산에 쓴 가격의 기준. \"종가\"면 장 마감 확정 가격, \"장중\"이면 15:30 전에 수집한 임시 가격이라 다음 수집 때 바뀔 수 있습니다."],["전체 ","전체 점수 순위는 추천 자격과 관계없이 최종점수가 높은 순서입니다. 전일 순위도 동일한 기준으로 집계합니다."],["점수 이력","같은 모델과 기준일에 해당하는 이력만 비교합니다. 모델 개편 첫날에는 이전 모델 대비 등락을 계산하지 않습니다."],["이익의 질","영업현금흐름과 순이익의 차이를 확인합니다. 재고와 매출채권 증가로 현금 회수가 지연될 수 있습니다."],["주식 희석","주식 수가 늘어나면 같은 이익을 더 많은 주식이 나눠 가져 주당 가치가 줄어듭니다."],["FCF 3년","여러 해 잉여현금흐름이 부족한 기업의 차입 부담과 자금 조달 필요성을 확인합니다."],["경기민감 이익률 상한","경기민감 업종은 일시적인 이익 정점의 영향을 줄이기 위해 평가에 이익률 상한을 적용할 수 있습니다."],["커버 증권사","최근 3개월간 분석에 참여한 증권사 수입니다. 증권사가 적으면 전망이 일부 의견에 좌우될 수 있습니다."],["추천 제외","추천 목록에서만 제외합니다. 점수가 산출된 종목이면 전체와 소속 지수의 점수 순위에는 포함됩니다."],["점수","Fundamental 최종점수입니다. 종목별 평가 항목과 반영 배점은 펀더멘탈 종합평가에 표시됩니다."],["Fwd PER","12개월 예상 이익 기준 PER. 낮을수록 이익 대비 싸다. 같은 업종 안에서 비교하세요."],["PEG","PER을 이익 성장률과 비교하는 지표입니다. 산출에 사용한 EPS 기간은 해당 종목의 평가 근거에서 확인하세요."],["OP성장","내년 영업이익 컨센서스 성장률. 높을수록 좋지만 추정치가 내려가고 있지 않은지(Revision) 확인."],["ROE","자기자본이익률. 높을수록 자본을 효율적으로 굴림(15% 이상 우수). 높은 ROE가 유지되면 높은 PBR도 정당화."],["OPM","영업이익률(최근 4분기). 높을수록 가격 결정력·경쟁우위. 추세가 오르는지가 중요."],["FCF수익률","FCF ÷ 시가총액. 주가 대비 실제로 남는 현금 비율. 5% 이상이면 매력, 마이너스면 투자 중이거나 현금 소진."],["시총","시가총액. 작을수록 성장 여지는 크지만 유동성·정보 부족 위험이 큼."]];
 const SR_FX_TIPS_SORTED=[...SR_FX_TIPS].sort((a,b)=>b[0].length-a[0].length);
 function srFxTipFor(txt){
   const s=String(txt||'').replace(/\s+/g,' ').trim();if(!s)return'';
@@ -5561,11 +5699,14 @@ function srRenderFundExtras(profile){
   badges.push(/장중/.test(fi.price_source||'')?'<span class="frb frb-warn">가격: '+srEsc(fi.price_source)+'</span>':'<span class="frb frb-info">가격: '+srEsc((fi.price_source||'KRX 종가')+' '+(fi.price_date||''))+'</span>');
   if(isDetail){badges.push('<span class="frb frb-info">유니버스 외 · 상세 전용(Fundamental 점수 미산출)</span>');const st=srDetailStale(fi);if(st)badges.push('<span class="frb frb-warn">'+srEsc(st)+'</span>')}
   else if(f.fetched_at&&(Date.now()-new Date(f.fetched_at))/864e5>5)badges.push('<span class="frb frb-warn">재무 수집 지연 · 마지막 수집 '+srEsc(String(f.fetched_at).slice(0,10))+'</span>');
-  if(s.eligible===false)badges.push('<span class="frb frb-ex">TOP20 제외: '+srEsc((s.excluded||[]).join(', '))+'</span>');
+  if(!isDetail){
+    badges.push('<span class="frb frb-'+(srRecommendable(fi)?'info':'ex')+'">'+srEsc(srEligibilityText(fi))+'</span>');
+    badges.push('<span class="frb frb-'+(s.reliability&&s.reliability!=='정상'?'warn':'info')+'">'+srEsc(srQualityText(fi))+'</span>');
+  }
   const detailRank=srRankDetail(fi);
   badges.push('<span id="fundDetailRank" class="frb frb-info"'+(detailRank?'':' hidden')+'>'+srEsc(detailRank)+'</span>');
-  if(!isDetail&&tr.prev_rank_1d==null&&tr.d_score_4w==null)badges.push('<span class="frb frb-info">점수 이력은 2026-12-11부터 매일 누적</span>');
-  (s.flags||[]).forEach(fl=>{if(fl==='peak_margin')badges.push('<span class="frb frb-warn">경기민감 이익률 상한 '+Math.round((s.peak_cap||0.5)*100)+'%</span>');if(fl==='thin_coverage')badges.push('<span class="frb frb-warn">3M 커버 증권사 '+(m.n_brokers_3m??0)+'곳 → 전망 점수 50% 축소</span>')});
+  if(!isDetail&&!srComparable(fi))badges.push('<span class="frb frb-info">점수 이력 · 같은 모델의 전일 비교 자료 없음</span>');
+  (s.flags||[]).forEach(fl=>{if(fl==='peak_margin'&&s.peak_cap!=null)badges.push('<span class="frb frb-warn">경기민감 이익률 상한 '+Math.round(s.peak_cap*100)+'%</span>');if(fl==='thin_coverage')badges.push('<span class="frb frb-warn">커버 증권사 부족 · 전망 해석 주의</span>')});
   (s.penalties||[]).forEach(p=>badges.push('<span class="frb frb-down">-'+p[0]+' '+srEsc(p[1])+'</span>'));
   const yrs=f.years||[];
   const cfMode=window.__srCfMode==='Q'?'Q':'Y';
@@ -5629,10 +5770,10 @@ function srRenderFundExtras(profile){
     if(!pd.none)prodNote+='1인당 지표는 사업보고서 직원 현황이 본사(별도) 인원만 공시돼 본사 매출 ÷ 본사 인원으로 계산합니다(해외법인 인원·매출 제외).';
   }
   const facts=rows=>'<div class="facts">'+rows.map(([k,v])=>'<div class="fact-row"><span>'+srEsc(k)+'</span><b>'+srEsc(String(v))+'</b></div>').join('')+'</div>';
-  const peers=Object.values(SR_FUND?.items||{}).filter(x=>x.primary_sector===fi.primary_sector&&x.score&&x.score.status!=='INSUFFICIENT').sort((a,b)=>b.score.total-a.score.total);
+  const peers=Object.values(SR_FUND?.items||{}).filter(x=>x.primary_sector===fi.primary_sector&&srScored(x)).sort(srCompareScore);
   let list=peers.slice(0,6);if(!list.some(x=>x.code===fi.code))list=[...list.slice(0,5),fi];
   const sec=FUNDAMENTAL_THEMES.find(t=>t.key===fi.primary_sector)?.label||fi.primary_sector||'';
-  const peerHtml='<table class="table fx-table fx-peer"><thead><tr><th>종목</th><th>점수</th><th>Fwd PER</th><th>PEG</th><th>PBR</th><th>OP성장</th><th>ROE</th><th>OPM</th><th>FCF수익률</th><th>시총</th></tr></thead><tbody>'+list.map(x=>{const q=x.metrics||{};return'<tr class="screening-stock-row'+(x.code===fi.code?' fx-self':'')+'" data-code="'+x.code+'" tabindex="0" role="button"><td>'+srEsc(x.name)+'</td><td>'+num(x.score?.total,1)+'</td><td>'+num(q.fper,1,'x')+'</td><td>'+num(q.peg,2)+'</td><td>'+num(q.pbr,2,'x')+'</td><td>'+srPc(q.op_growth_fwd,0)+'</td><td>'+num(q.roe,1,'%')+'</td><td>'+num(q.opm_ttm,1,'%')+'</td><td>'+num(x.fin?.fcf_yield,1,'%')+'</td><td>'+(x.marketcap?won(x.marketcap/1e8)+'억':'—')+'</td></tr>'}).join('')+'</tbody></table>';
+  const peerHtml='<table class="table fx-table fx-peer"><thead><tr><th>종목</th><th>점수</th><th>Fwd PER</th><th>PEG</th><th>PBR</th><th>OP성장</th><th>ROE</th><th>OPM</th><th>FCF수익률</th><th>시총</th></tr></thead><tbody>'+list.map(x=>{const q=x.metrics||{};return'<tr class="screening-stock-row'+(x.code===fi.code?' fx-self':'')+'" data-code="'+x.code+'" tabindex="0" role="button"><td>'+srEsc(x.name)+'</td><td>'+num(srScored(x)?x.score.total:null,1)+'</td><td>'+num(q.fper,1,'x')+'</td><td>'+num(q.peg,2)+'</td><td>'+num(q.pbr,2,'x')+'</td><td>'+srPc(q.op_growth_fwd,0)+'</td><td>'+num(q.roe,1,'%')+'</td><td>'+num(q.opm_ttm,1,'%')+'</td><td>'+num(x.fin?.fcf_yield,1,'%')+'</td><td>'+(x.marketcap?won(x.marketcap/1e8)+'억':'—')+'</td></tr>'}).join('')+'</tbody></table>';
   el.innerHTML='<h3 class="subhead">펀더멘탈 체크 · '+srEsc(fi.name)+' <small class="fx-tip-hint">점선 밑줄 항목에 마우스를 올리면 해석 방법이 나옵니다</small></h3><div class="fund-row-badges" style="margin-bottom:10px">'+badges.join('')+'</div>'+
     '<div class="fx-grid">'+
     '<div class="fx-box"><div class="fx-cf-head"><h4>이익의 질 · 현금흐름</h4>'+cfToggle+'</div>'+cfHtml+'<p class="note">'+srEsc(cfNote)+'</p></div>'+
@@ -5715,7 +5856,7 @@ function srMarkIntraday(d){
 function srFundDayPoints(fi,total){
   const tr=fi?.trend, meta=SR_FUND?.meta;
   const prev=tr?.date_1d, today=meta?.as_of;
-  if(!prev || !(prev<today) || prev!==meta?.history_dates?.prev || !Number.isFinite(tr?.d_score_1d) || !Number.isFinite(total))
+  if(!srComparable(fi)||!Number.isFinite(tr?.d_score_1d)||!Number.isFinite(total))
     return '<span class="sector-pt fund-day-pt" title="전 거래일 비교 자료 없음">전일 −</span>';
   const n=Math.round(tr.d_score_1d*10), old=(Math.round(total*10)-n)/10;
   const text=(n>0?'+':n<0?'−':'')+(Math.abs(n)/10).toFixed(1)+'p';
@@ -5727,13 +5868,13 @@ function srRenderFundTop20Rows(list,offset=0){
   const showSector=activeFundThemeKey===SR_FUND_ALL_KEY;
   el.innerHTML=list.map((x,i)=>x.missing?
     '<tr class="fund-index-missing'+(x.known?' screening-stock-row" data-code="'+srEsc(x.code)+'" tabindex="0" role="button" aria-label="'+srEsc(x.name)+' 상세분석 보기" title="클릭하여 상세분석"':'" title="신규 편입 등으로 종목 DB·재무 자료 미수집"')+'>'+
-    '<td>—</td><td><div class="fund-stock-name">'+srEsc(x.name)+'</div><span class="fund-price-snapshot">'+srEsc((x.market||'')+' · '+x.code)+'</span></td>'+
-    '<td><div class="fund-score-main">—</div></td><td class="fund-model-cell">재무 자료 미수집 · 점수 미산출</td><td class="fund-metric-cell">—</td>'+
-    '<td><span class="fund-val-answer">순위 제외</span></td></tr>':
-    '<tr data-code="'+x.item.code+'" class="screening-stock-row" tabindex="0" role="button" aria-label="'+srEsc(x.item.name)+' 상세분석 보기" title="클릭하여 상세분석">'+
-    '<td>'+(offset+i+1)+'</td>'+
+    '<td>'+(x.maGap?offset+i+1:'−')+'</td><td><div class="fund-stock-name">'+srEsc(x.name)+'</div><span class="fund-price-snapshot">'+srEsc((x.market||'')+' · '+x.code)+'</span>'+(x.maGap?srMaGapSlot(x.item):'')+'</td>'+
+    '<td><div class="fund-score-main">미산출</div></td><td class="fund-model-cell">'+srEsc(x.fi?srQualityText(x.fi):'재무 자료 미수집')+'</td><td class="fund-metric-cell">−</td>'+
+    '<td><span class="fund-val-answer">미순위</span></td></tr>':
+    '<tr data-code="'+srEsc(x.item.code)+'" data-eligible="'+srRecommendable(x.fi)+'" data-score-rank="'+(srFundRankInfo(x.fi).rank||'')+'" class="screening-stock-row" tabindex="0" role="button" aria-label="'+srEsc(x.item.name)+' 상세분석 보기" title="클릭하여 상세분석">'+
+    '<td aria-label="'+(activeFundThemeKey===SR_NEAR_KEY?'괴리율 순번':srFundMode==='recommend'?'추천 순번':'선택 범위 점수 순위')+' '+(offset+i+1)+'">'+(offset+i+1)+'</td>'+
     '<td><div class="fund-stock-name">'+srEsc(x.item.name)+'</div><span class="fund-price-snapshot">'+srEsc(srFundSnapshotPrice(x.item))+((showSector||x.fi.primary_sector!==activeFundThemeKey)&&x.f.sectorLabel?' · 대표: '+srEsc(x.f.sectorLabel):'')+'</span>'+srMaGapSlot(x.item)+srFundRowBadges(x.fi)+'</td>'+
-    '<td><div class="fund-score-main">'+x.f.total.toFixed(1)+'</div>'+srFundDayPoints(x.fi,x.f.total)+'<div class="fund-score-meta">Base '+x.f.base.toFixed(1)+' · Penalty -'+Number(x.f.riskPenalty||0).toFixed(0)+'</div></td>'+
+    '<td><div class="fund-score-main">'+x.f.total.toFixed(1)+'</div>'+srFundDayPoints(x.fi,x.f.total)+'<div class="fund-score-meta">Base '+x.f.base.toFixed(1)+' · Penalty -'+Number(x.f.riskPenalty||0).toFixed(1)+'</div></td>'+
     '<td class="fund-model-cell">'+srFundModelBreakdownHtml(x.f)+'</td>'+
     '<td class="fund-metric-cell">'+srFundKeyMetricsHtml(x.fi)+'</td>'+
     '<td><span class="fund-val-answer '+srFundValClass(srFundScoreAttractiveness(x.f.total))+'" title="'+srEsc(srFundAttrTitle(x.f.total))+'">'+srEsc(srFundScoreAttractiveness(x.f.total))+'</span></td></tr>'
@@ -5745,6 +5886,7 @@ async function runFundamentalPipeline(){
   if(btn)btn.disabled=true;
   try{
     await srRunFundTheme(activeFundThemeKey,status);
+    await srApplyFundamentalTopPick(fundamentalScanResults);
   }catch(e){
     console.error(e);
     if(status)status.textContent='Fundamental Sector 조회 실패: '+e.message;
@@ -5755,9 +5897,17 @@ async function runFundamentalPipeline(){
 async function srReloadFundamentals(){
   const status=document.getElementById('fundamentalScanStatus');
   if(status)status.textContent='최신 Fundamental 데이터를 다시 불러오는 중...';
+  const previous=window.__srFxLastProfile,seq=srSearchSeq;
   await Promise.all([loadFundamentalThemeConfig(),srLoadFundamentals(true),srLoadIndexMembers(true)]);
   srRenderSectorRanking();
   await runFundamentalPipeline();
+  if(seq&&seq===srSearchSeq&&previous&&previous===window.__srFxLastProfile&&previous.fundItem!==srFundItem(previous.stock_code)){
+    const item=srScreeningItemByCode(previous.stock_code);
+    if(item){
+      const refreshed=await buildSearchProfile(item);
+      if(seq===srSearchSeq&&previous===window.__srFxLastProfile)applyProfileText(refreshed);
+    }
+  }
 }
 let automaticScreeningStarted=false;
 async function runAutomaticScreenings(){
@@ -5768,8 +5918,8 @@ async function runAutomaticScreenings(){
   try{
     if(fStatus)fStatus.textContent='Fundamental 데이터 불러오는 중...';
     await srLoadFundamentals();
-    const fundamentalTop20=await srRunFundTheme(activeFundThemeKey,fStatus);
-    if(fundamentalTop20?.[0])await srApplyFundamentalTopPick(fundamentalTop20[0]);
+    await srRunFundTheme(activeFundThemeKey,fStatus);
+    await srApplyFundamentalTopPick(fundamentalScanResults);
     try{srMarkIntraday(autoData)}catch(e){console.warn('market context failed',e)}
   }catch(e){
     console.error('automatic screening failed',e);
