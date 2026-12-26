@@ -1226,6 +1226,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 </style>
 <style>@media(max-width:900px){#fundExtras .fund-row-badges .frb{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;border-radius:9px}}</style>
 <script src="./scripts/room-compare.js?v=20261225-1"></script>
+<script src="./scripts/sector-stock-map.js?v=20261227-1"></script>
 </head>
 <body>
 <!-- BUILD: stock-room-deepdive-earnings-chart-v45-20261017 -->
@@ -2077,6 +2078,7 @@ rules.flow=flowRule();drawRules();
       </div>
       <details id="krMembers" hidden><summary>편입 종목 보기</summary><p>연관: 대표 업종이 다른 종목 · 미산출: 점수가 없어 순위에 포함하지 않는 종목. 종목을 누르면 상세분석으로 이동합니다.</p><div></div></details>
     </div>
+    <div class="card" id="sectorStockMap" style="margin-top:14px" hidden></div>
     <div class="scan-toolbar">
       <button type="button" class="btn dark" id="fundamentalScanBtn">최신 데이터 새로고침</button>
       <span class="scan-status" id="fundamentalScanStatus">Fundamental 데이터를 불러오는 중입니다...</span>
@@ -5112,7 +5114,20 @@ function srFundThemeByKey(key){
   if(srIsIndexKey(key)){const d=SR_INDEX_DEFS[key];return{key,label:d.label,index:d.id,market:d.market,desc:d.desc,maN:d.ma,subsectors:[],themes:[],codes:srIndexMemberRows(key).map(r=>String(r[0]))}}
   return FUNDAMENTAL_THEMES.find(x=>x.key===key)||FUNDAMENTAL_THEMES[0];
 }
+let srStockMap=null,srStockMapNext=null;
+function srShowStockMap(theme){ // 종목 포지셔닝맵: scripts/sector-stock-map.js, 화면 가까이 왔을 때 자료를 불러온다
+  const box=document.getElementById('sectorStockMap');if(!box||!window.SectorStockMap)return;
+  box.hidden=theme.key===SR_FUND_ALL_KEY||!!theme.index;if(box.hidden)return;
+  const codes=theme.codes.filter(c=>activeFundMarket==='ALL'||!SR_FUND?.items?.[c]||SR_FUND.items[c].market===activeFundMarket);
+  srStockMapNext={sector:theme.key,label:theme.label+(activeFundMarket==='ALL'?'':' · '+activeFundMarket),codes};
+  if(srStockMap){srStockMap.set(srStockMapNext);return}
+  if(box.dataset.wait)return;box.dataset.wait='1';
+  const ob=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;ob.disconnect();
+    srStockMap=SectorStockMap.create(box,{seg:true,onOpen:c=>srOpenScreeningStock(c)});srStockMap.set(srStockMapNext)},{rootMargin:'900px 0px'});
+  ob.observe(box);
+}
 function srShowPeerMembers(theme){
+  srShowStockMap(theme);
   const box=document.getElementById('krMembers');if(!box)return;
   const combined=theme.key===SR_FUND_ALL_KEY||!!theme.index;
   box.hidden=combined;if(combined){box.open=false;return}
@@ -5626,7 +5641,7 @@ function srRenderSectorRanking(){
     const confidence=r?'<div class="sector-confidence"><b>신뢰도 '+srEsc(r.reliability||'미확인')+'</b><span>커버리지 '+(Number.isFinite(r.coverage_pct)?r.coverage_pct.toFixed(1)+'%':'미확인')+'</span>'+(c?.warning?'<span class="sector-alert">집중 경고 · '+srEsc(c.name||c.code)+'</span>':'')+'</div>':'';
     return '<tr data-sector-key="'+srEsc(x.key)+'" data-overall-rank="'+rank+'" data-diverse-rank="'+(placement||'')+'" data-capped="'+!!x.capped+'">'+
       '<td class="rank" data-mode-label="'+(full?'전체':'분산')+'">'+(full?rank:i+1)+'</td>'+
-      '<td><div class="sector-name-wrap"><button type="button" class="kr-rank-link" data-rank-peer="'+srEsc(x.key)+'" title="해당 섹터 종목 순위 보기">'+srEsc(x.name)+'</button>'+flags+'</div><div class="sector-placement">'+label+'</div>'+confidence+'</td>'+
+      '<td><div class="sector-name-wrap"><button type="button" class="kr-rank-link" data-rank-peer="'+srEsc(x.key)+'" title="해당 섹터 종목 포지셔닝맵과 순위 보기">'+srEsc(x.name)+'</button>'+flags+'</div><div class="sector-placement">'+label+'</div>'+confidence+'</td>'+
       '<td><div class="sector-subsector" title="'+srEsc((x.subsectors||[]).join(' · '))+'">'+srEsc((x.subsectors||[]).slice(0,3).join(' · ')||'—')+'</div></td>'+
       '<td><span class="sector-actual-cycle">'+srEsc(srSectorActualCycle(x))+'</span></td>'+
       '<td><span class="tag cycle-status '+cls+'">'+srEsc(x.attractiveness)+'</span></td>'+
