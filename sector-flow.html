@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0B1F3A"><title>섹터 수급 | MY Stock Room</title>
+<style>
+:root{--navy:#0b1f3a;--blue:#1769e0;--text:#18263a;--sub:#5b6b80;--bg:#f6f8fb;--border:#e1e7ef;--soft:#f3f7fc;--buy:#cf293b;--sell:#175fc6;--flow:#0b8a76;--warn:#8a5207}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 Pretendard,"Noto Sans KR",system-ui,sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}a{color:var(--blue)}[hidden]{display:none!important}
+.layout{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:100vh}
+.side{position:fixed;inset:0 auto 0 0;width:245px;background:linear-gradient(180deg,#0b1f3a,#091526);padding:25px 16px;overflow:auto;color:#fff;z-index:10}
+.brand{font-size:20px;font-weight:900;margin:0 7px 22px}
+.side a{display:flex;align-items:center;border-radius:10px;padding:11px 12px;margin:3px 0;text-decoration:none;color:#cad5e2;font-weight:750}
+.side a:hover,.side a.active{background:#223d61;color:#fff}
+.main{grid-column:2;min-width:0;max-width:1320px;width:100%;margin:auto;padding:30px 31px 70px}
+h1{margin:0;font-size:32px;line-height:1.2;letter-spacing:-1px}h2{margin:0;font-size:19px;letter-spacing:-.4px}p{margin:0}small{font-size:12.5px;color:var(--sub)}
+.asof{margin:7px 0 0;color:var(--sub);font-size:13px}.asof b{color:var(--text)}
+.chip{display:inline-flex;white-space:nowrap;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:800;border:1px solid #f3dfb1;color:var(--warn);background:#fff7e6;margin-right:6px}.chip.settled{color:#067a5d;background:#eafaf3;border-color:#b5e5d4}
+.card{border:1px solid var(--border);background:#fff;border-radius:15px;padding:20px;margin:16px 0;min-width:0}
+.line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px}.sub{color:var(--sub);font-size:13px;margin:6px 0}.flag{color:var(--warn);font-size:12.5px;font-weight:800}
+.box{padding:12px 15px;background:var(--soft);border-radius:10px;font-size:13.5px;line-height:1.7}
+button,select{font:inherit}button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;margin-top:4px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:9px;overflow:hidden;background:#fff;flex:none}.seg button{border:0;background:transparent;padding:8px 17px;font-size:13.5px;font-weight:800;color:#4d5e74;cursor:pointer}.seg button+button{border-left:1px solid var(--border)}.seg button:hover{background:#eaf0f8}.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:14px 0}
+.pick{border:1px solid transparent;text-align:left;color:inherit;display:block;width:100%;padding:13px 15px;border-radius:12px;background:var(--soft);cursor:pointer;min-width:0}.pick:hover{border-color:#a9c4ea}.pick .title{font-weight:850;font-size:16px;letter-spacing:-.3px}.pick strong{font-size:18px;font-weight:850}.pick>span{display:block;font-size:12.5px;color:var(--sub)}.pick .new{color:var(--blue);font-weight:750}
+.track{height:7px;margin:8px 0 6px;border-radius:4px;background:#dfe6ef;position:relative}.track i{display:block;height:100%;border-radius:4px;background:var(--buy)}.track b{position:absolute;top:-3px;height:13px;width:2px;background:var(--navy)}
+.fx{display:grid;grid-template-columns:auto 1fr;gap:1px 8px;margin-top:7px;font-size:12.5px}.fx span{color:var(--sub)}.fx em{font-style:normal;text-align:right;font-weight:700}
+.up,.fx em.up{color:var(--buy)}.dn,.fx em.dn{color:var(--sell)}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--sub);margin:8px 0}.key i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.key i.ring{border:2px solid var(--navy);width:11px;height:11px;vertical-align:-1px}
+svg{display:block;width:100%}svg text{font-family:inherit}.b{cursor:pointer}
+#info{border-top:1px solid var(--border);padding:11px 0 2px;font-size:13.5px;min-height:46px}#info b{font-size:14.5px}
+.quad{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.quad>div{background:var(--soft);border-radius:11px;padding:11px 14px}.quad h3{font-size:13.5px;margin:0 0 4px}
+.nm{border:0;background:none;padding:2px 5px;margin:1px 3px 1px -5px;color:var(--text);font-size:13.5px;border-radius:6px;cursor:pointer}.nm:hover{background:#dfe9f7}.nm.on{background:var(--navy);color:#fff}td .nm{font-weight:750;text-align:left}.nm.link{color:var(--blue);font-weight:750}
+#detail{scroll-margin-top:72px}.controls{margin:12px 0}label{display:block;font-size:12.5px;color:var(--sub)}select{background:#fff;color:var(--text);border:1px solid var(--border);border-radius:9px;padding:9px 11px;font-size:14px;width:100%;margin-top:3px;cursor:pointer}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0}.four div{background:var(--soft);border-radius:10px;padding:10px 13px;font-size:12.5px;color:var(--sub)}.four b{display:block;font-size:16px;font-weight:850}.four .on{box-shadow:inset 0 0 0 2px var(--navy)}
+.cap{font-size:13px;font-weight:800;margin:12px 0 3px}.cap small{font-weight:500;margin-left:4px}#tip{font-size:12.5px;color:var(--sub);min-height:21px;margin:2px 0 9px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.two div{background:var(--soft);border-radius:11px;padding:12px 15px;font-size:12.5px;color:var(--sub)}.two b{display:block;font-size:21px;font-weight:850}
+table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{text-align:right;padding:9px 7px;border-bottom:1px solid #e8edf3}th{font-size:12.5px;color:#4a5b70;font-weight:800}td:first-child,th:first-child{text-align:left}.ar{letter-spacing:3px;white-space:nowrap}
+.more{padding:9px 14px;border:1px solid var(--border);border-radius:10px;background:#fff;font-weight:800;font-size:13px;color:#33445b;cursor:pointer}.more:hover{background:#eaf0f8}
+summary{color:var(--blue);cursor:pointer;font-size:13.5px;font-weight:700;margin:13px 0 4px}details p{font-size:13px;color:var(--sub);margin:6px 0;line-height:1.75}.case{padding:8px 0;border-bottom:1px solid #e8edf3;font-size:13.5px}.case small{display:block}
+.err{color:var(--buy);font-weight:800}.src{color:var(--sub);font-size:12.5px;line-height:1.75;margin-top:18px}
+@media(max-width:1180px){.cols{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.layout{display:block}.side{position:static;width:auto;padding:12px 16px;display:flex;align-items:center;gap:6px;overflow-x:auto}.brand{font-size:16px;white-space:nowrap;margin:0 6px 0 0}.side a{white-space:nowrap;padding:7px 9px;font-size:12px}.main{padding:22px 16px 45px}}
+@media(max-width:620px){.main{padding:18px 11px 40px}h1{font-size:27px}.card{padding:14px}.cols{grid-template-columns:minmax(0,1fr);gap:7px}.pick{display:grid;grid-template-columns:1fr auto;column-gap:8px;padding:11px 12px}.pick .track{grid-column:1/3}.pick>span.r,.pick strong{text-align:right}.pick strong{font-size:16px}.lead .fx{grid-column:1/3;grid-template-columns:auto 1fr auto 1fr;gap:1px 9px;margin-top:4px}.seg{width:100%}.seg button{flex:1;padding:9px 0}.bar small{display:none}.quad{gap:7px}.quad>div{padding:10px}.nm{font-size:12.5px;padding:4px 5px}.four{gap:5px}.four div{padding:8px;font-size:11px}.four b{font-size:12.5px}.two{gap:7px}.hide{display:none}td,th{font-size:12px;padding:8px 3px}th{font-size:11.5px}}
+</style></head>
+<body><div class="layout">
+<nav class="side" aria-label="사이트 메뉴">
+  <div class="brand">MY Stock Room</div>
+  <a href="./markets.html">시장 선택</a>
+  <a href="./index.html?market=kr">국내주식</a>
+  <a href="./sector-flow.html" class="active" aria-current="page">섹터 수급</a>
+  <a href="./investor-trend.html">수급상세</a>
+  <a href="./us.html">미국주식</a>
+  <a href="./leading.html">선행지표</a>
+</nav>
+<main class="main">
+  <h1>섹터 수급</h1><p class="asof" id="asof" aria-live="polite">섹터 수급 데이터를 불러오는 중입니다.</p>
+  <div id="content" hidden>
+  <section class="card"><div class="line"><h2>현재 주도 섹터</h2><small id="leadr"></small></div><div id="lead" class="cols"></div><div class="box" id="leadx"></div></section>
+  <div class="bar"><div class="seg" id="seg" role="group" aria-label="순매수 기간"></div><small>기간을 바꾸면 아래 순위, 포지셔닝맵, 표, 검증이 함께 바뀝니다.</small></div>
+  <section class="card"><div class="line"><h2 id="t1"></h2><span class="flag">예측력 미확정 · 매수 신호 아님</span></div><p class="sub" id="s1"></p><div id="picks" class="cols"></div><div class="box" id="ev"></div><p class="sub" id="sell"></p></section>
+  <section class="card"><div class="line"><h2>포지셔닝맵</h2><small id="mt"></small></div><p class="sub">오른쪽일수록 외국인이 많이 샀고, 위쪽일수록 같은 기간 주가가 섹터 평균보다 더 올랐습니다. 원을 누르면 최근 4주 이동 경로가 나옵니다.</p>
+    <div class="key"><span><i style="background:var(--buy)"></i>최근 5일 외국인 순매수</span><span><i style="background:var(--sell)"></i>최근 5일 외국인 순매도</span><span><i class="ring"></i>현재 주도 섹터</span><span>원 크기: 거래대금</span><span>괄호 안 숫자: 지도 범위를 벗어난 실제 값</span></div>
+    <svg id="map" role="img" aria-label="외국인 순매수 강도와 주가 상대수익 포지셔닝맵"></svg><div id="info" aria-live="polite"></div><div class="quad" id="quad"></div></section>
+  <section class="card" id="detail"><div class="line"><h2>섹터 들여다보기</h2><small id="tag"></small></div><div class="controls"><label>섹터<select id="sec"></select></label></div><div class="four" id="four"></div>
+    <div class="cap">주가 흐름<small>240거래일 전 = 100, 소속 종목 중앙값. 회색은 섹터 평균</small></div><svg id="c1" role="img" aria-label="섹터 주가 흐름"></svg>
+    <div class="cap">외국인 누적 순매수<small>240거래일 전 = 0</small></div><svg id="c2" role="img" aria-label="외국인 누적 순매수"></svg><div id="tip"></div>
+    <div class="box" id="hist"></div><details><summary>상위 5개에 들었던 날짜와 이후 20거래일 결과</summary><div id="cases"></div></details><p class="sub" id="stocks"></p></section>
+  <section class="card"><div class="line"><h2>전체 섹터 순위</h2><label style="flex:0 1 200px">정렬<select id="order"><option value="0">거래대금 대비 순매수</option><option value="1">순매수 금액</option><option value="4">주가(섹터 평균 대비)</option></select></label></div><table><thead><tr><th>섹터</th><th>순매수</th><th>거래대금 대비</th><th>5·20·60·120일</th><th>주가</th><th class="hide">기관</th><th class="hide">외국인 흐름</th></tr></thead><tbody id="rows"></tbody></table><div class="line" style="margin-top:12px"><small>▲ 순매수, ▼ 순매도. 주가는 섹터 평균 대비 %p입니다.</small><button class="more" id="more" type="button"></button></div></section>
+  <section class="card"><h2 id="vt"></h2><p class="sub">상위 5개 섹터를 그대로 따라갔다면 이후 20거래일 동안 섹터 평균보다 얼마나 더 벌었는지입니다. 매매 비용은 빼지 않았고, 2026.12.24까지 계산한 고정값입니다.</p><div class="two" id="pair"></div><div class="cap">연도별 평균 초과수익<small>%p, 20거래일 기준</small></div><svg id="yr" role="img" aria-label="연도별 초과수익"></svg>
+    <details><summary>어떻게 계산했나요?</summary>
+    <p>섹터마다 거래대금이 큰 7개 종목의 외국인·기관 일별 순매수 수량에 KRX 종가를 곱해 더했습니다. 섹터 주가는 소속 종목 전체의 기간 수익률 중앙값이고, 섹터 평균은 전체 섹터 값의 평균입니다.</p>
+    <p>현재 주도 섹터는 5거래일 수익률 중앙값 상위 5개입니다. 거래 비중은 전체 섹터 거래대금에서 차지하는 비중을 직전 20거래일과 비교한 값입니다.</p>
+    <p>과거 검증은 2015년 7월부터 5거래일 간격으로 560번, 그때까지의 순매수만으로 상위 5개를 고르고 이후 20거래일 결과와 비교했습니다. 비교 구간은 서로 겹칩니다. 섹터별 사례는 겹치지 않도록 20거래일 간격 140번만 세었습니다.</p>
+    <p>120일 기준은 신호 10개와 예측 기간 3개, 모두 30가지를 비교한 뒤 눈에 띈 결과입니다. 이를 감안한 p값은 0.05~0.07로 경계선이며, 순위 전체로 보면 많이 산 순서와 수익 순서는 거의 관계가 없었습니다.</p>
+    <p>현재 섹터 분류와 거래대금 상위 종목을 과거에 적용했고 상장폐지 종목이 빠져 있어, 과거 성과가 실제보다 좋게 나왔을 수 있습니다.</p></details></section>
+  <p class="src" id="src"></p>
+  </div>
+</main></div>
+<script>
+(async()=>{
+const $=i=>document.getElementById(i),P=[5,20,60,120],NS='http://www.w3.org/2000/svg',RAW='https://raw.githubusercontent.com/inthezeka/stock-research-auto/main/';
+const get=async u=>{try{const r=await fetch(u+'?v='+Math.floor(Date.now()/6e4),{cache:'no-store'});return r.ok?await r.json():null}catch(e){return null}};
+const newest=async p=>{const a=(await Promise.all([get('./'+p),get(RAW+p)])).filter(Boolean);return a.sort((x,y)=>String(y.updated_at||'').localeCompare(String(x.updated_at||'')))[0]||null};
+const [d,st]=await Promise.all([newest('data/sector-flow.json'),(async()=>await get('./data/sector-flow-study.json')||await get(RAW+'data/sector-flow-study.json'))()]);
+if(!d||!st){$('asof').innerHTML='<span class="err">데이터를 불러오지 못했습니다.</span> 잠시 후 새로고침해 주세요.';return}
+const M=d.S.length,I=d.S.map((_,i)=>i),dot=s=>s.replaceAll('-','.'),idx=new Map(d.K.map((k,i)=>[k,i])),cases={};
+for(const p of P)cases[p]=st.cases[p].map(([a,b,l])=>[a,b,l.map(([k,v])=>[idx.get(k),v])]);
+let n=120,sel=0,auto=true,all=false,hov=null;
+const pm=(v,k=1,u='%')=>v==null?'-':(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(k)+u,won=v=>(v>0?'+':v<0?'−':'')+(Math.abs(v)>=1e4?(Math.abs(v)/1e4).toFixed(1)+'조':Math.abs(v).toLocaleString('ko-KR')+'억'),cl=v=>v>0?'up':v<0?'dn':'',R=(i,p=n)=>d.cur[p].r[i],rank=(p=n)=>I.slice().sort((a,b)=>R(b,p)[0]-R(a,p)[0]);
+const flow=i=>{const s=P.map(p=>R(i,p)[0]>0);return s.every(x=>x)?'꾸준히 매수':s.every(x=>!x)?'꾸준히 매도':s[0]&&s[1]&&!s[3]?'매수로 전환 중':!s[0]&&!s[1]&&s[3]?'매도로 전환 중':'기간별로 엇갈림'};
+const el=(S,t,a,x)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;S.appendChild(e);return e},T=(S,x,y,t,a='start',o={})=>el(S,'text',{x,y,'text-anchor':a,'font-size':11.5,fill:'var(--sub)',...o},t);
+const nm=i=>'<button type="button" class="nm'+(i===sel?' on':'')+'" data-i="'+i+'">'+d.S[i]+'</button>',names=a=>a.map(i=>d.S[i]).join(', ');
+
+const late=(Date.now()-Date.parse(d.asof+'T15:30:00+09:00'))/864e5>7;
+$('asof').innerHTML=(late?'<span class="chip">갱신 지연</span>':'')+'<span class="chip'+(d.stage==='settled'?' settled':'')+'">'+(d.stage==='settled'?'확정':'마감 잠정')+'</span><b>'+dot(d.asof)+' 마감 기준</b> · '+M+'개 섹터, 대표 '+d.stocks+'종목의 외국인·기관 순매수';
+$('src').innerHTML='주가: TradingView KRX 정규장 종가. 수급: 네이버증권 종목별 투자자 매매동향. 표본 종목 합계라 시장 전체 순매수와는 다릅니다. 평일 장 마감 후 갱신하며 저녁에 확정치로 바뀝니다. 마지막 수집 '+dot(d.updated_at.slice(0,10))+' '+d.updated_at.slice(11,16)+'.'+(d.filled&&d.filled.length?' '+d.filled.map(dot).join(', ')+' 종가는 수집 누락으로 네이버 종가를 썼습니다.':'');
+
+const lead=new Set(d.lead.map(x=>x[0]));
+{const F=[...lead].filter(i=>R(i,5)[1]>0),G=[...lead].filter(i=>R(i,5)[2]>0),say=(w,a)=>w+(a.length===lead.size?' '+lead.size+'개 모두 순매수':a.length?' <b>'+names(a)+'</b>만 순매수':' 순매수한 곳이 없');
+$('leadr').textContent='최근 5거래일 수익률 상위 5 · '+dot(d.from5)+'~'+dot(d.asof).slice(5);
+$('lead').innerHTML=d.lead.map(([i,r5,r20,u,m,x,q],k)=>'<button type="button" class="pick lead" data-i="'+i+'"><div class="title">'+(k+1)+'. '+d.S[i]+'</div><strong class="'+cl(r5)+'">'+pm(r5)+'</strong><div class="fx"><span>20일 수익률</span><em class="'+cl(r20)+'">'+pm(r20)+'</em><span>오른 종목</span><em>'+u+'/'+m+'</em><span>거래 비중</span><em>'+(x==null?'-':x.toFixed(1)+'배')+'</em><span>외국인</span><em class="'+cl(R(i,5)[1])+'">'+won(R(i,5)[1])+'</em><span>기관</span><em class="'+cl(R(i,5)[2])+'">'+won(R(i,5)[2])+'</em><span>지난주 순위</span><em>'+q+'위</em></div></button>').join('');
+$('leadx').innerHTML='최근 5거래일 동안 '+say('외국인은',F)+(F.length?'했고, ':'고, ')+say('기관은',G)+(G.length?'했습니다.':'습니다.')+' 2021~26년에 주도 섹터가 다음 5거래일에도 상위 5개에 남은 비율은 '+st.lead_keep[0].toFixed(0)+'%였습니다(무작위 약 '+st.lead_keep[1].toFixed(0)+'%).'}
+$('seg').innerHTML=P.map(p=>'<button type="button" data-p="'+p+'">'+p+'일</button>').join('');
+
+function top(){const o=rank(),c=d.cur[n],mx=Math.max(.1,...o.slice(0,5).map(i=>R(i)[0]))*1.1,buy=I.filter(i=>R(i)[0]>0).length;$('t1').textContent='외국인 '+n+'일 순매수 상위 5';$('s1').textContent=M+'개 섹터 중 '+buy+'개가 순매수입니다. 막대는 거래대금 대비 순매수 비율, 세로선은 1주 전 값입니다.';
+$('picks').innerHTML=o.slice(0,5).map((i,k)=>{const r=R(i),b=c.tr[0][i][0],q=c.rk5[i];return '<button type="button" class="pick" data-i="'+i+'"><div class="title">'+(k+1)+'. '+d.S[i]+'</div><strong class="'+cl(r[0])+'">'+pm(r[0])+'</strong><div class="track"><i style="width:'+Math.max(0,100*r[0]/mx)+'%"></i>'+(b>0?'<b style="left:'+Math.min(99,100*b/mx)+'%"></b>':'')+'</div><span>'+won(r[1])+'</span><span class="r'+(q>5?' new':'')+'">1주 전 '+q+'위'+(q>5?' · 새로 진입':'')+'</span></button>'}).join('');
+const v=st.val[n];$('ev').innerHTML='과거 검증에서 '+n+'일 순매수 상위 5개는 이후 20거래일 동안 섹터 평균보다 2015~20년 <b>'+pm(v.f,2,'%p')+'</b>, 2021~26년 <b>'+pm(v.b,2,'%p')+'</b> 더 올랐습니다. 앞 기간에는 효과가 거의 없었고, 최근 결과만으로는 매수 근거가 부족합니다.';
+$('sell').textContent='가장 많이 판 섹터: '+o.slice(-5).reverse().map(i=>d.S[i]+' '+pm(R(i)[0])).join(', ')}
+
+function map(){const S=$('map');S.innerHTML='';const W=S.clientWidth||900,sm=W<560,H=sm?430:540;S.setAttribute('viewBox','0 0 '+W+' '+H);S.style.height=H+'px';
+const c=d.cur[n],L=8,Rr=W-8,tp=26,B=H-46,dom=k=>{const s=I.map(i=>R(i)[k]).filter(v=>v!=null).sort((a,b)=>a-b),z=s.length-1,a=k&&s[0]<1.6*s[2]?s[2]:s[0],b=k&&s[z]>1.6*s[z-2]?s[z-2]:s[z],p=(b-a)*.07;return[Math.min(0,a)-p,Math.max(0,b)+p]},dx=dom(0),dy=dom(4),cp=(v,q)=>Math.max(q[0],Math.min(q[1],v??0)),mxT=Math.max(...I.map(i=>R(i)[3])),mr=sm?24:34,rad=i=>Math.max(4,Math.min(mr,mr*Math.sqrt(R(i)[3]/mxT)*1.6)),X=v=>L+14+(cp(v,dx)-dx[0])/(dx[1]-dx[0])*(Rr-L-28),Y=v=>B-12-(cp(v,dy)-dy[0])/(dy[1]-dy[0])*(B-tp-24);
+el(S,'rect',{x:X(0),y:tp,width:Rr-X(0),height:B-tp,fill:'#fdf3f4'});el(S,'rect',{x:L,y:tp,width:Rr-L,height:B-tp,fill:'none',stroke:'var(--border)'});el(S,'line',{x1:X(0),x2:X(0),y1:tp,y2:B,stroke:'#8b99ab'});el(S,'line',{x1:L,x2:Rr,y1:Y(0),y2:Y(0),stroke:'#8b99ab'});
+const q={'font-size':sm?12.5:13.5,'font-weight':800,fill:'#33445b'};T(S,L+2,tp-9,'파는데 오름','start',q);T(S,Rr-2,tp-9,'사면서 오름','end',q);T(S,L+2,B+17,'팔면서 약함','start',q);T(S,Rr-2,B+17,'사는데 덜 오름','end',q);
+const ticks=(a,b)=>{const r=(b-a)/(sm?4:7),m=10**Math.floor(Math.log10(r)),k=[1,2,5,10].map(z=>z*m).find(z=>z>=r),o=[];for(let v=Math.ceil(a/k)*k;v<=b;v+=k)o.push(+v.toFixed(6));return[o,k]};
+{const[a,k]=ticks(...dx);for(const v of a){el(S,'line',{x1:X(v),x2:X(v),y1:B,y2:B+4,stroke:'#8b99ab'});if(X(v)>(sm?86:100)&&X(v)<W-(sm?102:115))T(S,X(v),B+17,pm(v,k<1?1:0),'middle')}const[b,h]=ticks(...dy);for(const v of b)if(Math.abs(v)>1e-9&&Y(v)>tp+12&&Y(v)<B-8)T(S,L+4,Y(v)+4,pm(v,h<1?1:0,'%p'),'start',{'font-size':10.5})}
+T(S,W/2,H-6,'외국인 '+n+'일 순매수 ÷ 거래대금 (%)','middle');
+const o=I.slice().sort((a,b)=>R(b)[3]-R(a)[3]),rk=rank(),by=I.slice().sort((a,b)=>R(b)[4]-R(a)[4]),must=new Set([sel,...lead,...rk.slice(0,5),...rk.slice(sm?-2:-4),...by.slice(0,sm?2:4),...by.slice(sm?-1:-3),...o.slice(0,sm?3:7)]);
+for(const i of o){const e=R(i),k=R(i,5)[0]>=0?'var(--buy)':'var(--sell)',g=el(S,'circle',{class:'b',cx:X(e[0]),cy:Y(e[4]),r:rad(i),fill:k,'fill-opacity':i===sel?.5:.2,stroke:lead.has(i)?'var(--navy)':k,'stroke-width':i===sel||lead.has(i)?2.3:1.2});el(g,'title',{},d.S[i]);g.onclick=()=>pick(i,true)}
+{const pts=[...c.tr.map(t=>t[sel]).reverse(),[R(sel)[0],R(sel)[4]]].map(p=>[X(p[0]),Y(p[1])]);el(S,'polyline',{points:pts.map(p=>p.join(',')).join(' '),fill:'none',stroke:'var(--navy)','stroke-width':1.6,'stroke-dasharray':'4 3','pointer-events':'none'});pts.slice(0,-1).forEach((p,k)=>el(S,'circle',{cx:p[0],cy:p[1],r:k?2.4:3.6,fill:'var(--navy)','pointer-events':'none'}));if(Math.hypot(pts[0][0]-pts[4][0],pts[0][1]-pts[4][1])>30)T(S,pts[0][0]+(pts[0][0]>W-60?-7:7),pts[0][1]+13,'4주 전',pts[0][0]>W-60?'end':'start',{'pointer-events':'none',fill:'var(--navy)',stroke:'#fff','stroke-width':3,'paint-order':'stroke'})}
+const pl=[],hit=b=>pl.some(p=>b[0]<p[2]&&b[2]>p[0]&&b[1]<p[3]&&b[3]>p[1]),fs=sm?11.5:12.5;for(const i of [sel,...[...must].filter(i=>i!==sel)]){const e=R(i),ox=e[0]<dx[0]||e[0]>dx[1],oy=e[4]<dy[0]||e[4]>dy[1],t=d.S[i]+(ox?' ('+pm(e[0])+')':'')+(oy?' ('+pm(e[4],0,'%p')+')':''),w=[...t].reduce((s,ch)=>s+(ch.charCodeAt(0)>255?fs:fs*.6),0),r=rad(i),x=X(e[0]),y=Y(e[4]);let ok=null;for(const[a,b,k]of[[r+4,4,'start'],[-r-4,4,'end'],[0,-r-5,'middle'],[0,r+13,'middle'],[r,-r,'start'],[-r,r+9,'end'],[r,r+9,'start'],[-r,-r,'end']]){const x0=x+a-(k==='end'?w:k==='middle'?w/2:0),bx=[x0-1,y+b-fs,x0+w+1,y+b+3];if(bx[0]<L+1||bx[2]>Rr-1||bx[1]<tp||bx[3]>B||hit(bx))continue;ok=[x+a,y+b,k];pl.push(bx);break}if(ok)T(S,ok[0],ok[1],t,ok[2],{'font-size':fs,fill:'var(--text)','font-weight':i===sel?850:600,'pointer-events':'none',stroke:'#fff','stroke-width':3,'stroke-opacity':.8,'paint-order':'stroke'})}
+const e=R(sel);$('mt').textContent='최근 '+n+'거래일 · 섹터 평균 주가 '+pm(c.avg);$('info').innerHTML='<b>'+d.L[sel]+'</b> &nbsp;외국인 <span class="'+cl(e[1])+'">'+won(e[1])+'</span> ('+pm(e[0])+'), 기관 <span class="'+cl(e[2])+'">'+won(e[2])+'</span>, 주가 '+pm(e[5])+' (평균 대비 '+pm(e[4],1,'%p')+') · '+flow(sel)+' <button type="button" class="nm link" id="go">아래에서 자세히</button>';$('go').onclick=()=>$('detail').scrollIntoView({behavior:'smooth'});
+const Q=[['파는데 오름',i=>R(i)[0]<=0&&R(i)[4]>0],['사면서 오름',i=>R(i)[0]>0&&R(i)[4]>0],['팔면서 약함',i=>R(i)[0]<=0&&R(i)[4]<=0],['사는데 덜 오름',i=>R(i)[0]>0&&R(i)[4]<=0]];$('quad').innerHTML=Q.map(([t,f],k)=>{const a=I.filter(f).sort((x,y)=>k%2?R(y)[0]-R(x)[0]:R(x)[0]-R(y)[0]),m=sm?6:9;return '<div><h3>'+t+' <small>'+a.length+'개</small></h3>'+a.slice(0,m).map(nm).join('')+(a.length>m?'<small>외 '+(a.length-m)+'개</small>':'')+(a.length?'':'<small>해당 없음</small>')+'</div>'}).join('')}
+
+function line(){const D=d.days,N=D.length,[p,f]=d.ser[sel],W=$('c1').clientWidth||900,pl=6,pr=W<560?48:62,X=k=>pl+k/(N-1)*(W-pl-pr);
+const draw=(id,H,ss,lab,zero)=>{const S=$(id);S.innerHTML='';S.setAttribute('viewBox','0 0 '+W+' '+H);S.style.height=H+'px';const v=ss.flatMap(s=>s[0]).concat(zero).filter(x=>x!=null),a=Math.min(...v),b=Math.max(...v),pd=(b-a)*.06||1,Y=z=>H-20-(z-a+pd)/(b-a+2*pd)*(H-28);el(S,'rect',{x:X(Math.max(0,N-1-n)),y:4,width:X(N-1)-X(Math.max(0,N-1-n)),height:H-24,fill:'var(--soft)'});el(S,'line',{x1:pl,x2:W-pr,y1:Y(zero),y2:Y(zero),stroke:'#a5b1c0'});for(const[s,col,w]of ss)el(S,'polyline',{points:s.map((z,k)=>z==null?null:X(k).toFixed(1)+','+Y(z).toFixed(1)).filter(Boolean).join(' '),fill:'none',stroke:col,'stroke-width':w,'stroke-linejoin':'round'});
+const e=ss.at(-1)[0].at(-1);if(e!=null){const y1=Y(e);T(S,W-pr+5,y1+4,lab(e),'start',{fill:'var(--text)','font-weight':800});if(Math.abs(Y(zero)-y1)>14)T(S,W-pr+5,Y(zero)+4,zero)}
+let pm0='';D.forEach((z,k)=>{const m=z.slice(0,7);if(m!==pm0){if(pm0&&(+m.slice(5)%(W<560?3:2)===1)&&X(k)<W-pr-20)T(S,X(k),H-4,m.slice(2,4)+'.'+m.slice(5),'middle');pm0=m}});
+if(hov!=null){el(S,'line',{x1:X(hov),x2:X(hov),y1:4,y2:H-20,stroke:'var(--navy)','stroke-opacity':.6});const h=ss.at(-1)[0][hov];if(h!=null)el(S,'circle',{cx:X(hov),cy:Y(h),r:3.5,fill:ss.at(-1)[1]})}
+S.onpointermove=S.onpointerdown=ev=>{const b=S.getBoundingClientRect();hov=Math.max(0,Math.min(N-1,Math.round((ev.clientX-b.left-pl)/(W-pl-pr)*(N-1))));line()};S.onpointerleave=()=>{hov=null;line()}};
+draw('c1',175,[[d.avgS,'#8b99ab',1.3],[p,'var(--navy)',2]],z=>z.toFixed(0),100);draw('c2',155,[[f,'var(--flow)',2]],won,0);const k=hov??N-1;$('tip').textContent=dot(D[k])+' · 주가 '+(p[k]==null?'-':p[k].toFixed(1))+' (섹터 평균 '+d.avgS[k].toFixed(1)+') · 외국인 누적 '+won(f[k])+(hov==null?' · 옅은 배경은 선택한 '+n+'일 구간':'')}
+
+function detail(){const o=rank(),g=a=>a.map(i=>'<option value="'+i+'">'+d.L[i]+'</option>').join(''),led=[...lead],etc=I.filter(i=>!lead.has(i)).sort((a,b)=>d.L[a].localeCompare(d.L[b],'ko'));$('sec').innerHTML='<optgroup label="현재 주도 섹터">'+g(led)+'</optgroup><optgroup label="다른 섹터">'+g(etc)+'</optgroup>';$('sec').value=sel;$('tag').textContent='외국인 흐름: '+flow(sel);$('four').innerHTML=P.map(p=>'<div class="'+(p===n?'on':'')+'">'+p+'일<b class="'+cl(R(sel,p)[1])+'">'+won(R(sel,p)[1])+'</b>'+pm(R(sel,p)[0])+' · '+d.cur[p].rk0[sel]+'위</div>').join('');line();
+const tot=cases[n].length,a=cases[n].map(c=>[c[0],c[1],(c[2].find(x=>x[0]===sel)||[])[1]]).filter(c=>c[2]!=null),w=a.filter(c=>c[2]>0).length,m=a.reduce((s,c)=>s+c[2],0)/a.length;$('hist').innerHTML='<b>'+d.S[sel]+'</b> · '+(a.length?'과거 '+n+'일 순매수 상위 5개에 든 '+a.length+'번 중 '+w+'번은 이후 20거래일 동안 섹터 평균보다 더 올랐습니다. 평균 차이는 '+pm(m,1,'%p')+'입니다.'+(a.length<10?' <span class="flag">사례가 적어 참고만 하세요.</span>':''):'비교한 '+tot+'번 가운데 '+n+'일 순매수 상위 5개에 든 적이 없습니다.');$('cases').innerHTML=a.map(c=>'<div class="case"><small>'+dot(c[0])+' → '+dot(c[1])+'</small>섹터 평균 대비 <span class="'+cl(c[2])+'">'+pm(c[2],1,'%p')+'</span></div>').join('')||'<p>해당 사례가 없습니다.</p>';$('stocks').textContent='수급 집계 종목: '+d.st[sel].join(', ')}
+
+function table(){const k=+$('order').value,o=I.slice().sort((a,b)=>R(b)[k]-R(a)[k]);$('rows').innerHTML=o.slice(0,all?M:10).map(i=>{const r=R(i);return '<tr><td>'+nm(i)+'</td><td class="'+cl(r[1])+'">'+won(r[1])+'</td><td>'+pm(r[0])+'</td><td class="ar">'+P.map(p=>R(i,p)[0]>0?'<span class="up">▲</span>':'<span class="dn">▼</span>').join('')+'</td><td>'+pm(r[4])+'</td><td class="hide">'+won(r[2])+'</td><td class="hide" style="color:var(--sub)">'+flow(i)+'</td></tr>'}).join('');$('more').textContent=all?'접기':M+'개 모두 보기'}
+
+function val(){const v=st.val[n];$('vt').textContent='과거 검증 · '+n+'일 순매수 상위 5개';$('pair').innerHTML=[['2015~2020',v.f,v.wf],['2021~2026',v.b,v.wb]].map(([t,a,w])=>'<div>'+t+'<b class="'+(Math.abs(a)<.1?'':cl(a))+'">'+pm(a,2,'%p')+'</b>평균보다 더 오른 비율 '+w.toFixed(0)+'%</div>').join('');const S=$('yr');S.innerHTML='';const W=S.clientWidth||900,H=190;S.setAttribute('viewBox','0 0 '+W+' '+H);S.style.height=H+'px';const mx=Math.max(1.75,...v.y.map(a=>Math.abs(a[1]))),z=(H-24)/2+2,h=(H-24)/2-16,cw=W/v.y.length;v.y.forEach(([y,a],k)=>{const t=Math.abs(a)/mx*h,x=k*cw+cw*.2;el(S,'rect',{x,y:a>0?z-t:z,width:cw*.6,height:Math.max(1,t),rx:2,fill:a>0?'var(--buy)':'var(--sell)'});T(S,k*cw+cw/2,a>0?z-t-4:z+t+13,pm(a,W<560?1:2,''),'middle',{fill:'var(--text)','font-size':W<560?10:11.5});T(S,k*cw+cw/2,H-3,W<560?"'"+(y%100):y,'middle')});el(S,'line',{x1:0,x2:W,y1:z,y2:z,stroke:'#8b99ab'});el(S,'line',{x1:6*cw,x2:6*cw,y1:4,y2:H-18,stroke:'#c5ced9','stroke-dasharray':'3 3'})}
+
+function draw(){document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===n));top();map();detail();table();val()}
+function pick(i,stay){sel=i;auto=false;hov=null;map();detail();table();if(!stay)$('detail').scrollIntoView({behavior:'smooth'})}
+$('seg').onclick=e=>{const p=+e.target.dataset.p;if(!p)return;n=p;hov=null;if(auto)sel=rank()[0];draw()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)pick(+b.dataset.i,!!b.closest('#quad'))});
+$('sec').onchange=e=>pick(+e.target.value,true);$('order').onchange=table;$('more').onclick=()=>{all=!all;table()};
+const want=idx.get(new URLSearchParams(location.search).get('sector'));$('content').hidden=false;
+if(want!=null){sel=want;auto=false}else sel=rank()[0];draw();if(want!=null)$('detail').scrollIntoView();
+let w0=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w0){w0=innerWidth;map();line();val()}});
+})();
+</script></body></html>
