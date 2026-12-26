@@ -235,7 +235,7 @@
     "theme_selection_refreshed_this_run": false,
     "sector_cycle": {
       "as_of": "2026-12-24",
-      "generated_at": "2026-12-26T21:47:58+09:00",
+      "generated_at": "2026-12-26T22:19:31+09:00",
       "sector_count": 57,
       "theme_count": 57,
       "method": "Sector 투자점수 100 = 영업이익 Revision 3M 20 + 추정치 상향 순비율 10 + 합산 영업이익 성장 FY+1 15 + FY+2 10 + 밸류에이션 20(합산 Fwd PER·PEG / 경기민감은 PBR·정상화 PER) + Fundamental 65점+ 종목 비율 15 + 구조적 성장 10(소속 종목 3년 매출 CAGR 중앙값, 실적 기준). 각 항목은 57개 Sector 내 백분위로 환산하고, 데이터 종목 수가 6개 미만이면 중립 쪽으로 축소합니다. 주가 수익률(20D/60D)은 참고용이며 점수에 넣지 않습니다."
@@ -13105,7 +13105,7 @@
   "kospi_selection_updated_at": "2026-12-26T07:00:50.584492+09:00",
   "sector_cycle": {
     "as_of": "2026-12-24",
-    "generated_at": "2026-12-26T21:47:58+09:00",
+    "generated_at": "2026-12-26T22:19:31+09:00",
     "sector_count": 57,
     "theme_count": 57,
     "method": "Sector 투자점수 100 = 영업이익 Revision 3M 20 + 추정치 상향 순비율 10 + 합산 영업이익 성장 FY+1 15 + FY+2 10 + 밸류에이션 20(합산 Fwd PER·PEG / 경기민감은 PBR·정상화 PER) + Fundamental 65점+ 종목 비율 15 + 구조적 성장 10(소속 종목 3년 매출 CAGR 중앙값, 실적 기준). 각 항목은 57개 Sector 내 백분위로 환산하고, 데이터 종목 수가 6개 미만이면 중립 쪽으로 축소합니다. 주가 수익률(20D/60D)은 참고용이며 점수에 넣지 않습니다.",
@@ -13118,8 +13118,8 @@
       "beauty",
       "travel",
       "ai_cooling",
-      "holding_conglomerate",
       "energy_lng_refining",
+      "holding_conglomerate",
       "drug_discovery"
     ],
     "sectors": [
@@ -13129,7 +13129,7 @@
         "actual_cycle": "고성장 · 추정↑",
         "cycle_attractiveness": "우호",
         "cycle_score": 79.1,
-        "investment_score": 77.6,
+        "investment_score": 77.8,
         "valuation_score": 57.5,
         "relative_strength_score": null,
         "catalyst_score": null,
@@ -13179,7 +13179,7 @@
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
             "value": 42.11,
-            "pts": 14.6,
+            "pts": 14.9,
             "max": 15,
             "n": 19
           },
@@ -13220,17 +13220,17 @@
           {
             "code": "080580",
             "name": "오킨스전자",
-            "score": 75.6
+            "score": 75.5
           },
           {
             "code": "114810",
             "name": "한솔아이원스",
-            "score": 71.8
+            "score": 71.1
           },
           {
             "code": "252990",
             "name": "샘씨엔에스",
-            "score": 71.7
+            "score": 70.8
           }
         ],
         "raw": {
@@ -13293,7 +13293,7 @@
           },
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
-            "value": 40.0,
+            "value": 35.0,
             "pts": 14.3,
             "max": 15,
             "n": 20
@@ -13313,7 +13313,7 @@
         "peak_signals": [],
         "early_recovery": false,
         "recovery_signals": [],
-        "reason": "Revision 3M +3.0% · 상향 순비율 +18% · OP 2027E +63% · 2028E +25% · Fwd PER 10.7x · PEG 0.25 · 65점+ 40%",
+        "reason": "Revision 3M +3.0% · 상향 순비율 +18% · OP 2027E +63% · 2028E +25% · Fwd PER 10.7x · PEG 0.25 · 65점+ 35%",
         "growth": "SoCAMM · MR-DIMM · DDR5 · CXL · Server MLB · FCBGA",
         "subsectors": [
           "Memory Module PCB",
@@ -13337,17 +13337,17 @@
           {
             "code": "356860",
             "name": "티엘비",
-            "score": 75.0
-          },
-          {
-            "code": "353200",
-            "name": "대덕전자",
-            "score": 70.9
+            "score": 73.9
           },
           {
             "code": "007660",
             "name": "이수페타시스",
-            "score": 70.1
+            "score": 69.9
+          },
+          {
+            "code": "353200",
+            "name": "대덕전자",
+            "score": 69.5
           }
         ],
         "raw": {
@@ -13361,7 +13361,7 @@
         "actual_cycle": "고성장 · 추정↑",
         "cycle_attractiveness": "우호",
         "cycle_score": 90.5,
-        "investment_score": 76.2,
+        "investment_score": 76.1,
         "valuation_score": 51.0,
         "relative_strength_score": null,
         "catalyst_score": null,
@@ -13411,7 +13411,7 @@
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
             "value": 10.0,
-            "pts": 8.7,
+            "pts": 8.6,
             "max": 15,
             "n": 10
           },
@@ -13447,17 +13447,17 @@
           {
             "code": "264450",
             "name": "유비쿼스",
-            "score": 68.1
+            "score": 68.5
           },
           {
             "code": "327260",
             "name": "RF머트리얼즈",
-            "score": 64.4
+            "score": 63.9
           },
           {
             "code": "050890",
             "name": "쏠리드",
-            "score": 64.1
+            "score": 63.8
           }
         ],
         "raw": {
@@ -13469,9 +13469,9 @@
         "key": "semi_equipment",
         "name": "반도체 장비",
         "actual_cycle": "고성장 · 추정↑",
-        "cycle_attractiveness": "우호",
+        "cycle_attractiveness": "관심",
         "cycle_score": 82.7,
-        "investment_score": 70.0,
+        "investment_score": 69.7,
         "valuation_score": 39.0,
         "relative_strength_score": null,
         "catalyst_score": null,
@@ -13520,8 +13520,8 @@
           },
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
-            "value": 48.57,
-            "pts": 14.9,
+            "value": 37.14,
+            "pts": 14.6,
             "max": 15,
             "n": 35
           },
@@ -13540,7 +13540,7 @@
         "peak_signals": [],
         "early_recovery": false,
         "recovery_signals": [],
-        "reason": "Revision 3M +7.5% · 상향 순비율 +12% · OP 2027E +62% · 2028E +23% · Fwd PER 18.2x · PEG 0.44 · 65점+ 49%",
+        "reason": "Revision 3M +7.5% · 상향 순비율 +12% · OP 2027E +62% · 2028E +23% · Fwd PER 18.2x · PEG 0.44 · 65점+ 37%",
         "growth": "HBM CAPEX · Hybrid Bonding · 미세공정 · 검사/테스트",
         "subsectors": [
           "증착",
@@ -13563,17 +13563,17 @@
           {
             "code": "083500",
             "name": "에프엔에스테크",
-            "score": 77.5
+            "score": 76.2
           },
           {
             "code": "089890",
             "name": "코세스",
-            "score": 74.6
+            "score": 73.4
           },
           {
             "code": "084370",
             "name": "유진테크",
-            "score": 74.0
+            "score": 73.0
           }
         ],
         "raw": {
@@ -13582,124 +13582,12 @@
         }
       },
       {
-        "key": "beauty",
-        "name": "화장품 / 뷰티",
-        "actual_cycle": "고성장",
-        "cycle_attractiveness": "관심",
-        "cycle_score": 67.3,
-        "investment_score": 68.9,
-        "valuation_score": 46.0,
-        "relative_strength_score": null,
-        "catalyst_score": null,
-        "factors": {
-          "revision": {
-            "label": "영업이익 Revision 3M(중앙값)",
-            "value": -0.24,
-            "pts": 15.1,
-            "max": 20,
-            "n": 13
-          },
-          "breadth": {
-            "label": "추정치 상향 순비율 1M",
-            "value": 5.26,
-            "pts": 7.2,
-            "max": 10,
-            "n": 19
-          },
-          "growth1": {
-            "label": "합산 영업이익 성장 FY+1",
-            "value": 28.5,
-            "pts": 8.8,
-            "max": 15,
-            "n": 12
-          },
-          "growth2": {
-            "label": "합산 영업이익 성장 FY+2",
-            "value": 21.41,
-            "pts": 5.9,
-            "max": 10,
-            "n": 12
-          },
-          "val1": {
-            "label": "밸류에이션 ① 합산 Fwd PER (경기민감: PBR)",
-            "value": 13.5,
-            "pts": 4.2,
-            "max": 10,
-            "n": 23
-          },
-          "val2": {
-            "label": "밸류에이션 ② PEG (경기민감: 정상화 PER)",
-            "value": 0.54,
-            "pts": 5.0,
-            "max": 10,
-            "n": 12
-          },
-          "quality": {
-            "label": "Fundamental 65점+ 종목 비율",
-            "value": 30.43,
-            "pts": 14.1,
-            "max": 15,
-            "n": 23
-          },
-          "structural": {
-            "label": "구조적 성장(3년 매출 CAGR 중앙값 · 실적)",
-            "value": 13.05,
-            "pts": 8.7,
-            "max": 10,
-            "n": 22
-          }
-        },
-        "rank": 5,
-        "top10_rank": 5,
-        "capped": false,
-        "peak_warning": false,
-        "peak_signals": [],
-        "early_recovery": false,
-        "recovery_signals": [],
-        "reason": "Revision 3M -0.2% · 상향 순비율 +5% · OP 2027E +28% · 2028E +21% · Fwd PER 13.5x · PEG 0.54 · 65점+ 30%",
-        "growth": "K-Beauty · 북미/일본 · 인디브랜드 · ODM",
-        "subsectors": [
-          "브랜드",
-          "ODM / OEM",
-          "원료",
-          "미용기기"
-        ],
-        "themes": [
-          "K-Beauty",
-          "북미",
-          "일본",
-          "인디브랜드",
-          "ODM"
-        ],
-        "representatives": [
-          {
-            "code": "483650",
-            "name": "달바글로벌",
-            "score": 75.7
-          },
-          {
-            "code": "251970",
-            "name": "펌텍코리아",
-            "score": 72.0
-          },
-          {
-            "code": "092730",
-            "name": "네오팜",
-            "score": 70.7
-          }
-        ],
-        "raw": {
-          "median_r20": -4.57,
-          "median_r60": -11.29
-        }
-      },
-      {
         "key": "it_hardware",
         "name": "전자부품 / IT Hardware",
         "actual_cycle": "고성장 · 추정↓",
         "cycle_attractiveness": "관심",
         "cycle_score": 72.4,
-        "investment_score": 68.0,
+        "investment_score": 68.6,
         "valuation_score": 53.5,
         "relative_strength_score": null,
         "catalyst_score": null,
@@ -13749,7 +13637,7 @@
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
             "value": 21.21,
-            "pts": 12.5,
+            "pts": 13.0,
             "max": 15,
             "n": 33
           },
@@ -13761,7 +13649,7 @@
             "n": 33
           }
         },
-        "rank": 6,
+        "rank": 5,
         "top10_rank": null,
         "capped": true,
         "peak_warning": false,
@@ -13793,14 +13681,14 @@
             "score": 72.8
           },
           {
-            "code": "009150",
-            "name": "삼성전기",
-            "score": 71.1
-          },
-          {
             "code": "248070",
             "name": "솔루엠",
-            "score": 70.1
+            "score": 70.2
+          },
+          {
+            "code": "009150",
+            "name": "삼성전기",
+            "score": 70.0
           }
         ],
         "raw": {
@@ -13809,12 +13697,124 @@
         }
       },
       {
+        "key": "beauty",
+        "name": "화장품 / 뷰티",
+        "actual_cycle": "고성장",
+        "cycle_attractiveness": "관심",
+        "cycle_score": 67.3,
+        "investment_score": 68.4,
+        "valuation_score": 46.0,
+        "relative_strength_score": null,
+        "catalyst_score": null,
+        "factors": {
+          "revision": {
+            "label": "영업이익 Revision 3M(중앙값)",
+            "value": -0.24,
+            "pts": 15.1,
+            "max": 20,
+            "n": 13
+          },
+          "breadth": {
+            "label": "추정치 상향 순비율 1M",
+            "value": 5.26,
+            "pts": 7.2,
+            "max": 10,
+            "n": 19
+          },
+          "growth1": {
+            "label": "합산 영업이익 성장 FY+1",
+            "value": 28.5,
+            "pts": 8.8,
+            "max": 15,
+            "n": 12
+          },
+          "growth2": {
+            "label": "합산 영업이익 성장 FY+2",
+            "value": 21.41,
+            "pts": 5.9,
+            "max": 10,
+            "n": 12
+          },
+          "val1": {
+            "label": "밸류에이션 ① 합산 Fwd PER (경기민감: PBR)",
+            "value": 13.5,
+            "pts": 4.2,
+            "max": 10,
+            "n": 23
+          },
+          "val2": {
+            "label": "밸류에이션 ② PEG (경기민감: 정상화 PER)",
+            "value": 0.54,
+            "pts": 5.0,
+            "max": 10,
+            "n": 12
+          },
+          "quality": {
+            "label": "Fundamental 65점+ 종목 비율",
+            "value": 30.43,
+            "pts": 13.6,
+            "max": 15,
+            "n": 23
+          },
+          "structural": {
+            "label": "구조적 성장(3년 매출 CAGR 중앙값 · 실적)",
+            "value": 13.05,
+            "pts": 8.7,
+            "max": 10,
+            "n": 22
+          }
+        },
+        "rank": 6,
+        "top10_rank": 5,
+        "capped": false,
+        "peak_warning": false,
+        "peak_signals": [],
+        "early_recovery": false,
+        "recovery_signals": [],
+        "reason": "Revision 3M -0.2% · 상향 순비율 +5% · OP 2027E +28% · 2028E +21% · Fwd PER 13.5x · PEG 0.54 · 65점+ 30%",
+        "growth": "K-Beauty · 북미/일본 · 인디브랜드 · ODM",
+        "subsectors": [
+          "브랜드",
+          "ODM / OEM",
+          "원료",
+          "미용기기"
+        ],
+        "themes": [
+          "K-Beauty",
+          "북미",
+          "일본",
+          "인디브랜드",
+          "ODM"
+        ],
+        "representatives": [
+          {
+            "code": "483650",
+            "name": "달바글로벌",
+            "score": 74.9
+          },
+          {
+            "code": "251970",
+            "name": "펌텍코리아",
+            "score": 70.3
+          },
+          {
+            "code": "237880",
+            "name": "클리오",
+            "score": 68.9
+          }
+        ],
+        "raw": {
+          "median_r20": -4.57,
+          "median_r60": -11.29
+        }
+      },
+      {
         "key": "semi_materials",
         "name": "반도체 소재",
         "actual_cycle": "고성장",
         "cycle_attractiveness": "관심",
         "cycle_score": 65.8,
-        "investment_score": 66.3,
+        "investment_score": 66.6,
         "valuation_score": 69.5,
         "relative_strength_score": null,
         "catalyst_score": null,
@@ -13863,8 +13863,8 @@
           },
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
-            "value": 25.0,
-            "pts": 13.6,
+            "value": 31.25,
+            "pts": 13.8,
             "max": 15,
             "n": 16
           },
@@ -13883,7 +13883,7 @@
         "peak_signals": [],
         "early_recovery": false,
         "recovery_signals": [],
-        "reason": "Revision 3M -0.8% · 상향 순비율 +0% · OP 2027E +36% · 2028E +24% · Fwd PER 9.4x · PEG 0.32 · 65점+ 25%",
+        "reason": "Revision 3M -0.8% · 상향 순비율 +0% · OP 2027E +36% · 2028E +24% · Fwd PER 9.4x · PEG 0.32 · 65점+ 31%",
         "growth": "EUV · HBM 소재 · Advanced Packaging · 국산화",
         "subsectors": [
           "포토레지스트",
@@ -13907,17 +13907,17 @@
           {
             "code": "104830",
             "name": "원익머트리얼즈",
-            "score": 74.2
+            "score": 72.4
           },
           {
             "code": "077360",
             "name": "덕산하이메탈",
-            "score": 71.8
+            "score": 71.2
           },
           {
             "code": "170920",
             "name": "엘티씨",
-            "score": 69.2
+            "score": 68.8
           }
         ],
         "raw": {
@@ -13931,7 +13931,7 @@
         "actual_cycle": "고성장 · 추정↓",
         "cycle_attractiveness": "관심",
         "cycle_score": 63.6,
-        "investment_score": 65.3,
+        "investment_score": 64.5,
         "valuation_score": 79.0,
         "relative_strength_score": null,
         "catalyst_score": null,
@@ -13981,7 +13981,7 @@
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
             "value": 5.56,
-            "pts": 4.6,
+            "pts": 3.8,
             "max": 15,
             "n": 18
           },
@@ -14021,17 +14021,17 @@
           {
             "code": "215000",
             "name": "골프존",
-            "score": 66.1
+            "score": 66.0
           },
           {
             "code": "089590",
             "name": "제주항공",
-            "score": 62.3
+            "score": 62.2
           },
           {
             "code": "034230",
             "name": "파라다이스",
-            "score": 62.0
+            "score": 61.6
           }
         ],
         "raw": {
@@ -14045,7 +14045,7 @@
         "actual_cycle": "Peak 경계",
         "cycle_attractiveness": "관심",
         "cycle_score": 59.6,
-        "investment_score": 64.3,
+        "investment_score": 63.6,
         "valuation_score": 95.5,
         "relative_strength_score": null,
         "catalyst_score": null,
@@ -14095,7 +14095,7 @@
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
             "value": 7.69,
-            "pts": 7.0,
+            "pts": 6.3,
             "max": 15,
             "n": 13
           },
@@ -14139,12 +14139,12 @@
           {
             "code": "083450",
             "name": "GST",
-            "score": 61.8
+            "score": 62.5
           },
           {
             "code": "017670",
             "name": "SK텔레콤",
-            "score": 60.3
+            "score": 59.9
           }
         ],
         "raw": {
@@ -14153,125 +14153,12 @@
         }
       },
       {
-        "key": "holding_conglomerate",
-        "name": "지주 / 복합기업",
-        "actual_cycle": "Peak 경계",
-        "cycle_attractiveness": "관심",
-        "cycle_score": 51.1,
-        "investment_score": 61.4,
-        "valuation_score": 85.5,
-        "relative_strength_score": null,
-        "catalyst_score": null,
-        "factors": {
-          "revision": {
-            "label": "영업이익 Revision 3M(중앙값)",
-            "value": -0.69,
-            "pts": 14.0,
-            "max": 20,
-            "n": 27
-          },
-          "breadth": {
-            "label": "추정치 상향 순비율 1M",
-            "value": 11.11,
-            "pts": 7.5,
-            "max": 10,
-            "n": 27
-          },
-          "growth1": {
-            "label": "합산 영업이익 성장 FY+1",
-            "value": 17.93,
-            "pts": 6.0,
-            "max": 15,
-            "n": 27
-          },
-          "growth2": {
-            "label": "합산 영업이익 성장 FY+2",
-            "value": 3.3,
-            "pts": 0.6,
-            "max": 10,
-            "n": 27
-          },
-          "val1": {
-            "label": "밸류에이션 ① 합산 Fwd PER (경기민감: PBR)",
-            "value": 2.97,
-            "pts": 9.4,
-            "max": 10,
-            "n": 48
-          },
-          "val2": {
-            "label": "밸류에이션 ② PEG (경기민감: 정상화 PER)",
-            "value": 0.29,
-            "pts": 7.7,
-            "max": 10,
-            "n": 27
-          },
-          "quality": {
-            "label": "Fundamental 65점+ 종목 비율",
-            "value": 20.83,
-            "pts": 12.2,
-            "max": 15,
-            "n": 48
-          },
-          "structural": {
-            "label": "구조적 성장(3년 매출 CAGR 중앙값 · 실적)",
-            "value": 2.1,
-            "pts": 3.9,
-            "max": 10,
-            "n": 47
-          }
-        },
-        "rank": 10,
-        "top10_rank": 8,
-        "capped": false,
-        "peak_warning": true,
-        "peak_signals": [
-          "2028E 합산 영업이익 +3% (FY+1 +18%의 1/3 이하)"
-        ],
-        "early_recovery": false,
-        "recovery_signals": [],
-        "reason": "Revision 3M -0.7% · 상향 순비율 +11% · OP 2027E +18% · 2028E +3% · Fwd PER 3.0x · PEG 0.29 · 65점+ 21%",
-        "growth": "SOTP · 자회사 IPO · 지분가치 · 주주환원 · 사업재편",
-        "subsectors": [
-          "순수지주",
-          "사업지주",
-          "복합기업"
-        ],
-        "themes": [
-          "SOTP",
-          "자회사 IPO",
-          "지분가치",
-          "주주환원",
-          "사업재편"
-        ],
-        "representatives": [
-          {
-            "code": "402340",
-            "name": "SK스퀘어",
-            "score": 77.6
-          },
-          {
-            "code": "034730",
-            "name": "SK",
-            "score": 75.5
-          },
-          {
-            "code": "005810",
-            "name": "풍산홀딩스",
-            "score": 72.1
-          }
-        ],
-        "raw": {
-          "median_r20": 17.88,
-          "median_r60": 0.6
-        }
-      },
-      {
         "key": "energy_lng_refining",
         "name": "정유 / LNG / 가스",
         "actual_cycle": "침체 · 추정↑",
         "cycle_attractiveness": "관심",
         "cycle_score": 54.7,
-        "investment_score": 60.4,
+        "investment_score": 61.1,
         "valuation_score": 83.0,
         "relative_strength_score": null,
         "catalyst_score": null,
@@ -14321,7 +14208,7 @@
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
             "value": 20.0,
-            "pts": 12.0,
+            "pts": 12.6,
             "max": 15,
             "n": 10
           },
@@ -14333,8 +14220,8 @@
             "n": 10
           }
         },
-        "rank": 11,
-        "top10_rank": 9,
+        "rank": 10,
+        "top10_rank": 8,
         "capped": false,
         "peak_warning": false,
         "peak_signals": [],
@@ -14355,19 +14242,19 @@
         ],
         "representatives": [
           {
-            "code": "078930",
-            "name": "GS",
-            "score": 71.0
-          },
-          {
             "code": "003650",
             "name": "미창석유",
-            "score": 65.0
+            "score": 68.1
+          },
+          {
+            "code": "078930",
+            "name": "GS",
+            "score": 65.8
           },
           {
             "code": "010950",
             "name": "S-Oil",
-            "score": 60.5
+            "score": 61.1
           }
         ],
         "raw": {
@@ -14376,12 +14263,125 @@
         }
       },
       {
+        "key": "holding_conglomerate",
+        "name": "지주 / 복합기업",
+        "actual_cycle": "Peak 경계",
+        "cycle_attractiveness": "관심",
+        "cycle_score": 51.1,
+        "investment_score": 60.1,
+        "valuation_score": 85.5,
+        "relative_strength_score": null,
+        "catalyst_score": null,
+        "factors": {
+          "revision": {
+            "label": "영업이익 Revision 3M(중앙값)",
+            "value": -0.69,
+            "pts": 14.0,
+            "max": 20,
+            "n": 27
+          },
+          "breadth": {
+            "label": "추정치 상향 순비율 1M",
+            "value": 11.11,
+            "pts": 7.5,
+            "max": 10,
+            "n": 27
+          },
+          "growth1": {
+            "label": "합산 영업이익 성장 FY+1",
+            "value": 17.93,
+            "pts": 6.0,
+            "max": 15,
+            "n": 27
+          },
+          "growth2": {
+            "label": "합산 영업이익 성장 FY+2",
+            "value": 3.3,
+            "pts": 0.6,
+            "max": 10,
+            "n": 27
+          },
+          "val1": {
+            "label": "밸류에이션 ① 합산 Fwd PER (경기민감: PBR)",
+            "value": 2.97,
+            "pts": 9.4,
+            "max": 10,
+            "n": 48
+          },
+          "val2": {
+            "label": "밸류에이션 ② PEG (경기민감: 정상화 PER)",
+            "value": 0.29,
+            "pts": 7.7,
+            "max": 10,
+            "n": 27
+          },
+          "quality": {
+            "label": "Fundamental 65점+ 종목 비율",
+            "value": 14.58,
+            "pts": 10.9,
+            "max": 15,
+            "n": 48
+          },
+          "structural": {
+            "label": "구조적 성장(3년 매출 CAGR 중앙값 · 실적)",
+            "value": 2.1,
+            "pts": 3.9,
+            "max": 10,
+            "n": 47
+          }
+        },
+        "rank": 11,
+        "top10_rank": 9,
+        "capped": false,
+        "peak_warning": true,
+        "peak_signals": [
+          "2028E 합산 영업이익 +3% (FY+1 +18%의 1/3 이하)"
+        ],
+        "early_recovery": false,
+        "recovery_signals": [],
+        "reason": "Revision 3M -0.7% · 상향 순비율 +11% · OP 2027E +18% · 2028E +3% · Fwd PER 3.0x · PEG 0.29 · 65점+ 15%",
+        "growth": "SOTP · 자회사 IPO · 지분가치 · 주주환원 · 사업재편",
+        "subsectors": [
+          "순수지주",
+          "사업지주",
+          "복합기업"
+        ],
+        "themes": [
+          "SOTP",
+          "자회사 IPO",
+          "지분가치",
+          "주주환원",
+          "사업재편"
+        ],
+        "representatives": [
+          {
+            "code": "034730",
+            "name": "SK",
+            "score": 68.3
+          },
+          {
+            "code": "008060",
+            "name": "대덕",
+            "score": 68.2
+          },
+          {
+            "code": "005810",
+            "name": "풍산홀딩스",
+            "score": 68.0
+          }
+        ],
+        "raw": {
+          "median_r20": 17.88,
+          "median_r60": 0.6
+        }
+      },
+      {
         "key": "drug_discovery",
         "name": "신약개발 / 바이오 플랫폼",
         "actual_cycle": "고성장 · 추정↓",
-        "cycle_attractiveness": "관심",
+        "cycle_attractiveness": "중립",
         "cycle_score": 72.4,
-        "investment_score": 60.3,
+        "investment_score": 59.4,
         "valuation_score": 43.5,
         "relative_strength_score": null,
         "catalyst_score": null,
@@ -14431,7 +14431,7 @@
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
             "value": 6.25,
-            "pts": 5.5,
+            "pts": 4.6,
             "max": 15,
             "n": 32
           },
@@ -14471,17 +14471,17 @@
           {
             "code": "196170",
             "name": "알테오젠",
-            "score": 73.1
+            "score": 71.6
           },
           {
             "code": "326030",
             "name": "SK바이오팜",
-            "score": 72.8
+            "score": 71.5
           },
           {
             "code": "009420",
             "name": "한올바이오파마",
-            "score": 61.8
+            "score": 61.9
           }
         ],
         "raw": {
@@ -14490,125 +14490,12 @@
         }
       },
       {
-        "key": "appliances",
-        "name": "생활가전 / 렌탈",
-        "actual_cycle": "Peak 경계 · 추정↓",
-        "cycle_attractiveness": "중립",
-        "cycle_score": 42.7,
-        "investment_score": 58.6,
-        "valuation_score": 97.0,
-        "relative_strength_score": null,
-        "catalyst_score": null,
-        "factors": {
-          "revision": {
-            "label": "영업이익 Revision 3M(중앙값)",
-            "value": -5.2,
-            "pts": 7.1,
-            "max": 20,
-            "n": 9
-          },
-          "breadth": {
-            "label": "추정치 상향 순비율 1M",
-            "value": -12.5,
-            "pts": 3.7,
-            "max": 10,
-            "n": 8
-          },
-          "growth1": {
-            "label": "합산 영업이익 성장 FY+1",
-            "value": 57.75,
-            "pts": 11.0,
-            "max": 15,
-            "n": 9
-          },
-          "growth2": {
-            "label": "합산 영업이익 성장 FY+2",
-            "value": 6.96,
-            "pts": 1.7,
-            "max": 10,
-            "n": 9
-          },
-          "val1": {
-            "label": "밸류에이션 ① 합산 Fwd PER (경기민감: PBR)",
-            "value": 2.64,
-            "pts": 9.7,
-            "max": 10,
-            "n": 13
-          },
-          "val2": {
-            "label": "밸류에이션 ② PEG (경기민감: 정상화 PER)",
-            "value": 0.09,
-            "pts": 9.7,
-            "max": 10,
-            "n": 9
-          },
-          "quality": {
-            "label": "Fundamental 65점+ 종목 비율",
-            "value": 15.38,
-            "pts": 11.3,
-            "max": 15,
-            "n": 13
-          },
-          "structural": {
-            "label": "구조적 성장(3년 매출 CAGR 중앙값 · 실적)",
-            "value": 2.24,
-            "pts": 4.3,
-            "max": 10,
-            "n": 13
-          }
-        },
-        "rank": 13,
-        "top10_rank": null,
-        "capped": false,
-        "peak_warning": true,
-        "peak_signals": [
-          "2028E 합산 영업이익 +7% (FY+1 +58%의 1/3 이하)",
-          "고성장 중 3M 추정치 -5.2% 하향"
-        ],
-        "early_recovery": false,
-        "recovery_signals": [],
-        "reason": "Revision 3M -5.2% · 상향 순비율 -12% · OP 2027E +58% · 2028E +7% · Fwd PER 2.6x · PEG 0.09 · 65점+ 15%",
-        "growth": "교체 수요와 구독계정 순증",
-        "subsectors": [
-          "가전",
-          "냉난방",
-          "생활용품",
-          "렌탈"
-        ],
-        "themes": [
-          "가전 구독",
-          "스마트홈",
-          "해외 렌탈"
-        ],
-        "representatives": [
-          {
-            "code": "005930",
-            "name": "삼성전자",
-            "score": 68.7
-          },
-          {
-            "code": "284740",
-            "name": "쿠쿠홈시스",
-            "score": 65.8
-          },
-          {
-            "code": "009450",
-            "name": "경동나비엔",
-            "score": 64.8
-          }
-        ],
-        "raw": {
-          "median_r20": 10.21,
-          "median_r60": -3.47
-        }
-      },
-      {
         "key": "medical_device",
         "name": "의료기기 / 헬스케어",
         "actual_cycle": "고성장 · 추정↓",
         "cycle_attractiveness": "중립",
         "cycle_score": 46.5,
-        "investment_score": 58.6,
+        "investment_score": 58.9,
         "valuation_score": 51.5,
         "relative_strength_score": null,
         "catalyst_score": null,
@@ -14657,8 +14544,8 @@
           },
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
-            "value": 28.57,
-            "pts": 13.8,
+            "value": 31.43,
+            "pts": 14.1,
             "max": 15,
             "n": 35
           },
@@ -14670,7 +14557,7 @@
             "n": 34
           }
         },
-        "rank": 14,
+        "rank": 13,
         "top10_rank": null,
         "capped": false,
         "peak_warning": false,
@@ -14679,7 +14566,7 @@
         ],
         "early_recovery": false,
         "recovery_signals": [],
-        "reason": "Revision 3M -8.0% · 상향 순비율 -6% · OP 2027E +27% · 2028E +28% · Fwd PER 12.2x · PEG 0.44 · 65점+ 29%",
+        "reason": "Revision 3M -8.0% · 상향 순비율 -6% · OP 2027E +27% · 2028E +28% · Fwd PER 12.2x · PEG 0.44 · 65점+ 31%",
         "growth": "K-Medical · 미용의료 · AI Diagnostics · 고령화",
         "subsectors": [
           "미용의료",
@@ -14699,17 +14586,17 @@
           {
             "code": "340570",
             "name": "티앤엘",
-            "score": 80.2
-          },
-          {
-            "code": "200670",
-            "name": "휴메딕스",
-            "score": 69.3
+            "score": 80.0
           },
           {
             "code": "071200",
             "name": "인피니트헬스케어",
-            "score": 69.2
+            "score": 69.6
+          },
+          {
+            "code": "200670",
+            "name": "휴메딕스",
+            "score": 69.0
           }
         ],
         "raw": {
@@ -14723,7 +14610,7 @@
         "actual_cycle": "고성장 · 추정↑",
         "cycle_attractiveness": "중립",
         "cycle_score": 80.0,
-        "investment_score": 57.7,
+        "investment_score": 57.5,
         "valuation_score": 31.0,
         "relative_strength_score": null,
         "catalyst_score": null,
@@ -14773,7 +14660,7 @@
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
             "value": 0.0,
-            "pts": 1.4,
+            "pts": 1.3,
             "max": 15,
             "n": 11
           },
@@ -14785,7 +14672,7 @@
             "n": 11
           }
         },
-        "rank": 15,
+        "rank": 14,
         "top10_rank": null,
         "capped": false,
         "peak_warning": false,
@@ -14809,17 +14696,17 @@
           {
             "code": "006400",
             "name": "삼성SDI",
-            "score": 63.3
+            "score": 62.5
           },
           {
             "code": "010120",
             "name": "LS ELECTRIC",
-            "score": 61.5
+            "score": 60.0
           },
           {
             "code": "037030",
             "name": "파워넷",
-            "score": 58.7
+            "score": 55.5
           }
         ],
         "raw": {
@@ -14833,7 +14720,7 @@
         "actual_cycle": "고성장 · 추정↓",
         "cycle_attractiveness": "중립",
         "cycle_score": 52.7,
-        "investment_score": 56.5,
+        "investment_score": 55.5,
         "valuation_score": 30.5,
         "relative_strength_score": null,
         "catalyst_score": null,
@@ -14882,10 +14769,10 @@
           },
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
-            "value": 19.05,
-            "pts": 11.7,
+            "value": 13.64,
+            "pts": 10.7,
             "max": 15,
-            "n": 21
+            "n": 22
           },
           "structural": {
             "label": "구조적 성장(3년 매출 CAGR 중앙값 · 실적)",
@@ -14895,14 +14782,14 @@
             "n": 22
           }
         },
-        "rank": 16,
+        "rank": 15,
         "top10_rank": null,
         "capped": false,
         "peak_warning": false,
         "peak_signals": [],
         "early_recovery": false,
         "recovery_signals": [],
-        "reason": "Revision 3M -2.9% · 상향 순비율 -27% · OP 2027E +28% · 2028E +26% · Fwd PER 19.2x · PEG 0.71 · 65점+ 19%",
+        "reason": "Revision 3M -2.9% · 상향 순비율 -27% · OP 2027E +28% · 2028E +26% · Fwd PER 19.2x · PEG 0.71 · 65점+ 14%",
         "growth": "AI Data Center Grid · 북미 Grid · HVDC · 초고압",
         "subsectors": [
           "변압기",
@@ -14922,19 +14809,19 @@
         ],
         "representatives": [
           {
-            "code": "017510",
-            "name": "세명전기",
-            "score": 69.8
-          },
-          {
             "code": "147830",
             "name": "제룡산업",
-            "score": 69.0
+            "score": 75.0
           },
           {
-            "code": "033100",
-            "name": "제룡전기",
-            "score": 67.3
+            "code": "017510",
+            "name": "세명전기",
+            "score": 70.8
+          },
+          {
+            "code": "062040",
+            "name": "산일전기",
+            "score": 66.1
           }
         ],
         "raw": {
@@ -14948,7 +14835,7 @@
         "actual_cycle": "Peak 경계",
         "cycle_attractiveness": "중립",
         "cycle_score": 48.5,
-        "investment_score": 55.8,
+        "investment_score": 54.3,
         "valuation_score": 45.5,
         "relative_strength_score": null,
         "catalyst_score": null,
@@ -14997,8 +14884,8 @@
           },
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
-            "value": 23.08,
-            "pts": 12.9,
+            "value": 15.38,
+            "pts": 11.4,
             "max": 15,
             "n": 13
           },
@@ -15010,7 +14897,7 @@
             "n": 13
           }
         },
-        "rank": 17,
+        "rank": 16,
         "top10_rank": null,
         "capped": false,
         "peak_warning": true,
@@ -15019,7 +14906,7 @@
         ],
         "early_recovery": false,
         "recovery_signals": [],
-        "reason": "Revision 3M -0.9% · 상향 순비율 +0% · OP 2027E +25% · 2028E -7% · Fwd PER 8.6x · PEG 1.08 · 65점+ 23%",
+        "reason": "Revision 3M -0.9% · 상향 순비율 +0% · OP 2027E +25% · 2028E -7% · Fwd PER 8.6x · PEG 1.08 · 65점+ 15%",
         "growth": "CSM · K-ICS · 배당 · 자사주",
         "subsectors": [
           "생명보험",
@@ -15035,17 +14922,17 @@
           {
             "code": "005830",
             "name": "DB손해보험",
-            "score": 70.2
-          },
-          {
-            "code": "211050",
-            "name": "인카금융서비스",
-            "score": 69.8
+            "score": 67.8
           },
           {
             "code": "000370",
             "name": "한화손해보험",
-            "score": 67.7
+            "score": 65.9
+          },
+          {
+            "code": "211050",
+            "name": "인카금융서비스",
+            "score": 64.7
           }
         ],
         "raw": {
@@ -15054,113 +14941,116 @@
         }
       },
       {
-        "key": "security_quantum",
-        "name": "사이버보안 / 보안 솔루션",
-        "actual_cycle": "성장 · 추정↓",
+        "key": "appliances",
+        "name": "생활가전 / 렌탈",
+        "actual_cycle": "Peak 경계 · 추정↓",
         "cycle_attractiveness": "중립",
-        "cycle_score": 56.4,
-        "investment_score": 55.0,
-        "valuation_score": 27.0,
+        "cycle_score": 42.7,
+        "investment_score": 53.6,
+        "valuation_score": 97.0,
         "relative_strength_score": null,
         "catalyst_score": null,
         "factors": {
           "revision": {
             "label": "영업이익 Revision 3M(중앙값)",
-            "value": -1.8,
-            "pts": 11.8,
+            "value": -5.2,
+            "pts": 7.1,
             "max": 20,
-            "n": 6
+            "n": 9
           },
           "breadth": {
             "label": "추정치 상향 순비율 1M",
-            "value": 12.5,
-            "pts": 7.9,
+            "value": -12.5,
+            "pts": 3.7,
             "max": 10,
             "n": 8
           },
           "growth1": {
             "label": "합산 영업이익 성장 FY+1",
-            "value": 22.04,
-            "pts": 6.8,
+            "value": 57.75,
+            "pts": 11.0,
             "max": 15,
-            "n": 6
+            "n": 9
           },
           "growth2": {
             "label": "합산 영업이익 성장 FY+2",
-            "value": 17.31,
-            "pts": 4.5,
+            "value": 6.96,
+            "pts": 1.7,
             "max": 10,
-            "n": 6
+            "n": 9
           },
           "val1": {
             "label": "밸류에이션 ① 합산 Fwd PER (경기민감: PBR)",
-            "value": 16.27,
-            "pts": 2.8,
+            "value": 2.64,
+            "pts": 9.7,
             "max": 10,
-            "n": 16
+            "n": 13
           },
           "val2": {
             "label": "밸류에이션 ② PEG (경기민감: 정상화 PER)",
-            "value": 0.83,
-            "pts": 2.6,
+            "value": 0.09,
+            "pts": 9.7,
             "max": 10,
-            "n": 6
+            "n": 9
           },
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
-            "value": 12.5,
-            "pts": 10.1,
+            "value": 7.69,
+            "pts": 6.3,
             "max": 15,
-            "n": 16
+            "n": 13
           },
           "structural": {
             "label": "구조적 성장(3년 매출 CAGR 중앙값 · 실적)",
-            "value": 11.62,
-            "pts": 8.5,
+            "value": 2.24,
+            "pts": 4.3,
             "max": 10,
-            "n": 15
+            "n": 13
           }
         },
-        "rank": 18,
+        "rank": 17,
         "top10_rank": null,
         "capped": false,
-        "peak_warning": false,
-        "peak_signals": [],
+        "peak_warning": true,
+        "peak_signals": [
+          "2028E 합산 영업이익 +7% (FY+1 +58%의 1/3 이하)",
+          "고성장 중 3M 추정치 -5.2% 하향"
+        ],
         "early_recovery": false,
         "recovery_signals": [],
-        "reason": "Revision 3M -1.8% · 상향 순비율 +12% · OP 2027E +22% · 2028E +17% · Fwd PER 16.3x · PEG 0.83 · 65점+ 12%",
-        "growth": "기업 보안 투자 및 인증 수요",
+        "reason": "Revision 3M -5.2% · 상향 순비율 -12% · OP 2027E +58% · 2028E +7% · Fwd PER 2.6x · PEG 0.09 · 65점+ 8%",
+        "growth": "교체 수요와 구독계정 순증",
         "subsectors": [
-          "네트워크 보안",
-          "인증",
-          "엔드포인트",
-          "물리보안"
+          "가전",
+          "냉난방",
+          "생활용품",
+          "렌탈"
         ],
         "themes": [
-          "제로트러스트",
-          "정보보호",
-          "AI 보안"
+          "가전 구독",
+          "스마트홈",
+          "해외 렌탈"
         ],
         "representatives": [
           {
-            "code": "489790",
-            "name": "한화비전",
-            "score": 66.3
+            "code": "005930",
+            "name": "삼성전자",
+            "score": 68.7
           },
           {
-            "code": "263860",
-            "name": "지니언스",
-            "score": 66.0
+            "code": "284740",
+            "name": "쿠쿠홈시스",
+            "score": 64.5
           },
           {
-            "code": "136540",
-            "name": "윈스테크넷",
-            "score": 58.9
+            "code": "009450",
+            "name": "경동나비엔",
+            "score": 64.1
           }
         ],
         "raw": {
-          "median_r20": 83.34,
-          "median_r60": 52.67
+          "median_r20": 10.21,
+          "median_r60": -3.47
         }
       },
       {
@@ -15169,7 +15059,7 @@
         "actual_cycle": "고성장 · 추정↑",
         "cycle_attractiveness": "중립",
         "cycle_score": 80.9,
-        "investment_score": 52.8,
+        "investment_score": 52.7,
         "valuation_score": 33.0,
         "relative_strength_score": null,
         "catalyst_score": null,
@@ -15219,7 +15109,7 @@
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
             "value": 0.0,
-            "pts": 1.4,
+            "pts": 1.3,
             "max": 15,
             "n": 10
           },
@@ -15231,7 +15121,7 @@
             "n": 10
           }
         },
-        "rank": 19,
+        "rank": 18,
         "top10_rank": null,
         "capped": false,
         "peak_warning": false,
@@ -15254,19 +15144,19 @@
         ],
         "representatives": [
           {
-            "code": "109080",
-            "name": "옵티시스",
-            "score": 64.8
-          },
-          {
             "code": "327260",
             "name": "RF머트리얼즈",
-            "score": 64.4
+            "score": 63.9
           },
           {
-            "code": "115440",
-            "name": "우리넷",
-            "score": 51.6
+            "code": "109080",
+            "name": "옵티시스",
+            "score": 60.8
+          },
+          {
+            "code": "046970",
+            "name": "우리로",
+            "score": 53.5
           }
         ],
         "raw": {
@@ -15342,7 +15232,7 @@
             "n": 19
           }
         },
-        "rank": 20,
+        "rank": 19,
         "top10_rank": null,
         "capped": false,
         "peak_warning": true,
@@ -15389,7 +15279,7 @@
           {
             "code": "000990",
             "name": "DB하이텍",
-            "score": 60.9
+            "score": 60.6
           }
         ],
         "raw": {
@@ -15403,7 +15293,7 @@
         "actual_cycle": "완만",
         "cycle_attractiveness": "중립",
         "cycle_score": 56.7,
-        "investment_score": 51.7,
+        "investment_score": 51.5,
         "valuation_score": 83.5,
         "relative_strength_score": null,
         "catalyst_score": null,
@@ -15453,7 +15343,7 @@
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
             "value": 0.0,
-            "pts": 1.4,
+            "pts": 1.3,
             "max": 15,
             "n": 10
           },
@@ -15465,7 +15355,7 @@
             "n": 10
           }
         },
-        "rank": 21,
+        "rank": 20,
         "top10_rank": null,
         "capped": false,
         "peak_warning": false,
@@ -15486,19 +15376,19 @@
         ],
         "representatives": [
           {
-            "code": "036460",
-            "name": "한국가스공사",
-            "score": 59.9
+            "code": "267290",
+            "name": "경동도시가스",
+            "score": 60.9
           },
           {
             "code": "034590",
             "name": "인천도시가스",
-            "score": 59.7
+            "score": 60.6
           },
           {
-            "code": "267290",
-            "name": "경동도시가스",
-            "score": 59.4
+            "code": "036460",
+            "name": "한국가스공사",
+            "score": 58.8
           }
         ],
         "raw": {
@@ -15512,7 +15402,7 @@
         "actual_cycle": "둔화 · 추정↓",
         "cycle_attractiveness": "중립",
         "cycle_score": 52.0,
-        "investment_score": 50.7,
+        "investment_score": 50.8,
         "valuation_score": 17.0,
         "relative_strength_score": null,
         "catalyst_score": null,
@@ -15562,7 +15452,7 @@
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
             "value": 15.38,
-            "pts": 11.3,
+            "pts": 11.4,
             "max": 15,
             "n": 26
           },
@@ -15574,7 +15464,7 @@
             "n": 26
           }
         },
-        "rank": 22,
+        "rank": 21,
         "top10_rank": null,
         "capped": false,
         "peak_warning": false,
@@ -15597,17 +15487,17 @@
           {
             "code": "016580",
             "name": "환인제약",
-            "score": 76.7
+            "score": 76.5
           },
           {
             "code": "317450",
             "name": "명인제약",
-            "score": 70.3
+            "score": 69.7
           },
           {
             "code": "000100",
             "name": "유한양행",
-            "score": 65.5
+            "score": 65.2
           }
         ],
         "raw": {
@@ -15621,7 +15511,7 @@
         "actual_cycle": "초기회복 · 추정↑",
         "cycle_attractiveness": "중립",
         "cycle_score": 56.2,
-        "investment_score": 50.5,
+        "investment_score": 50.4,
         "valuation_score": 64.5,
         "relative_strength_score": null,
         "catalyst_score": null,
@@ -15671,9 +15561,9 @@
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
             "value": 0.0,
-            "pts": 1.4,
+            "pts": 1.3,
             "max": 15,
-            "n": 9
+            "n": 10
           },
           "structural": {
             "label": "구조적 성장(3년 매출 CAGR 중앙값 · 실적)",
@@ -15683,7 +15573,7 @@
             "n": 10
           }
         },
-        "rank": 23,
+        "rank": 22,
         "top10_rank": null,
         "capped": false,
         "peak_warning": false,
@@ -15709,17 +15599,17 @@
           {
             "code": "452190",
             "name": "한빛레이저",
-            "score": 59.2
-          },
-          {
-            "code": "222080",
-            "name": "SFA넥셀",
-            "score": 52.0
+            "score": 62.1
           },
           {
             "code": "282880",
             "name": "코윈로보틱스",
-            "score": 51.6
+            "score": 52.4
+          },
+          {
+            "code": "222080",
+            "name": "SFA넥셀",
+            "score": 49.0
           }
         ],
         "raw": {
@@ -15728,12 +15618,126 @@
         }
       },
       {
+        "key": "software_cloud_ai",
+        "name": "소프트웨어 / Cloud / AI SW",
+        "actual_cycle": "성장 · 추정↓",
+        "cycle_attractiveness": "둔화",
+        "cycle_score": 49.5,
+        "investment_score": 49.8,
+        "valuation_score": 22.0,
+        "relative_strength_score": null,
+        "catalyst_score": null,
+        "factors": {
+          "revision": {
+            "label": "영업이익 Revision 3M(중앙값)",
+            "value": -4.98,
+            "pts": 7.6,
+            "max": 20,
+            "n": 11
+          },
+          "breadth": {
+            "label": "추정치 상향 순비율 1M",
+            "value": 0.0,
+            "pts": 6.1,
+            "max": 10,
+            "n": 14
+          },
+          "growth1": {
+            "label": "합산 영업이익 성장 FY+1",
+            "value": 21.21,
+            "pts": 6.5,
+            "max": 15,
+            "n": 13
+          },
+          "growth2": {
+            "label": "합산 영업이익 성장 FY+2",
+            "value": 24.85,
+            "pts": 7.0,
+            "max": 10,
+            "n": 13
+          },
+          "val1": {
+            "label": "밸류에이션 ① 합산 Fwd PER (경기민감: PBR)",
+            "value": 19.41,
+            "pts": 1.9,
+            "max": 10,
+            "n": 33
+          },
+          "val2": {
+            "label": "밸류에이션 ② PEG (경기민감: 정상화 PER)",
+            "value": 0.84,
+            "pts": 2.5,
+            "max": 10,
+            "n": 13
+          },
+          "quality": {
+            "label": "Fundamental 65점+ 종목 비율",
+            "value": 12.12,
+            "pts": 9.9,
+            "max": 15,
+            "n": 33
+          },
+          "structural": {
+            "label": "구조적 성장(3년 매출 CAGR 중앙값 · 실적)",
+            "value": 11.57,
+            "pts": 8.3,
+            "max": 10,
+            "n": 32
+          }
+        },
+        "rank": 23,
+        "top10_rank": null,
+        "capped": false,
+        "peak_warning": false,
+        "peak_signals": [
+          "고성장 중 3M 추정치 -5.0% 하향"
+        ],
+        "early_recovery": false,
+        "recovery_signals": [],
+        "reason": "Revision 3M -5.0% · 상향 순비율 +0% · OP 2027E +21% · 2028E +25% · Fwd PER 19.4x · PEG 0.84 · 65점+ 12%",
+        "growth": "AI Agent · Enterprise AI · Cloud Migration · SaaS",
+        "subsectors": [
+          "SaaS",
+          "ERP",
+          "Cloud",
+          "AI Software",
+          "Enterprise Software"
+        ],
+        "themes": [
+          "AI Agent",
+          "Enterprise AI",
+          "Cloud Migration",
+          "SaaS"
+        ],
+        "representatives": [
+          {
+            "code": "300080",
+            "name": "플리토",
+            "score": 76.2
+          },
+          {
+            "code": "286940",
+            "name": "롯데이노베이트",
+            "score": 66.9
+          },
+          {
+            "code": "064480",
+            "name": "브리지텍",
+            "score": 66.4
+          }
+        ],
+        "raw": {
+          "median_r20": 37.82,
+          "median_r60": 13.29
+        }
+      },
+      {
         "key": "industrial",
         "name": "기계 / 산업재",
         "actual_cycle": "성장",
-        "cycle_attractiveness": "중립",
+        "cycle_attractiveness": "둔화",
         "cycle_score": 46.2,
-        "investment_score": 50.0,
+        "investment_score": 49.7,
         "valuation_score": 55.5,
         "relative_strength_score": null,
         "catalyst_score": null,
@@ -15783,7 +15787,7 @@
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
             "value": 8.7,
-            "pts": 7.8,
+            "pts": 7.5,
             "max": 15,
             "n": 23
           },
@@ -15821,17 +15825,17 @@
           {
             "code": "098460",
             "name": "고영",
-            "score": 69.3
+            "score": 68.8
           },
           {
             "code": "083650",
             "name": "비에이치아이",
-            "score": 67.2
+            "score": 66.0
           },
           {
             "code": "056190",
             "name": "SFA",
-            "score": 63.9
+            "score": 63.2
           }
         ],
         "raw": {
@@ -15840,71 +15844,71 @@
         }
       },
       {
-        "key": "finance",
-        "name": "은행 / 금융지주 / 여신",
-        "actual_cycle": "완만 · 추정↓",
+        "key": "security_quantum",
+        "name": "사이버보안 / 보안 솔루션",
+        "actual_cycle": "성장 · 추정↓",
         "cycle_attractiveness": "둔화",
-        "cycle_score": 35.8,
-        "investment_score": 49.7,
-        "valuation_score": 47.0,
+        "cycle_score": 56.4,
+        "investment_score": 49.5,
+        "valuation_score": 27.0,
         "relative_strength_score": null,
         "catalyst_score": null,
         "factors": {
           "revision": {
             "label": "영업이익 Revision 3M(중앙값)",
-            "value": -1.39,
-            "pts": 12.2,
+            "value": -1.8,
+            "pts": 11.8,
             "max": 20,
-            "n": 11
+            "n": 6
           },
           "breadth": {
             "label": "추정치 상향 순비율 1M",
-            "value": -9.09,
-            "pts": 4.3,
+            "value": 12.5,
+            "pts": 7.9,
             "max": 10,
-            "n": 11
+            "n": 8
           },
           "growth1": {
             "label": "합산 영업이익 성장 FY+1",
-            "value": 5.75,
-            "pts": 2.4,
+            "value": 22.04,
+            "pts": 6.8,
             "max": 15,
-            "n": 11
+            "n": 6
           },
           "growth2": {
             "label": "합산 영업이익 성장 FY+2",
-            "value": 4.83,
-            "pts": 0.8,
+            "value": 17.31,
+            "pts": 4.5,
             "max": 10,
-            "n": 11
+            "n": 6
           },
           "val1": {
             "label": "밸류에이션 ① 합산 Fwd PER (경기민감: PBR)",
-            "value": 6.85,
-            "pts": 8.5,
+            "value": 16.27,
+            "pts": 2.8,
             "max": 10,
-            "n": 13
+            "n": 16
           },
           "val2": {
             "label": "밸류에이션 ② PEG (경기민감: 정상화 PER)",
-            "value": 1.3,
-            "pts": 0.9,
+            "value": 0.83,
+            "pts": 2.6,
             "max": 10,
-            "n": 11
+            "n": 6
           },
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
-            "value": 23.08,
-            "pts": 12.9,
+            "value": 6.25,
+            "pts": 4.6,
             "max": 15,
-            "n": 13
+            "n": 16
           },
           "structural": {
             "label": "구조적 성장(3년 매출 CAGR 중앙값 · 실적)",
-            "value": 9.91,
-            "pts": 7.8,
+            "value": 11.62,
+            "pts": 8.5,
             "max": 10,
-            "n": 13
+            "n": 15
           }
         },
         "rank": 25,
@@ -15914,39 +15918,39 @@
         "peak_signals": [],
         "early_recovery": false,
         "recovery_signals": [],
-        "reason": "Revision 3M -1.4% · 상향 순비율 -9% · OP 2027E +6% · 2028E +5% · Fwd PER 6.9x · PEG 1.30 · 65점+ 23%",
-        "growth": "이자수익과 대손비용",
+        "reason": "Revision 3M -1.8% · 상향 순비율 +12% · OP 2027E +22% · 2028E +17% · Fwd PER 16.3x · PEG 0.83 · 65점+ 6%",
+        "growth": "기업 보안 투자 및 인증 수요",
         "subsectors": [
-          "은행",
-          "금융지주",
-          "카드",
-          "캐피탈"
+          "네트워크 보안",
+          "인증",
+          "엔드포인트",
+          "물리보안"
         ],
         "themes": [
-          "순이자마진",
-          "주주환원",
-          "건전성"
+          "제로트러스트",
+          "정보보호",
+          "AI 보안"
         ],
         "representatives": [
           {
-            "code": "023760",
-            "name": "한국캐피탈",
-            "score": 71.6
+            "code": "489790",
+            "name": "한화비전",
+            "score": 65.4
           },
           {
-            "code": "175330",
-            "name": "JB금융지주",
-            "score": 69.7
+            "code": "263860",
+            "name": "지니언스",
+            "score": 64.3
           },
           {
-            "code": "024110",
-            "name": "기업은행",
-            "score": 65.1
+            "code": "208350",
+            "name": "지란지교시큐리티",
+            "score": 59.9
           }
         ],
         "raw": {
-          "median_r20": 1.12,
-          "median_r60": -11.45
+          "median_r20": 83.34,
+          "median_r60": 52.67
         }
       },
       {
@@ -16046,22 +16050,247 @@
           {
             "code": "036190",
             "name": "금화피에스시",
-            "score": 67.3
+            "score": 66.7
           },
           {
             "code": "083650",
             "name": "비에이치아이",
-            "score": 67.2
+            "score": 66.0
           },
           {
-            "code": "010120",
-            "name": "LS ELECTRIC",
-            "score": 61.5
+            "code": "130660",
+            "name": "한전산업",
+            "score": 62.4
           }
         ],
         "raw": {
           "median_r20": 23.85,
           "median_r60": -14.65
+        }
+      },
+      {
+        "key": "entertainment",
+        "name": "엔터 / 미디어",
+        "actual_cycle": "성장 · 추정↓",
+        "cycle_attractiveness": "둔화",
+        "cycle_score": 51.8,
+        "investment_score": 48.7,
+        "valuation_score": 33.5,
+        "relative_strength_score": null,
+        "catalyst_score": null,
+        "factors": {
+          "revision": {
+            "label": "영업이익 Revision 3M(중앙값)",
+            "value": -3.61,
+            "pts": 9.6,
+            "max": 20,
+            "n": 14
+          },
+          "breadth": {
+            "label": "추정치 상향 순비율 1M",
+            "value": 14.29,
+            "pts": 8.2,
+            "max": 10,
+            "n": 14
+          },
+          "growth1": {
+            "label": "합산 영업이익 성장 FY+1",
+            "value": 26.64,
+            "pts": 7.9,
+            "max": 15,
+            "n": 15
+          },
+          "growth2": {
+            "label": "합산 영업이익 성장 FY+2",
+            "value": 11.75,
+            "pts": 2.8,
+            "max": 10,
+            "n": 15
+          },
+          "val1": {
+            "label": "밸류에이션 ① 합산 Fwd PER (경기민감: PBR)",
+            "value": 14.72,
+            "pts": 3.3,
+            "max": 10,
+            "n": 30
+          },
+          "val2": {
+            "label": "밸류에이션 ② PEG (경기민감: 정상화 PER)",
+            "value": 0.78,
+            "pts": 3.4,
+            "max": 10,
+            "n": 15
+          },
+          "quality": {
+            "label": "Fundamental 65점+ 종목 비율",
+            "value": 10.0,
+            "pts": 8.6,
+            "max": 15,
+            "n": 30
+          },
+          "structural": {
+            "label": "구조적 성장(3년 매출 CAGR 중앙값 · 실적)",
+            "value": 2.89,
+            "pts": 4.8,
+            "max": 10,
+            "n": 30
+          }
+        },
+        "rank": 27,
+        "top10_rank": null,
+        "capped": false,
+        "peak_warning": false,
+        "peak_signals": [
+          "고성장 중 3M 추정치 -3.6% 하향"
+        ],
+        "early_recovery": false,
+        "recovery_signals": [],
+        "reason": "Revision 3M -3.6% · 상향 순비율 +14% · OP 2027E +27% · 2028E +12% · Fwd PER 14.7x · PEG 0.78 · 65점+ 10%",
+        "growth": "K-Pop · 글로벌 투어 · OTT · K-Content",
+        "subsectors": [
+          "엔터",
+          "콘텐츠 제작",
+          "방송",
+          "영화",
+          "광고"
+        ],
+        "themes": [
+          "K-Pop",
+          "글로벌 투어",
+          "OTT",
+          "웹툰",
+          "K-Content"
+        ],
+        "representatives": [
+          {
+            "code": "086980",
+            "name": "쇼박스",
+            "score": 73.1
+          },
+          {
+            "code": "419530",
+            "name": "SAMG엔터",
+            "score": 69.4
+          },
+          {
+            "code": "376300",
+            "name": "디어유",
+            "score": 66.4
+          }
+        ],
+        "raw": {
+          "median_r20": -1.18,
+          "median_r60": -2.82
+        }
+      },
+      {
+        "key": "finance",
+        "name": "은행 / 금융지주 / 여신",
+        "actual_cycle": "완만 · 추정↓",
+        "cycle_attractiveness": "둔화",
+        "cycle_score": 35.8,
+        "investment_score": 48.3,
+        "valuation_score": 47.0,
+        "relative_strength_score": null,
+        "catalyst_score": null,
+        "factors": {
+          "revision": {
+            "label": "영업이익 Revision 3M(중앙값)",
+            "value": -1.39,
+            "pts": 12.2,
+            "max": 20,
+            "n": 11
+          },
+          "breadth": {
+            "label": "추정치 상향 순비율 1M",
+            "value": -9.09,
+            "pts": 4.3,
+            "max": 10,
+            "n": 11
+          },
+          "growth1": {
+            "label": "합산 영업이익 성장 FY+1",
+            "value": 5.75,
+            "pts": 2.4,
+            "max": 15,
+            "n": 11
+          },
+          "growth2": {
+            "label": "합산 영업이익 성장 FY+2",
+            "value": 4.83,
+            "pts": 0.8,
+            "max": 10,
+            "n": 11
+          },
+          "val1": {
+            "label": "밸류에이션 ① 합산 Fwd PER (경기민감: PBR)",
+            "value": 6.85,
+            "pts": 8.5,
+            "max": 10,
+            "n": 13
+          },
+          "val2": {
+            "label": "밸류에이션 ② PEG (경기민감: 정상화 PER)",
+            "value": 1.3,
+            "pts": 0.9,
+            "max": 10,
+            "n": 11
+          },
+          "quality": {
+            "label": "Fundamental 65점+ 종목 비율",
+            "value": 15.38,
+            "pts": 11.4,
+            "max": 15,
+            "n": 13
+          },
+          "structural": {
+            "label": "구조적 성장(3년 매출 CAGR 중앙값 · 실적)",
+            "value": 9.91,
+            "pts": 7.8,
+            "max": 10,
+            "n": 13
+          }
+        },
+        "rank": 28,
+        "top10_rank": null,
+        "capped": false,
+        "peak_warning": false,
+        "peak_signals": [],
+        "early_recovery": false,
+        "recovery_signals": [],
+        "reason": "Revision 3M -1.4% · 상향 순비율 -9% · OP 2027E +6% · 2028E +5% · Fwd PER 6.9x · PEG 1.30 · 65점+ 15%",
+        "growth": "이자수익과 대손비용",
+        "subsectors": [
+          "은행",
+          "금융지주",
+          "카드",
+          "캐피탈"
+        ],
+        "themes": [
+          "순이자마진",
+          "주주환원",
+          "건전성"
+        ],
+        "representatives": [
+          {
+            "code": "023760",
+            "name": "한국캐피탈",
+            "score": 69.5
+          },
+          {
+            "code": "175330",
+            "name": "JB금융지주",
+            "score": 66.6
+          },
+          {
+            "code": "024110",
+            "name": "기업은행",
+            "score": 62.2
+          }
+        ],
+        "raw": {
+          "median_r20": 1.12,
+          "median_r60": -11.45
         }
       },
       {
@@ -16119,7 +16348,7 @@
           },
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
-            "value": 23.81,
+            "value": 28.57,
             "pts": 13.3,
             "max": 15,
             "n": 21
@@ -16132,14 +16361,14 @@
             "n": 20
           }
         },
-        "rank": 27,
+        "rank": 29,
         "top10_rank": null,
         "capped": false,
         "peak_warning": false,
         "peak_signals": [],
         "early_recovery": false,
         "recovery_signals": [],
-        "reason": "65점+ 24%",
+        "reason": "65점+ 29%",
         "growth": "임대수익과 차입금리 변동",
         "subsectors": [
           "오피스",
@@ -16156,17 +16385,17 @@
           {
             "code": "377190",
             "name": "디앤디플랫폼리츠",
-            "score": 78.9
+            "score": 77.6
+          },
+          {
+            "code": "400760",
+            "name": "NH올원리츠",
+            "score": 74.5
           },
           {
             "code": "338100",
             "name": "NH프라임리츠",
-            "score": 75.3
-          },
-          {
-            "code": "404990",
-            "name": "신한서부티엔디리츠",
-            "score": 71.6
+            "score": 73.7
           }
         ],
         "raw": {
@@ -16180,7 +16409,7 @@
         "actual_cycle": "성장 · 추정↓",
         "cycle_attractiveness": "둔화",
         "cycle_score": 43.1,
-        "investment_score": 47.7,
+        "investment_score": 47.5,
         "valuation_score": 43.5,
         "relative_strength_score": null,
         "catalyst_score": null,
@@ -16230,7 +16459,7 @@
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
             "value": 10.0,
-            "pts": 8.7,
+            "pts": 8.6,
             "max": 15,
             "n": 10
           },
@@ -16242,7 +16471,7 @@
             "n": 10
           }
         },
-        "rank": 28,
+        "rank": 30,
         "top10_rank": null,
         "capped": false,
         "peak_warning": false,
@@ -16269,17 +16498,17 @@
           {
             "code": "143240",
             "name": "사람인",
-            "score": 71.7
+            "score": 72.9
           },
           {
             "code": "181710",
             "name": "NHN",
-            "score": 64.8
+            "score": 64.9
           },
           {
             "code": "036030",
             "name": "케이티알파",
-            "score": 64.1
+            "score": 64.5
           }
         ],
         "raw": {
@@ -16293,7 +16522,7 @@
         "actual_cycle": "고성장 · 추정↓",
         "cycle_attractiveness": "둔화",
         "cycle_score": 37.5,
-        "investment_score": 47.5,
+        "investment_score": 47.1,
         "valuation_score": 77.5,
         "relative_strength_score": null,
         "catalyst_score": null,
@@ -16343,7 +16572,7 @@
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
             "value": 13.33,
-            "pts": 10.8,
+            "pts": 10.4,
             "max": 15,
             "n": 15
           },
@@ -16355,7 +16584,7 @@
             "n": 14
           }
         },
-        "rank": 29,
+        "rank": 31,
         "top10_rank": null,
         "capped": false,
         "peak_warning": false,
@@ -16381,7 +16610,7 @@
           {
             "code": "003030",
             "name": "세아제강지주",
-            "score": 67.8
+            "score": 67.9
           },
           {
             "code": "306200",
@@ -16389,9 +16618,9 @@
             "score": 67.2
           },
           {
-            "code": "016380",
-            "name": "KG스틸",
-            "score": 59.9
+            "code": "004890",
+            "name": "동일산업",
+            "score": 62.3
           }
         ],
         "raw": {
@@ -16400,12 +16629,235 @@
         }
       },
       {
+        "key": "packaging_paper",
+        "name": "제지 / 포장재",
+        "actual_cycle": "성장 · 추정↓",
+        "cycle_attractiveness": "둔화",
+        "cycle_score": 42.7,
+        "investment_score": 46.7,
+        "valuation_score": 47.0,
+        "relative_strength_score": null,
+        "catalyst_score": null,
+        "factors": {
+          "revision": {
+            "label": "영업이익 Revision 3M(중앙값)",
+            "value": -12.22,
+            "pts": 7.2,
+            "max": 20,
+            "n": 2
+          },
+          "breadth": {
+            "label": "추정치 상향 순비율 1M",
+            "value": 0.0,
+            "pts": 5.4,
+            "max": 10,
+            "n": 2
+          },
+          "growth1": {
+            "label": "합산 영업이익 성장 FY+1",
+            "value": 15.4,
+            "pts": 6.6,
+            "max": 15,
+            "n": 2
+          },
+          "growth2": {
+            "label": "합산 영업이익 성장 FY+2",
+            "value": 13.09,
+            "pts": 4.3,
+            "max": 10,
+            "n": 2
+          },
+          "val1": {
+            "label": "밸류에이션 ① 합산 Fwd PER (경기민감: PBR)",
+            "value": 11.3,
+            "pts": 5.1,
+            "max": 10,
+            "n": 15
+          },
+          "val2": {
+            "label": "밸류에이션 ② PEG (경기민감: 정상화 PER)",
+            "value": 0.79,
+            "pts": 4.3,
+            "max": 10,
+            "n": 2
+          },
+          "quality": {
+            "label": "Fundamental 65점+ 종목 비율",
+            "value": 20.0,
+            "pts": 12.6,
+            "max": 15,
+            "n": 15
+          },
+          "structural": {
+            "label": "구조적 성장(3년 매출 CAGR 중앙값 · 실적)",
+            "value": -1.85,
+            "pts": 1.1,
+            "max": 10,
+            "n": 15
+          }
+        },
+        "rank": 32,
+        "top10_rank": null,
+        "capped": false,
+        "peak_warning": false,
+        "peak_signals": [
+          "고성장 중 3M 추정치 -12.2% 하향"
+        ],
+        "early_recovery": false,
+        "recovery_signals": [],
+        "reason": "Revision 3M -12.2% · 상향 순비율 +0% · OP 2027E +15% · 2028E +13% · Fwd PER 11.3x · PEG 0.79 · 65점+ 20%",
+        "growth": "출하량과 펄프·폐지 가격",
+        "subsectors": [
+          "제지",
+          "골판지",
+          "금속·유리",
+          "연포장"
+        ],
+        "themes": [
+          "택배 포장",
+          "친환경 포장",
+          "펄프 가격"
+        ],
+        "representatives": [
+          {
+            "code": "251970",
+            "name": "펌텍코리아",
+            "score": 70.3
+          },
+          {
+            "code": "023600",
+            "name": "삼보판지",
+            "score": 69.1
+          },
+          {
+            "code": "002310",
+            "name": "아세아제지",
+            "score": 65.9
+          }
+        ],
+        "raw": {
+          "median_r20": 10.24,
+          "median_r60": -7.04
+        }
+      },
+      {
+        "key": "petrochemical",
+        "name": "석유화학 / 기초화학",
+        "actual_cycle": "고성장 · 추정↓",
+        "cycle_attractiveness": "둔화",
+        "cycle_score": 52.7,
+        "investment_score": 46.7,
+        "valuation_score": 61.0,
+        "relative_strength_score": null,
+        "catalyst_score": null,
+        "factors": {
+          "revision": {
+            "label": "영업이익 Revision 3M(중앙값)",
+            "value": -23.75,
+            "pts": 0.9,
+            "max": 20,
+            "n": 7
+          },
+          "breadth": {
+            "label": "추정치 상향 순비율 1M",
+            "value": 0.0,
+            "pts": 6.1,
+            "max": 10,
+            "n": 8
+          },
+          "growth1": {
+            "label": "합산 영업이익 성장 FY+1",
+            "value": 106.78,
+            "pts": 13.2,
+            "max": 15,
+            "n": 8
+          },
+          "growth2": {
+            "label": "합산 영업이익 성장 FY+2",
+            "value": 49.85,
+            "pts": 8.8,
+            "max": 10,
+            "n": 8
+          },
+          "val1": {
+            "label": "밸류에이션 ① 합산 Fwd PER (경기민감: PBR)",
+            "value": 0.46,
+            "pts": 9.4,
+            "max": 10,
+            "n": 15
+          },
+          "val2": {
+            "label": "밸류에이션 ② PEG (경기민감: 정상화 PER)",
+            "value": 24.35,
+            "pts": 2.8,
+            "max": 10,
+            "n": 15
+          },
+          "quality": {
+            "label": "Fundamental 65점+ 종목 비율",
+            "value": 6.67,
+            "pts": 5.1,
+            "max": 15,
+            "n": 15
+          },
+          "structural": {
+            "label": "구조적 성장(3년 매출 CAGR 중앙값 · 실적)",
+            "value": -6.06,
+            "pts": 0.4,
+            "max": 10,
+            "n": 15
+          }
+        },
+        "rank": 33,
+        "top10_rank": null,
+        "capped": false,
+        "peak_warning": false,
+        "peak_signals": [
+          "고성장 중 3M 추정치 -23.8% 하향"
+        ],
+        "early_recovery": false,
+        "recovery_signals": [],
+        "reason": "Revision 3M -23.8% · 상향 순비율 +0% · OP 2027E +107% · 2028E +50% · PBR 0.46x · 정상화 PER 24.3x · 65점+ 7%",
+        "growth": "제품 스프레드 개선과 공급 조절",
+        "subsectors": [
+          "올레핀",
+          "합성수지",
+          "합성고무",
+          "화학 원료"
+        ],
+        "themes": [
+          "나프타 스프레드",
+          "설비 구조조정"
+        ],
+        "representatives": [
+          {
+            "code": "004430",
+            "name": "송원산업",
+            "score": 66.5
+          },
+          {
+            "code": "025000",
+            "name": "KPX케미칼",
+            "score": 60.8
+          },
+          {
+            "code": "004000",
+            "name": "롯데정밀화학",
+            "score": 57.7
+          }
+        ],
+        "raw": {
+          "median_r20": 12.55,
+          "median_r60": -9.79
+        }
+      },
+      {
         "key": "agriculture",
         "name": "농업 / 비료 / 사료",
         "actual_cycle": "확인 필요",
         "cycle_attractiveness": "둔화",
         "cycle_score": 40.0,
-        "investment_score": 46.6,
+        "investment_score": 46.4,
         "valuation_score": 71.0,
         "relative_strength_score": null,
         "catalyst_score": null,
@@ -16455,7 +16907,7 @@
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
             "value": 8.33,
-            "pts": 7.4,
+            "pts": 7.1,
             "max": 15,
             "n": 12
           },
@@ -16467,7 +16919,7 @@
             "n": 12
           }
         },
-        "rank": 30,
+        "rank": 34,
         "top10_rank": null,
         "capped": false,
         "peak_warning": false,
@@ -16491,17 +16943,17 @@
           {
             "code": "002900",
             "name": "TYM",
-            "score": 71.4
+            "score": 71.0
           },
           {
             "code": "054050",
             "name": "NH농우바이오",
-            "score": 62.8
+            "score": 63.5
           },
           {
             "code": "136490",
             "name": "선진",
-            "score": 56.8
+            "score": 55.2
           }
         ],
         "raw": {
@@ -16510,118 +16962,113 @@
         }
       },
       {
-        "key": "entertainment",
-        "name": "엔터 / 미디어",
-        "actual_cycle": "성장 · 추정↓",
+        "key": "apparel",
+        "name": "의류 / 패션 / OEM",
+        "actual_cycle": "완만 · 추정↓",
         "cycle_attractiveness": "둔화",
-        "cycle_score": 51.8,
-        "investment_score": 46.0,
-        "valuation_score": 33.5,
+        "cycle_score": 35.8,
+        "investment_score": 46.2,
+        "valuation_score": 59.5,
         "relative_strength_score": null,
         "catalyst_score": null,
         "factors": {
           "revision": {
             "label": "영업이익 Revision 3M(중앙값)",
-            "value": -3.61,
-            "pts": 9.6,
+            "value": -6.43,
+            "pts": 5.6,
             "max": 20,
-            "n": 14
+            "n": 9
           },
           "breadth": {
             "label": "추정치 상향 순비율 1M",
-            "value": 14.29,
-            "pts": 8.2,
+            "value": 22.22,
+            "pts": 9.4,
             "max": 10,
-            "n": 14
+            "n": 9
           },
           "growth1": {
             "label": "합산 영업이익 성장 FY+1",
-            "value": 26.64,
-            "pts": 7.9,
+            "value": 6.48,
+            "pts": 2.6,
             "max": 15,
-            "n": 15
+            "n": 9
           },
           "growth2": {
             "label": "합산 영업이익 성장 FY+2",
-            "value": 11.75,
-            "pts": 2.8,
+            "value": 7.24,
+            "pts": 2.1,
             "max": 10,
-            "n": 15
+            "n": 9
           },
           "val1": {
             "label": "밸류에이션 ① 합산 Fwd PER (경기민감: PBR)",
-            "value": 14.72,
-            "pts": 3.3,
+            "value": 5.33,
+            "pts": 8.7,
             "max": 10,
-            "n": 30
+            "n": 16
           },
           "val2": {
             "label": "밸류에이션 ② PEG (경기민감: 정상화 PER)",
             "value": 0.78,
-            "pts": 3.4,
+            "pts": 3.2,
             "max": 10,
-            "n": 15
+            "n": 9
           },
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
-            "value": 6.9,
-            "pts": 5.9,
+            "value": 18.75,
+            "pts": 12.2,
             "max": 15,
-            "n": 29
+            "n": 16
           },
           "structural": {
             "label": "구조적 성장(3년 매출 CAGR 중앙값 · 실적)",
-            "value": 2.89,
-            "pts": 4.8,
+            "value": -1.1,
+            "pts": 2.4,
             "max": 10,
-            "n": 30
+            "n": 15
           }
         },
-        "rank": 31,
+        "rank": 35,
         "top10_rank": null,
         "capped": false,
         "peak_warning": false,
-        "peak_signals": [
-          "고성장 중 3M 추정치 -3.6% 하향"
-        ],
+        "peak_signals": [],
         "early_recovery": false,
         "recovery_signals": [],
-        "reason": "Revision 3M -3.6% · 상향 순비율 +14% · OP 2027E +27% · 2028E +12% · Fwd PER 14.7x · PEG 0.78 · 65점+ 7%",
-        "growth": "K-Pop · 글로벌 투어 · OTT · K-Content",
+        "reason": "Revision 3M -6.4% · 상향 순비율 +22% · OP 2027E +6% · 2028E +7% · Fwd PER 5.3x · PEG 0.78 · 65점+ 19%",
+        "growth": "브랜드 판매와 의류 주문 회복",
         "subsectors": [
-          "엔터",
-          "콘텐츠 제작",
-          "방송",
-          "영화",
-          "광고"
+          "브랜드",
+          "스포츠웨어",
+          "OEM·ODM",
+          "섬유"
         ],
         "themes": [
-          "K-Pop",
-          "글로벌 투어",
-          "OTT",
-          "웹툰",
-          "K-Content"
+          "의류 수출",
+          "재고 정상화",
+          "해외 매장 확대"
         ],
         "representatives": [
           {
-            "code": "419530",
-            "name": "SAMG엔터",
-            "score": 69.2
+            "code": "036620",
+            "name": "감성코퍼레이션",
+            "score": 72.7
           },
           {
-            "code": "376300",
-            "name": "디어유",
-            "score": 66.2
+            "code": "020000",
+            "name": "한섬",
+            "score": 65.7
           },
           {
-            "code": "037270",
-            "name": "YG PLUS",
-            "score": 62.1
+            "code": "000050",
+            "name": "경방",
+            "score": 65.4
           }
         ],
         "raw": {
-          "median_r20": -1.18,
-          "median_r60": -2.82
+          "median_r20": 2.5,
+          "median_r60": -10.41
         }
       },
       {
@@ -16630,7 +17077,7 @@
         "actual_cycle": "성장",
         "cycle_attractiveness": "둔화",
         "cycle_score": 53.8,
-        "investment_score": 45.8,
+        "investment_score": 45.7,
         "valuation_score": 45.0,
         "relative_strength_score": null,
         "catalyst_score": null,
@@ -16680,7 +17127,7 @@
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
             "value": 0.0,
-            "pts": 1.4,
+            "pts": 1.3,
             "max": 15,
             "n": 8
           },
@@ -16692,7 +17139,7 @@
             "n": 8
           }
         },
-        "rank": 32,
+        "rank": 36,
         "top10_rank": null,
         "capped": false,
         "peak_warning": false,
@@ -16713,19 +17160,19 @@
         ],
         "representatives": [
           {
-            "code": "032640",
-            "name": "LG유플러스",
-            "score": 60.4
-          },
-          {
             "code": "017670",
             "name": "SK텔레콤",
-            "score": 60.3
+            "score": 59.9
           },
           {
-            "code": "030200",
-            "name": "KT",
-            "score": 51.8
+            "code": "032640",
+            "name": "LG유플러스",
+            "score": 59.4
+          },
+          {
+            "code": "046970",
+            "name": "우리로",
+            "score": 53.5
           }
         ],
         "raw": {
@@ -16739,7 +17186,7 @@
         "actual_cycle": "침체 · 추정↑",
         "cycle_attractiveness": "둔화",
         "cycle_score": 46.9,
-        "investment_score": 45.4,
+        "investment_score": 45.2,
         "valuation_score": 72.5,
         "relative_strength_score": null,
         "catalyst_score": null,
@@ -16789,7 +17236,7 @@
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
             "value": 0.0,
-            "pts": 1.4,
+            "pts": 1.3,
             "max": 15,
             "n": 13
           },
@@ -16801,7 +17248,7 @@
             "n": 12
           }
         },
-        "rank": 33,
+        "rank": 37,
         "top10_rank": null,
         "capped": false,
         "peak_warning": false,
@@ -16828,17 +17275,17 @@
           {
             "code": "028670",
             "name": "팬오션",
-            "score": 63.2
+            "score": 62.9
           },
           {
             "code": "086280",
             "name": "현대글로비스",
-            "score": 58.7
+            "score": 58.6
           },
           {
             "code": "005880",
             "name": "대한해운",
-            "score": 57.9
+            "score": 57.2
           }
         ],
         "raw": {
@@ -16847,685 +17294,12 @@
         }
       },
       {
-        "key": "packaging_paper",
-        "name": "제지 / 포장재",
-        "actual_cycle": "성장 · 추정↓",
-        "cycle_attractiveness": "둔화",
-        "cycle_score": 42.7,
-        "investment_score": 44.8,
-        "valuation_score": 47.0,
-        "relative_strength_score": null,
-        "catalyst_score": null,
-        "factors": {
-          "revision": {
-            "label": "영업이익 Revision 3M(중앙값)",
-            "value": -12.22,
-            "pts": 7.2,
-            "max": 20,
-            "n": 2
-          },
-          "breadth": {
-            "label": "추정치 상향 순비율 1M",
-            "value": 0.0,
-            "pts": 5.4,
-            "max": 10,
-            "n": 2
-          },
-          "growth1": {
-            "label": "합산 영업이익 성장 FY+1",
-            "value": 15.4,
-            "pts": 6.6,
-            "max": 15,
-            "n": 2
-          },
-          "growth2": {
-            "label": "합산 영업이익 성장 FY+2",
-            "value": 13.09,
-            "pts": 4.3,
-            "max": 10,
-            "n": 2
-          },
-          "val1": {
-            "label": "밸류에이션 ① 합산 Fwd PER (경기민감: PBR)",
-            "value": 11.3,
-            "pts": 5.1,
-            "max": 10,
-            "n": 15
-          },
-          "val2": {
-            "label": "밸류에이션 ② PEG (경기민감: 정상화 PER)",
-            "value": 0.79,
-            "pts": 4.3,
-            "max": 10,
-            "n": 2
-          },
-          "quality": {
-            "label": "Fundamental 65점+ 종목 비율",
-            "value": 13.33,
-            "pts": 10.8,
-            "max": 15,
-            "n": 15
-          },
-          "structural": {
-            "label": "구조적 성장(3년 매출 CAGR 중앙값 · 실적)",
-            "value": -1.85,
-            "pts": 1.1,
-            "max": 10,
-            "n": 15
-          }
-        },
-        "rank": 34,
-        "top10_rank": null,
-        "capped": false,
-        "peak_warning": false,
-        "peak_signals": [
-          "고성장 중 3M 추정치 -12.2% 하향"
-        ],
-        "early_recovery": false,
-        "recovery_signals": [],
-        "reason": "Revision 3M -12.2% · 상향 순비율 +0% · OP 2027E +15% · 2028E +13% · Fwd PER 11.3x · PEG 0.79 · 65점+ 13%",
-        "growth": "출하량과 펄프·폐지 가격",
-        "subsectors": [
-          "제지",
-          "골판지",
-          "금속·유리",
-          "연포장"
-        ],
-        "themes": [
-          "택배 포장",
-          "친환경 포장",
-          "펄프 가격"
-        ],
-        "representatives": [
-          {
-            "code": "251970",
-            "name": "펌텍코리아",
-            "score": 72.0
-          },
-          {
-            "code": "023600",
-            "name": "삼보판지",
-            "score": 67.9
-          },
-          {
-            "code": "002310",
-            "name": "아세아제지",
-            "score": 62.8
-          }
-        ],
-        "raw": {
-          "median_r20": 10.24,
-          "median_r60": -7.04
-        }
-      },
-      {
-        "key": "software_cloud_ai",
-        "name": "소프트웨어 / Cloud / AI SW",
-        "actual_cycle": "성장 · 추정↓",
-        "cycle_attractiveness": "둔화",
-        "cycle_score": 49.5,
-        "investment_score": 44.8,
-        "valuation_score": 22.0,
-        "relative_strength_score": null,
-        "catalyst_score": null,
-        "factors": {
-          "revision": {
-            "label": "영업이익 Revision 3M(중앙값)",
-            "value": -4.98,
-            "pts": 7.6,
-            "max": 20,
-            "n": 11
-          },
-          "breadth": {
-            "label": "추정치 상향 순비율 1M",
-            "value": 0.0,
-            "pts": 6.1,
-            "max": 10,
-            "n": 14
-          },
-          "growth1": {
-            "label": "합산 영업이익 성장 FY+1",
-            "value": 21.21,
-            "pts": 6.5,
-            "max": 15,
-            "n": 13
-          },
-          "growth2": {
-            "label": "합산 영업이익 성장 FY+2",
-            "value": 24.85,
-            "pts": 7.0,
-            "max": 10,
-            "n": 13
-          },
-          "val1": {
-            "label": "밸류에이션 ① 합산 Fwd PER (경기민감: PBR)",
-            "value": 19.41,
-            "pts": 1.9,
-            "max": 10,
-            "n": 33
-          },
-          "val2": {
-            "label": "밸류에이션 ② PEG (경기민감: 정상화 PER)",
-            "value": 0.84,
-            "pts": 2.5,
-            "max": 10,
-            "n": 13
-          },
-          "quality": {
-            "label": "Fundamental 65점+ 종목 비율",
-            "value": 6.06,
-            "pts": 4.9,
-            "max": 15,
-            "n": 33
-          },
-          "structural": {
-            "label": "구조적 성장(3년 매출 CAGR 중앙값 · 실적)",
-            "value": 11.57,
-            "pts": 8.3,
-            "max": 10,
-            "n": 32
-          }
-        },
-        "rank": 35,
-        "top10_rank": null,
-        "capped": false,
-        "peak_warning": false,
-        "peak_signals": [
-          "고성장 중 3M 추정치 -5.0% 하향"
-        ],
-        "early_recovery": false,
-        "recovery_signals": [],
-        "reason": "Revision 3M -5.0% · 상향 순비율 +0% · OP 2027E +21% · 2028E +25% · Fwd PER 19.4x · PEG 0.84 · 65점+ 6%",
-        "growth": "AI Agent · Enterprise AI · Cloud Migration · SaaS",
-        "subsectors": [
-          "SaaS",
-          "ERP",
-          "Cloud",
-          "AI Software",
-          "Enterprise Software"
-        ],
-        "themes": [
-          "AI Agent",
-          "Enterprise AI",
-          "Cloud Migration",
-          "SaaS"
-        ],
-        "representatives": [
-          {
-            "code": "300080",
-            "name": "플리토",
-            "score": 75.8
-          },
-          {
-            "code": "286940",
-            "name": "롯데이노베이트",
-            "score": 67.4
-          },
-          {
-            "code": "181710",
-            "name": "NHN",
-            "score": 64.8
-          }
-        ],
-        "raw": {
-          "median_r20": 37.82,
-          "median_r60": 13.29
-        }
-      },
-      {
-        "key": "apparel",
-        "name": "의류 / 패션 / OEM",
-        "actual_cycle": "완만 · 추정↓",
-        "cycle_attractiveness": "둔화",
-        "cycle_score": 35.8,
-        "investment_score": 44.1,
-        "valuation_score": 59.5,
-        "relative_strength_score": null,
-        "catalyst_score": null,
-        "factors": {
-          "revision": {
-            "label": "영업이익 Revision 3M(중앙값)",
-            "value": -6.43,
-            "pts": 5.6,
-            "max": 20,
-            "n": 9
-          },
-          "breadth": {
-            "label": "추정치 상향 순비율 1M",
-            "value": 22.22,
-            "pts": 9.4,
-            "max": 10,
-            "n": 9
-          },
-          "growth1": {
-            "label": "합산 영업이익 성장 FY+1",
-            "value": 6.48,
-            "pts": 2.6,
-            "max": 15,
-            "n": 9
-          },
-          "growth2": {
-            "label": "합산 영업이익 성장 FY+2",
-            "value": 7.24,
-            "pts": 2.1,
-            "max": 10,
-            "n": 9
-          },
-          "val1": {
-            "label": "밸류에이션 ① 합산 Fwd PER (경기민감: PBR)",
-            "value": 5.33,
-            "pts": 8.7,
-            "max": 10,
-            "n": 16
-          },
-          "val2": {
-            "label": "밸류에이션 ② PEG (경기민감: 정상화 PER)",
-            "value": 0.78,
-            "pts": 3.2,
-            "max": 10,
-            "n": 9
-          },
-          "quality": {
-            "label": "Fundamental 65점+ 종목 비율",
-            "value": 12.5,
-            "pts": 10.1,
-            "max": 15,
-            "n": 16
-          },
-          "structural": {
-            "label": "구조적 성장(3년 매출 CAGR 중앙값 · 실적)",
-            "value": -1.1,
-            "pts": 2.4,
-            "max": 10,
-            "n": 15
-          }
-        },
-        "rank": 36,
-        "top10_rank": null,
-        "capped": false,
-        "peak_warning": false,
-        "peak_signals": [],
-        "early_recovery": false,
-        "recovery_signals": [],
-        "reason": "Revision 3M -6.4% · 상향 순비율 +22% · OP 2027E +6% · 2028E +7% · Fwd PER 5.3x · PEG 0.78 · 65점+ 12%",
-        "growth": "브랜드 판매와 의류 주문 회복",
-        "subsectors": [
-          "브랜드",
-          "스포츠웨어",
-          "OEM·ODM",
-          "섬유"
-        ],
-        "themes": [
-          "의류 수출",
-          "재고 정상화",
-          "해외 매장 확대"
-        ],
-        "representatives": [
-          {
-            "code": "036620",
-            "name": "감성코퍼레이션",
-            "score": 72.2
-          },
-          {
-            "code": "020000",
-            "name": "한섬",
-            "score": 67.2
-          },
-          {
-            "code": "194370",
-            "name": "제이에스코퍼레이션",
-            "score": 64.1
-          }
-        ],
-        "raw": {
-          "median_r20": 2.5,
-          "median_r60": -10.41
-        }
-      },
-      {
-        "key": "construction",
-        "name": "건설 / 인프라 / 플랜트",
-        "actual_cycle": "성장",
-        "cycle_attractiveness": "둔화",
-        "cycle_score": 53.8,
-        "investment_score": 43.3,
-        "valuation_score": 41.5,
-        "relative_strength_score": null,
-        "catalyst_score": null,
-        "factors": {
-          "revision": {
-            "label": "영업이익 Revision 3M(중앙값)",
-            "value": -0.21,
-            "pts": 15.5,
-            "max": 20,
-            "n": 18
-          },
-          "breadth": {
-            "label": "추정치 상향 순비율 1M",
-            "value": 0.0,
-            "pts": 6.1,
-            "max": 10,
-            "n": 20
-          },
-          "growth1": {
-            "label": "합산 영업이익 성장 FY+1",
-            "value": 16.36,
-            "pts": 5.4,
-            "max": 15,
-            "n": 22
-          },
-          "growth2": {
-            "label": "합산 영업이익 성장 FY+2",
-            "value": 11.63,
-            "pts": 2.6,
-            "max": 10,
-            "n": 22
-          },
-          "val1": {
-            "label": "밸류에이션 ① 합산 Fwd PER (경기민감: PBR)",
-            "value": 11.08,
-            "pts": 5.3,
-            "max": 10,
-            "n": 40
-          },
-          "val2": {
-            "label": "밸류에이션 ② PEG (경기민감: 정상화 PER)",
-            "value": 0.79,
-            "pts": 3.0,
-            "max": 10,
-            "n": 22
-          },
-          "quality": {
-            "label": "Fundamental 65점+ 종목 비율",
-            "value": 5.13,
-            "pts": 4.1,
-            "max": 15,
-            "n": 39
-          },
-          "structural": {
-            "label": "구조적 성장(3년 매출 CAGR 중앙값 · 실적)",
-            "value": -1.63,
-            "pts": 1.3,
-            "max": 10,
-            "n": 40
-          }
-        },
-        "rank": 37,
-        "top10_rank": null,
-        "capped": false,
-        "peak_warning": false,
-        "peak_signals": [],
-        "early_recovery": false,
-        "recovery_signals": [],
-        "reason": "Revision 3M -0.2% · 상향 순비율 +0% · OP 2027E +16% · 2028E +12% · Fwd PER 11.1x · PEG 0.79 · 65점+ 5%",
-        "growth": "중동 플랜트 · AI Data Center · 재건 · 대형 EPC",
-        "subsectors": [
-          "주택",
-          "해외건설",
-          "EPC",
-          "산업플랜트",
-          "데이터센터",
-          "인프라"
-        ],
-        "themes": [
-          "중동 플랜트",
-          "AI Data Center",
-          "재건",
-          "원전건설",
-          "대형 EPC"
-        ],
-        "representatives": [
-          {
-            "code": "294870",
-            "name": "IPARK현대산업개발",
-            "score": 69.4
-          },
-          {
-            "code": "005960",
-            "name": "동부건설",
-            "score": 66.2
-          },
-          {
-            "code": "028050",
-            "name": "삼성E&A",
-            "score": 64.5
-          }
-        ],
-        "raw": {
-          "median_r20": 10.75,
-          "median_r60": -7.65
-        }
-      },
-      {
-        "key": "renewables",
-        "name": "신재생 / 수소",
-        "actual_cycle": "고성장 · 추정↓",
-        "cycle_attractiveness": "둔화",
-        "cycle_score": 42.2,
-        "investment_score": 43.3,
-        "valuation_score": 51.5,
-        "relative_strength_score": null,
-        "catalyst_score": null,
-        "factors": {
-          "revision": {
-            "label": "영업이익 Revision 3M(중앙값)",
-            "value": -11.29,
-            "pts": 2.7,
-            "max": 20,
-            "n": 8
-          },
-          "breadth": {
-            "label": "추정치 상향 순비율 1M",
-            "value": -33.33,
-            "pts": 2.0,
-            "max": 10,
-            "n": 9
-          },
-          "growth1": {
-            "label": "합산 영업이익 성장 FY+1",
-            "value": 63.55,
-            "pts": 12.4,
-            "max": 15,
-            "n": 8
-          },
-          "growth2": {
-            "label": "합산 영업이익 성장 FY+2",
-            "value": 21.68,
-            "pts": 6.1,
-            "max": 10,
-            "n": 8
-          },
-          "val1": {
-            "label": "밸류에이션 ① 합산 Fwd PER (경기민감: PBR)",
-            "value": 14.45,
-            "pts": 3.5,
-            "max": 10,
-            "n": 14
-          },
-          "val2": {
-            "label": "밸류에이션 ② PEG (경기민감: 정상화 PER)",
-            "value": 0.35,
-            "pts": 6.8,
-            "max": 10,
-            "n": 8
-          },
-          "quality": {
-            "label": "Fundamental 65점+ 종목 비율",
-            "value": 7.14,
-            "pts": 6.4,
-            "max": 15,
-            "n": 14
-          },
-          "structural": {
-            "label": "구조적 성장(3년 매출 CAGR 중앙값 · 실적)",
-            "value": 0.51,
-            "pts": 3.4,
-            "max": 10,
-            "n": 13
-          }
-        },
-        "rank": 38,
-        "top10_rank": null,
-        "capped": false,
-        "peak_warning": false,
-        "peak_signals": [
-          "고성장 중 3M 추정치 -11.3% 하향"
-        ],
-        "early_recovery": false,
-        "recovery_signals": [],
-        "reason": "Revision 3M -11.3% · 상향 순비율 -33% · OP 2027E +64% · 2028E +22% · Fwd PER 14.5x · PEG 0.35 · 65점+ 7%",
-        "growth": "재생에너지 발전 설비 증설",
-        "subsectors": [
-          "태양광",
-          "풍력",
-          "수소",
-          "연료전지"
-        ],
-        "themes": [
-          "해상풍력",
-          "전력구매계약",
-          "청정수소"
-        ],
-        "representatives": [
-          {
-            "code": "389260",
-            "name": "대명에너지",
-            "score": 65.6
-          },
-          {
-            "code": "322000",
-            "name": "HD현대에너지솔루션",
-            "score": 63.7
-          },
-          {
-            "code": "100090",
-            "name": "SK오션플랜트",
-            "score": 61.1
-          }
-        ],
-        "raw": {
-          "median_r20": 14.18,
-          "median_r60": -20.82
-        }
-      },
-      {
-        "key": "petrochemical",
-        "name": "석유화학 / 기초화학",
-        "actual_cycle": "고성장 · 추정↓",
-        "cycle_attractiveness": "둔화",
-        "cycle_score": 52.7,
-        "investment_score": 43.1,
-        "valuation_score": 61.0,
-        "relative_strength_score": null,
-        "catalyst_score": null,
-        "factors": {
-          "revision": {
-            "label": "영업이익 Revision 3M(중앙값)",
-            "value": -23.75,
-            "pts": 0.9,
-            "max": 20,
-            "n": 7
-          },
-          "breadth": {
-            "label": "추정치 상향 순비율 1M",
-            "value": 0.0,
-            "pts": 6.1,
-            "max": 10,
-            "n": 8
-          },
-          "growth1": {
-            "label": "합산 영업이익 성장 FY+1",
-            "value": 106.78,
-            "pts": 13.2,
-            "max": 15,
-            "n": 8
-          },
-          "growth2": {
-            "label": "합산 영업이익 성장 FY+2",
-            "value": 49.85,
-            "pts": 8.8,
-            "max": 10,
-            "n": 8
-          },
-          "val1": {
-            "label": "밸류에이션 ① 합산 Fwd PER (경기민감: PBR)",
-            "value": 0.46,
-            "pts": 9.4,
-            "max": 10,
-            "n": 15
-          },
-          "val2": {
-            "label": "밸류에이션 ② PEG (경기민감: 정상화 PER)",
-            "value": 24.35,
-            "pts": 2.8,
-            "max": 10,
-            "n": 15
-          },
-          "quality": {
-            "label": "Fundamental 65점+ 종목 비율",
-            "value": 0.0,
-            "pts": 1.4,
-            "max": 15,
-            "n": 15
-          },
-          "structural": {
-            "label": "구조적 성장(3년 매출 CAGR 중앙값 · 실적)",
-            "value": -6.06,
-            "pts": 0.4,
-            "max": 10,
-            "n": 15
-          }
-        },
-        "rank": 39,
-        "top10_rank": null,
-        "capped": false,
-        "peak_warning": false,
-        "peak_signals": [
-          "고성장 중 3M 추정치 -23.8% 하향"
-        ],
-        "early_recovery": false,
-        "recovery_signals": [],
-        "reason": "Revision 3M -23.8% · 상향 순비율 +0% · OP 2027E +107% · 2028E +50% · PBR 0.46x · 정상화 PER 24.3x · 65점+ 0%",
-        "growth": "제품 스프레드 개선과 공급 조절",
-        "subsectors": [
-          "올레핀",
-          "합성수지",
-          "합성고무",
-          "화학 원료"
-        ],
-        "themes": [
-          "나프타 스프레드",
-          "설비 구조조정"
-        ],
-        "representatives": [
-          {
-            "code": "025000",
-            "name": "KPX케미칼",
-            "score": 60.3
-          },
-          {
-            "code": "004430",
-            "name": "송원산업",
-            "score": 59.8
-          },
-          {
-            "code": "004000",
-            "name": "롯데정밀화학",
-            "score": 57.9
-          }
-        ],
-        "raw": {
-          "median_r20": 12.55,
-          "median_r60": -9.79
-        }
-      },
-      {
         "key": "display_oled",
         "name": "디스플레이 / OLED",
         "actual_cycle": "고성장 · 추정↓",
         "cycle_attractiveness": "둔화",
         "cycle_score": 48.0,
-        "investment_score": 43.0,
+        "investment_score": 42.7,
         "valuation_score": 33.5,
         "relative_strength_score": null,
         "catalyst_score": null,
@@ -17575,7 +17349,7 @@
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
             "value": 8.33,
-            "pts": 7.4,
+            "pts": 7.1,
             "max": 15,
             "n": 12
           },
@@ -17587,7 +17361,7 @@
             "n": 12
           }
         },
-        "rank": 40,
+        "rank": 38,
         "top10_rank": null,
         "capped": false,
         "peak_warning": false,
@@ -17616,17 +17390,17 @@
           {
             "code": "484120",
             "name": "도우인시스",
-            "score": 67.1
+            "score": 72.4
           },
           {
             "code": "213420",
             "name": "덕산네오룩스",
-            "score": 62.8
+            "score": 62.5
           },
           {
             "code": "297890",
             "name": "HB솔루션",
-            "score": 62.1
+            "score": 60.5
           }
         ],
         "raw": {
@@ -17635,12 +17409,238 @@
         }
       },
       {
+        "key": "construction",
+        "name": "건설 / 인프라 / 플랜트",
+        "actual_cycle": "성장",
+        "cycle_attractiveness": "둔화",
+        "cycle_score": 53.8,
+        "investment_score": 42.5,
+        "valuation_score": 41.5,
+        "relative_strength_score": null,
+        "catalyst_score": null,
+        "factors": {
+          "revision": {
+            "label": "영업이익 Revision 3M(중앙값)",
+            "value": -0.21,
+            "pts": 15.5,
+            "max": 20,
+            "n": 18
+          },
+          "breadth": {
+            "label": "추정치 상향 순비율 1M",
+            "value": 0.0,
+            "pts": 6.1,
+            "max": 10,
+            "n": 20
+          },
+          "growth1": {
+            "label": "합산 영업이익 성장 FY+1",
+            "value": 16.36,
+            "pts": 5.4,
+            "max": 15,
+            "n": 22
+          },
+          "growth2": {
+            "label": "합산 영업이익 성장 FY+2",
+            "value": 11.63,
+            "pts": 2.6,
+            "max": 10,
+            "n": 22
+          },
+          "val1": {
+            "label": "밸류에이션 ① 합산 Fwd PER (경기민감: PBR)",
+            "value": 11.08,
+            "pts": 5.3,
+            "max": 10,
+            "n": 40
+          },
+          "val2": {
+            "label": "밸류에이션 ② PEG (경기민감: 정상화 PER)",
+            "value": 0.79,
+            "pts": 3.0,
+            "max": 10,
+            "n": 22
+          },
+          "quality": {
+            "label": "Fundamental 65점+ 종목 비율",
+            "value": 5.0,
+            "pts": 3.3,
+            "max": 15,
+            "n": 40
+          },
+          "structural": {
+            "label": "구조적 성장(3년 매출 CAGR 중앙값 · 실적)",
+            "value": -1.63,
+            "pts": 1.3,
+            "max": 10,
+            "n": 40
+          }
+        },
+        "rank": 39,
+        "top10_rank": null,
+        "capped": false,
+        "peak_warning": false,
+        "peak_signals": [],
+        "early_recovery": false,
+        "recovery_signals": [],
+        "reason": "Revision 3M -0.2% · 상향 순비율 +0% · OP 2027E +16% · 2028E +12% · Fwd PER 11.1x · PEG 0.79 · 65점+ 5%",
+        "growth": "중동 플랜트 · AI Data Center · 재건 · 대형 EPC",
+        "subsectors": [
+          "주택",
+          "해외건설",
+          "EPC",
+          "산업플랜트",
+          "데이터센터",
+          "인프라"
+        ],
+        "themes": [
+          "중동 플랜트",
+          "AI Data Center",
+          "재건",
+          "원전건설",
+          "대형 EPC"
+        ],
+        "representatives": [
+          {
+            "code": "294870",
+            "name": "IPARK현대산업개발",
+            "score": 68.2
+          },
+          {
+            "code": "011560",
+            "name": "세보엠이씨",
+            "score": 67.1
+          },
+          {
+            "code": "005960",
+            "name": "동부건설",
+            "score": 64.9
+          }
+        ],
+        "raw": {
+          "median_r20": 10.75,
+          "median_r60": -7.65
+        }
+      },
+      {
+        "key": "renewables",
+        "name": "신재생 / 수소",
+        "actual_cycle": "고성장 · 추정↓",
+        "cycle_attractiveness": "둔화",
+        "cycle_score": 42.2,
+        "investment_score": 42.5,
+        "valuation_score": 51.5,
+        "relative_strength_score": null,
+        "catalyst_score": null,
+        "factors": {
+          "revision": {
+            "label": "영업이익 Revision 3M(중앙값)",
+            "value": -11.29,
+            "pts": 2.7,
+            "max": 20,
+            "n": 8
+          },
+          "breadth": {
+            "label": "추정치 상향 순비율 1M",
+            "value": -33.33,
+            "pts": 2.0,
+            "max": 10,
+            "n": 9
+          },
+          "growth1": {
+            "label": "합산 영업이익 성장 FY+1",
+            "value": 63.55,
+            "pts": 12.4,
+            "max": 15,
+            "n": 8
+          },
+          "growth2": {
+            "label": "합산 영업이익 성장 FY+2",
+            "value": 21.68,
+            "pts": 6.1,
+            "max": 10,
+            "n": 8
+          },
+          "val1": {
+            "label": "밸류에이션 ① 합산 Fwd PER (경기민감: PBR)",
+            "value": 14.45,
+            "pts": 3.5,
+            "max": 10,
+            "n": 14
+          },
+          "val2": {
+            "label": "밸류에이션 ② PEG (경기민감: 정상화 PER)",
+            "value": 0.35,
+            "pts": 6.8,
+            "max": 10,
+            "n": 8
+          },
+          "quality": {
+            "label": "Fundamental 65점+ 종목 비율",
+            "value": 7.14,
+            "pts": 5.7,
+            "max": 15,
+            "n": 14
+          },
+          "structural": {
+            "label": "구조적 성장(3년 매출 CAGR 중앙값 · 실적)",
+            "value": 0.51,
+            "pts": 3.4,
+            "max": 10,
+            "n": 13
+          }
+        },
+        "rank": 40,
+        "top10_rank": null,
+        "capped": false,
+        "peak_warning": false,
+        "peak_signals": [
+          "고성장 중 3M 추정치 -11.3% 하향"
+        ],
+        "early_recovery": false,
+        "recovery_signals": [],
+        "reason": "Revision 3M -11.3% · 상향 순비율 -33% · OP 2027E +64% · 2028E +22% · Fwd PER 14.5x · PEG 0.35 · 65점+ 7%",
+        "growth": "재생에너지 발전 설비 증설",
+        "subsectors": [
+          "태양광",
+          "풍력",
+          "수소",
+          "연료전지"
+        ],
+        "themes": [
+          "해상풍력",
+          "전력구매계약",
+          "청정수소"
+        ],
+        "representatives": [
+          {
+            "code": "389260",
+            "name": "대명에너지",
+            "score": 71.3
+          },
+          {
+            "code": "322000",
+            "name": "HD현대에너지솔루션",
+            "score": 62.1
+          },
+          {
+            "code": "100090",
+            "name": "SK오션플랜트",
+            "score": 61.6
+          }
+        ],
+        "raw": {
+          "median_r20": 14.18,
+          "median_r60": -20.82
+        }
+      },
+      {
         "key": "shipbuilding",
         "name": "조선 / 조선기자재",
         "actual_cycle": "성장 · 추정↓",
         "cycle_attractiveness": "둔화",
         "cycle_score": 38.2,
-        "investment_score": 43.0,
+        "investment_score": 42.2,
         "valuation_score": 45.5,
         "relative_strength_score": null,
         "catalyst_score": null,
@@ -17690,7 +17690,7 @@
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
             "value": 4.35,
-            "pts": 3.8,
+            "pts": 3.0,
             "max": 15,
             "n": 23
           },
@@ -17737,132 +17737,17 @@
           {
             "code": "009540",
             "name": "HD한국조선해양",
-            "score": 64.6
+            "score": 64.3
           },
           {
             "code": "014940",
             "name": "오리엔탈정공",
-            "score": 64.2
+            "score": 63.9
           }
         ],
         "raw": {
           "median_r20": 20.05,
           "median_r60": -18.03
-        }
-      },
-      {
-        "key": "battery_materials",
-        "name": "2차전지 소재",
-        "actual_cycle": "고성장 · 추정↓",
-        "cycle_attractiveness": "둔화",
-        "cycle_score": 48.5,
-        "investment_score": 41.9,
-        "valuation_score": 40.0,
-        "relative_strength_score": null,
-        "catalyst_score": null,
-        "factors": {
-          "revision": {
-            "label": "영업이익 Revision 3M(중앙값)",
-            "value": -19.18,
-            "pts": 1.3,
-            "max": 20,
-            "n": 18
-          },
-          "breadth": {
-            "label": "추정치 상향 순비율 1M",
-            "value": -37.5,
-            "pts": 1.7,
-            "max": 10,
-            "n": 16
-          },
-          "growth1": {
-            "label": "합산 영업이익 성장 FY+1",
-            "value": 170.54,
-            "pts": 14.3,
-            "max": 15,
-            "n": 19
-          },
-          "growth2": {
-            "label": "합산 영업이익 성장 FY+2",
-            "value": 65.56,
-            "pts": 9.4,
-            "max": 10,
-            "n": 19
-          },
-          "val1": {
-            "label": "밸류에이션 ① 합산 Fwd PER (경기민감: PBR)",
-            "value": 34.26,
-            "pts": 0.6,
-            "max": 10,
-            "n": 28
-          },
-          "val2": {
-            "label": "밸류에이션 ② PEG (경기민감: 정상화 PER)",
-            "value": 0.31,
-            "pts": 7.4,
-            "max": 10,
-            "n": 19
-          },
-          "quality": {
-            "label": "Fundamental 65점+ 종목 비율",
-            "value": 7.14,
-            "pts": 6.4,
-            "max": 15,
-            "n": 28
-          },
-          "structural": {
-            "label": "구조적 성장(3년 매출 CAGR 중앙값 · 실적)",
-            "value": -5.4,
-            "pts": 0.8,
-            "max": 10,
-            "n": 27
-          }
-        },
-        "rank": 42,
-        "top10_rank": null,
-        "capped": false,
-        "peak_warning": false,
-        "peak_signals": [
-          "고성장 중 3M 추정치 -19.2% 하향"
-        ],
-        "early_recovery": false,
-        "recovery_signals": [],
-        "reason": "Revision 3M -19.2% · 상향 순비율 -38% · OP 2027E +171% · 2028E +66% · Fwd PER 34.3x · PEG 0.31 · 65점+ 7%",
-        "growth": "소재 채택과 재고·판가 정상화",
-        "subsectors": [
-          "양극재",
-          "음극재",
-          "전해질",
-          "분리막",
-          "동박",
-          "재활용"
-        ],
-        "themes": [
-          "하이니켈",
-          "전고체",
-          "실리콘 음극재",
-          "LFP"
-        ],
-        "representatives": [
-          {
-            "code": "121600",
-            "name": "나노신소재",
-            "score": 68.4
-          },
-          {
-            "code": "357780",
-            "name": "솔브레인",
-            "score": 66.1
-          },
-          {
-            "code": "011500",
-            "name": "한농화성",
-            "score": 58.7
-          }
-        ],
-        "raw": {
-          "median_r20": 7.99,
-          "median_r60": -24.33
         }
       },
       {
@@ -17933,7 +17818,7 @@
             "n": 15
           }
         },
-        "rank": 43,
+        "rank": 42,
         "top10_rank": null,
         "capped": false,
         "peak_warning": false,
@@ -17957,19 +17842,19 @@
         ],
         "representatives": [
           {
-            "code": "121600",
-            "name": "나노신소재",
-            "score": 68.4
-          },
-          {
             "code": "134380",
             "name": "미원화학",
-            "score": 68.0
+            "score": 74.3
           },
           {
-            "code": "298020",
-            "name": "효성티앤씨",
-            "score": 61.5
+            "code": "121600",
+            "name": "나노신소재",
+            "score": 68.5
+          },
+          {
+            "code": "002840",
+            "name": "미원상사",
+            "score": 63.6
           }
         ],
         "raw": {
@@ -17978,114 +17863,235 @@
         }
       },
       {
-        "key": "fintech",
-        "name": "핀테크 / 전자결제 / 디지털자산",
+        "key": "auto",
+        "name": "자동차 / 부품",
         "actual_cycle": "성장 · 추정↓",
         "cycle_attractiveness": "둔화",
-        "cycle_score": 38.0,
-        "investment_score": 40.8,
-        "valuation_score": 27.0,
+        "cycle_score": 32.4,
+        "investment_score": 41.2,
+        "valuation_score": 50.0,
         "relative_strength_score": null,
         "catalyst_score": null,
         "factors": {
           "revision": {
             "label": "영업이익 Revision 3M(중앙값)",
-            "value": -3.33,
-            "pts": 10.0,
+            "value": -9.36,
+            "pts": 3.8,
             "max": 20,
-            "n": 9
+            "n": 27
           },
           "breadth": {
             "label": "추정치 상향 순비율 1M",
-            "value": -25.0,
-            "pts": 3.0,
+            "value": -6.9,
+            "pts": 4.5,
             "max": 10,
-            "n": 8
+            "n": 29
           },
           "growth1": {
             "label": "합산 영업이익 성장 FY+1",
-            "value": 10.93,
-            "pts": 3.8,
+            "value": 12.14,
+            "pts": 4.3,
             "max": 15,
-            "n": 9
+            "n": 30
           },
           "growth2": {
             "label": "합산 영업이익 성장 FY+2",
-            "value": 16.94,
-            "pts": 4.1,
+            "value": 19.22,
+            "pts": 5.2,
             "max": 10,
-            "n": 9
+            "n": 30
           },
           "val1": {
             "label": "밸류에이션 ① 합산 Fwd PER (경기민감: PBR)",
-            "value": 14.02,
-            "pts": 3.7,
+            "value": 10.12,
+            "pts": 5.8,
             "max": 10,
-            "n": 14
+            "n": 49
           },
           "val2": {
             "label": "밸류에이션 ② PEG (경기민감: 정상화 PER)",
-            "value": 1.01,
-            "pts": 1.7,
+            "value": 0.65,
+            "pts": 4.2,
             "max": 10,
-            "n": 9
+            "n": 30
           },
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
-            "value": 7.14,
-            "pts": 6.4,
+            "value": 8.16,
+            "pts": 6.7,
             "max": 15,
-            "n": 14
+            "n": 49
           },
           "structural": {
             "label": "구조적 성장(3년 매출 CAGR 중앙값 · 실적)",
-            "value": 11.39,
-            "pts": 8.2,
+            "value": 6.21,
+            "pts": 6.8,
             "max": 10,
-            "n": 14
+            "n": 49
           }
         },
-        "rank": 44,
+        "rank": 43,
         "top10_rank": null,
         "capped": false,
         "peak_warning": false,
         "peak_signals": [],
         "early_recovery": false,
         "recovery_signals": [],
-        "reason": "Revision 3M -3.3% · 상향 순비율 -25% · OP 2027E +11% · 2028E +17% · Fwd PER 14.0x · PEG 1.01 · 65점+ 7%",
-        "growth": "온라인 결제액과 금융 플랫폼 이용 확대",
+        "reason": "Revision 3M -9.4% · 상향 순비율 -7% · OP 2027E +12% · 2028E +19% · Fwd PER 10.1x · PEG 0.65 · 65점+ 8%",
+        "growth": "HEV · SDV · 자율주행 · 전장 · 북미 생산",
         "subsectors": [
-          "PG·VAN",
-          "데이터",
-          "간편결제",
-          "디지털자산 관련 투자"
+          "완성차",
+          "파워트레인",
+          "전장",
+          "샤시",
+          "열관리",
+          "타이어",
+          "자율주행 부품"
         ],
         "themes": [
-          "전자결제",
-          "마이데이터",
-          "토큰증권",
-          "디지털자산"
+          "HEV",
+          "EV",
+          "SDV",
+          "자율주행",
+          "전장",
+          "북미 생산",
+          "신차 Cycle"
         ],
         "representatives": [
           {
-            "code": "052400",
-            "name": "코나아이",
+            "code": "009150",
+            "name": "삼성전기",
+            "score": 70.0
+          },
+          {
+            "code": "033530",
+            "name": "SJG세종",
             "score": 68.5
           },
           {
-            "code": "036800",
-            "name": "나이스정보통신",
-            "score": 63.9
-          },
-          {
-            "code": "204620",
-            "name": "글로벌텍스프리",
-            "score": 62.3
+            "code": "290550",
+            "name": "디케이티",
+            "score": 67.4
           }
         ],
         "raw": {
-          "median_r20": 19.66,
-          "median_r60": 4.05
+          "median_r20": 20.81,
+          "median_r60": 0.0
+        }
+      },
+      {
+        "key": "battery_materials",
+        "name": "2차전지 소재",
+        "actual_cycle": "고성장 · 추정↓",
+        "cycle_attractiveness": "둔화",
+        "cycle_score": 48.5,
+        "investment_score": 41.1,
+        "valuation_score": 40.0,
+        "relative_strength_score": null,
+        "catalyst_score": null,
+        "factors": {
+          "revision": {
+            "label": "영업이익 Revision 3M(중앙값)",
+            "value": -19.18,
+            "pts": 1.3,
+            "max": 20,
+            "n": 18
+          },
+          "breadth": {
+            "label": "추정치 상향 순비율 1M",
+            "value": -37.5,
+            "pts": 1.7,
+            "max": 10,
+            "n": 16
+          },
+          "growth1": {
+            "label": "합산 영업이익 성장 FY+1",
+            "value": 170.54,
+            "pts": 14.3,
+            "max": 15,
+            "n": 19
+          },
+          "growth2": {
+            "label": "합산 영업이익 성장 FY+2",
+            "value": 65.56,
+            "pts": 9.4,
+            "max": 10,
+            "n": 19
+          },
+          "val1": {
+            "label": "밸류에이션 ① 합산 Fwd PER (경기민감: PBR)",
+            "value": 34.26,
+            "pts": 0.6,
+            "max": 10,
+            "n": 28
+          },
+          "val2": {
+            "label": "밸류에이션 ② PEG (경기민감: 정상화 PER)",
+            "value": 0.31,
+            "pts": 7.4,
+            "max": 10,
+            "n": 19
+          },
+          "quality": {
+            "label": "Fundamental 65점+ 종목 비율",
+            "value": 7.14,
+            "pts": 5.7,
+            "max": 15,
+            "n": 28
+          },
+          "structural": {
+            "label": "구조적 성장(3년 매출 CAGR 중앙값 · 실적)",
+            "value": -5.4,
+            "pts": 0.8,
+            "max": 10,
+            "n": 27
+          }
+        },
+        "rank": 44,
+        "top10_rank": null,
+        "capped": false,
+        "peak_warning": false,
+        "peak_signals": [
+          "고성장 중 3M 추정치 -19.2% 하향"
+        ],
+        "early_recovery": false,
+        "recovery_signals": [],
+        "reason": "Revision 3M -19.2% · 상향 순비율 -38% · OP 2027E +171% · 2028E +66% · Fwd PER 34.3x · PEG 0.31 · 65점+ 7%",
+        "growth": "소재 채택과 재고·판가 정상화",
+        "subsectors": [
+          "양극재",
+          "음극재",
+          "전해질",
+          "분리막",
+          "동박",
+          "재활용"
+        ],
+        "themes": [
+          "하이니켈",
+          "전고체",
+          "실리콘 음극재",
+          "LFP"
+        ],
+        "representatives": [
+          {
+            "code": "121600",
+            "name": "나노신소재",
+            "score": 68.5
+          },
+          {
+            "code": "357780",
+            "name": "솔브레인",
+            "score": 66.1
+          },
+          {
+            "code": "011500",
+            "name": "한농화성",
+            "score": 62.6
+          }
+        ],
+        "raw": {
+          "median_r20": 7.99,
+          "median_r60": -24.33
         }
       },
       {
@@ -18094,7 +18100,7 @@
         "actual_cycle": "침체",
         "cycle_attractiveness": "둔화",
         "cycle_score": 36.0,
-        "investment_score": 40.8,
+        "investment_score": 40.7,
         "valuation_score": 40.5,
         "relative_strength_score": null,
         "catalyst_score": null,
@@ -18144,7 +18150,7 @@
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
             "value": 10.0,
-            "pts": 8.7,
+            "pts": 8.6,
             "max": 15,
             "n": 10
           },
@@ -18184,17 +18190,17 @@
           {
             "code": "005810",
             "name": "풍산홀딩스",
-            "score": 72.1
+            "score": 68.0
           },
           {
             "code": "025820",
             "name": "이구산업",
-            "score": 54.6
+            "score": 58.9
           },
           {
-            "code": "103140",
-            "name": "풍산",
-            "score": 54.4
+            "code": "012800",
+            "name": "대창",
+            "score": 53.5
           }
         ],
         "raw": {
@@ -18203,71 +18209,71 @@
         }
       },
       {
-        "key": "auto",
-        "name": "자동차 / 부품",
+        "key": "fintech",
+        "name": "핀테크 / 전자결제 / 디지털자산",
         "actual_cycle": "성장 · 추정↓",
-        "cycle_attractiveness": "약세",
-        "cycle_score": 32.4,
-        "investment_score": 39.7,
-        "valuation_score": 50.0,
+        "cycle_attractiveness": "둔화",
+        "cycle_score": 38.0,
+        "investment_score": 40.0,
+        "valuation_score": 27.0,
         "relative_strength_score": null,
         "catalyst_score": null,
         "factors": {
           "revision": {
             "label": "영업이익 Revision 3M(중앙값)",
-            "value": -9.36,
-            "pts": 3.8,
+            "value": -3.33,
+            "pts": 10.0,
             "max": 20,
-            "n": 27
+            "n": 9
           },
           "breadth": {
             "label": "추정치 상향 순비율 1M",
-            "value": -6.9,
-            "pts": 4.5,
+            "value": -25.0,
+            "pts": 3.0,
             "max": 10,
-            "n": 29
+            "n": 8
           },
           "growth1": {
             "label": "합산 영업이익 성장 FY+1",
-            "value": 12.14,
-            "pts": 4.3,
+            "value": 10.93,
+            "pts": 3.8,
             "max": 15,
-            "n": 30
+            "n": 9
           },
           "growth2": {
             "label": "합산 영업이익 성장 FY+2",
-            "value": 19.22,
-            "pts": 5.2,
+            "value": 16.94,
+            "pts": 4.1,
             "max": 10,
-            "n": 30
+            "n": 9
           },
           "val1": {
             "label": "밸류에이션 ① 합산 Fwd PER (경기민감: PBR)",
-            "value": 10.12,
-            "pts": 5.8,
+            "value": 14.02,
+            "pts": 3.7,
             "max": 10,
-            "n": 49
+            "n": 14
           },
           "val2": {
             "label": "밸류에이션 ② PEG (경기민감: 정상화 PER)",
-            "value": 0.65,
-            "pts": 4.2,
+            "value": 1.01,
+            "pts": 1.7,
             "max": 10,
-            "n": 30
+            "n": 9
           },
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
-            "value": 6.12,
-            "pts": 5.1,
+            "value": 7.14,
+            "pts": 5.7,
             "max": 15,
-            "n": 49
+            "n": 14
           },
           "structural": {
             "label": "구조적 성장(3년 매출 CAGR 중앙값 · 실적)",
-            "value": 6.21,
-            "pts": 6.8,
+            "value": 11.39,
+            "pts": 8.2,
             "max": 10,
-            "n": 49
+            "n": 14
           }
         },
         "rank": 46,
@@ -18277,55 +18283,49 @@
         "peak_signals": [],
         "early_recovery": false,
         "recovery_signals": [],
-        "reason": "Revision 3M -9.4% · 상향 순비율 -7% · OP 2027E +12% · 2028E +19% · Fwd PER 10.1x · PEG 0.65 · 65점+ 6%",
-        "growth": "HEV · SDV · 자율주행 · 전장 · 북미 생산",
+        "reason": "Revision 3M -3.3% · 상향 순비율 -25% · OP 2027E +11% · 2028E +17% · Fwd PER 14.0x · PEG 1.01 · 65점+ 7%",
+        "growth": "온라인 결제액과 금융 플랫폼 이용 확대",
         "subsectors": [
-          "완성차",
-          "파워트레인",
-          "전장",
-          "샤시",
-          "열관리",
-          "타이어",
-          "자율주행 부품"
+          "PG·VAN",
+          "데이터",
+          "간편결제",
+          "디지털자산 관련 투자"
         ],
         "themes": [
-          "HEV",
-          "EV",
-          "SDV",
-          "자율주행",
-          "전장",
-          "북미 생산",
-          "신차 Cycle"
+          "전자결제",
+          "마이데이터",
+          "토큰증권",
+          "디지털자산"
         ],
         "representatives": [
           {
-            "code": "009150",
-            "name": "삼성전기",
-            "score": 71.1
+            "code": "052400",
+            "name": "코나아이",
+            "score": 67.8
           },
           {
-            "code": "033530",
-            "name": "SJG세종",
-            "score": 69.1
+            "code": "204620",
+            "name": "글로벌텍스프리",
+            "score": 62.0
           },
           {
-            "code": "290550",
-            "name": "디케이티",
-            "score": 68.7
+            "code": "036800",
+            "name": "나이스정보통신",
+            "score": 61.9
           }
         ],
         "raw": {
-          "median_r20": 20.81,
-          "median_r60": 0.0
+          "median_r20": 19.66,
+          "median_r60": 4.05
         }
       },
       {
         "key": "food",
         "name": "음식료 / 필수소비재",
         "actual_cycle": "성장 · 추정↓",
-        "cycle_attractiveness": "약세",
+        "cycle_attractiveness": "둔화",
         "cycle_score": 41.6,
-        "investment_score": 39.1,
+        "investment_score": 40.0,
         "valuation_score": 42.5,
         "relative_strength_score": null,
         "catalyst_score": null,
@@ -18374,8 +18374,8 @@
           },
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
-            "value": 2.94,
-            "pts": 3.2,
+            "value": 5.88,
+            "pts": 4.1,
             "max": 15,
             "n": 34
           },
@@ -18394,7 +18394,7 @@
         "peak_signals": [],
         "early_recovery": false,
         "recovery_signals": [],
-        "reason": "Revision 3M -2.0% · 상향 순비율 -6% · OP 2027E +12% · 2028E +11% · Fwd PER 9.6x · PEG 0.85 · 65점+ 3%",
+        "reason": "Revision 3M -2.0% · 상향 순비율 -6% · OP 2027E +12% · 2028E +11% · Fwd PER 9.6x · PEG 0.85 · 65점+ 6%",
         "growth": "수출 증가와 원재료 가격 안정",
         "subsectors": [
           "식품",
@@ -18412,17 +18412,17 @@
           {
             "code": "003230",
             "name": "삼양식품",
-            "score": 68.6
-          },
-          {
-            "code": "001800",
-            "name": "오리온홀딩스",
-            "score": 64.2
+            "score": 67.9
           },
           {
             "code": "267980",
             "name": "매일유업",
-            "score": 63.8
+            "score": 65.3
+          },
+          {
+            "code": "001800",
+            "name": "오리온홀딩스",
+            "score": 62.6
           }
         ],
         "raw": {
@@ -18436,7 +18436,7 @@
         "actual_cycle": "고성장 · 추정↓",
         "cycle_attractiveness": "약세",
         "cycle_score": 40.0,
-        "investment_score": 38.4,
+        "investment_score": 38.3,
         "valuation_score": 27.5,
         "relative_strength_score": null,
         "catalyst_score": null,
@@ -18486,7 +18486,7 @@
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
             "value": 0.0,
-            "pts": 1.4,
+            "pts": 1.3,
             "max": 15,
             "n": 14
           },
@@ -18525,17 +18525,17 @@
           {
             "code": "368770",
             "name": "파이버프로",
-            "score": 64.3
+            "score": 63.1
           },
           {
             "code": "347700",
             "name": "스피어",
-            "score": 56.2
+            "score": 55.0
           },
           {
-            "code": "099320",
-            "name": "쎄트렉아이",
-            "score": 52.3
+            "code": "211270",
+            "name": "AP위성",
+            "score": 52.7
           }
         ],
         "raw": {
@@ -18549,7 +18549,7 @@
         "actual_cycle": "성장 · 추정↓",
         "cycle_attractiveness": "약세",
         "cycle_score": 33.3,
-        "investment_score": 37.9,
+        "investment_score": 37.8,
         "valuation_score": 8.5,
         "relative_strength_score": null,
         "catalyst_score": null,
@@ -18599,7 +18599,7 @@
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
             "value": 10.0,
-            "pts": 8.7,
+            "pts": 8.6,
             "max": 15,
             "n": 10
           },
@@ -18637,17 +18637,17 @@
           {
             "code": "206650",
             "name": "유바이오로직스",
-            "score": 67.0
+            "score": 65.7
           },
           {
             "code": "005690",
             "name": "파미셀",
-            "score": 64.8
+            "score": 62.8
           },
           {
             "code": "068270",
             "name": "셀트리온",
-            "score": 63.9
+            "score": 62.6
           }
         ],
         "raw": {
@@ -18656,237 +18656,12 @@
         }
       },
       {
-        "key": "defense_space",
-        "name": "방산",
-        "actual_cycle": "성장 · 추정↓",
-        "cycle_attractiveness": "약세",
-        "cycle_score": 27.8,
-        "investment_score": 37.7,
-        "valuation_score": 37.0,
-        "relative_strength_score": null,
-        "catalyst_score": null,
-        "factors": {
-          "revision": {
-            "label": "영업이익 Revision 3M(중앙값)",
-            "value": -10.95,
-            "pts": 3.1,
-            "max": 20,
-            "n": 12
-          },
-          "breadth": {
-            "label": "추정치 상향 순비율 1M",
-            "value": -41.67,
-            "pts": 1.4,
-            "max": 10,
-            "n": 12
-          },
-          "growth1": {
-            "label": "합산 영업이익 성장 FY+1",
-            "value": 22.93,
-            "pts": 7.4,
-            "max": 15,
-            "n": 12
-          },
-          "growth2": {
-            "label": "합산 영업이익 성장 FY+2",
-            "value": 14.62,
-            "pts": 3.4,
-            "max": 10,
-            "n": 12
-          },
-          "val1": {
-            "label": "밸류에이션 ① 합산 Fwd PER (경기민감: PBR)",
-            "value": 13.85,
-            "pts": 3.8,
-            "max": 10,
-            "n": 16
-          },
-          "val2": {
-            "label": "밸류에이션 ② PEG (경기민감: 정상화 PER)",
-            "value": 0.74,
-            "pts": 3.6,
-            "max": 10,
-            "n": 12
-          },
-          "quality": {
-            "label": "Fundamental 65점+ 종목 비율",
-            "value": 6.25,
-            "pts": 5.5,
-            "max": 15,
-            "n": 16
-          },
-          "structural": {
-            "label": "구조적 성장(3년 매출 CAGR 중앙값 · 실적)",
-            "value": 19.57,
-            "pts": 9.6,
-            "max": 10,
-            "n": 16
-          }
-        },
-        "rank": 50,
-        "top10_rank": null,
-        "capped": false,
-        "peak_warning": false,
-        "peak_signals": [
-          "고성장 중 3M 추정치 -10.9% 하향"
-        ],
-        "early_recovery": false,
-        "recovery_signals": [],
-        "reason": "Revision 3M -10.9% · 상향 순비율 -42% · OP 2027E +23% · 2028E +15% · Fwd PER 13.9x · PEG 0.74 · 65점+ 6%",
-        "growth": "수출 계약과 수주잔고의 매출 전환",
-        "subsectors": [
-          "지상체계",
-          "항공·함정",
-          "전자체계"
-        ],
-        "themes": [
-          "K-방산",
-          "수출 수주",
-          "국방 예산"
-        ],
-        "representatives": [
-          {
-            "code": "484590",
-            "name": "삼양컴텍",
-            "score": 66.0
-          },
-          {
-            "code": "214430",
-            "name": "아이쓰리시스템",
-            "score": 63.5
-          },
-          {
-            "code": "484870",
-            "name": "엠앤씨솔루션",
-            "score": 59.4
-          }
-        ],
-        "raw": {
-          "median_r20": 18.67,
-          "median_r60": -14.61
-        }
-      },
-      {
-        "key": "retail",
-        "name": "유통 / 리테일 / 커머스",
-        "actual_cycle": "성장 · 추정↓",
-        "cycle_attractiveness": "약세",
-        "cycle_score": 35.8,
-        "investment_score": 37.3,
-        "valuation_score": 61.5,
-        "relative_strength_score": null,
-        "catalyst_score": null,
-        "factors": {
-          "revision": {
-            "label": "영업이익 Revision 3M(중앙값)",
-            "value": -4.05,
-            "pts": 8.9,
-            "max": 20,
-            "n": 13
-          },
-          "breadth": {
-            "label": "추정치 상향 순비율 1M",
-            "value": -23.08,
-            "pts": 3.4,
-            "max": 10,
-            "n": 13
-          },
-          "growth1": {
-            "label": "합산 영업이익 성장 FY+1",
-            "value": 15.99,
-            "pts": 5.1,
-            "max": 15,
-            "n": 13
-          },
-          "growth2": {
-            "label": "합산 영업이익 성장 FY+2",
-            "value": 8.84,
-            "pts": 2.3,
-            "max": 10,
-            "n": 13
-          },
-          "val1": {
-            "label": "밸류에이션 ① 합산 Fwd PER (경기민감: PBR)",
-            "value": 7.58,
-            "pts": 7.9,
-            "max": 10,
-            "n": 19
-          },
-          "val2": {
-            "label": "밸류에이션 ② PEG (경기민감: 정상화 PER)",
-            "value": 0.61,
-            "pts": 4.4,
-            "max": 10,
-            "n": 13
-          },
-          "quality": {
-            "label": "Fundamental 65점+ 종목 비율",
-            "value": 5.26,
-            "pts": 4.3,
-            "max": 15,
-            "n": 19
-          },
-          "structural": {
-            "label": "구조적 성장(3년 매출 CAGR 중앙값 · 실적)",
-            "value": -3.84,
-            "pts": 1.0,
-            "max": 10,
-            "n": 18
-          }
-        },
-        "rank": 51,
-        "top10_rank": null,
-        "capped": false,
-        "peak_warning": false,
-        "peak_signals": [
-          "고성장 중 3M 추정치 -4.0% 하향"
-        ],
-        "early_recovery": false,
-        "recovery_signals": [],
-        "reason": "Revision 3M -4.0% · 상향 순비율 -23% · OP 2027E +16% · 2028E +9% · Fwd PER 7.6x · PEG 0.61 · 65점+ 5%",
-        "growth": "내수회복 · 관광객 · 소비회복 · 온라인 Commerce",
-        "subsectors": [
-          "백화점",
-          "편의점",
-          "홈쇼핑",
-          "면세",
-          "E-Commerce"
-        ],
-        "themes": [
-          "내수회복",
-          "관광객",
-          "소비회복",
-          "온라인 Commerce"
-        ],
-        "representatives": [
-          {
-            "code": "257720",
-            "name": "실리콘투",
-            "score": 66.7
-          },
-          {
-            "code": "036030",
-            "name": "케이티알파",
-            "score": 64.1
-          },
-          {
-            "code": "069960",
-            "name": "현대백화점",
-            "score": 60.8
-          }
-        ],
-        "raw": {
-          "median_r20": 3.07,
-          "median_r60": -4.51
-        }
-      },
-      {
         "key": "telecom_network",
         "name": "통신사 / 통신서비스",
         "actual_cycle": "성장 · 추정↓",
         "cycle_attractiveness": "약세",
         "cycle_score": 42.5,
-        "investment_score": 37.2,
+        "investment_score": 37.1,
         "valuation_score": 45.5,
         "relative_strength_score": null,
         "catalyst_score": null,
@@ -18936,7 +18711,7 @@
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
             "value": 0.0,
-            "pts": 1.4,
+            "pts": 1.3,
             "max": 15,
             "n": 7
           },
@@ -18948,7 +18723,7 @@
             "n": 7
           }
         },
-        "rank": 52,
+        "rank": 50,
         "top10_rank": null,
         "capped": false,
         "peak_warning": false,
@@ -18970,19 +18745,19 @@
         ],
         "representatives": [
           {
-            "code": "032640",
-            "name": "LG유플러스",
-            "score": 60.4
-          },
-          {
             "code": "017670",
             "name": "SK텔레콤",
-            "score": 60.3
+            "score": 59.9
           },
           {
             "code": "053210",
             "name": "스카이라이프",
-            "score": 60.0
+            "score": 59.5
+          },
+          {
+            "code": "032640",
+            "name": "LG유플러스",
+            "score": 59.4
           }
         ],
         "raw": {
@@ -18991,12 +18766,237 @@
         }
       },
       {
+        "key": "defense_space",
+        "name": "방산",
+        "actual_cycle": "성장 · 추정↓",
+        "cycle_attractiveness": "약세",
+        "cycle_score": 27.8,
+        "investment_score": 36.8,
+        "valuation_score": 37.0,
+        "relative_strength_score": null,
+        "catalyst_score": null,
+        "factors": {
+          "revision": {
+            "label": "영업이익 Revision 3M(중앙값)",
+            "value": -10.95,
+            "pts": 3.1,
+            "max": 20,
+            "n": 12
+          },
+          "breadth": {
+            "label": "추정치 상향 순비율 1M",
+            "value": -41.67,
+            "pts": 1.4,
+            "max": 10,
+            "n": 12
+          },
+          "growth1": {
+            "label": "합산 영업이익 성장 FY+1",
+            "value": 22.93,
+            "pts": 7.4,
+            "max": 15,
+            "n": 12
+          },
+          "growth2": {
+            "label": "합산 영업이익 성장 FY+2",
+            "value": 14.62,
+            "pts": 3.4,
+            "max": 10,
+            "n": 12
+          },
+          "val1": {
+            "label": "밸류에이션 ① 합산 Fwd PER (경기민감: PBR)",
+            "value": 13.85,
+            "pts": 3.8,
+            "max": 10,
+            "n": 16
+          },
+          "val2": {
+            "label": "밸류에이션 ② PEG (경기민감: 정상화 PER)",
+            "value": 0.74,
+            "pts": 3.6,
+            "max": 10,
+            "n": 12
+          },
+          "quality": {
+            "label": "Fundamental 65점+ 종목 비율",
+            "value": 6.25,
+            "pts": 4.6,
+            "max": 15,
+            "n": 16
+          },
+          "structural": {
+            "label": "구조적 성장(3년 매출 CAGR 중앙값 · 실적)",
+            "value": 19.57,
+            "pts": 9.6,
+            "max": 10,
+            "n": 16
+          }
+        },
+        "rank": 51,
+        "top10_rank": null,
+        "capped": false,
+        "peak_warning": false,
+        "peak_signals": [
+          "고성장 중 3M 추정치 -10.9% 하향"
+        ],
+        "early_recovery": false,
+        "recovery_signals": [],
+        "reason": "Revision 3M -10.9% · 상향 순비율 -42% · OP 2027E +23% · 2028E +15% · Fwd PER 13.9x · PEG 0.74 · 65점+ 6%",
+        "growth": "수출 계약과 수주잔고의 매출 전환",
+        "subsectors": [
+          "지상체계",
+          "항공·함정",
+          "전자체계"
+        ],
+        "themes": [
+          "K-방산",
+          "수출 수주",
+          "국방 예산"
+        ],
+        "representatives": [
+          {
+            "code": "484590",
+            "name": "삼양컴텍",
+            "score": 65.2
+          },
+          {
+            "code": "214430",
+            "name": "아이쓰리시스템",
+            "score": 62.7
+          },
+          {
+            "code": "484870",
+            "name": "엠앤씨솔루션",
+            "score": 58.7
+          }
+        ],
+        "raw": {
+          "median_r20": 18.67,
+          "median_r60": -14.61
+        }
+      },
+      {
+        "key": "retail",
+        "name": "유통 / 리테일 / 커머스",
+        "actual_cycle": "성장 · 추정↓",
+        "cycle_attractiveness": "약세",
+        "cycle_score": 35.8,
+        "investment_score": 36.6,
+        "valuation_score": 61.5,
+        "relative_strength_score": null,
+        "catalyst_score": null,
+        "factors": {
+          "revision": {
+            "label": "영업이익 Revision 3M(중앙값)",
+            "value": -4.05,
+            "pts": 8.9,
+            "max": 20,
+            "n": 13
+          },
+          "breadth": {
+            "label": "추정치 상향 순비율 1M",
+            "value": -23.08,
+            "pts": 3.4,
+            "max": 10,
+            "n": 13
+          },
+          "growth1": {
+            "label": "합산 영업이익 성장 FY+1",
+            "value": 15.99,
+            "pts": 5.1,
+            "max": 15,
+            "n": 13
+          },
+          "growth2": {
+            "label": "합산 영업이익 성장 FY+2",
+            "value": 8.84,
+            "pts": 2.3,
+            "max": 10,
+            "n": 13
+          },
+          "val1": {
+            "label": "밸류에이션 ① 합산 Fwd PER (경기민감: PBR)",
+            "value": 7.58,
+            "pts": 7.9,
+            "max": 10,
+            "n": 19
+          },
+          "val2": {
+            "label": "밸류에이션 ② PEG (경기민감: 정상화 PER)",
+            "value": 0.61,
+            "pts": 4.4,
+            "max": 10,
+            "n": 13
+          },
+          "quality": {
+            "label": "Fundamental 65점+ 종목 비율",
+            "value": 5.26,
+            "pts": 3.6,
+            "max": 15,
+            "n": 19
+          },
+          "structural": {
+            "label": "구조적 성장(3년 매출 CAGR 중앙값 · 실적)",
+            "value": -3.84,
+            "pts": 1.0,
+            "max": 10,
+            "n": 18
+          }
+        },
+        "rank": 52,
+        "top10_rank": null,
+        "capped": false,
+        "peak_warning": false,
+        "peak_signals": [
+          "고성장 중 3M 추정치 -4.0% 하향"
+        ],
+        "early_recovery": false,
+        "recovery_signals": [],
+        "reason": "Revision 3M -4.0% · 상향 순비율 -23% · OP 2027E +16% · 2028E +9% · Fwd PER 7.6x · PEG 0.61 · 65점+ 5%",
+        "growth": "내수회복 · 관광객 · 소비회복 · 온라인 Commerce",
+        "subsectors": [
+          "백화점",
+          "편의점",
+          "홈쇼핑",
+          "면세",
+          "E-Commerce"
+        ],
+        "themes": [
+          "내수회복",
+          "관광객",
+          "소비회복",
+          "온라인 Commerce"
+        ],
+        "representatives": [
+          {
+            "code": "257720",
+            "name": "실리콘투",
+            "score": 65.7
+          },
+          {
+            "code": "036030",
+            "name": "케이티알파",
+            "score": 64.5
+          },
+          {
+            "code": "122900",
+            "name": "아이마켓코리아",
+            "score": 61.9
+          }
+        ],
+        "raw": {
+          "median_r20": 3.07,
+          "median_r60": -4.51
+        }
+      },
+      {
         "key": "battery_ess",
         "name": "배터리 셀 / 전지",
         "actual_cycle": "침체",
         "cycle_attractiveness": "약세",
         "cycle_score": 50.5,
-        "investment_score": 36.3,
+        "investment_score": 36.2,
         "valuation_score": 16.0,
         "relative_strength_score": null,
         "catalyst_score": null,
@@ -19046,7 +19046,7 @@
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
             "value": 0.0,
-            "pts": 1.4,
+            "pts": 1.3,
             "max": 15,
             "n": 6
           },
@@ -19081,19 +19081,19 @@
         ],
         "representatives": [
           {
-            "code": "082920",
-            "name": "비츠로셀",
-            "score": 63.9
-          },
-          {
             "code": "006400",
             "name": "삼성SDI",
-            "score": 63.3
+            "score": 62.5
+          },
+          {
+            "code": "082920",
+            "name": "비츠로셀",
+            "score": 62.4
           },
           {
             "code": "004490",
             "name": "세방전지",
-            "score": 57.4
+            "score": 53.1
           }
         ],
         "raw": {
@@ -19107,7 +19107,7 @@
         "actual_cycle": "완만 · 추정↓",
         "cycle_attractiveness": "약세",
         "cycle_score": 24.5,
-        "investment_score": 35.1,
+        "investment_score": 34.9,
         "valuation_score": 40.5,
         "relative_strength_score": null,
         "catalyst_score": null,
@@ -19157,7 +19157,7 @@
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
             "value": 9.09,
-            "pts": 8.0,
+            "pts": 7.8,
             "max": 15,
             "n": 22
           },
@@ -19195,17 +19195,17 @@
           {
             "code": "069080",
             "name": "웹젠",
-            "score": 67.9
+            "score": 67.5
           },
           {
             "code": "036570",
             "name": "NC",
-            "score": 66.3
+            "score": 66.0
           },
           {
-            "code": "192080",
-            "name": "더블유게임즈",
-            "score": 64.5
+            "code": "078340",
+            "name": "컴투스",
+            "score": 63.8
           }
         ],
         "raw": {
@@ -19219,7 +19219,7 @@
         "actual_cycle": "완만 · 추정↓",
         "cycle_attractiveness": "약세",
         "cycle_score": 41.6,
-        "investment_score": 34.7,
+        "investment_score": 34.5,
         "valuation_score": 51.0,
         "relative_strength_score": null,
         "catalyst_score": null,
@@ -19269,7 +19269,7 @@
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
             "value": 0.0,
-            "pts": 1.4,
+            "pts": 1.3,
             "max": 15,
             "n": 12
           },
@@ -19304,19 +19304,19 @@
         ],
         "representatives": [
           {
-            "code": "067900",
-            "name": "와이엔텍",
-            "score": 60.6
+            "code": "383310",
+            "name": "에코프로에이치엔",
+            "score": 61.3
           },
           {
             "code": "060260",
             "name": "뉴보텍",
-            "score": 57.6
+            "score": 60.1
           },
           {
-            "code": "383310",
-            "name": "에코프로에이치엔",
-            "score": 56.9
+            "code": "085310",
+            "name": "엔케이",
+            "score": 58.2
           }
         ],
         "raw": {
@@ -19325,126 +19325,12 @@
         }
       },
       {
-        "key": "robot",
-        "name": "로봇 / 자동화",
-        "actual_cycle": "흑자전환 기대",
-        "cycle_attractiveness": "회피",
-        "cycle_score": 42.4,
-        "investment_score": 29.5,
-        "valuation_score": 5.5,
-        "relative_strength_score": null,
-        "catalyst_score": null,
-        "factors": {
-          "revision": {
-            "label": "영업이익 Revision 3M(중앙값)",
-            "value": -27.37,
-            "pts": 3.7,
-            "max": 20,
-            "n": 4
-          },
-          "breadth": {
-            "label": "추정치 상향 순비율 1M",
-            "value": -25.0,
-            "pts": 3.7,
-            "max": 10,
-            "n": 4
-          },
-          "growth1": {
-            "label": "합산 영업이익 성장 FY+1",
-            "value": null,
-            "pts": 6.0,
-            "max": 15,
-            "n": 9
-          },
-          "growth2": {
-            "label": "합산 영업이익 성장 FY+2",
-            "value": 491.61,
-            "pts": 9.9,
-            "max": 10,
-            "n": 9
-          },
-          "val1": {
-            "label": "밸류에이션 ① 합산 Fwd PER (경기민감: PBR)",
-            "value": 203.6,
-            "pts": 0.1,
-            "max": 10,
-            "n": 34
-          },
-          "val2": {
-            "label": "밸류에이션 ② PEG (경기민감: 정상화 PER)",
-            "value": null,
-            "pts": 1.0,
-            "max": 10,
-            "n": 9
-          },
-          "quality": {
-            "label": "Fundamental 65점+ 종목 비율",
-            "value": 2.94,
-            "pts": 3.2,
-            "max": 15,
-            "n": 34
-          },
-          "structural": {
-            "label": "구조적 성장(3년 매출 CAGR 중앙값 · 실적)",
-            "value": -1.28,
-            "pts": 2.0,
-            "max": 10,
-            "n": 30
-          }
-        },
-        "rank": 56,
-        "top10_rank": null,
-        "capped": false,
-        "peak_warning": false,
-        "peak_signals": [],
-        "early_recovery": false,
-        "recovery_signals": [],
-        "reason": "Revision 3M -27.4% · 상향 순비율 -25% · Fwd PER 203.6x · 65점+ 3%",
-        "growth": "Humanoid · Physical AI · Smart Factory · 물류자동화",
-        "subsectors": [
-          "산업용 로봇",
-          "협동로봇",
-          "물류자동화",
-          "감속기",
-          "액추에이터",
-          "휴머노이드"
-        ],
-        "themes": [
-          "Humanoid",
-          "Physical AI",
-          "Smart Factory",
-          "물류자동화",
-          "AI Robotics"
-        ],
-        "representatives": [
-          {
-            "code": "232680",
-            "name": "라온로보틱스",
-            "score": 68.6
-          },
-          {
-            "code": "086960",
-            "name": "MDS테크",
-            "score": 61.6
-          },
-          {
-            "code": "160980",
-            "name": "싸이맥스",
-            "score": 58.9
-          }
-        ],
-        "raw": {
-          "median_r20": 17.12,
-          "median_r60": -1.95
-        }
-      },
-      {
         "key": "securities",
         "name": "증권 / 투자금융",
         "actual_cycle": "침체 · 추정↓",
-        "cycle_attractiveness": "회피",
+        "cycle_attractiveness": "약세",
         "cycle_score": 6.4,
-        "investment_score": 23.3,
+        "investment_score": 31.7,
         "valuation_score": 46.5,
         "relative_strength_score": null,
         "catalyst_score": null,
@@ -19493,8 +19379,8 @@
           },
           "quality": {
             "label": "Fundamental 65점+ 종목 비율",
-            "value": 4.17,
-            "pts": 3.6,
+            "value": 16.67,
+            "pts": 12.0,
             "max": 15,
             "n": 24
           },
@@ -19506,14 +19392,14 @@
             "n": 24
           }
         },
-        "rank": 57,
+        "rank": 56,
         "top10_rank": null,
         "capped": false,
         "peak_warning": false,
         "peak_signals": [],
         "early_recovery": false,
         "recovery_signals": [],
-        "reason": "Revision 3M -12.0% · 상향 순비율 -71% · OP 2027E -17% · 2028E +5% · Fwd PER 7.3x · 65점+ 4%",
+        "reason": "Revision 3M -12.0% · 상향 순비율 -71% · OP 2027E -17% · 2028E +5% · Fwd PER 7.3x · 65점+ 17%",
         "growth": "거래대금과 투자자산 회수",
         "subsectors": [
           "브로커리지",
@@ -19528,24 +19414,138 @@
         ],
         "representatives": [
           {
-            "code": "001750",
-            "name": "한양증권",
-            "score": 68.4
+            "code": "003470",
+            "name": "유안타증권",
+            "score": 71.1
           },
           {
-            "code": "016360",
-            "name": "삼성증권",
-            "score": 63.5
+            "code": "078020",
+            "name": "LS증권",
+            "score": 69.8
           },
           {
-            "code": "005940",
-            "name": "NH투자증권",
-            "score": 63.0
+            "code": "001200",
+            "name": "유진투자증권",
+            "score": 69.5
           }
         ],
         "raw": {
           "median_r20": 14.97,
           "median_r60": -5.49
+        }
+      },
+      {
+        "key": "robot",
+        "name": "로봇 / 자동화",
+        "actual_cycle": "흑자전환 기대",
+        "cycle_attractiveness": "회피",
+        "cycle_score": 42.4,
+        "investment_score": 29.1,
+        "valuation_score": 5.5,
+        "relative_strength_score": null,
+        "catalyst_score": null,
+        "factors": {
+          "revision": {
+            "label": "영업이익 Revision 3M(중앙값)",
+            "value": -27.37,
+            "pts": 3.7,
+            "max": 20,
+            "n": 4
+          },
+          "breadth": {
+            "label": "추정치 상향 순비율 1M",
+            "value": -25.0,
+            "pts": 3.7,
+            "max": 10,
+            "n": 4
+          },
+          "growth1": {
+            "label": "합산 영업이익 성장 FY+1",
+            "value": null,
+            "pts": 6.0,
+            "max": 15,
+            "n": 9
+          },
+          "growth2": {
+            "label": "합산 영업이익 성장 FY+2",
+            "value": 491.61,
+            "pts": 9.9,
+            "max": 10,
+            "n": 9
+          },
+          "val1": {
+            "label": "밸류에이션 ① 합산 Fwd PER (경기민감: PBR)",
+            "value": 203.6,
+            "pts": 0.1,
+            "max": 10,
+            "n": 34
+          },
+          "val2": {
+            "label": "밸류에이션 ② PEG (경기민감: 정상화 PER)",
+            "value": null,
+            "pts": 1.0,
+            "max": 10,
+            "n": 9
+          },
+          "quality": {
+            "label": "Fundamental 65점+ 종목 비율",
+            "value": 3.23,
+            "pts": 2.8,
+            "max": 15,
+            "n": 31
+          },
+          "structural": {
+            "label": "구조적 성장(3년 매출 CAGR 중앙값 · 실적)",
+            "value": -1.28,
+            "pts": 2.0,
+            "max": 10,
+            "n": 30
+          }
+        },
+        "rank": 57,
+        "top10_rank": null,
+        "capped": false,
+        "peak_warning": false,
+        "peak_signals": [],
+        "early_recovery": false,
+        "recovery_signals": [],
+        "reason": "Revision 3M -27.4% · 상향 순비율 -25% · Fwd PER 203.6x · 65점+ 3%",
+        "growth": "Humanoid · Physical AI · Smart Factory · 물류자동화",
+        "subsectors": [
+          "산업용 로봇",
+          "협동로봇",
+          "물류자동화",
+          "감속기",
+          "액추에이터",
+          "휴머노이드"
+        ],
+        "themes": [
+          "Humanoid",
+          "Physical AI",
+          "Smart Factory",
+          "물류자동화",
+          "AI Robotics"
+        ],
+        "representatives": [
+          {
+            "code": "232680",
+            "name": "라온로보틱스",
+            "score": 68.3
+          },
+          {
+            "code": "086960",
+            "name": "MDS테크",
+            "score": 63.3
+          },
+          {
+            "code": "160980",
+            "name": "싸이맥스",
+            "score": 61.9
+          }
+        ],
+        "raw": {
+          "median_r20": 17.12,
+          "median_r60": -1.95
         }
       }
     ]
