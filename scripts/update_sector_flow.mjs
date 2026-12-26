@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 /* 섹터 수급: 현재 주도 섹터 + 외국인·기관 섹터 수급 -> data/sector-lead.json, data/sector-flow.json
+ * 종목 포지셔닝맵: 섹터별 편입 종목 전체의 수급·주가 위치 -> data/sector-stocks.json
  *
  * Prices : TradingView scanner (KRX regular-session close). One request per run, appended to
  *          data/sector-flow/h-YYYY-MM.json. The close history was seeded from TradingView daily bars.
- * Flows  : Naver per-stock investor net-buy quantity x KRX close, for the 7 most traded stocks of each
- *          sector (config/sector_flow_sample.json). Amounts are stored in million KRW.
+ * Flows  : Naver per-stock investor net-buy quantity x KRX close, in million KRW, for every stock in
+ *          data/fundamentals.json. Sector totals still use only the 7 most traded stocks of each sector
+ *          (config/sector_flow_sample.json); the other stocks start in 2026-05 and feed the stock map only.
  * Splits : TradingView's daily change implies the adjusted previous close. When it disagrees with the
  *          stored close, a factor is recorded in data/sector-flow/adj.json and applied to older closes.
  * Nothing is written unless prices and flows of the same session are both complete.
@@ -82,6 +84,35 @@ export function compute(store, adj, sample, fund) {
     items: lead.map(([i, r5, r20, up, m, x, rk]) => ({ id: ids[i], name: full.S[i], label: full.L[i], r5, r20, up, members: m, turnover_x: x, rank_prev: rk, foreign: cur[5].r[i][1], inst: cur[5].r[i][2] })),
   };
   return { full, small };
+}
+
+// 종목 포지셔닝맵: per stock and period [순매수/거래대금 %, 외국인 억, 기관 억, 거래대금 억, 수익률 %] plus the same
+// position 5, 10, 15 and 20 sessions ago. b = sector median return, taken from the same members as compute().
+export function stockMap(store, adj, fund) {
+  const { days, px, fl } = store, T = days.length - 1, B = [0, 5, 10, 15, 20];
+  const items = {}, off = {}, by = {}, ret = {};
+  for (const [c, it] of Object.entries(fund.items)) {
+    for (const s of it.sectors && it.sectors.length ? it.sectors : [it.primary_sector]) (by[s] ??= []).push(c);
+    const a = adj[c] || [], p = (px[c] || []).map((v, i) => v == null ? null : a.reduce((s, [d, f]) => days[i] < d ? s * f : s, v));
+    ret[c] = (t, n, back = 0) => { // back: how many sessions an empty base day (halt) may look back
+      let y = p[t - n];
+      for (let k = 1; !(y > 0) && k <= back; k++) y = p[t - n - k];
+      return p[t] > 0 && y > 0 ? (p[t] / y - 1) * 100 : NaN;
+    };
+    if (!(p[T] > 0) || !fl[c]) { off[c] = it.name; continue; }
+    const cum = [0, 1, 2].map(q => { let s = 0; const o = [0]; for (let t = 0; t <= T; t++) { const r = fl[c][t]; o.push(s += r ? r[q] : 0); } return o; });
+    const sum = (q, t, n) => cum[q][t + 1] - cum[q][t + 1 - n], rat = (t, n) => { const v = sum(2, t, n); return v > 0 ? r1(100 * sum(0, t, n) / v) : 0; };
+    const e8 = v => Math.abs(v) >= 1000 ? Math.round(v / 100) : r1(v / 100);
+    items[c] = [it.name, it.primary_sector, r1(it.score && it.score.total),
+      P.map(n => { const v = r1(ret[c](T, n, 10)); return v == null ? null : [rat(T, n), e8(sum(0, T, n)), e8(sum(1, T, n)), e8(sum(2, T, n)), v]; }),
+      P.map(n => B.slice(1).map(b => { const v = r1(ret[c](T - b, n, 10)); return v == null ? null : [rat(T - b, n), v]; }))];
+  }
+  const sectors = {};
+  for (const [k, codes] of Object.entries(by)) {
+    const main = codes.filter(c => fund.items[c].primary_sector === k && px[c]), base = main.length >= 6 ? main : codes;
+    sectors[k] = { l: (fund.sectors && fund.sectors[k] && fund.sectors[k].label) || k, c: codes, b: P.map(n => B.map(b => { const v = base.map(c => ret[c](T - b, n)).filter(Number.isFinite); return v.length ? r1(median(v)) : null; })) };
+  }
+  return { asof: days[T], P, sectors, items, off };
 }
 
 export function loadShards(shards) {
@@ -183,7 +214,8 @@ export async function main(now = new Date(), io = { readJson, writeFile, readdir
   }
   const splits = addSession(store, adj, day, quotes, filledAll);
 
-  const codes = [...new Set(Object.values(sample.sectors).flatMap(s => s.codes))], fail = [], last = store.days.length - 1, from = Math.max(0, last - 5 - missed.length);
+  const main7 = new Set(Object.values(sample.sectors).flatMap(s => s.codes)), codes = [...main7, ...Object.keys(fund.items).filter(c => !main7.has(c)).sort()];
+  const fail = [], last = store.days.length - 1, from = Math.max(0, last - 5 - missed.length);
   let at = 0, ok = 0, live = 0;
   await Promise.all(Array.from({ length: 6 }, async () => {
     while (at < codes.length) {
@@ -197,25 +229,26 @@ export async function main(now = new Date(), io = { readJson, writeFile, readdir
           const p = (store.px[c] && store.px[c][t]) || r.close, vol = t === last && quotes[c] && quotes[c].day === day ? quotes[c].volume : r.v;
           a[t] = p ? [Math.round(r.f * p / 1e6), Math.round(r.i * p / 1e6), vol ? Math.round(vol * p / 1e6) : (a[t] || [0, 0, 0])[2]] : [0, 0, 0];
         }
-        if (rows[0] && rows[0].day === day) { ok++; if (rows[0].f || rows[0].i) live++; }
+        if (main7.has(c) && rows[0] && rows[0].day === day) { ok++; if (rows[0].f || rows[0].i) live++; }
       } catch (e) { fail.push(c + ' ' + e.message); }
       await sleep(80);
     }
   }));
   if (fail.length > codes.length * 0.03) throw new Error('flow requests failed: ' + fail.length + ' ' + fail.slice(0, 5).join('; '));
-  if (ok < codes.length * 0.9 || live < codes.length * 0.8) { console.log('Investor flows for ' + day + ' are not published yet (' + ok + '/' + live + ' of ' + codes.length + '), nothing written'); return null; }
+  if (ok < main7.size * 0.9 || live < main7.size * 0.8) { console.log('Investor flows for ' + day + ' are not published yet (' + ok + '/' + live + ' of ' + main7.size + '), nothing written'); return null; }
 
-  const { full, small } = compute(store, adj, sample, fund);
+  const { full, small } = compute(store, adj, sample, fund), stocks = stockMap(store, adj, fund);
   const stage = day < today || hm >= '18:30' ? 'settled' : 'preliminary', filled = filledAll.filter(d => full.days.slice(-121).includes(d));
   const meta = { updated_at: kst.slice(0, 19) + '+09:00', stage, filled, source: 'TradingView KRX close · Naver investor net buying' }, out = o => JSON.stringify({ ...meta, ...o }) + '\n';
-  const prev = await io.readJson('data/sector-flow.json', null);
-  if (prev && out(full) === JSON.stringify({ ...prev, updated_at: meta.updated_at }) + '\n') { console.log(day + ' ' + stage + ' unchanged, nothing written'); return { full, small }; }
+  const same = async (p, o) => { const prev = await io.readJson(p, null); return !!prev && out(o) === JSON.stringify({ ...prev, updated_at: meta.updated_at }) + '\n'; };
+  if (await same('data/sector-flow.json', full) && await same('data/sector-stocks.json', stocks)) { console.log(day + ' ' + stage + ' unchanged, nothing written'); return { full, small, stocks }; }
   for (const ym of touched) await io.writeFile(DIR + '/h-' + ym + '.json', JSON.stringify(toShard(store, ym)) + '\n');
   await io.writeFile(DIR + '/adj.json', JSON.stringify(filledAll.length ? { ...adj, _filled: filledAll } : adj) + '\n');
   await io.writeFile('data/sector-flow.json', out(full));
   await io.writeFile('data/sector-lead.json', out(small));
-  console.log(day + ' ' + stage + ' | closes ' + hits + ' | flows ' + ok + '/' + codes.length + ' | failed ' + fail.length + ' | splits ' + (splits.join(' ') || '-') + ' | lead ' + small.items.map(x => x.name + ' ' + x.r5).join(', '));
-  return { full, small };
+  await io.writeFile('data/sector-stocks.json', out(stocks));
+  console.log(day + ' ' + stage + ' | closes ' + hits + ' | flows ' + ok + '/' + main7.size + ' | stocks ' + Object.keys(stocks.items).length + '/' + codes.length + ' | failed ' + fail.length + ' | splits ' + (splits.join(' ') || '-') + ' | lead ' + small.items.map(x => x.name + ' ' + x.r5).join(', '));
+  return { full, small, stocks };
 }
 
 if (process.argv[1] && process.argv[1].endsWith('update_sector_flow.mjs')) {
