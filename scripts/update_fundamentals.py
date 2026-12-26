@@ -15,7 +15,7 @@ Sources (all public, no API key)
   * KRX daily close          data/sector-closes.json (dated OHLC) or
                              stock-universe.json listing quote as reference
 
-Score = 100-point sector-aware Fundamental model (v4)
+Score = 100-point sector-aware Fundamental model (v4.1)
   Growth 25 · Profitability 20 · Valuation 25 · Estimate revision 20 · Financial stability 10
   - Risk penalty (max 15). No chart, technical, or short-term flow inputs.
   Missing items = neutral 50% (coverage shrinkage). Cyclical sectors use PBR / normalised PER,
@@ -49,6 +49,8 @@ OUT_PATH = ROOT / "data" / "fundamentals.json"
 FIN_PATH = ROOT / "data" / "fin-summary.json"
 RESEARCH_PATH = ROOT / "data" / "analyst-research-cache.json"
 HIST_PATH = ROOT / "data" / "fundamentals-history.json"
+QUARTER_PATH = ROOT / 'data' / 'fin-quarter.json'
+BASELINE_PATH = ROOT / 'data' / 'kr-fundamental-baseline.json'
 HIST_KEEP = 70
 # TOP20 eligibility: estimates must exist and the company must be investable in size.
 MIN_MCAP_TOP20 = 1000e8
@@ -62,7 +64,7 @@ TIME_BUDGET = float(os.environ.get("FUND_TIME_BUDGET", "900"))
 _DEADLINE = [None]
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 
-MODEL_VERSION = "fundamental-v4.0-20261226"
+MODEL_VERSION = "fundamental-v4.1-20261226"
 
 # --------------------------------------------------------------------------
 # HTTP / fixtures
@@ -385,6 +387,9 @@ def compute_metrics(raw, price, asof: date):
     if latest:
         yoy = next((q for q in qa if q["year"] == latest["year"] - 1 and q["month"] == latest["month"]), None)
     m["latest_q"] = q_label(latest["year"], latest["month"]) if latest else None
+    # The quarterly ROE on Naver's FnGuide table is already trailing-four-quarter.
+    # Never infer it from PBR/PER: end-of-period equity is not average equity.
+    m['quarter_roe'] = latest.get('roe') if latest else None
     m["op_yoy_q"] = growth_with_turnaround(latest.get("op"), yoy.get("op")) if (latest and yoy) else None
     m["sales_yoy_q"] = pct_change(latest.get("rev"), yoy.get("rev")) if (latest and yoy) else None
     m["np_yoy_q"] = growth_with_turnaround(latest.get("np"), yoy.get("np")) if (latest and yoy) else None
@@ -433,7 +438,6 @@ def compute_metrics(raw, price, asof: date):
     m["pbr"] = (price / bps) if (price and bps and bps > 0) else integ.get("pbr")
     m["per"] = (price / integ["eps"]) if (price and integ.get("eps") and integ["eps"] > 0) else None
     m["ttm_eps"] = integ.get("eps")
-    m["book_yield"] = (roe / m["pbr"]) if (roe is not None and m.get("pbr") and m["pbr"] > 0) else None
     # derive_value_metrics() computes the matched-window PEG after annual data validation.
     m["div_yield"] = (integ["dps"] / price * 100) if (price and integ.get("dps")) else integ.get("div_yield")
     m["dps"] = integ.get("dps")
@@ -510,7 +514,6 @@ BANDS = {
     "fper": [(3, 1), (8, .9), (12, .75), (18, .55), (25, .38), (40, .18), (80, 0)],
     "peg": [(.15, 1), (.4, .85), (.7, .70), (1, .55), (1.5, .38), (2.5, .2), (4, 0)],
     "pbr_relative": [(.5, 1), (.75, .75), (1, .5), (1.5, .25), (2.5, 0)],
-    "book_yield": [(0, 0), (3, .3), (6, .55), (10, .75), (15, .9), (20, 1)],
     "div_yield": [(0, 0), (1, .3), (2, .55), (3, .72), (5, .9), (7, 1)],
     "psr": [(.5, 1), (1, .85), (2, .65), (4, .45), (8, .25), (15, .1), (30, 0)],
     "pbr": [(.3, 1), (.6, .85), (1, .65), (1.5, .45), (2.5, .25), (4, .08), (6, 0)],
@@ -526,9 +529,13 @@ BANDS = {
     "consistency": [(0, 0), (1, 1)],
 }
 # Metrics where "lower is better" when computing sector percentiles.
-LOWER_BETTER = {"fper", "peg", "psr", "debt_ratio", "pbr", "norm_per"}
+BANDS['per'] = BANDS['fper']
+TTM_GROWTH = {'op_growth_fwd':'ttm_op_yoy', 'sales_growth_fwd':'ttm_sales_yoy', 'eps_growth_fwd':'ttm_np_yoy'}
+for _forecast, _actual in TTM_GROWTH.items():
+    BANDS[_actual] = BANDS[_forecast]
+LOWER_BETTER = {"per", "fper", "peg", "psr", "debt_ratio", "pbr", "norm_per"}
 # Metrics blended 50/50 with the percentile inside the stock's own Sector.
-RELATIVE = {"opm_ttm", "roe", "fper", "book_yield", "op_growth_fwd", "psr", "sales_growth_fwd", "pbr", "norm_per"}
+RELATIVE = {"opm_ttm", "roe", "fper", "per", "roe_ttm", "op_growth_fwd", "psr", "sales_growth_fwd", "pbr", "norm_per"}
 
 LABELS = {
     "op_growth_fwd": "영업이익 성장(컨센서스)", "op_growth_fwd2": "내후년 영업이익 성장(지속성)",
@@ -537,7 +544,9 @@ LABELS = {
     "np_yoy_q": "최근 분기 순이익 YoY", "roe": "ROE", "opm_ttm": "영업이익률(TTM)",
     "opm_delta": "영업이익률 개선(YoY)", "fper": "12M Forward PER", "peg": "선행 PEG (향후 12개월 대비 다음 12개월)",
     "pbr_relative": "자체 PBR 이력 대비 현재 수준",
-    "book_yield": "ROE/PBR(장부 수익률)", "div_yield": "배당수익률", "psr": "PSR",
+    'per': '최근 12개월 PER', 'ttm_np_yoy':'실적 대체 · 순이익 TTM 전년비',
+    'ttm_op_yoy':'실적 대체 · 영업이익 TTM 전년비', 'ttm_sales_yoy':'실적 대체 · 매출 TTM 전년비',
+    "div_yield": "배당수익률", "psr": "PSR",
     "pbr": "PBR", "norm_per": "정상화 PER(다년 평균 EPS)",
     "revision_3m": "이익 추정치 Revision 3M", "revision_accel": "이익 추정치 1개월 속도차 (3개월 월평균 대비)",
     "revision": "영업이익 추정치 Revision", "upside": "목표주가 상승여력(30% 상한)", "recomm": "투자의견",
@@ -558,8 +567,8 @@ MODELS = {
     "default": {"label": "제조·서비스 표준모델", "items": [
         ("growth", "op_growth_fwd", 9), ("growth", "sales_growth_fwd", 6), ("growth", "op_yoy_q", 6), ("growth", "op_growth_fwd2", 4),
         ("profitability", "roe", 10), ("profitability", "opm_ttm", 6), ("profitability", "opm_delta", 4),
-        ("valuation", "fper", 10), ("valuation", "peg", 5), ("valuation", "book_yield", 2),
-        ("valuation", "pbr_relative", 5), ("valuation", "div_yield", 3),
+        ("valuation", "fper", 10), ("valuation", "peg", 5),
+        ("valuation", "pbr_relative", 7), ("valuation", "div_yield", 3),
         *_EST, *_STAB]},
     "cyclical": {"label": "경기민감 모델 (PBR·정상화 PER·이익 지속성)", "items": [
         ("growth", "op_growth_fwd", 9), ("growth", "sales_growth_fwd", 6), ("growth", "op_yoy_q", 5), ("growth", "op_growth_fwd2", 5),
@@ -569,19 +578,19 @@ MODELS = {
     "financial": {"label": "금융·보험 모델 (ROE·PBR·배당)", "items": [
         ("growth", "eps_growth_fwd", 10), ("growth", "np_yoy_q", 6), ("growth", "op_growth_fwd2", 4),
         ("profitability", "roe", 16), ("profitability", "opm_delta", 4),
-        ("valuation", "book_yield", 10), ("valuation", "fper", 8), ("valuation", "div_yield", 12),
+        ("valuation", "pbr", 7), ("valuation", "pbr_relative", 3), ("valuation", "fper", 8), ("valuation", "div_yield", 12),
         *_EST,
         ("stability", "consistency", 10)]},
     "bio": {"label": "바이오 모델 (매출성장·PSR·현금안정성)", "items": [
         ("growth", "sales_growth_fwd", 12), ("growth", "op_yoy_q", 6), ("growth", "op_growth_fwd", 6), ("growth", "op_growth_fwd2", 4),
         ("profitability", "opm_ttm", 7), ("profitability", "opm_delta", 5), ("profitability", "roe", 5),
-        ("valuation", "psr", 7), ("valuation", "fper", 5), ("valuation", "book_yield", 3),
+        ("valuation", "psr", 7), ("valuation", "fper", 5), ("valuation", "pbr", 3),
         *_EST,
         ("stability", "debt_ratio", 6), ("stability", "quick_ratio", 8), ("stability", "consistency", 6)]},
     "holding": {"label": "지주사 모델 (PBR·배당·ROE)", "items": [
         ("growth", "eps_growth_fwd", 7), ("growth", "op_growth_fwd", 6), ("growth", "op_yoy_q", 5),
         ("profitability", "roe", 12), ("profitability", "opm_ttm", 5),
-        ("valuation", "book_yield", 12), ("valuation", "fper", 6), ("valuation", "div_yield", 12),
+        ("valuation", "pbr", 7), ("valuation", "pbr_relative", 5), ("valuation", "fper", 6), ("valuation", "div_yield", 12),
         *_EST,
         ("stability", "debt_ratio", 8), ("stability", "consistency", 7)]},
 }
@@ -805,8 +814,6 @@ def derive_value_metrics(it, asof):
 
 def fmt_reason(key, m, note=None):
     v = m.get(key)
-    if key == "fper" and note == "ttm":
-        return f"{m.get('per') or 0:.1f}x · TTM PER(컨센서스 없음)"
     if v is None:
         return "데이터 없음 · 중립(50%) 처리"
     if key in ("op_growth_fwd", "eps_growth_fwd", "sales_growth_fwd"):
@@ -830,8 +837,10 @@ def fmt_reason(key, m, note=None):
         return f"{v:.2f}배 · PBR {m['pbr']:.2f} / 최근 {m['pbr_history_n']}개 결산 중앙값 {m['pbr_history_med']:.2f}"
     if key == 'revision_accel':
         return f"{v:+.1f}%p · {m['rev_score_basis']} 최근 1M 변동률 − 3M 월복리 평균"
-    if key == "book_yield":
-        return f"{v:.1f}% · ROE {m.get('roe') or 0:.1f}% ÷ PBR {m.get('pbr') or 0:.2f}x"
+    if key == 'per':
+        return f"{v:.2f}x · 최근 12개월 EPS {m.get('ttm_eps') or 0:,.0f}원 · 선행 PER 미사용"
+    if key in TTM_GROWTH.values():
+        return f"{v:+.1f}% · {m.get('ttm_basis', '')} · 전망 대신 확정 실적, 중립 대비 차이 50%만 반영"
     if key == "div_yield":
         return f"{v:.2f}%" + (" · " + m["div_basis"] if m.get('div_basis') else '')
     if key in ("psr", "pbr"):
@@ -867,14 +876,120 @@ def percentile(values, x, lower_better=False):
     return 1 - p if lower_better else p
 
 
+def _q_index(label):
+    match = re.fullmatch(r'(\d{4})Q([1-4])', str(label))
+    return int(match[1])*4 + int(match[2])-1 if match else None
+
+
+def _close_enough(x, y):
+    # DART vs WiseReport: same basis, up to reporting precision / 0.2%.
+    return x is not None and y is not None and abs(x-y) <= max(.15, .002*abs(y))
+
+
+def derive_actuals(it, old, qfile, seed, asof):
+    """Use published trailing ROE and comparable, non-overlapping actuals.
+    All forward fields stay forward-only. Retain the last eight quarters to roll
+    beyond the five-quarter source. Never stitch across accounting basis changes.
+    """
+    m = it['metrics']
+    last = m.get('latest_q')
+    m.pop('book_yield', None)
+    old_series = (old or {}).get('actual_history') or {}
+    observed = [a for a in it.get('quarters') or [] if not a['p'].endswith('E')]
+    row = observed[-1] if observed else {}
+    anchor = [row.get(k) for k in ('p','rev','op','np','eps')]
+    # Anchor only upgrades the legacy snapshot which did not retain quarterly ROE.
+    if 'quarter_roe' not in m:
+        m['quarter_roe'] = seed.get('roe') if seed.get('anchor') == anchor and last == row.get('p') else None
+    use_ttm = not m.get('has_consensus') or not str(m.get('roe_basis') or '').endswith('E')
+    m['uses_ttm_roe'] = use_ttm
+    m['roe_ttm'] = m.get('quarter_roe') if use_ttm and last and last == row.get('p') else None
+    if use_ttm:
+        if str(m.get('roe_basis') or '').endswith('A'):
+            m['reported_roe'], m['reported_roe_basis'] = m.get('roe'), m.get('roe_basis')
+        m['roe'] = m['roe_ttm']
+        m['roe_basis'] = f'{last} TTM' if m['roe'] is not None else 'TTM 미확인'
+    # Quote EPS is trailing; don't fall back to an older fiscal year's earnings.
+    m['per'] = it['price']/m['ttm_eps'] if (m.get('ttm_eps') or 0) > 0 and it.get('price') else None
+    for name in TTM_GROWTH.values():
+        m[name] = None
+    m['ttm_basis'] = None
+    n = _q_index(last)
+    if n is None or (it.get('quality') or {}).get('state') == 'error':
+        if old_series:
+            it['actual_history'] = old_series
+        else:
+            it.pop('actual_history', None)
+        return
+    if _q_end_from_label(last) > asof:
+        if old_series:
+            it['actual_history'] = old_series
+        return
+    # A published five-quarter snapshot is the only source for the latest period.
+    # Reuse archived rows for that same period if the current cache is temporarily missing.
+    qfile = qfile or {}
+    periods, cols = qfile.get('periods') or [], qfile.get('rows') or {}
+    # A source with unknown basis or unverified publication date cannot revise the archive.
+    try:
+        published = date.fromisoformat(str(qfile.get('fetched_at') or '')[:10]) <= asof
+    except ValueError:
+        published = False
+    source_basis = qfile.get('basis') if published else None
+    basis = source_basis or old_series.get('basis')
+    latest = {}
+    if source_basis:
+        for i, date_label in enumerate(periods):
+            if not re.fullmatch(r'\d{4}/(03|06|09|12)',date_label):
+                continue
+            label = date_label[:4] + 'Q' + str(int(date_label[-2:])//3)
+            if not n-7 <= _q_index(label) <= n:
+                continue
+            latest[label] = [(cols[k][i] if i < len(cols.get(k) or []) else None) for k in ('rev','op','np')]
+    if not basis:
+        return
+    saved = {r[0]:list(r[1:]) for r in old_series.get('rows',[]) if old_series.get('basis') == basis
+             and _q_index(r[0]) is not None and n-7 <= _q_index(r[0]) <= n}
+    # Seed only during the initial matched period. The source supplies one complete,
+    # filed 8Q series per column; reject stale, gapped or revised overlapping amounts.
+    seed_rows = seed.get('rows') or []
+    if (not saved and seed.get('basis') == basis and seed.get('filed')
+            and seed['filed'] <= asof.isoformat() and len(seed_rows) == 8
+            and [_q_index(r[0]) for r in seed_rows] == list(range(n-7,n+1))):
+        for i in range(3):
+            if all(_close_enough(r[i+1],latest.get(r[0],[None]*3)[i]) for r in seed_rows[-5:]):
+                for r in seed_rows[:3]:
+                    saved.setdefault(r[0],[None]*3)[i] = r[i+1]
+    for i in range(3):
+        if any(saved[p][i] is not None and latest[p][i] is not None and not _close_enough(saved[p][i],latest[p][i])
+               for p in saved.keys() & latest.keys()):
+            for vals in saved.values():
+                vals[i] = None
+    saved.update(latest)
+    # Score the exact same amounts we persist, including on day one after bootstrap.
+    saved = round_floats(saved)
+    labels = sorted(saved)
+    it['actual_history'] = {'basis':basis, 'rows':[[k]+saved[k] for k in labels]}
+    if len(labels) != 8 or [_q_index(k) for k in labels] != list(range(n-7,n+1)):
+        return
+    m['ttm_basis'] = f'{basis} {labels[4]}~{labels[7]} / {labels[0]}~{labels[3]}'
+    for i, name in enumerate(('ttm_sales_yoy','ttm_op_yoy','ttm_np_yoy')):
+        vals = [saved[k][i] for k in labels]
+        if any(x is None or not math.isfinite(x) for x in vals):
+            continue
+        cur, prior = sum(vals[4:]), sum(vals[:4])
+        if prior <= 0:
+            continue  # no numeric YoY on a negative or zero base
+        m[name] = pct_change(cur, prior)
+
+
 def metric_value_for_score(key, m):
     """Returns (value, note). value may be the sentinels NEG / NOGROWTH."""
     v = m.get(key)
     if key == "fper":
         if m.get("fwd_eps_negative"):
             return "NEG", None
-        if v is None and m.get("per"):
-            return m["per"], "ttm"  # no consensus: fall back to trailing PER
+    if key == 'per' and m.get('ttm_eps') is not None and m['ttm_eps'] <= 0:
+        return 'NEG', 'ttm'
     if key == "peg" and v is None and m.get("fper") and m.get("peg_growth") is not None and m["peg_growth"] <= 0:
         return "NOGROWTH", None
     if key == "norm_per" and v is None and m.get("norm_eps") is not None and m["norm_eps"] <= 0:
@@ -891,13 +1006,20 @@ def score_item(code, m, model_key, peer_values, all_values, fin=None):
     detail, groups = [], {g: {"earned": 0.0, "max": 0.0, "label": GROUPS[g]} for g in GROUPS}
     available = 0.0
     total_w = 0.0
+    proxy_weight = 0
     for group, key, weight in model["items"]:
         total_w += weight
+        if key == 'fper' and m.get('fper') is None and not m.get('fwd_eps_negative'):
+            key = 'per'
+        if key in TTM_GROWTH and m.get(key) is None and m.get(TTM_GROWTH[key]) is not None:
+            key = TTM_GROWTH[key]
+            proxy_weight += weight
         v, note = metric_value_for_score(key, m)
         reason = None
         if v == "NEG":
             s, has = 0.0, True
-            reason = "Forward EPS 적자 · 0점" if key == "fper" else "다년 평균 EPS 적자 · 0점"
+            reason = {'per':'최근 12개월 EPS 0 이하 · 0점', 'fper':'Forward EPS 0 이하 · 0점',
+                      'norm_per':'다년 평균 EPS 0 이하 · 0점'}[key]
         elif v == "NOGROWTH":
             s, has = 0.15, True
             reason = "EPS 성장 없음 · PEG 산출 불가"
@@ -909,18 +1031,21 @@ def score_item(code, m, model_key, peer_values, all_values, fin=None):
             if key == 'pbr_relative' and s > .5 and ((m.get('ttm_op') or 0) < 0 or (m.get('roe') or 0) < 0):
                 s = .5
                 reason = fmt_reason(key, m) + ' · 영업적자 또는 ROE 음수로 할인 가점 제한'
-            if key == 'book_yield' and v <= 0:
-                # Rising prices make a loss yield look less negative. Do not award
-                # valuation points for that purely mechanical improvement.
-                s = 0.0
-                reason = fmt_reason(key, m) + ' · 장부수익률 0 이하로 0점'
-            elif key in RELATIVE:
-                pool = peer_values.get(key) or []
+            if key in RELATIVE:
+                # Keep observed ROE/PER separate from forward peers, also in the fallback pool.
+                pool_key = 'roe_ttm' if key == 'roe' and m.get('uses_ttm_roe') else key
+                pool = peer_values.get(pool_key) or []
                 p = percentile(pool, v, key in LOWER_BETTER)
                 if p is None:
-                    p = percentile(all_values.get(key) or [], v, key in LOWER_BETTER)
+                    p = percentile(all_values.get(pool_key) or [], v, key in LOWER_BETTER)
                 if p is not None:
                     s = 0.5 * s + 0.5 * p
+            if key == 'pbr' and model_key != 'cyclical' and s > NEUTRAL and (
+                    (m.get('ttm_op') or 0) < 0 or (m.get('roe') or 0) < 0 or (m.get('bps') or 0) <= 0):
+                s = NEUTRAL
+                reason = fmt_reason(key, m) + ' · 손실 또는 양의 BPS 미확인, 저PBR 가점 제한'
+            if key in TTM_GROWTH.values():
+                s = NEUTRAL + 0.5 * (s - NEUTRAL)
             if peak_margin and key in ("roe", "opm_ttm", "opm_delta") and s > cap:
                 s = cap
                 why = ("추정치 상향·내후년 성장 지속 → 완화 상한 75%" if cap > PEAK_CAP
@@ -963,6 +1088,10 @@ def score_item(code, m, model_key, peer_values, all_values, fin=None):
         pen.append((2, f"주식 희석: 발행주식수 3년 {fin['shares_chg_3y']:+.1f}%"))
     penalty = min(15, sum(p for p, _ in pen))
     total = max(0.0, base - penalty)
+    missing = total_w - available
+    # Mechanical missing-component extremes; never an uncertainty interval for returns.
+    lo = max(0.0, base - NEUTRAL*missing - penalty)
+    hi = min(100., max(0.0, base + (1-NEUTRAL)*missing - penalty))
     coverage = available / total_w if total_w else 0
     status = "OK" if coverage >= 0.6 else ("LOW" if coverage >= 0.4 else "INSUFFICIENT")
     # Compact layout: detail rows = [group, metricKey, weight, earned, hasData(1/0), reason].
@@ -972,6 +1101,8 @@ def score_item(code, m, model_key, peer_values, all_values, fin=None):
         "penalties": [[p, l] for p, l in pen],
         "model": model_key,
         "coverage": round(coverage, 2), "status": status,
+        'missing_weight': int(missing), 'proxy_weight':proxy_weight,
+        'range': [round(lo,1), round(hi,1)] if missing else [round(total,1),round(total,1)],
         "groups": {g: [round(v["earned"], 1), v["max"]] for g, v in groups.items() if v["max"]},
         "detail": [[d["group"], d["key"], d["weight"], d["earned"], 1 if d["has"] else 0, d["reason"]] for d in detail],
     }
@@ -979,6 +1110,8 @@ def score_item(code, m, model_key, peer_values, all_values, fin=None):
     if peak_margin:
         flags.append("peak_margin")
         out["peak_cap"] = cap
+    if proxy_weight:
+        flags.append('actual_growth')
     if thin:
         flags.append("thin_coverage")
     if flags:
@@ -1060,8 +1193,6 @@ def restore_inputs(items, previous, asof, *, fresh=True):
                         m[key] = px / m[base]
                     elif m.get(key):
                         m[key] *= px/old['price']
-                if m.get('pbr') and m.get('roe') is not None:
-                    m['book_yield'] = m['roe']/m['pbr']
                 if m.get('target'):
                     m['upside'] = (m['target']/px-1)*100
                 if m.get('dps') is not None:
@@ -1093,7 +1224,7 @@ def quality_status(it, score):
     if q == 'carry':
         return '이월'
     m = it.get('metrics') or {}
-    if q == 'limited' or score['coverage'] < .8 or not m.get('has_consensus') or (m.get('n_brokers_3m') or 0) <= 1:
+    if q == 'limited' or score.get('proxy_weight') or score['coverage'] < .8 or not m.get('has_consensus') or (m.get('n_brokers_3m') or 0) <= 1:
         return '제한'
     return '정상'
 
@@ -1485,7 +1616,9 @@ def main():
                          prev_items[c].get('primary_sector') == primary[c] for c in codes) and
                      all(previous['sectors'][s['key']].get('label') == s['label'] for s in sectors))
     fin_timestamp = (load_json(FIN_PATH, {}).get('meta') or {}).get('generated_at')
-    fin_unchanged = fin_timestamp == (prev_meta.get('fin_summary') or {}).get('generated_at')
+    quarter_timestamp = (load_json(QUARTER_PATH, {}).get('meta') or {}).get('generated_at')
+    fin_unchanged = (fin_timestamp == (prev_meta.get('fin_summary') or {}).get('generated_at')
+                     and quarter_timestamp == prev_meta.get('fin_quarter_at'))
     if same_day and membership_ok and fin_unchanged and prev_meta.get("model_version") == MODEL_VERSION and previous.get("sector_rank") and os.environ.get('FUND_RESCORE_ONLY') != '1':
         print(f"fundamentals.json already collected for {asof_s} at {prev_meta.get('generated_at')}; skip (FUND_FORCE=1 to force)")
         return 0
@@ -1594,8 +1727,12 @@ def main():
     research = load_json(RESEARCH_PATH, None)
     research_items = (research or {}).get("items") if research else None
 
+    quarters_all = (load_json(QUARTER_PATH, {}) or {}).get('items') or {}
+    baseline = load_json(BASELINE_PATH, {}) or {}
+    base_items = (baseline.get('items') or {}) if (baseline.get('meta') or {}).get('as_of') == asof_s else {}
     # ----- derived metrics + scoring with sector-relative percentiles -----
     for code, it in items.items():
+        derive_actuals(it, prev_items.get(code), quarters_all.get(code), base_items.get(code) or {}, asof)
         derive_extra(it)
         derive_fin(it, fin_all.get(code), None if research_items is None else (research_items.get(code) or []), asof)
         derive_value_metrics(it, asof)
@@ -1608,6 +1745,10 @@ def main():
         p = peers.setdefault(it["primary_sector"], {k: [] for k in rel_keys})
         for k in rel_keys:
             v = m.get(k)
+            if k == 'roe' and m.get('uses_ttm_roe'):
+                continue
+            if k == 'per' and (m.get('ttm_eps') or 0) <= 0:
+                continue
             if k == "fper" and m.get("fwd_eps_negative"):
                 v = None
             if v is not None:
@@ -1714,6 +1855,8 @@ def main():
             'carried': sum((it.get('quality') or {}).get('state')=='carry' for it in items.values()),
             "fin_summary": {"generated_at": ((load_json(FIN_PATH, {}) or {}).get("meta") or {}).get("generated_at"),
                             "coverage": sum(1 for it in items.values() if it.get("fin"))},
+            'fin_quarter_at': quarter_timestamp,
+            'actual_history_fields': ['period','revenue','operating_profit','net_income'],
             "research_coverage": sum(1 for it in items.values() if (it.get("metrics") or {}).get("n_brokers_3m")),
             "model_version": MODEL_VERSION,
             "universe": len(codes), "collected": len(codes) - len(fetch_fail),
@@ -1724,13 +1867,15 @@ def main():
                 "WiseReport(FnGuide) 연간 실적·컨센서스(FY0E~FY2E)·추정치 추이(1W/1M/3M/1Y)",
                 "KRX 일봉 종가(data/sector-closes.json)",
                 "WiseReport(FnGuide) 주요재무정보(현금흐름·CAPEX·FCF·이자발생부채·PER/PBR 5년·배당성향·발행주식수, data/fin-summary.json)",
+                'Naver Stock 분기 ROE(직전 4분기), WiseReport 분기 실적 및 KRXVIZ DART 정기보고서 8분기 대조(krxviz.com/earnings/{code})',
                 "Naver Stock Research 3개월 리포트(커버 증권사 수·증권사별 목표가 변경, data/analyst-research-cache.json)",
             ],
-            'method': 'v4.0 · 표준모델 성장성 25 + 수익성 20 + 밸류 25 + 실적 전망 20 + 안정성 10 − 위험감점 최대 15. 금융·바이오·지주·경기민감은 별도 배점. '
-                      '표준 밸류: 선행 PER 10, 선행 PEG 5(연속 두 12개월 EPS 성장률, 40% 상한), ROE/PBR 2, 자기 과거 결산 PBR 중앙값 대비 5(3~5개년), 배당 3. ROE/PBR이 0 이하면 이 항목은 0점. '
-                      '전망: 3개월 추정 변화 10, 최근 1개월 변화율과 3개월 월복리 평균 차이 4, 목표가 추이 3, 상승여력 3(30% 상한). 리포트 증권사 1곳 이하는 전망을 중립 쪽으로 절반 축소. '
-                      '현금흐름은 이익의 질·고차입 동반 FCF 적자 감점으로 반영. 일부 지표는 절대 기준과 업종 백분위를 반씩 적용. '
-                      '자료 미제공은 배점 절반, 선행 PER 결측은 가능하면 TTM 적용. 일시 오류는 동일 기준 직전 정상값 3거래일 이내 표시·추천 제외, 복원 불가 또는 커버리지 40% 미만은 순위 보류.',
+            'method': 'v4.1 · 코스피·코스닥 공통. 표준 성장성 25 + 수익성 20 + 밸류 25 + 실적 전망 20 + 안정성 10 − 위험감점 최대 15. 업종별 배점은 아래 참조. '
+                      '이익수익률(ROE/PBR) 중복 채점을 없애고 PBR 또는 자기 과거 결산 PBR 중앙값(3~5개년) 대비 수준으로 대체. 지주사는 PBR 7·상대 PBR 5·PER 6·배당 12. '
+                      '미커버는 최근 4분기(TTM) ROE·PER 사용. 실제 EPS 0 이하는 PER 0점, 확인 안 된 값은 중립. '
+                      '전망 성장률이 비면 8개 연속 확정 분기로 매출·영업이익·순이익(예상 EPS 대신) 전년비를 계산해 중립 대비 차이만 50% 반영. 추정·추천 자격은 별도. '
+                      'PEG 성장 상한 40%, 3개월 추정치 변화 및 1개월 가속도 반영. 증권사 1곳 이하는 전망을 중립 쪽으로 절반 축소. '
+                      '결측은 배점 절반. 범위는 결측만 0~만점으로 가정한 점수이며 예측구간이 아닙니다. 이월은 3거래일 이내·추천 제외, 복원 불가나 커버리지 40% 미만은 순위 보류.',
             "models": {k: {"label": v["label"], "weights": [[GROUPS[g], LABELS[key], w] for g, key, w in v["items"]]} for k, v in MODELS.items()},
             "grade_rule": "85+ Best · 75+ 매력 · 65+ 관심 · 55+ 중립 · 45+ 주의 · 35+ 경고 · 35 미만 위험",
             "labels": LABELS, "groups": GROUPS,
