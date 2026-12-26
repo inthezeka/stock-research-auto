@@ -15,7 +15,7 @@ Sources (all public, no API key)
   * KRX daily close          data/sector-closes.json (dated OHLC) or
                              stock-universe.json listing quote as reference
 
-Score = 100-point sector-aware Fundamental model (v3)
+Score = 100-point sector-aware Fundamental model (v4)
   Growth 25 · Profitability 20 · Valuation 25 · Estimate revision 20 · Financial stability 10
   - Risk penalty (max 15). No chart, technical, or short-term flow inputs.
   Missing items = neutral 50% (coverage shrinkage). Cyclical sectors use PBR / normalised PER,
@@ -62,7 +62,7 @@ TIME_BUDGET = float(os.environ.get("FUND_TIME_BUDGET", "900"))
 _DEADLINE = [None]
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 
-MODEL_VERSION = "fundamental-v3.2-20261213"
+MODEL_VERSION = "fundamental-v4.0-20261226"
 
 # --------------------------------------------------------------------------
 # HTTP / fixtures
@@ -291,6 +291,39 @@ def q_label(year, month):
     return f"{year}Q{(month + 2) // 3}" + ("" if month in (3, 6, 9, 12) else f"({month:02d})")
 
 
+def growth_window(rows, asof):
+    """Roll the estimate pair on reported results, not on an arbitrary January 1.
+    Only a just-ended, still-estimated FY may bridge the reporting lag.
+    """
+    latest = max((period_end(r['year'], r['month']) for r in rows if not r['est']), default=date.min)
+    return [r for r in rows if r['est'] and period_end(r['year'], r['month']) > latest
+            and period_end(r['year'], r['month']) >= asof - timedelta(days=120)]
+
+
+def forward_eps_pair(rows, asof):
+    """Consecutive, non-overlapping 12M windows with the same fiscal weights."""
+    seq = [r for r in growth_window(rows, asof) if period_end(r['year'], r['month']) >= asof]
+    if seq and (period_end(seq[0]['year'], seq[0]['month']) - asof).days > 366:
+        return None, None, None, None
+    if not seq:
+        return None, None, None, None
+    a = seq[0]
+    by_year = {(r['year'], r['month']): r.get('eps') for r in seq}
+    y, mo = a['year'], a['month']
+    e0, e1, e2 = [by_year.get((y+i, mo)) for i in range(3)]
+    w = min(1., max(0., months_between(asof, period_end(y, mo)) / 12))
+    if e0 is None or e1 is None:
+        return e0, None, f'{y}E' if e0 is not None else None, None
+    front = w*e0 + (1-w)*e1
+    label = f'12M Fwd ({y}E {w*100:.0f}% · {y+1}E {100*(1-w):.0f}%)'
+    if e2 is None and w < .95:
+        return front, None, label, None
+    # During the first part of a new FY the outer year may not be available yet.
+    nxt = e1 if e2 is None else w*e1 + (1-w)*e2
+    basis = f'{y+1}E 근사(비중 95% 이상)' if e2 is None else f'{y+1}E {w*100:.0f}% · {y+2}E {100*(1-w):.0f}%'
+    return front, nxt, label, basis
+
+
 def compute_metrics(raw, price, asof: date):
     annual_n, quarters, integ, wr_annual, trend = (
         raw.get("annual") or [], raw.get("quarter") or [], raw.get("integration") or {},
@@ -302,25 +335,18 @@ def compute_metrics(raw, price, asof: date):
     if not seq:
         seq = [x for x in annual_n if any(x.get(k) is not None for k in ("rev", "op", "eps"))]
     actual = [x for x in seq if not x["est"]]
-    est = [x for x in seq if x["est"] and period_end(x["year"], x["month"]) >= asof]
+    est = growth_window(seq, asof)
     fy0 = est[0] if est else None
-    fy1 = est[1] if len(est) > 1 else None
+    fy1 = est[1] if len(est) > 1 and est[1]['year'] == fy0['year']+1 and est[1]['month'] == fy0['month'] else None
     last_a = actual[-1] if actual else None
     m["fy0"] = f"{fy0['year']}E" if fy0 else None
     m["fy1"] = f"{fy1['year']}E" if fy1 else None
 
-    # ----- 12M forward EPS (time-weighted FY0/FY1 blend) -----
-    fwd_eps, fwd_basis = None, None
-    if fy0 and fy1 and fy0.get("eps") is not None and fy1.get("eps") is not None:
-        w0 = min(1.0, months_between(asof, period_end(fy0["year"], fy0["month"])) / 12)
-        fwd_eps = w0 * fy0["eps"] + (1 - w0) * fy1["eps"]
-        fwd_basis = f"12M Fwd ({fy0['year']}E {w0*100:.0f}% · {fy1['year']}E {100-w0*100:.0f}%)"
-    elif fy0 and fy0.get("eps") is not None:
-        fwd_eps, fwd_basis = fy0["eps"], f"{fy0['year']}E"
-    elif integ.get("cns_eps") is not None:
-        fwd_eps, fwd_basis = integ["cns_eps"], "Naver 추정EPS"
-    m["fwd_eps"] = fwd_eps
-    m["fwd_basis"] = fwd_basis
+    fwd_eps, _, fwd_basis, _ = forward_eps_pair(seq, asof)
+    if fwd_eps is None and integ.get('cns_eps') is not None:
+        fwd_eps, fwd_basis = integ['cns_eps'], 'Naver 추정EPS'
+    m['fy_month'] = (fy0 or last_a or {}).get('month', 12)
+    m['fwd_eps'], m['fwd_basis'] = fwd_eps, fwd_basis
     m["fper"] = price / fwd_eps if (price and fwd_eps and fwd_eps > 0) else None
     m["fwd_eps_negative"] = bool(fwd_eps is not None and fwd_eps <= 0)
 
@@ -330,7 +356,7 @@ def compute_metrics(raw, price, asof: date):
         m["eps_growth_fwd"] = growth_with_turnaround(fy1.get("eps"), fy0.get("eps"))
         m["sales_growth_fwd"] = pct_change(fy1.get("rev"), fy0.get("rev"))
         m["growth_basis"] = f"{fy1['year']}E vs {fy0['year']}E"
-    elif fy0 and last_a:
+    elif fy0 and last_a and fy0['year'] == last_a['year']+1 and fy0['month'] == last_a['month']:
         m["op_growth_fwd"] = growth_with_turnaround(fy0.get("op"), last_a.get("op"))
         m["eps_growth_fwd"] = growth_with_turnaround(fy0.get("eps"), last_a.get("eps"))
         m["sales_growth_fwd"] = pct_change(fy0.get("rev"), last_a.get("rev"))
@@ -338,7 +364,7 @@ def compute_metrics(raw, price, asof: date):
     else:
         m["op_growth_fwd"] = m["eps_growth_fwd"] = m["sales_growth_fwd"] = None
         m["growth_basis"] = None
-    # EPS CAGR (last actual -> FY1) for PEG
+    # Legacy actual-to-estimate CAGR for display only, never used to score PEG.
     base_eps = last_a.get("eps") if last_a else None
     tgt = fy1 or fy0
     if base_eps and base_eps > 0 and tgt and tgt.get("eps") and tgt["eps"] > 0:
@@ -408,11 +434,7 @@ def compute_metrics(raw, price, asof: date):
     m["per"] = (price / integ["eps"]) if (price and integ.get("eps") and integ["eps"] > 0) else None
     m["ttm_eps"] = integ.get("eps")
     m["book_yield"] = (roe / m["pbr"]) if (roe is not None and m.get("pbr") and m["pbr"] > 0) else None
-    peg_growth = m.get("eps_cagr")
-    if peg_growth is None and m.get("eps_growth_fwd") is not None:
-        peg_growth = m["eps_growth_fwd"]  # loss year in the base -> use next-year consensus growth
-    m["peg_growth"] = peg_growth
-    m["peg"] = (m["fper"] / peg_growth) if (m.get("fper") and peg_growth and peg_growth > 0) else None
+    # derive_value_metrics() computes the matched-window PEG after annual data validation.
     m["div_yield"] = (integ["dps"] / price * 100) if (price and integ.get("dps")) else integ.get("div_yield")
     m["dps"] = integ.get("dps")
     mcap = raw.get("marketcap")
@@ -448,7 +470,7 @@ def compute_metrics(raw, price, asof: date):
             {"p": f"{x['year']}{'E' if x['est'] else 'A'}", "rev": x.get("rev"), "op": x.get("op"),
              "np": x.get("np"), "eps": x.get("eps"), "roe": x.get("roe"),
              "opm": (x["op"] / x["rev"] * 100) if (x.get("op") is not None and x.get("rev")) else None}
-            for x in (actual[-3:] + [e for e in seq if e["est"]][:3])
+            for x in (actual[-3:] + est[:4])
         ],
         "quarters": [
             {"p": q_label(q["year"], q["month"]) + ("E" if q["est"] else ""), "rev": q.get("rev"),
@@ -486,14 +508,15 @@ BANDS = {
     "opm_ttm": [(-10, 0), (0, .15), (5, .4), (10, .6), (15, .75), (25, .9), (35, 1)],
     "opm_delta": [(-5, 0), (-2, .25), (0, .45), (2, .65), (4, .82), (8, 1)],
     "fper": [(3, 1), (8, .9), (12, .75), (18, .55), (25, .38), (40, .18), (80, 0)],
-    "peg": [(.3, 1), (.6, .9), (1, .7), (1.5, .5), (2.5, .25), (4, 0)],
+    "peg": [(.15, 1), (.4, .85), (.7, .70), (1, .55), (1.5, .38), (2.5, .2), (4, 0)],
+    "pbr_relative": [(.5, 1), (.75, .75), (1, .5), (1.5, .25), (2.5, 0)],
     "book_yield": [(0, 0), (3, .3), (6, .55), (10, .75), (15, .9), (20, 1)],
     "div_yield": [(0, 0), (1, .3), (2, .55), (3, .72), (5, .9), (7, 1)],
     "psr": [(.5, 1), (1, .85), (2, .65), (4, .45), (8, .25), (15, .1), (30, 0)],
     "pbr": [(.3, 1), (.6, .85), (1, .65), (1.5, .45), (2.5, .25), (4, .08), (6, 0)],
     "norm_per": [(3, 1), (6, .85), (10, .65), (15, .45), (25, .2), (40, 0)],
     "revision_3m": [(-15, 0), (-5, .2), (0, .45), (3, .6), (8, .8), (15, 1)],
-    "revision_1m": [(-8, 0), (-3, .2), (0, .45), (1.5, .6), (4, .8), (8, 1)],
+    "revision_accel": [(-8, 0), (-3, .22), (0, .5), (3, .78), (8, 1)],
     # Target-price upside is capped at +30%: a falling price (and stale targets) inflate it mechanically.
     "upside": [(-10, 0), (0, .2), (10, .5), (20, .8), (30, 1)],
     # Average change of each broker's target over the last 3 months (direction of analyst conviction).
@@ -512,10 +535,11 @@ LABELS = {
     "eps_growth_fwd": "EPS 성장(컨센서스)",
     "sales_growth_fwd": "매출 성장(컨센서스)", "op_yoy_q": "최근 분기 영업이익 YoY",
     "np_yoy_q": "최근 분기 순이익 YoY", "roe": "ROE", "opm_ttm": "영업이익률(TTM)",
-    "opm_delta": "영업이익률 개선(YoY)", "fper": "12M Forward PER", "peg": "PEG",
+    "opm_delta": "영업이익률 개선(YoY)", "fper": "12M Forward PER", "peg": "선행 PEG (향후 12개월 대비 다음 12개월)",
+    "pbr_relative": "자체 PBR 이력 대비 현재 수준",
     "book_yield": "ROE/PBR(장부 수익률)", "div_yield": "배당수익률", "psr": "PSR",
     "pbr": "PBR", "norm_per": "정상화 PER(다년 평균 EPS)",
-    "revision_3m": "영업이익 추정치 Revision 3M", "revision_1m": "영업이익 추정치 Revision 1M",
+    "revision_3m": "이익 추정치 Revision 3M", "revision_accel": "이익 추정치 1개월 속도차 (3개월 월평균 대비)",
     "revision": "영업이익 추정치 Revision", "upside": "목표주가 상승여력(30% 상한)", "recomm": "투자의견",
     "target_trend": "목표주가 추이(증권사별 3M 변경)",
     "debt_ratio": "부채비율", "quick_ratio": "당좌비율", "consistency": "이익 일관성",
@@ -524,17 +548,18 @@ GROUPS = {
     "growth": "성장성", "profitability": "수익성", "valuation": "밸류에이션",
     "estimates": "실적 전망·Revision", "stability": "재무안정성",
 }
-# Estimate block shared by every model: Revision 14 (3M 10 + 1M 4) + target-price trend 3 + capped upside 3.
+# Estimate block shared by every model: Revision 14 (3M 10 + acceleration 4) + target-price trend 3 + capped upside 3.
 # Analyst rating (recomm) is no longer scored: 94% of covered stocks are rated 4.0 (Buy).
 # Thin coverage (0~1 broker in 3M) shrinks the whole block halfway toward neutral.
-_EST = [("estimates", "revision_3m", 10), ("estimates", "revision_1m", 4),
+_EST = [("estimates", "revision_3m", 10), ("estimates", "revision_accel", 4),
         ("estimates", "target_trend", 3), ("estimates", "upside", 3)]
 _STAB = [("stability", "debt_ratio", 4), ("stability", "quick_ratio", 3), ("stability", "consistency", 3)]
 MODELS = {
     "default": {"label": "제조·서비스 표준모델", "items": [
         ("growth", "op_growth_fwd", 9), ("growth", "sales_growth_fwd", 6), ("growth", "op_yoy_q", 6), ("growth", "op_growth_fwd2", 4),
         ("profitability", "roe", 10), ("profitability", "opm_ttm", 6), ("profitability", "opm_delta", 4),
-        ("valuation", "fper", 10), ("valuation", "peg", 8), ("valuation", "book_yield", 4), ("valuation", "div_yield", 3),
+        ("valuation", "fper", 10), ("valuation", "peg", 5), ("valuation", "book_yield", 2),
+        ("valuation", "pbr_relative", 5), ("valuation", "div_yield", 3),
         *_EST, *_STAB]},
     "cyclical": {"label": "경기민감 모델 (PBR·정상화 PER·이익 지속성)", "items": [
         ("growth", "op_growth_fwd", 9), ("growth", "sales_growth_fwd", 6), ("growth", "op_yoy_q", 5), ("growth", "op_growth_fwd2", 5),
@@ -576,7 +601,7 @@ NEUTRAL = 0.5
 # are still rising and FY+2 still grows (up-cycle confirmed by consensus).
 PEAK_CAP = 0.5
 PEAK_CAP_RISING = 0.75
-EST_KEYS = {"revision_3m", "revision_1m", "target_trend", "upside"}
+EST_KEYS = {"revision_3m", "revision_accel", "target_trend", "upside"}
 NON_OPERATING_MODELS = {"financial"}
 
 
@@ -665,7 +690,7 @@ def derive_fin(it, fin_item, research_rows, asof):
             hist = [x for x in col(key, idx_a[-5:]) if x is not None and x > 0 and (key != "per" or x < 300)]
             if len(hist) >= 3:
                 hs = sorted(hist)
-                band_ = {"min": hs[0], "med": hs[len(hs) // 2], "max": hs[-1], "n": len(hs), "cur": cur, "basis": label}
+                band_ = {"min": hs[0], "med": _median(hs), "max": hs[-1], "n": len(hs), "cur": cur, "basis": label}
                 if cur is not None and hs[-1] > hs[0]:
                     band_["pos"] = max(0.0, min(1.0, (cur - hs[0]) / (hs[-1] - hs[0])))
                     band_["vs_med"] = (cur / band_["med"] - 1) * 100 if band_["med"] else None
@@ -682,7 +707,7 @@ def derive_fin(it, fin_item, research_rows, asof):
     else:
         skip_research = False
     cutoff = (asof - timedelta(days=92)).isoformat()
-    rows3 = [r for r in research_rows or [] if str(r.get("date") or "") >= cutoff]
+    rows3 = [r for r in research_rows or [] if cutoff <= str(r.get("date") or "") <= asof.isoformat()]
     brokers = {}
     for r in sorted(rows3, key=lambda r: str(r.get("date") or "")):
         tp = r.get("targetPrice")
@@ -723,7 +748,7 @@ def derive_extra(it):
     m["fy2"], m["op_growth_fwd2"] = None, None
     fy1 = m.get("fy1")
     idx = next((i for i, a in enumerate(est) if a.get("p") == fy1), None) if fy1 else None
-    if idx is not None and idx + 1 < len(est):
+    if idx is not None and idx + 1 < len(est) and int(est[idx+1]['p'][:4]) == int(fy1[:4])+1:
         f1, f2 = est[idx], est[idx + 1]
         m["fy2"] = f2.get("p")
         m["op_growth_fwd2"] = growth_with_turnaround(f2.get("op"), f1.get("op"))
@@ -747,6 +772,37 @@ def derive_extra(it):
         "EPS" if (m.get("revision_3m") is not None or m.get("revision_1m") is not None) else None)
 
 
+def derive_value_metrics(it, asof):
+    m, f = it['metrics'], it.get('fin') or {}
+    price = it.get('price')
+    seq = [dict(year=int(r['p'][:4]), month=m.get('fy_month') or 12, est=True, eps=r.get('eps'))
+           for r in it.get('annual') or [] if str(r.get('p', '')).endswith('E')]
+    eps, nxt, fwd_label, outer_label = forward_eps_pair(seq, asof)
+    if eps is not None and price:
+        m.update(fwd_eps=eps, fwd_basis=fwd_label, fwd_eps_negative=eps <= 0,
+                 fper=price/eps if eps > 0 else None)
+    # No backward-growth fallback, never divide by a loss or reward a tiny EPS base.
+    g = pct_change(nxt, eps)
+    m['peg_growth_raw'] = g
+    m['peg_growth'] = min(g, 40.) if g is not None else None
+    m['peg'] = (m['fper']/m['peg_growth'] if m.get('fper') and g is not None and g > 0 else None)
+    m['peg_basis'] = (f'다음 12개월({outer_label}) / 선행 12개월' if outer_label else '연속 추정 EPS 부족')
+    b = f.get('pbr_band') or {}
+    med = b.get('med')
+    m['pbr_relative'] = (m['pbr']/med if (b.get('n') or 0) >= 3 and (med or 0) > 0 and (m.get('pbr') or 0) > 0 else None)
+    m['pbr_history_n'], m['pbr_history_med'] = b.get('n'), med
+    # No-dividend is different from missing. Prefer the latest quote if available.
+    if m.get('div_yield') is None and f.get('dps') == 0 and f.get('last_year') in (asof.year, asof.year-1, asof.year-2):
+        m['div_yield'], m['div_basis'] = 0., f"{f['last_year']}A DPS 0원"
+    # Keep raw 1M and 3M for the sector model; only the stock score uses acceleration.
+    m['revision_accel'] = None
+    metric = 'op' if m.get('rev_op_3m') is not None else 'eps'
+    r1, r3 = m.get('rev_'+metric+'_1m'), m.get('rev_'+metric+'_3m')
+    if r1 is not None and r3 is not None and r3 > -100:
+        m['revision_accel'] = r1 - ((1+r3/100)**(1/3)-1)*100
+    m['rev_score_basis'] = metric.upper()
+
+
 def fmt_reason(key, m, note=None):
     v = m.get(key)
     if key == "fper" and note == "ttm":
@@ -767,18 +823,23 @@ def fmt_reason(key, m, note=None):
         return f"{v:+.1f}%p · {m.get('latest_q') or ''} YoY"
     if key == "fper":
         return f"{v:.1f}x · {m.get('fwd_basis') or ''}"
-    if key == "peg":
-        return f"{v:.2f} · EPS 성장 {m.get('peg_growth') or 0:.1f}%"
+    if key == 'peg':
+        cap = ' · 성장률 상한 40%' if (m.get('peg_growth_raw') or 0) > 40 else ''
+        return f"{v:.2f} · EPS 성장 {m['peg_growth_raw']:+.1f}%{cap} · {m['peg_basis']}"
+    if key == 'pbr_relative':
+        return f"{v:.2f}배 · PBR {m['pbr']:.2f} / 최근 {m['pbr_history_n']}개 결산 중앙값 {m['pbr_history_med']:.2f}"
+    if key == 'revision_accel':
+        return f"{v:+.1f}%p · {m['rev_score_basis']} 최근 1M 변동률 − 3M 월복리 평균"
     if key == "book_yield":
         return f"{v:.1f}% · ROE {m.get('roe') or 0:.1f}% ÷ PBR {m.get('pbr') or 0:.2f}x"
     if key == "div_yield":
-        return f"{v:.2f}%"
+        return f"{v:.2f}%" + (" · " + m["div_basis"] if m.get('div_basis') else '')
     if key in ("psr", "pbr"):
         return f"{v:.2f}x"
     if key == "norm_per":
         return f"{v:.1f}x · {m.get('norm_eps_years') or 0}개년 평균 EPS {m.get('norm_eps') or 0:,.0f}원"
     if key in ("revision_3m", "revision_1m"):
-        return f"{v:+.1f}% · {m.get('revision_fy') or ''} {'영업이익' if m.get('revision_basis') == 'OP' else 'EPS'} 컨센서스"
+        return f"{v:+.1f}% · {m.get('revision_fy') or ''} {'영업이익' if m.get('rev_score_basis') == 'OP' else 'EPS'} 컨센서스"
     if key == "revision":
         return f"{v:+.1f}%"
     if key == "upside":
@@ -845,7 +906,15 @@ def score_item(code, m, model_key, peer_values, all_values, fin=None):
         else:
             has = True
             s = band(v, BANDS[key])
-            if key in RELATIVE:
+            if key == 'pbr_relative' and s > .5 and ((m.get('ttm_op') or 0) < 0 or (m.get('roe') or 0) < 0):
+                s = .5
+                reason = fmt_reason(key, m) + ' · 영업적자 또는 ROE 음수로 할인 가점 제한'
+            if key == 'book_yield' and v <= 0:
+                # Rising prices make a loss yield look less negative. Do not award
+                # valuation points for that purely mechanical improvement.
+                s = 0.0
+                reason = fmt_reason(key, m) + ' · 장부수익률 0 이하로 0점'
+            elif key in RELATIVE:
                 pool = peer_values.get(key) or []
                 p = percentile(pool, v, key in LOWER_BETTER)
                 if p is None:
@@ -917,17 +986,131 @@ def score_item(code, m, model_key, peer_values, all_values, fin=None):
     return out
 
 
+def restore_inputs(items, previous, asof, *, fresh=True):
+    """Don't confuse a failed endpoint with genuine lack of coverage.
+    Keep annual estimates together; don't mix forecast years or cross a new report.
+    Reprice any reused snapshot. Partial failures count even when repaired.
+    """
+    day, counts = asof.isoformat(), Counter()
+    old_day = (previous.get('meta') or {}).get('as_of') or ''
+    prior = previous.get('items') or {}
+    for code, it in items.items():
+        it.pop('trend', None)
+        m = it.get('metrics') or {}
+        old = prior.get(code) or {}
+        om = old.get('metrics') or {}
+        oq = old.get('quality') or {}
+        if not fresh and it.get('quality'):
+            counts['affected'] += 1
+            continue
+        failures = {':'.join(e.split(':')[:2]) for e in it.get('errors', [])}
+        if it.get('stale'):
+            failures.add('snapshot')
+        same_q = om.get('latest_q') == m.get('latest_q')
+        old_actual = [a['p'] for a in (old.get('annual') or []) if a['p'].endswith('A')]
+        new_actual = [a['p'] for a in (it.get('annual') or []) if a['p'].endswith('A')]
+        same_annual = old_actual[-1:] == new_actual[-1:]
+        same_fy = bool(om.get('revision_fy') and om.get('revision_fy') == m.get('revision_fy'))
+        if same_q and same_annual and om.get('fy1') and (not m.get('fy1') or
+                (om.get('fwd_eps') is not None and m.get('fwd_eps') is None)):
+            failures.add('wr:annual')
+        if same_fy and same_q and om.get('revision_3m') is not None and all(
+                m.get(k) is None for k in ['rev_op_3m','rev_eps_3m','rev_op_1m','rev_eps_1m']):
+            failures.add('wr:trend')
+        if not failures:
+            it.pop('quality', None)
+            continue
+        counts['affected'] += 1
+        for key in failures:
+            counts[key] += 1
+        # A failed trend fetch for a company with no forecast is not a missing observation.
+        if failures <= {'wr:trend','wr:annual'} and om and not m.get('has_consensus') and not om.get('has_consensus') and not it.get('stale'):
+            it['quality'] = {'state': 'limited', 'note': '추정치 추이 미수신 · 컨센서스 없음'}
+            continue
+        origin = oq.get('as_of') or old.get('data_date') or old_day
+        age = int(oq.get('sessions', 0)) + int(old_day != day)
+        if old_day and old.get('stale') and not oq:
+            age += 1
+        try:
+            elapsed = (asof-date.fromisoformat(origin)).days
+        except (ValueError, TypeError):
+            elapsed = 999
+        # Never under-count the missing weekdays if an entire run was held.
+        if 0 <= elapsed <= 7:
+            age = max(age, sum((asof - timedelta(days=i)).weekday() < 5 for i in range(elapsed)))
+        valid = (om and old_day and old_day <= day and 0 <= elapsed <= 7 and age <= 3
+                 and (it.get('price') or 0) > 0 and it.get('price_date') == day
+                 and oq.get('state') not in ('error','limited')
+                 and (not old.get('errors') or oq.get('state') == 'carry')
+                 and same_q and same_annual and (not it.get('stale') or origin[:4] == day[:4]))
+        if failures == {'wr:trend'} and valid and same_fy and om.get('revision_3m') is not None:
+            for k in ('rev_op_1m','rev_op_3m','rev_eps_1m','rev_eps_3m','revision','revision_fy'):
+                m[k] = om.get(k)
+            kind = '추정치 변경률'
+        elif valid and failures != {'wr:trend'} and (not m.get('fy1') or om.get('fy1') == m.get('fy1')):
+            # Entire coherent snapshot when primary annual data were lost. Never
+            # retain yesterday's market multiples for a new close.
+            for key in ('annual','quarters','summary','data_date'):
+                it[key] = old.get(key)
+            it['metrics'] = m = dict(om)
+            px, cap = it.get('price'), it.get('marketcap')
+            if px and old.get('price'):
+                for key, base in (('fper','fwd_eps'),('per','ttm_eps'),('pbr','bps')):
+                    if (m.get(base) or 0) > 0:
+                        m[key] = px / m[base]
+                    elif m.get(key):
+                        m[key] *= px/old['price']
+                if m.get('pbr') and m.get('roe') is not None:
+                    m['book_yield'] = m['roe']/m['pbr']
+                if m.get('target'):
+                    m['upside'] = (m['target']/px-1)*100
+                if m.get('dps') is not None:
+                    m['div_yield'] = 100*m['dps']/px
+                elif m.get('div_yield') is not None:
+                    m['div_yield'] *= old['price']/px
+                m['marketcap'] = cap
+                if cap and (m.get('ttm_rev') or 0) > 0:
+                    m['psr'] = cap/(m['ttm_rev']*1e8)
+            kind = '재무·추정 묶음'
+        else:
+            it['quality'] = {'state':'error', 'note':'수집 오류 · 동일 기준의 정상값 없음, 순위 보류'}
+            continue
+        it['quality'] = {'state':'carry', 'as_of':origin, 'sessions':age,
+                         'note':f'{kind} {origin} 기준 · {age}거래일 이월'}
+    return dict(counts)
+
+
+def batch_unsafe(stats, universe):
+    # A broad outage changes the peer distributions even for healthy stocks.
+    return stats.get('affected', 0) > universe*.05
+
+
+def quality_status(it, score):
+    q = (it.get('quality') or {}).get('state')
+    if q == 'error':
+        score['status'] = 'INSUFFICIENT'
+        return '수집 오류'
+    if q == 'carry':
+        return '이월'
+    m = it.get('metrics') or {}
+    if q == 'limited' or score['coverage'] < .8 or not m.get('has_consensus') or (m.get('n_brokers_3m') or 0) <= 1:
+        return '제한'
+    return '정상'
+
+
 def top20_eligibility(it):
-    """Reasons a scored stock is kept out of TOP20 lists (still shown, ranked after eligible names)."""
+    """Eligibility is independent of score rank."""
     m, sc = it.get("metrics") or {}, it.get("score") or {}
     why = []
+    if (it.get('quality') or {}).get('state') in ('error', 'carry'):
+        why.append('수집 오류 또는 이월 자료')
     if not m.get("has_consensus"):
         why.append("컨센서스 없음")
     elif m.get("revision_3m") is None and m.get("target") is None:
         why.append("추정치 추이·목표가 없음")
     if (it.get("marketcap") or 0) < MIN_MCAP_TOP20:
         why.append(f"시총 {(it.get('marketcap') or 0) / 1e8:,.0f}억 (1,000억 미만)")
-    if sc.get("status") != "OK":
+    if sc.get("status") != "OK" and sc.get("reliability") != "수집 오류":
         why.append("데이터 Coverage 부족")
     return why
 
@@ -990,10 +1173,9 @@ def collect(code, ymd):
             errors.append(f"naver:{kind}:{exc}")
     try:
         raw["wr_annual"] = parse_wr_annual(get_wr_annual(code, ymd))
-        ests = [x for x in raw["wr_annual"] if x["est"]]
         today = datetime.strptime(ymd, "%Y%m%d").date()
-        fut = [x for x in ests if period_end(x["year"], x["month"]) >= today]
-        fy1 = fut[1] if len(fut) > 1 else (fut[0] if fut else None)
+        fut = growth_window([r for r in raw['wr_annual'] if any(r.get(k) is not None for k in ('rev','op','eps'))], today)
+        fy1 = fut[1] if len(fut) > 1 and fut[1]['year'] == fut[0]['year']+1 and fut[1]['month'] == fut[0]['month'] else (fut[0] if fut else None)
         if fy1:
             yymm = f"{fy1['year']}{fy1['month']:02d}"
             try:
@@ -1078,7 +1260,7 @@ def build_sector_rank(items, sectors, closes, asof_s):
     for s in sectors:
         key = s["key"]
         codes = list(dict.fromkeys(str(c).zfill(6) for c in s.get("codes") or []))
-        mem = [items[c] for c in codes if c in items and items[c].get("score")]
+        mem = [items[c] for c in codes if c in items and items[c].get("score") and (items[c].get("quality") or {}).get("state") != "error"]
         ranked = sorted([it for it in mem if it["score"]["status"] != "INSUFFICIENT"],
                         key=lambda it: (-it["score"]["total"], -(it.get("marketcap") or 0)))
         full = [it for it in mem if all(op(it, p) is not None for p in years)]
@@ -1293,8 +1475,10 @@ def main():
                 and set(codes) <= set(prev_items)
                 and not prev_meta.get('stale')
                 and int(prev_meta.get("collected") or 0) >= 0.9 * max(1, int(prev_meta.get("universe") or 0)))
-    if os.environ.get("FUND_RESCORE_ONLY") == "1" and prev_items and set(codes) <= set(prev_items):
-        same_day = True  # manual: re-score stored metrics, never re-collect
+    if os.environ.get('FUND_RESCORE_ONLY') == '1':
+        if not prev_items or prev_meta.get('as_of') != asof_s or set(codes)-set(prev_items)-set(prev_meta.get('failed') or []):
+            raise RuntimeError('Offline rescore requires the same session and recorded universe')
+        same_day = True
     membership_ok = (set(codes) == set(prev_items) and
                      set(previous.get('sectors') or {}) == {s['key'] for s in sectors} and
                      all(prev_items[c].get('sectors') == code_sectors[c] and
@@ -1302,7 +1486,7 @@ def main():
                      all(previous['sectors'][s['key']].get('label') == s['label'] for s in sectors))
     fin_timestamp = (load_json(FIN_PATH, {}).get('meta') or {}).get('generated_at')
     fin_unchanged = fin_timestamp == (prev_meta.get('fin_summary') or {}).get('generated_at')
-    if same_day and membership_ok and fin_unchanged and prev_meta.get("model_version") == MODEL_VERSION and previous.get("sector_rank"):
+    if same_day and membership_ok and fin_unchanged and prev_meta.get("model_version") == MODEL_VERSION and previous.get("sector_rank") and os.environ.get('FUND_RESCORE_ONLY') != '1':
         print(f"fundamentals.json already collected for {asof_s} at {prev_meta.get('generated_at')}; skip (FUND_FORCE=1 to force)")
         return 0
 
@@ -1310,6 +1494,8 @@ def main():
         print('Re-scoring the same market session with current membership, financial summary and models')
         items = {}
         for c in codes:
+            if c not in prev_items:
+                continue
             it = dict(prev_items[c])
             it["sectors"], it["primary_sector"] = code_sectors[c], primary[c]
             items[c] = it
@@ -1324,7 +1510,7 @@ def main():
         reusable = (not FIXTURE_DIR and os.environ.get('FUND_FORCE') != '1' and
                     prev_meta.get('as_of') == asof_s and _collected_after_close(asof_s, prev_ts))
         cached = {c for c in codes if reusable and c in prev_items and
-                  prev_items[c].get('data_date') == asof_s and not prev_items[c].get('stale') and
+                  prev_items[c].get('data_date') == asof_s and not prev_items[c].get('stale') and not prev_items[c].get('errors') and not prev_items[c].get('quality') and
                   prev_items[c].get('metrics')}
         pending = sorted((c for c in codes if c not in cached),
                          key=lambda c: ((prev_items.get(c) or {}).get('data_date') or '', c))
@@ -1353,7 +1539,8 @@ def main():
             if not naver_ok:
                 fetch_fail.append(code)
                 if code in prev_items:
-                    old = dict(prev_items[code])
+                    old = dict(prev_items[code], errors=errors[:3])
+                    old['marketcap'] = u.get('marketcap') or old.get('marketcap')
                     old["stale"] = True
                     old["sectors"], old["primary_sector"] = code_sectors[code], primary[code]
                     if price is not None and price_date:
@@ -1381,8 +1568,18 @@ def main():
 
         ok_ratio = (len(codes) - len(fetch_fail)) / max(1, len(codes))
         if ok_ratio < 0.5 and prev_items:
-            print(f"WARNING: only {ok_ratio:.0%} collected; keeping previous fundamentals.json")
-            return 0
+            raise RuntimeError(f'Only {ok_ratio:.0%} collected; keeping previous fundamentals.json')
+
+    # A rescore may have fewer companies than the target universe (unsupported listings).
+    # It must never request a new quote or replace the recorded trading date.
+    repair_source = load_json(os.environ['FUND_PREVIOUS_SNAPSHOT'], {}) if os.environ.get('FUND_PREVIOUS_SNAPSHOT') else ({} if same_day else previous)
+    if repair_source and (repair_source.get('meta') or {}).get('as_of', '') > asof_s:
+        raise ValueError('Future snapshot is not allowed')
+    incidents = restore_inputs(items, repair_source, asof, fresh=not same_day)
+    incidents['missing'] = len(codes) - len(items)
+    incidents['affected'] = incidents.get('affected', 0) + incidents['missing']
+    if batch_unsafe(incidents, len(codes)):
+        raise RuntimeError(f'Fundamental batch held: {incidents}; previous data and history preserved')
 
     # ----- price basis: a run before the 15:30 close carries intraday prices, not closes -----
     price_basis = "close" if _collected_after_close(asof_s, collected_at) else "intraday"
@@ -1401,11 +1598,12 @@ def main():
     for code, it in items.items():
         derive_extra(it)
         derive_fin(it, fin_all.get(code), None if research_items is None else (research_items.get(code) or []), asof)
+        derive_value_metrics(it, asof)
     rel_keys = list(RELATIVE)
     peers, everything = {}, {k: [] for k in rel_keys}
     for code, it in items.items():
         m = it.get("metrics")
-        if not m:
+        if not m or (it.get('quality') or {}).get('state') == 'error':
             continue
         p = peers.setdefault(it["primary_sector"], {k: [] for k in rel_keys})
         for k in rel_keys:
@@ -1420,6 +1618,7 @@ def main():
             continue
         model_key = MODEL_BY_SECTOR.get(it["primary_sector"], "default")
         sc = score_item(code, it["metrics"], model_key, peers.get(it["primary_sector"], {}), everything, it.get("fin"))
+        sc['reliability'] = quality_status(it, sc)
         sc["grade"] = grade(sc["total"], sc["status"])
         it["score"] = sc
         why = top20_eligibility(it)
@@ -1427,10 +1626,10 @@ def main():
         if why:
             sc["excluded"] = why
 
-    # ----- rankings: TOP20-eligible names first, then the rest (shown with the exclusion reason) -----
+    # Pure scores for ranking. Only the separate research list uses eligibility.
     def rank_key(c):
         it = items[c]
-        return (0 if it["score"].get("eligible") else 1, -(it["score"]["total"]), -(it.get("marketcap") or 0))
+        return (-(it["score"]["total"]), -(it.get("marketcap") or 0), c)
 
     sector_out = {}
     for s in sectors:
@@ -1450,13 +1649,20 @@ def main():
             "avg_top5": round(sum(items[c]["score"]["total"] for c in ranked[:5]) / max(1, len(ranked[:5])), 1),
         }
     all_ranked = sorted([c for c, it in items.items() if it.get("score") and it["score"]["status"] != "INSUFFICIENT"], key=rank_key)
+    picks = [c for c in all_ranked if items[c]['score']['eligible']]
+    pick_position = {c: i+1 for i,c in enumerate(picks)}
     sector_rank = build_sector_rank(items, sectors, closes, asof_s)
 
     # ----- score history: daily [score, overall rank] for trend / new-entry badges -----
     hist = load_json(HIST_PATH, {}) or {}
     by_date = hist.get("by_date") or {}
     today = {c: [items[c]["score"]["total"], i + 1] for i, c in enumerate(all_ranked)}
-    past_dates = sorted(d for d in by_date if d < asof_s)
+    # Preserve legacy history, but never present a methodology change as daily alpha.
+    versions = dict(hist.get('version_by_date') or {})
+    legacy = (hist.get('meta') or {}).get('model_version', 'legacy')
+    for d in by_date:
+        versions.setdefault(d, legacy)
+    past_dates = sorted(d for d in by_date if d < asof_s and versions[d] == MODEL_VERSION)
     prev_d = past_dates[-1] if past_dates else None
     # Per-sector pairs: [investment score, earnings momentum]. Use the last
     # completed session, never another run from the same trading date.
@@ -1470,9 +1676,9 @@ def main():
         sector_days[asof_s] = {r["key"]: [r["score"], r["earnings_score"]]
                                for r in sector_rank["rows"]}
     month_ago = (asof - timedelta(days=28)).isoformat()
-    base_d = next((d for d in reversed(past_dates) if d <= month_ago), past_dates[0] if past_dates else None)
+    base_d = next((d for d in reversed(past_dates) if d <= month_ago), None)
     for c, (sc_, rk) in today.items():
-        tr = {"rank": rk}
+        tr = {'rank': rk, 'recommendation_rank': pick_position.get(c)}
         for tag, d in (("1d", prev_d), ("4w", base_d)):
             old = (by_date.get(d) or {}).get(c) if d else None
             if old:
@@ -1482,11 +1688,13 @@ def main():
         tr["new_top20"] = bool(prev_d and rk <= 20 and (tr.get("prev_rank_1d") or 999) > 20)
         items[c]["trend"] = tr
     if price_basis == "close":
+        versions[asof_s] = MODEL_VERSION
         by_date[asof_s] = today
         keep = sorted(by_date)[-HIST_KEEP:]
         HIST_PATH.write_text(json.dumps({"meta": {"updated_at": datetime.now(KST).isoformat(timespec="seconds"),
                                                    "note": "일별 [Fundamental 점수, 전체 순위] · 장마감 후 수집분만 기록",
                                                    "model_version": MODEL_VERSION},
+                                          'version_by_date': {d: versions[d] for d in keep},
                                           "sector_by_date": {d: sector_days[d] for d in keep if d in sector_days},
                                           "by_date": {d: by_date[d] for d in keep}},
                                          ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -1500,7 +1708,10 @@ def main():
             "collected_at": collected_at,
             "price_basis": price_basis,
             "history_dates": {"prev": prev_d, "base_4w": base_d},
-            "top20_rule": "TOP20은 컨센서스(추정치 추이 또는 목표가)가 있고 시총 1,000억 이상인 데이터 Coverage OK 종목만 우선 배치합니다. 제외 종목은 사유와 함께 뒤에 표시합니다.",
+            "history_basis": "같은 산식의 종가끼리만 비교 · 4주는 실제 28일 이상 경과 시 표시",
+            'top20_rule': '종합 순위는 점수순(동점은 시총·코드순). 추천 TOP20은 컨센서스와 추정 추이 또는 목표가, 시총 1,000억원 이상, 커버리지 60% 이상, 오류·이월 없는 종목만 추립니다.',
+            'incidents': incidents,
+            'carried': sum((it.get('quality') or {}).get('state')=='carry' for it in items.values()),
             "fin_summary": {"generated_at": ((load_json(FIN_PATH, {}) or {}).get("meta") or {}).get("generated_at"),
                             "coverage": sum(1 for it in items.values() if it.get("fin"))},
             "research_coverage": sum(1 for it in items.values() if (it.get("metrics") or {}).get("n_brokers_3m")),
@@ -1515,20 +1726,18 @@ def main():
                 "WiseReport(FnGuide) 주요재무정보(현금흐름·CAPEX·FCF·이자발생부채·PER/PBR 5년·배당성향·발행주식수, data/fin-summary.json)",
                 "Naver Stock Research 3개월 리포트(커버 증권사 수·증권사별 목표가 변경, data/analyst-research-cache.json)",
             ],
-            "method": "Sector별 100점 Fundamental 모델 = 성장성 25 + 수익성 20 + 밸류에이션 25 + 실적 전망·Revision 20 + 재무안정성 10 − Risk Penalty(최대 15). "
-                      "차트·기술지표·단기수급은 점수에 넣지 않습니다. 결측 항목은 중립(50%)으로 처리해 데이터가 적을수록 50점 쪽으로 수렴하고, "
-                      "Coverage가 40% 미만이면 순위에서 제외합니다. 컨센서스가 없으면 Forward PER 대신 TTM PER을 씁니다. "
-                      "경기민감 업종(메모리·화학·철강·비철·조선·해운·정유·디스플레이)은 PBR·정상화 PER로 평가하고, "
-                      "마진이 최근 3년 최고치를 크게 넘으면 수익성 점수를 제한(추정치 상향·내후년 성장 지속 시 75%, 그 외 50%)하며 내후년 이익 성장이 급둔화하면 감점합니다. "
-                      "실적 전망 20점 = Revision 3M 10 + 1M 4 + 목표가 추이 3 + 상승여력(30% 상한) 3이며, 3개월 커버 증권사가 1곳 이하면 이 영역을 중립 쪽으로 50% 축소합니다. "
-                      "이익의 질(영업현금흐름 < 순이익 50%가 3년 중 2년 이상)·주식 희석(3년 +10% 초과)·FCF 3년 적자+고차입은 Risk Penalty로 반영합니다.",
+            'method': 'v4.0 · 표준모델 성장성 25 + 수익성 20 + 밸류 25 + 실적 전망 20 + 안정성 10 − 위험감점 최대 15. 금융·바이오·지주·경기민감은 별도 배점. '
+                      '표준 밸류: 선행 PER 10, 선행 PEG 5(연속 두 12개월 EPS 성장률, 40% 상한), ROE/PBR 2, 자기 과거 결산 PBR 중앙값 대비 5(3~5개년), 배당 3. ROE/PBR이 0 이하면 이 항목은 0점. '
+                      '전망: 3개월 추정 변화 10, 최근 1개월 변화율과 3개월 월복리 평균 차이 4, 목표가 추이 3, 상승여력 3(30% 상한). 리포트 증권사 1곳 이하는 전망을 중립 쪽으로 절반 축소. '
+                      '현금흐름은 이익의 질·고차입 동반 FCF 적자 감점으로 반영. 일부 지표는 절대 기준과 업종 백분위를 반씩 적용. '
+                      '자료 미제공은 배점 절반, 선행 PER 결측은 가능하면 TTM 적용. 일시 오류는 동일 기준 직전 정상값 3거래일 이내 표시·추천 제외, 복원 불가 또는 커버리지 40% 미만은 순위 보류.',
             "models": {k: {"label": v["label"], "weights": [[GROUPS[g], LABELS[key], w] for g, key, w in v["items"]]} for k, v in MODELS.items()},
             "grade_rule": "85+ Best · 75+ 매력 · 65+ 관심 · 55+ 중립 · 45+ 주의 · 35+ 경고 · 35 미만 위험",
             "labels": LABELS, "groups": GROUPS,
         },
         "sectors": sector_out,
         "sector_rank": sector_rank,
-        "overall": all_ranked[:100],
+        "overall": all_ranked[:100], "recommendations": picks[:20],
         "items": items,
     }
     out = round_floats(out)
