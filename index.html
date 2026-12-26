@@ -513,14 +513,38 @@ section{padding:42px 0;scroll-margin-top:70px}.hero{display:grid;grid-template-c
 .sector-universe-item.active-top10{background:#fff;border:2px solid #344054;color:#101828;font-weight:900;padding:6px 7px}
 @media(max-width:1200px){.sector-universe-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:720px){.sector-universe-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sector-universe-head{align-items:flex-start;flex-direction:column}}
-.sector-ranking-table th:nth-child(1),.sector-ranking-table td:nth-child(1){width:48px}
-.sector-ranking-table th:nth-child(2),.sector-ranking-table td:nth-child(2){min-width:155px}
-.sector-ranking-table th:nth-child(3),.sector-ranking-table td:nth-child(3){min-width:108px}
-.sector-ranking-table th:nth-child(4),.sector-ranking-table td:nth-child(4){min-width:118px}
-.sector-ranking-table th:nth-child(5),.sector-ranking-table td:nth-child(5){min-width:86px;text-align:center}
-.sector-ranking-table th:nth-child(6),.sector-ranking-table td:nth-child(6){min-width:82px;text-align:center}
-.sector-ranking-table th:nth-child(7),.sector-ranking-table td:nth-child(7){min-width:250px}
-.sector-ranking-table th:nth-child(8),.sector-ranking-table td:nth-child(8){min-width:230px}
+#sector .sector-ranking-wrap{container:sectorrank / inline-size}
+#sector .sector-ranking-table{min-width:0;table-layout:fixed;width:100%}
+#sector .sector-ranking-table :is(td,th){padding:12px 9px;word-break:keep-all;overflow-wrap:anywhere;white-space:normal}
+#sector .sector-ranking-table th:first-child{width:58px}
+#sector .sector-ranking-table th:nth-child(2){width:17%}
+#sector .sector-ranking-table th:nth-child(3){width:11%}
+#sector .sector-ranking-table th:nth-child(4){width:10%}
+#sector .sector-ranking-table th:nth-child(5){width:82px}
+#sector .sector-ranking-table th:is(:nth-child(6),:nth-child(7)){width:90px}
+#sector .sector-ranking-table th:nth-child(9){width:14%}
+#sector .sector-ranking-table :is(td,th):is(:first-child,:nth-child(5)){text-align:center}
+#sector .sector-actual-cycle,#sector .kr-rank-link{white-space:normal;overflow-wrap:anywhere}
+#sector .sector-modes{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;margin:14px 0 10px}
+#sector .sector-modes [role=group]{display:flex;gap:3px;padding:3px;border-radius:10px;background:#edf2f8}
+#sector [data-sector-mode]{border:0;background:none;color:#435872;font:inherit;font-size:13px;font-weight:800;cursor:pointer;padding:9px 13px;border-radius:8px}
+#sector [data-sector-mode][aria-pressed=true]{background:#102c4b;color:#fff}
+#sector :is([data-sector-mode],summary):focus-visible{outline:2px solid #2468d8;outline-offset:2px}
+#sectorModeNote,#sector .sector-placement,#sector .sector-confidence,#sector .sector-evidence{font-size:12px;line-height:1.55;color:#52647c}
+#sector .sector-placement{margin-top:4px;font-weight:700}
+#sector .sector-confidence{display:flex;flex-wrap:wrap;gap:3px 8px;margin-top:6px;font-variant-numeric:tabular-nums}
+#sector .sector-alert{color:#983e09;background:#fff2df;padding:1px 6px;border-radius:5px;font-weight:750}
+#sector .sector-evidence{margin-top:6px}
+#sector summary{cursor:pointer;color:#1659a6;font-weight:800;padding:4px 0}
+#sector .sector-evidence[open]{padding:5px 9px 8px;background:#f6f9fc;border-radius:8px}
+#sector .sector-evidence p,#sector .sector-method-note p{margin:6px 0}
+#sector .sector-factor{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:2px 8px;border-top:1px solid #dfe7f1;padding:6px 0;font-variant-numeric:tabular-nums}
+#sector .sector-factor b{color:#17395b}
+#sector .sector-factor small{width:100%;font-size:11.5px;color:#52647c}
+#sector .sector-factor span{white-space:nowrap}
+#sector .sector-factor:not([data-status=ok]) small{color:#8c470d}
+#sector .sector-method-note{padding:7px 12px}
+#sectorCapNote:empty{display:none}
 .sector-name-wrap{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .sector-flag{display:inline-flex;padding:3px 6px;border-radius:999px;font-size:9px;font-weight:950;white-space:nowrap}
 .sector-flag.peak{background:#FEF3F2;color:#B42318;border:1px solid #FECDCA}
@@ -536,7 +560,36 @@ section{padding:42px 0;scroll-margin-top:70px}.hero{display:grid;grid-template-c
 #sectorPointDates{color:#344054;font-weight:750;font-size:12px}
 .sector-reason,.sector-growth{font-size:11px;line-height:1.55;color:#344054}
 .sector-method-note{margin:10px 2px 0}
-@media(max-width:900px){.sector-ranking-wrap{overflow-x:auto}.sector-ranking-table{min-width:1180px}}
+@container sectorrank (max-width:1190px){
+  #sector .sector-ranking-table,#sector .sector-ranking-table tbody{display:block}
+  #sector .sector-ranking-table thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #sector .sector-ranking-table tbody tr{display:grid;grid-template-columns:40px minmax(0,1fr) 104px 104px;gap:5px 8px;align-items:center;padding:14px;border-bottom:1px solid var(--border)}
+  #sector .sector-ranking-table tbody tr td{min-width:0;width:auto;padding:0;border:none}
+  #sector .sector-ranking-table td:first-child{grid-area:1/1}
+  #sector .sector-ranking-table td:nth-child(2){grid-area:1/2}
+  #sector .sector-ranking-table td:nth-child(3){grid-area:2/1/3/3}
+  #sector .sector-ranking-table td:nth-child(4){grid-area:2/3;text-align:center}
+  #sector .sector-ranking-table td:nth-child(5){grid-area:2/4}
+  #sector .sector-ranking-table td:nth-child(6){grid-area:1/3}
+  #sector .sector-ranking-table td:nth-child(7){grid-area:1/4}
+  #sector .sector-ranking-table td:nth-child(n+8){grid-column:1/-1}
+  #sector .sector-subsector{max-width:none}
+  #sector .sector-subsector::before{content:'세부 산업 · ';font-weight:750}
+  #sector .sector-growth::before{content:'성장동력 · ';font-weight:750}
+  #sector .sector-ranking-table td:is(:nth-child(6),:nth-child(7))::before{display:block;color:#52647c;font-size:11px;font-weight:700;content:'이익 모멘텀'}
+  #sector .sector-ranking-table td:nth-child(7)::before{content:'투자점수'}
+}
+@container sectorrank (max-width:600px){
+  #sector .sector-ranking-table tbody tr{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px 4px;padding:12px}
+  #sector .sector-ranking-table td:nth-child(2){grid-area:1/2/2/5}
+  #sector .sector-ranking-table td:nth-child(3){grid-area:3/1/4/5}
+  #sector .sector-ranking-table td:nth-child(4){grid-area:2/1}
+  #sector .sector-ranking-table td:nth-child(5){grid-area:2/2}
+  #sector .sector-ranking-table td:nth-child(6){grid-area:2/3}
+  #sector .sector-ranking-table td:nth-child(7){grid-area:2/4}
+  #sector .sector-score-sub{display:none}
+  #sector .sector-ranking-table td:first-child::before{display:block;color:#52647c;font-size:11px;content:attr(data-mode-label)}
+}
 
 
 
@@ -548,13 +601,6 @@ section{padding:42px 0;scroll-margin-top:70px}.hero{display:grid;grid-template-c
 .taxonomy-chip.sub{background:#F5F9FF;border-color:#D1E0FF;color:#175CD3}
 .taxonomy-chip.theme{background:#F9F5FF;border-color:#E9D7FE;color:#6941C6}
 .sector-subsector{max-width:220px;font-size:10px;line-height:1.45;color:#475467}
-.sector-ranking-table th:nth-child(3),.sector-ranking-table td:nth-child(3){min-width:170px}
-.sector-ranking-table th:nth-child(4),.sector-ranking-table td:nth-child(4){min-width:108px}
-.sector-ranking-table th:nth-child(5),.sector-ranking-table td:nth-child(5){min-width:118px}
-.sector-ranking-table th:nth-child(6),.sector-ranking-table td:nth-child(6){min-width:86px;text-align:center}
-.sector-ranking-table th:nth-child(7),.sector-ranking-table td:nth-child(7){min-width:82px;text-align:center}
-.sector-ranking-table th:nth-child(8),.sector-ranking-table td:nth-child(8){min-width:250px}
-.sector-ranking-table th:nth-child(9),.sector-ranking-table td:nth-child(9){min-width:230px}
 @media(max-width:720px){.fund-taxonomy-detail{grid-template-columns:1fr}}
 
 
@@ -1877,8 +1923,8 @@ rules.flow=flowRule();drawRules();
 <section id="sector" class="section-track" data-name="SECTOR">
   <div class="section-head">
     <div>
-      <h2 class="section-title">② 유망 Sector TOP 10</h2>
-      <p class="section-desc">Sector 순위는 <b>소속 종목의 Fundamental을 합산</b>해 매깁니다(<span data-kr-coverage>편입 종목 확인 중</span>). 이익 추정치 변화와 합산 영업이익 성장이 핵심이고, 각 항목은 전체 섹터 내 백분위로 환산합니다. <b>주가 수익률은 참고로만 표시하고 점수에 넣지 않습니다.</b></p>
+      <h2 class="section-title">② 섹터 투자점수</h2>
+      <p class="section-desc"><span data-kr-coverage>편입 종목 확인 중</span>의 실적과 추정치로 평가합니다. 각 지표를 전체 섹터 내 백분위로 환산한 뒤 배점을 적용합니다. <b>주가 수익률과 자료 커버리지는 투자점수에 넣지 않습니다.</b></p>
     </div>
   </div>
   <div class="sector-cycle-legend" aria-label="Sector Cycle 매력도 7단계">
@@ -1898,17 +1944,31 @@ rules.flow=flowRule();drawRules();
     <span class="cycle-legend-item cycle-recession">회피 29~0</span>
   </div>
   <div class="sector-factor-strip">
-    <span>영업이익 Revision 3M 20</span><span>추정치 상향 순비율 1M 10</span><span>합산 영업이익 성장 FY+1 15</span><span>FY+2 성장 지속 10</span><span>밸류에이션 20 (Fwd PER·PEG / 경기민감: PBR·정상화 PER)</span><span>65점+ 종목 비율 15</span><span>구조적 성장 10 (3년 매출 CAGR 중앙값)</span>
+    <span>영업이익 Revision 3M 중앙값 20</span><span>추정치 상향 순비율 1M 10</span><span>합산 영업이익 성장 FY+1 15</span><span>FY+2 성장 지속 10</span><span>밸류에이션 20 (Fwd PER·PEG / 경기민감: PBR·정상화 PER)</span><span>65점+ 종목 비율 15</span><span>구조적 성장 10 (3년 매출 CAGR 중앙값)</span>
   </div>
-  <div class="sector-universe-head kr-rank-shortcut"><span id="sectorPointDates"></span><span>섹터명을 누르면 해당 섹터의 종목 순위를 볼 수 있습니다.</span><a href="#fundThemeList">전체 섹터 검색 · 종목 TOP 20 ↓</a></div>
+  <details class="note sector-method-note">
+    <summary>투자점수 산식 · 표본 보정 · 집중 경고 기준</summary>
+    <p><b>이익 모멘텀</b>은 위 네 가지 이익 지표의 합계(55점)를 100점으로 환산합니다. FY+1·FY+2 성장률은 기업별 성장률 평균이 아니라 합산 영업이익의 전년 대비 변화율입니다. FY+1 성장률이 15% 이상이고 FY+2가 FY+1의 1/3 이하이면서 15% 미만이면 고점 경계 신호입니다.</p>
+    <p><b>밸류에이션</b>은 일반 섹터의 선행 PER과 PEG, 경기민감 섹터의 PBR과 정상화 PER에 각각 10점씩 배정합니다. PEG는 선행 12개월 PER이 양수이고 다음 12개월 EPS도 있는 동일 기업의 시총가중 조화평균 PER을 두 기간의 EPS를 순이익으로 환산해 합산한 성장률(%)로 나눈 값입니다.</p>
+    <p><b>유효 표본</b>이 6개 미만이면 항목 점수를 중립 쪽으로 조정합니다. 단순 결측은 배점의 50%, PEG는 표본 3개 미만이거나 영업이익 흑자전환 시 50%입니다. 그 외 공통 표본의 선행 이익 성장률이 0% 이하면 PEG에 백분위 10%를 적용한 뒤 소표본 보정을 합니다.</p>
+    <p><b>커버리지</b>는 항목별 유효 종목 비율을 배점으로 가중한 값입니다. 중립 처리한 항목의 커버리지는 0으로 봅니다. 신뢰도는 자료의 충분성을 나타냅니다. 커버리지 40% 미만, 유효 표본 3개 미만인 항목이 있거나 중립 처리가 2개 이상이면 ‘제한’입니다. 커버리지 70% 이상이고 전 항목을 6개 이상으로 산출하면 ‘높음’, 나머지는 ‘보통’입니다.</p>
+    <p><b>집중 경고</b>는 FY+1 영업이익 절대 증감액 합계 중 한 기업 비중이 50% 이상이거나, 그 기업을 뺀 성장률이 20%p 이상 달라지거나 기준 이익이 0 이하가 될 때 표시합니다.</p>
+  </details>
+  <div class="sector-modes">
+    <div role="group" aria-label="섹터 순위 보기">
+      <button type="button" data-sector-mode="diverse" aria-pressed="true" aria-controls="roomSectors sectorTop10Body">분산 TOP 10</button>
+      <button type="button" data-sector-mode="all" aria-pressed="false" aria-controls="roomSectors sectorTop10Body">전체 점수순 57</button>
+    </div>
+    <span id="sectorModeNote" aria-live="polite"></span>
+  </div>
+  <div class="sector-universe-head kr-rank-shortcut"><span id="sectorPointDates"></span><span>섹터명 선택 시 해당 종목 순위로 이동합니다.</span><a href="#fundThemeList">전체 섹터 검색 · 종목 TOP 20 ↓</a></div>
   <div id="roomSectors" hidden></div>
   <div class="table-wrap sector-ranking-wrap">
     <table class="table sector-ranking-table">
-      <thead><tr><th>순위</th><th>Sector</th><th>Sub-sector</th><th>이익 Cycle</th><th>매력도</th><th>이익 모멘텀</th><th>투자점수</th><th>핵심 근거 · Fundamental 상위 종목</th><th>1~3년 성장동력</th></tr></thead>
+      <thead><tr><th id="sectorRankHead">분산</th><th>섹터 · 신뢰도</th><th>Sub-sector</th><th>이익 Cycle</th><th>매력도</th><th>이익 모멘텀</th><th>투자점수</th><th>핵심 근거 · Fundamental 상위 종목</th><th>1~3년 성장동력</th></tr></thead>
       <tbody id="sectorTop10Body"><tr><td colspan="9">Sector 점수를 불러오는 중입니다...</td></tr></tbody>
     </table>
   </div>
-  <p class="note sector-method-note"><b>Sector 투자점수(100)</b> = 영업이익 Revision 3M(중앙값) 20 + 추정치 상향 순비율 1M 10 + 합산 영업이익 성장 FY+1 15 + FY+2 10 + 밸류에이션 20 + Fundamental 65점+ 종목 비율 15 + 구조적 성장 10(소속 종목 3년 실적 매출 CAGR 중앙값 · 수동 입력값 폐지). <b>이익 모멘텀</b>은 앞의 네 항목(55점)을 100점으로 환산한 값입니다. 데이터가 있는 종목이 6개 미만인 항목은 중립 쪽으로 축소합니다. <b>Peak 경계</b> = 내후년 합산 영업이익 성장이 내년 성장의 1/3 이하이면서 15% 미만. <b>반도체 계열</b>(메모리·소재·부품·장비·PCB·전자부품)은 TOP10에 최대 3개만 넣습니다.</p>
   <p class="note" id="sectorCapNote" style="margin:6px 2px 0"></p>
 </section>
 
@@ -5377,7 +5437,7 @@ function srSectorFundRows(){
       factors:x.factors||{},reason:x.reason||'',growth:t.growth||'구조적 성장동력 확인',
       subsectors:Array.isArray(t.subsectors)?t.subsectors:[],themes:Array.isArray(t.themes)?t.themes:[],
       peakWarning:!!x.peak_warning,peakSignals:x.peak_signals||[],earlyRecovery:!!x.early_recovery,recoverySignals:x.recovery_signals||[],
-      reps:Array.isArray(x.reps)?x.reps:[],r20:x.r20,r60:x.r60,rank:x.rank,top10Rank:x.top10_rank||null,capped:!!x.capped,semiChain:!!x.semi_chain,fund:true};
+      reps:Array.isArray(x.reps)?x.reps:[],r20:x.r20,r60:x.r60,rank:x.rank,top10Rank:x.top10_rank||null,capped:!!x.capped,semiChain:!!x.semi_chain,fund:true,source:x};
   });
 }
 function srSectorFreshRows(){
@@ -5446,6 +5506,25 @@ function srRenderSectorUniverse(topKeys){
   };
   if(search)search.oninput=filter;filter();
 }
+let srSectorMode='diverse';
+function srSectorEvidence(x,expanded){
+  const r=x.source;if(!r)return '';
+  const fmt=(v,unit='',d=1)=>Number.isFinite(v)?v.toFixed(d)+unit:'산출 불가';
+  const count=n=>Number.isFinite(n)?n+'개':'미확인';
+  const labels={thin:'소표본 보정',missing:'결측 · 중립',turnaround:'흑자전환',nonpositive:'이익 성장률 0% 이하'};
+  const factors=Object.entries(r.factors||{}).map(([key,f])=>{
+    const note=key==='val2'&&!r.cyclical ? labels[f.status]||'' : f.note||labels[f.status]||'';
+    const value=fmt(f.value,key==='val2'&&!r.cyclical?'':key==='val1'||key==='val2'?'배':'%',2);
+    return '<div class="sector-factor" data-status="'+srEsc(f.status||'ok')+'"><b>'+srEsc(f.label)+'</b><span>유효 '+count(f.n)+' · '+fmt(f.pts)+' / '+srEsc(f.max)+'점</span><small>지표 '+value+(note?' · '+srEsc(note):'')+'</small></div>';
+  }).join('');
+  const c=r.concentration;
+  const impact=c?'최대 기여사 '+srEsc(c.name||c.code)+' · 절대 증감액 비중 '+fmt(c.share_pct,'%')+'<br>FY+1 영업이익 성장률 '+fmt(r.g1,'%')+' → 해당 기업 제외 시 <b>'+fmt(c.ex_growth,'%')+'</b>':'최대 기여사 제외 시 성장률 산출 불가';
+  const peg=r.cyclical?'경기민감 업종으로 PEG 대신 정상화 PER을 적용합니다.':srEsc(r.peg_note||'동일 기업 기준 자료 미확인');
+  return '<details class="sector-evidence"'+(expanded?' open':'')+'><summary>유효 표본 · 점수 근거 보기</summary>'+
+    '<p>'+srEsc(r.reliability_note||'')+'</p>'+factors+
+    '<p class="sector-peg"><b>'+srEsc(r.cyclical?'경기민감 평가':'PEG 산출 근거')+'</b><br>'+peg+'</p>'+
+    '<p class="sector-concentration">'+impact+'</p></details>';
+}
 function srRenderSectorRanking(){
   const body=document.getElementById('sectorTop10Body');if(!body)return;
   const all=srSectorFreshRows().map(row=>{
@@ -5454,19 +5533,27 @@ function srRenderSectorRanking(){
     const investmentScore=srSectorInvestmentScore(row,cycleScore);
     return{...row,cycleScore,investmentScore,attractiveness:row.attractiveness||srSectorCycleLabel(cycleScore)};
   });
-  const ranked=all.some(x=>x.top10Rank)
-    ?all.filter(x=>x.top10Rank).sort((a,b)=>a.top10Rank-b.top10Rank).slice(0,10)
-    :all.sort((a,b)=>b.investmentScore-a.investmentScore).slice(0,10);
-  srRenderSectorUniverse(ranked.map(x=>x.key));
-  const capNote=document.getElementById('sectorCapNote');
-  if(capNote){
-    const capped=all.filter(x=>x.capped).sort((a,b)=>(a.rank||99)-(b.rank||99));
-    capNote.innerHTML=capped.length?'<b>반도체 계열 상한으로 TOP10에서 제외</b>: '+capped.map(x=>srEsc(x.name)+' '+Number(x.investmentScore).toFixed(1)+'점(전체 '+(x.rank||'—')+'위)').join(' · '):'';
+  const byScore=all.sort((a,b)=>(a.rank||Infinity)-(b.rank||Infinity)||b.investmentScore-a.investmentScore);
+  const diverse=byScore.some(x=>x.top10Rank)
+    ?byScore.filter(x=>x.top10Rank).sort((a,b)=>a.top10Rank-b.top10Rank).slice(0,10)
+    :byScore.filter(x=>!x.capped).slice(0,10);
+  const full=srSectorMode==='all',ranked=full?byScore:diverse;
+  const top=ranked.slice(0,10),selected=new Map(diverse.map((x,i)=>[x.key,i+1]));
+  const expanded=new Set([...body.querySelectorAll('details.sector-evidence[open]')].map(d=>d.closest('tr').dataset.sectorKey));
+  for(const btn of document.querySelectorAll('#sector [data-sector-mode]')){
+    const mode=btn.dataset.sectorMode;
+    btn.setAttribute('aria-pressed',String(mode===srSectorMode));
+    if(mode==='all')btn.textContent='전체 점수순 '+byScore.length;
+    btn.onclick=()=>{if(mode!==srSectorMode){srSectorMode=mode;srRenderSectorRanking()}};
   }
+  document.getElementById('sectorRankHead').textContent=full?'전체':'분산';
+  document.getElementById('sectorModeNote').textContent=full?'반도체 상한 미적용 · 비교는 전체 상위 10개, 표는 '+byScore.length+'개 전체':'반도체 계열 최대 3개 · 비교와 표 모두 분산 상위 10개';
+  srRenderSectorUniverse(top.map(x=>x.key));
+  const capped=byScore.filter(x=>x.capped&&!selected.has(x.key));
+  document.getElementById('sectorCapNote').textContent=capped.length?'반도체 계열 3개 상한으로 분산 TOP 10에서만 제외: '+capped.map(x=>x.name+' (전체 '+x.rank+'위 · '+x.investmentScore.toFixed(1)+'점)').join(' · '):'';
   const srRank=SR_FUND?.sector_rank, prior=srRank?.previous;
   if(window.RoomCompare){
-    const scoreByKey=new Map((srRank?.rows||[]).map(r=>[r.key,r]));
-    const current=ranked.filter(x=>x.fund).map(x=>scoreByKey.get(x.key)).filter(Boolean);
+    const current=top.map(x=>x.source).filter(Boolean);
     RoomCompare.sectors(current,srRank?.as_of,r=>{
       const b=[...body.querySelectorAll('[data-rank-peer]')].find(el=>el.dataset.rankPeer===r.key);
       if(b)b.click();
@@ -5490,15 +5577,20 @@ function srRenderSectorRanking(){
     const pcs=v=>(v>=0?'+':'')+Number(v).toFixed(1)+'%';
     const repsHtml=(x.reps||[]).length?'<div class="sector-reason" style="margin-top:4px;color:#475467">상위: '+x.reps.map(r=>srEsc(r.name)+' '+Number(r.score).toFixed(1)).join(' · ')+'</div>':'';
     const pxHtml=(x.r20!=null&&Number.isFinite(Number(x.r20)))?'<div class="sector-reason" style="margin-top:2px;color:#98A2B3">주가 20D '+pcs(x.r20)+(x.r60!=null&&Number.isFinite(Number(x.r60))?' · 60D '+pcs(x.r60):'')+' (참고 · 점수 미반영)</div>':'';
-    return '<tr>'+
-      '<td class="rank">'+(i+1)+'</td>'+
-      '<td><div class="sector-name-wrap"><button type="button" class="kr-rank-link" data-rank-peer="'+srEsc(x.key)+'" title="해당 섹터 종목 순위 보기">'+srEsc(x.name)+'</button>'+flags+'</div></td>'+
+    const rank=x.rank||byScore.indexOf(x)+1,placement=selected.get(x.key);
+    const status=placement?'분산 '+placement+'위 선정':x.capped?'분산 제외 · 반도체 3개 상한':'분산 미선정 · 순위권 밖';
+    const label=full?status:'전체 '+rank+'위 · 분산 선정';
+    const r=x.source,c=r?.concentration;
+    const confidence=r?'<div class="sector-confidence"><b>신뢰도 '+srEsc(r.reliability||'미확인')+'</b><span>커버리지 '+(Number.isFinite(r.coverage_pct)?r.coverage_pct.toFixed(1)+'%':'미확인')+'</span>'+(c?.warning?'<span class="sector-alert">집중 경고 · '+srEsc(c.name||c.code)+'</span>':'')+'</div>':'';
+    return '<tr data-sector-key="'+srEsc(x.key)+'" data-overall-rank="'+rank+'" data-diverse-rank="'+(placement||'')+'" data-capped="'+!!x.capped+'">'+
+      '<td class="rank" data-mode-label="'+(full?'전체':'분산')+'">'+(full?rank:i+1)+'</td>'+
+      '<td><div class="sector-name-wrap"><button type="button" class="kr-rank-link" data-rank-peer="'+srEsc(x.key)+'" title="해당 섹터 종목 순위 보기">'+srEsc(x.name)+'</button>'+flags+'</div><div class="sector-placement">'+label+'</div>'+confidence+'</td>'+
       '<td><div class="sector-subsector" title="'+srEsc((x.subsectors||[]).join(' · '))+'">'+srEsc((x.subsectors||[]).slice(0,3).join(' · ')||'—')+'</div></td>'+
       '<td><span class="sector-actual-cycle">'+srEsc(srSectorActualCycle(x))+'</span></td>'+
       '<td><span class="tag cycle-status '+cls+'">'+srEsc(x.attractiveness)+'</span></td>'+
       '<td title="'+srEsc(srSectorBreakdownTitle(x))+'"><span class="sector-score-main">'+x.cycleScore.toFixed(1)+'</span><span class="sector-score-sub">/100</span>'+pointChange(x,1,x.cycleScore)+'</td>'+
       '<td title="'+srEsc(invTitle)+'"><span class="sector-invest-score">'+x.investmentScore.toFixed(1)+'</span><span class="sector-score-sub">/100</span>'+pointChange(x,0,x.investmentScore)+'</td>'+
-      '<td><div class="sector-reason">'+srEsc(x.reason)+'</div>'+repsHtml+pxHtml+'</td>'+
+      '<td><div class="sector-reason">'+srEsc(x.reason)+'</div>'+repsHtml+pxHtml+srSectorEvidence(x,expanded.has(x.key))+'</td>'+
       '<td><div class="sector-growth">'+srEsc(x.growth)+'</div></td>'+
     '</tr>';
   }).join('');

@@ -1336,7 +1336,10 @@ SECTOR_WEIGHTS = [
     ("structural", "구조적 성장(3년 매출 CAGR 중앙값 · 실적)", 10),
 ]
 assert sum(w for _, _, w in SECTOR_WEIGHTS) == 100
-SECTOR_MISSING = 0.4
+SECTOR_MODEL_VERSION = 'sector-v2-20261226'
+SECTOR_MISSING = 0.5
+SECTOR_MIN_PEG = 3
+SECTOR_FULL_N = 6
 
 
 def _median(vals):
@@ -1358,6 +1361,70 @@ def _cap_weighted(pairs):
     if not pairs:
         return None
     return sum(mc for mc, _ in pairs) / sum(mc / x for mc, x in pairs)
+
+
+def _sec_valid(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def _sec_positive(value):
+    return _sec_valid(value) and value > 0
+
+
+def _sector_multiple(mem, key):
+    pairs = [(it.get('marketcap'), it['metrics'].get(key)) for it in mem]
+    valid = [(cap, val) for cap, val in pairs if _sec_positive(cap) and _sec_positive(val)]
+    return _cap_weighted(valid), len(valid)
+
+
+def _sector_peg(mem, turnaround):
+    # Use the same issuers and the same forward windows on both sides of PEG.
+    # Market cap / P/E estimates attributable earnings at current share count.
+    # peg_growth_raw is calculated BEFORE the single-stock PEG cap.
+    members = []
+    for it in mem:
+        m, cap = it['metrics'], it.get('marketcap')
+        pe, growth = m.get('fper'), m.get('peg_growth_raw')
+        if not (_sec_positive(cap) and _sec_positive(pe) and _sec_valid(growth)):
+            continue
+        if not str(m.get('fwd_basis') or '').startswith('12M Fwd') or m.get('fwd_eps_negative'):
+            continue
+        if not str(m.get('peg_basis') or '').startswith('다음 12개월(') or '근사' in str(m['peg_basis']):
+            continue  # no annual proxy for the second rolling window
+        members.append((cap, cap/pe, growth))
+    base = sum(x[1] for x in members)
+    pe = sum(x[0] for x in members)/base if base else None
+    growth = sum(profit*g for _, profit, g in members)/base if base else None
+    n = len(members)
+    val = None
+    if turnaround:
+        status, note = 'turnaround', '합산 영업이익 흑자전환 예상 · 일반 성장률과 비교하지 않고 중립'
+    elif n < SECTOR_MIN_PEG:
+        status, note = 'missing', '선행·다음 12개월 공통 표본 3개 미만 · 중립'
+    elif growth <= 0:
+        status, note = 'nonpositive', '공통 표본 순이익 환산 성장률 0% 이하 · 하위 10% 기준 후 표본 보정'
+    else:
+        val = pe / growth
+        status = 'thin' if n < SECTOR_FULL_N else 'ok'
+        note = '선행 12개월 PER ÷ 다음 12개월 순이익 환산 성장률(%)'
+    if n:
+        note += f' · 공통 {n}개: {pe:.2f}배 / {growth:+.2f}%'
+    return dict(n_peg=n, peg_pe=pe, peg_growth=growth, peg=val, peg_status=status, peg_note=note)
+
+
+def _sector_concentration(full, op, years, s0, s1, g1):
+    # Absolute changes make the concentration measure bounded even when gains
+    # and losses cancel. Exclusion removes the issuer from both comparison years.
+    changes = [(abs(op(it, years[1])-op(it, years[0])), it) for it in full]
+    den = sum(v for v, _ in changes)
+    if not den:
+        return None
+    amount, lead = min(changes, key=lambda x: (-x[0], x[1]['code']))
+    rest = pct_change(s1-op(lead, years[1]), s0-op(lead, years[0]))
+    share = 100*amount/den
+    warn = share >= 50 or (g1 is not None and (rest is None or abs(rest-g1) >= 20))
+    return dict(code=lead['code'], name=lead['name'], share_pct=share,
+                ex_growth=rest, warning=warn)
 
 
 def _sector_label(score):
@@ -1394,40 +1461,43 @@ def build_sector_rank(items, sectors, closes, asof_s):
         mem = [items[c] for c in codes if c in items and items[c].get("score") and (items[c].get("quality") or {}).get("state") != "error"]
         ranked = sorted([it for it in mem if it["score"]["status"] != "INSUFFICIENT"],
                         key=lambda it: (-it["score"]["total"], -(it.get("marketcap") or 0)))
-        full = [it for it in mem if all(op(it, p) is not None for p in years)]
+        full = [it for it in mem if all(_sec_valid(op(it, p)) for p in years)]
         s0 = sum(op(it, years[0]) for it in full)
         s1 = sum(op(it, years[1]) for it in full)
         s2 = sum(op(it, years[2]) for it in full)
         g1 = (s1 / s0 - 1) * 100 if full and s0 > 0 else None
         g2 = (s2 / s1 - 1) * 100 if full and s1 > 0 else None
         cagr = ((s2 / s0) ** 0.5 - 1) * 100 if full and s0 > 0 and s2 > 0 else None
-        fa = [it for it in full if op(it, last_a) is not None]
+        fa = [it for it in full if _sec_valid(op(it, last_a))]
         sa, s0a = sum(op(it, last_a) for it in fa), sum(op(it, years[0]) for it in fa)
         g0 = (s0a / sa - 1) * 100 if fa and sa > 0 else None
         turnaround = bool(full and s0 <= 0 < s1)
-        rev3 = [(it["metrics"].get("revision_3m")) for it in mem if it["metrics"].get("revision_3m") is not None]
-        rev1 = [(it["metrics"].get("revision_1m")) for it in mem if it["metrics"].get("revision_1m") is not None]
+        rev3 = [(it["metrics"].get("revision_3m")) for it in mem if _sec_valid(it["metrics"].get("revision_3m"))]
+        rev1 = [(it["metrics"].get("revision_1m")) for it in mem if _sec_valid(it["metrics"].get("revision_1m"))]
         breadth = (sum(1 for x in rev1 if x > 0.5) - sum(1 for x in rev1 if x < -0.5)) / len(rev1) * 100 if rev1 else None
         cyc = key in CYCLICAL_SECTORS
-        agg_pe = _cap_weighted([(it.get("marketcap"), it["metrics"].get("fper")) for it in mem])
-        agg_pbr = _cap_weighted([(it.get("marketcap"), it["metrics"].get("pbr")) for it in mem])
-        agg_npe = _cap_weighted([(it.get("marketcap"), it["metrics"].get("norm_per")) for it in mem])
-        peg = agg_pe / cagr if (agg_pe and cagr and cagr > 0) else None
+        agg_pe, n_pe = _sector_multiple(mem, 'fper')
+        agg_pbr, n_pbr = _sector_multiple(mem, 'pbr')
+        agg_npe, n_npe = _sector_multiple(mem, 'norm_per')
+        peg_info = _sector_peg(mem, turnaround)
+        concentration = _sector_concentration(full, op, years, s0, s1, g1)
         quality = sum(1 for it in ranked if it["score"]["total"] >= 65) / len(ranked) * 100 if ranked else None
         r20 = _median([_ret((q_items.get(it["code"]) or {}).get("rows"), 20) for it in mem])
         r60 = _median([_ret((q_items.get(it["code"]) or {}).get("rows"), 60) for it in mem])
         raw.append({
             "key": key, "label": s.get("label"), "cyclical": cyc, "semi_chain": key in SEMI_CHAIN,
             # Structural growth is measured, not hand-set: median 3-year actual sales CAGR of members.
-            "structural_base": _median([it["metrics"].get("sales_cagr3") for it in mem]),
-            "n_structural": sum(1 for it in mem if it["metrics"].get("sales_cagr3") is not None),
+            "structural_base": _median([it["metrics"].get("sales_cagr3") for it in mem if _sec_valid(it["metrics"].get("sales_cagr3"))]),
+            "n_structural": sum(1 for it in mem if _sec_valid(it["metrics"].get("sales_cagr3"))),
             "structural_manual": s.get("structural_base"),
             "n_members": len(codes), "n_scored": len(mem), "n_ranked": len(ranked), "n_growth": len(full),
             "n_rev": len(rev3), "n_rev1": len(rev1),
             "n_consensus": sum(1 for it in mem if it["metrics"].get("has_consensus")),
             "turnaround": turnaround,
             "rev3m": _median(rev3), "breadth": breadth, "g0": g0, "g1": g1, "g2": g2, "cagr2": cagr,
-            "agg_pe": agg_pe, "agg_pbr": agg_pbr, "agg_norm_pe": agg_npe, "peg": peg,
+            "agg_pe": agg_pe, "agg_pbr": agg_pbr, "agg_norm_pe": agg_npe,
+            'n_pe': n_pe, 'n_pbr': n_pbr, 'n_norm_pe': n_npe, **peg_info,
+            'concentration': concentration,
             "quality": quality, "median_score": _median([it["score"]["total"] for it in ranked]),
             "r20": r20, "r60": r60,
             "reps": [{"code": it["code"], "name": it["name"], "score": it["score"]["total"]} for it in ranked[:3]],
@@ -1443,7 +1513,7 @@ def build_sector_rank(items, sectors, closes, asof_s):
         return 1 - p if lower else p
 
     col = {k: [r[k] for r in raw] for k in ("rev3m", "breadth", "g1", "g2", "agg_pe", "agg_pbr", "agg_norm_pe", "peg", "quality", "structural_base")}
-    # PEG is undefined when growth <= 0: treat as the most expensive.
+    # Preserve the cross-sector reference pool. No PEG for unmatched or turnaround data.
     for r in raw:
         vals = {
             "revision": (r["rev3m"], pct(col["rev3m"], r["rev3m"]), r["n_rev"]),
@@ -1454,23 +1524,48 @@ def build_sector_rank(items, sectors, closes, asof_s):
             "structural": (r["structural_base"], pct(col["structural_base"], r["structural_base"]), r["n_structural"]),
         }
         if r["cyclical"]:
-            vals["val1"] = (r["agg_pbr"], pct(col["agg_pbr"], r["agg_pbr"], True), r["n_scored"])
-            vals["val2"] = (r["agg_norm_pe"], pct(col["agg_norm_pe"], r["agg_norm_pe"], True), r["n_scored"])
+            vals["val1"] = (r["agg_pbr"], pct(col["agg_pbr"], r["agg_pbr"], True), r["n_pbr"])
+            vals["val2"] = (r["agg_norm_pe"], pct(col["agg_norm_pe"], r["agg_norm_pe"], True), r["n_norm_pe"])
         else:
-            vals["val1"] = (r["agg_pe"], pct(col["agg_pe"], r["agg_pe"], True), r["n_scored"])
-            peg_p = pct(col["peg"], r["peg"], True) if r["peg"] is not None else (0.1 if r["agg_pe"] else None)
-            vals["val2"] = (r["peg"], peg_p, r["n_growth"])
-        factors, total = {}, 0.0
+            vals["val1"] = (r["agg_pe"], pct(col["agg_pe"], r["agg_pe"], True), r["n_pe"])
+            peg_p = 0.1 if r['peg_status'] == 'nonpositive' else pct(col['peg'], r['peg'], True)
+            vals['val2'] = (r['peg'], peg_p, r['n_peg'])
+        factors, total, coverage = {}, 0.0, 0.0
         for k, label, w in SECTOR_WEIGHTS:
             v, p, n = vals[k]
+            is_peg = k == 'val2' and not r['cyclical']
+            status = 'ok' if n >= SECTOR_FULL_N else 'thin'
+            note = ''
             if p is None:
-                p = SECTOR_MISSING
+                p, status, note = SECTOR_MISSING, 'missing', '자료 부족 · 중립 50%'
+                if k == 'growth1' and r['turnaround']:
+                    status, note = 'turnaround', '영업이익 흑자전환 예상 · 중립 50%'
+                elif k in ('growth1', 'growth2') and n:
+                    note = '비교 기준 합산 영업이익 0 이하 · 중립 50%'
             else:
-                # Few members with data -> pull toward neutral (6+ members = full weight).
-                p = 0.5 + (p - 0.5) * min(1.0, n / 6)
+                coverage += w * n / max(1, r['n_members'])
+                p = 0.5 + (p - 0.5) * min(1.0, n / SECTOR_FULL_N)
+            if is_peg:
+                status, note = r['peg_status'], r['peg_note']
+            if k == 'val1':
+                label = '합산 PBR' if r['cyclical'] else '합산 선행 PER'
+            elif k == 'val2':
+                label = '합산 정상화 PER' if r['cyclical'] else '동일 기업 선행 PEG'
+            if n < SECTOR_FULL_N and status in ('thin','nonpositive'):
+                note = (note+' · ' if note else '') + f'유효 {n}개, 중립 방향 보정'
             pts = w * p
             total += pts
-            factors[k] = {"label": label, "value": v, "pts": round(pts, 1), "max": w, "n": n}
+            factors[k] = dict(label=label, value=v, pts=round(pts, 1), max=w, n=n,
+                              status=status, note=note)
+        # Descriptive data coverage, never an extra reward or a deduction.
+        r['coverage_pct'] = round(coverage, 1)
+        gaps = [x for x in factors.values() if x['status'] in ('missing', 'turnaround')]
+        small = [x for x in factors.values() if x['status'] in ('thin','nonpositive') and x['n'] < SECTOR_FULL_N]
+        limited = r['coverage_pct'] < 40 or any(x['n'] < 3 for x in factors.values()) or len(gaps) >= 2
+        high = r['coverage_pct'] >= 70 and not small and not gaps
+        r['reliability'] = '제한' if limited else '높음' if high else '보통'
+        r['reliability_note'] = (f"배점가중 자료 커버리지 {r['coverage_pct']:.1f}% · "
+                                 f"소표본 보정 {len(small)}항목 · 중립 처리 {len(gaps)}항목 · 신뢰도는 점수 미반영")
         r["score"] = round(total, 1)
         r["factors"] = factors
         r["earnings_score"] = round(sum(factors[k]["pts"] for k in ("revision", "breadth", "growth1", "growth2")) / 55 * 100, 1)
@@ -1515,7 +1610,7 @@ def build_sector_rank(items, sectors, closes, asof_s):
             parts.append(f"OP {years[1][:4]}E {g1:+.0f}%" + (f" · {years[2][:4]}E {g2:+.0f}%" if g2 is not None else ""))
         if r["cyclical"] and r["agg_pbr"]:
             parts.append(f"PBR {r['agg_pbr']:.2f}x" + (f" · 정상화 PER {r['agg_norm_pe']:.1f}x" if r["agg_norm_pe"] else ""))
-        elif r["agg_pe"]:
+        elif not r['cyclical'] and r["agg_pe"]:
             parts.append(f"Fwd PER {r['agg_pe']:.1f}x" + (f" · PEG {r['peg']:.2f}" if r["peg"] else ""))
         if r["quality"] is not None:
             parts.append(f"65점+ {r['quality']:.0f}%")
@@ -1538,11 +1633,14 @@ def build_sector_rank(items, sectors, closes, asof_s):
         r["top10_rank"] = len(top10)
     return {
         "as_of": asof_s,
+        "model_version": SECTOR_MODEL_VERSION,
         "years": years,
         "method": "Sector 투자점수 100 = 영업이익 Revision 3M 20 + 추정치 상향 순비율 10 + 합산 영업이익 성장 FY+1 15 + FY+2 10 "
                   "+ 밸류에이션 20(합산 Fwd PER·PEG / 경기민감은 PBR·정상화 PER) + Fundamental 65점+ 종목 비율 15 + 구조적 성장 10(소속 종목 3년 매출 CAGR 중앙값, 실적 기준). "
                   f"각 항목은 {len(sectors)}개 Sector 내 백분위로 환산하고, 데이터 종목 수가 6개 미만이면 중립 쪽으로 축소합니다. "
-                  "주가 수익률(20D/60D)은 참고용이며 점수에 넣지 않습니다.",
+                  "일반 PEG는 동일 기업의 선행 PER / 다음 12개월 환산 순이익 성장률(%). 흑자전환·공통 3개 미만·결측은 중립 50%. "
+                  "자료 신뢰도: 배점가중 커버리지 40% 미만 또는 3개 미만 항목 존재 또는 중립 처리 2개 이상은 제한, "
+                  "70% 이상이고 전 항목 6개 이상 산출 시 높음, 나머지 보통. 주가 수익률(20D/60D)은 참고용이며 점수에 넣지 않습니다.",
         "weights": [[k, label, w] for k, label, w in SECTOR_WEIGHTS],
         "semi_chain": SEMI_CHAIN, "semi_cap": SEMI_CAP,
         "top10": top10,
@@ -1619,7 +1717,9 @@ def main():
     quarter_timestamp = (load_json(QUARTER_PATH, {}).get('meta') or {}).get('generated_at')
     fin_unchanged = (fin_timestamp == (prev_meta.get('fin_summary') or {}).get('generated_at')
                      and quarter_timestamp == prev_meta.get('fin_quarter_at'))
-    if same_day and membership_ok and fin_unchanged and prev_meta.get("model_version") == MODEL_VERSION and previous.get("sector_rank") and os.environ.get('FUND_RESCORE_ONLY') != '1':
+    if (same_day and membership_ok and fin_unchanged and prev_meta.get('model_version') == MODEL_VERSION
+            and (previous.get('sector_rank') or {}).get('model_version') == SECTOR_MODEL_VERSION
+            and os.environ.get('FUND_RESCORE_ONLY') != '1'):
         print(f"fundamentals.json already collected for {asof_s} at {prev_meta.get('generated_at')}; skip (FUND_FORCE=1 to force)")
         return 0
 
@@ -1808,12 +1908,18 @@ def main():
     # Per-sector pairs: [investment score, earnings momentum]. Use the last
     # completed session, never another run from the same trading date.
     sector_days = hist.get("sector_by_date") or {}
+    sector_versions = dict(hist.get('sector_version_by_date') or {})
+    for d in sector_days:
+        sector_versions.setdefault(d, 'legacy')
     if (prev_d and prev_d not in sector_days and prev_meta.get("price_basis") == "close"
             and (previous.get("sector_rank") or {}).get("as_of") == prev_d):
+        sector_versions[prev_d] = previous['sector_rank'].get('model_version', 'legacy')
         sector_days[prev_d] = {r["key"]: [r.get("score"), r.get("earnings_score")]
                                for r in previous["sector_rank"].get("rows", [])}
-    sector_rank["previous"] = {"as_of": prev_d, "scores": sector_days.get(prev_d, {})}
+    sector_prev = prev_d if prev_d and sector_versions.get(prev_d) == SECTOR_MODEL_VERSION else None
+    sector_rank["previous"] = {"as_of": sector_prev, "scores": sector_days.get(sector_prev, {})}
     if price_basis == "close":
+        sector_versions[asof_s] = SECTOR_MODEL_VERSION
         sector_days[asof_s] = {r["key"]: [r["score"], r["earnings_score"]]
                                for r in sector_rank["rows"]}
     month_ago = (asof - timedelta(days=28)).isoformat()
@@ -1836,6 +1942,7 @@ def main():
                                                    "note": "일별 [Fundamental 점수, 전체 순위] · 장마감 후 수집분만 기록",
                                                    "model_version": MODEL_VERSION},
                                           'version_by_date': {d: versions[d] for d in keep},
+                                          "sector_version_by_date": {d: sector_versions[d] for d in keep if d in sector_days},
                                           "sector_by_date": {d: sector_days[d] for d in keep if d in sector_days},
                                           "by_date": {d: by_date[d] for d in keep}},
                                          ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

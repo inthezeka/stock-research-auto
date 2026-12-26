@@ -168,5 +168,117 @@ class FundamentalTests(unittest.TestCase):
         self.assertNotIn('quality',row)
 
 
+class SectorTests(unittest.TestCase):
+    def make(self, n=6):
+        return [dict(code=str(i).zfill(6), name=f'Test{i}', marketcap=1000,
+                     metrics=dict(fy0='2026E', fper=10, pbr=1.5, norm_per=12,
+                                  fwd_basis='12M Fwd (2026E 2% · 2027E 98%)',
+                                  peg_basis='다음 12개월(2027E 2% · 2028E 98%) / 선행 12개월',
+                                  peg_growth_raw=20, revision_3m=5, revision_1m=0, sales_cagr3=5),
+                     annual=[dict(p=f'{2026+j}E',op=v) for j,v in enumerate((100,120,140))],
+                     score=dict(status='OK', total=66)) for i in range(n)]
+
+    def rank(self, items, sectors=None):
+        by_code = {x['code']:x for x in items}
+        if sectors is None:
+            sectors = [dict(key='test',label='test',codes=list(by_code))]
+        return f.build_sector_rank(by_code, sectors, {}, '2026-12-24')['rows']
+
+    def test_actual_counts_and_invalid_multiples(self):
+        a = self.make(12)
+        for it in a[1:]:
+            it['metrics']['fper'] = None
+        for it,val in zip(a[1:], (0,-1,float('nan'),float('inf'))):
+            it['metrics']['fper'] = val
+        a[-1]['marketcap'] = 0
+        a[-1]['metrics']['fper'] = 1
+        r = self.rank(a)[0]
+        self.assertEqual((10,1,'thin'), (r['agg_pe'],r['factors']['val1']['n'],r['factors']['val1']['status']))
+        self.assertEqual('제한',r['reliability'])
+        self.assertEqual('missing',r['factors']['val2']['status'])
+
+    def test_matched_periods_cap_weighted_earnings(self):
+        a = self.make(7)
+        a[0]['metrics'].update(fper=5, peg_growth_raw=80)
+        a[3]['metrics']['fwd_basis'] = '2027E'
+        a[4]['metrics']['peg_growth_raw'] = None
+        a[5]['metrics']['fper'] = None
+        a[6]['metrics']['peg_basis'] = '다음 12개월(근사)'
+        r = self.rank(a)[0]
+        self.assertEqual((6,3), (r['n_pe'],r['n_peg']))
+        self.assertAlmostEqual(7.5,r['peg_pe'])
+        self.assertAlmostEqual(50,r['peg_growth'])
+        self.assertAlmostEqual(.15,r['peg'])
+        self.assertEqual(3,r['factors']['val2']['n'])
+
+    def test_turnaround_is_not_nonpositive_growth(self):
+        a = self.make(12)
+        for it in a:
+            it['metrics']['peg_growth_raw'] = 0
+        for it in a[:6]:
+            it['annual'][0]['op'] = -1
+        sectors = [dict(key=k,label=k,codes=[x['code'] for x in b]) for k,b in [('gain',a[:6]),('flat',a[6:])]]
+        r = {x['key']:x for x in self.rank(a, sectors)}
+        self.assertEqual('흑자전환 기대', r['gain']['cycle'])
+        self.assertEqual('turnaround', r['gain']['peg_status'])
+        self.assertEqual(5, r['gain']['factors']['val2']['pts'])
+        self.assertEqual(7.5, r['gain']['factors']['growth1']['pts'])
+        self.assertEqual('nonpositive', r['flat']['peg_status'])
+        self.assertEqual(1, r['flat']['factors']['val2']['pts'])
+
+    def test_absent_data_is_neutral(self):
+        r = self.rank([])[0]
+        self.assertEqual((50,0,'제한'), (r['score'],r['coverage_pct'],r['reliability']))
+        self.assertTrue(all(x['pts']==x['max']/2 for x in r['factors'].values()))
+        self.assertIsNone(r['concentration'])
+
+    def test_cyclical_uses_its_own_samples(self):
+        a = self.make()
+        a[0]['metrics']['pbr'] = None
+        for it in a[2:]:
+            it['metrics']['norm_per'] = -1
+        r = self.rank(a, [dict(key='semi_memory_ai',label='test',codes=[x['code'] for x in a])])[0]
+        self.assertTrue(r['cyclical'])
+        self.assertEqual([5,2], [r['factors'][k]['n'] for k in ('val1','val2')])
+        self.assertEqual(12, r['factors']['val2']['value'])
+
+    def test_contribution_excludes_both_years(self):
+        a = self.make(3)
+        a[0]['annual'][1]['op'] = 340
+        lead = self.rank(a)[0]['concentration']
+        self.assertEqual(a[0]['code'],lead['code'])
+        self.assertTrue(lead['warning'])
+        self.assertAlmostEqual(240/280*100,lead['share_pct'])
+        self.assertAlmostEqual(20,lead['ex_growth'])
+        self.assertIsNone(self.rank(a[:1])[0]['concentration']['ex_growth'])
+
+    def test_coverage_does_not_change_existing_weights(self):
+        a = self.make()
+        r = self.rank(a)[0]
+        self.assertEqual((100,'높음'),(r['coverage_pct'],r['reliability']))
+        self.assertEqual([20,10,15,10,10,10,15,10],[t['max'] for t in r['factors'].values()])
+        a[0]['quality'] = {'state':'error'}
+        r = self.rank(a)[0]
+        self.assertEqual((83.3,'보통'),(r['coverage_pct'],r['reliability']))
+
+    def test_raw_rank_not_overwritten_by_diversification(self):
+        a = self.make()
+        keys = list(f.SEMI_CHAIN) + ['zz'+str(i) for i in range(10)]
+        sectors = [dict(key=k,label=k,codes=[x['code'] for x in a]) for k in keys]
+        rows = self.rank(a, sectors)
+        self.assertEqual(list(range(1,17)),[x['rank'] for x in rows])
+        self.assertEqual(list(range(1,11)),[r['top10_rank'] for r in rows if r['top10_rank']])
+        self.assertEqual(3,sum(1 for r in rows if r['semi_chain'] and r['top10_rank']))
+        self.assertEqual(3,sum(1 for r in rows if r['capped']))
+
+    def test_return_series_display_only(self):
+        a = self.make()
+        scores = self.rank(a)[0]
+        prices = dict(items={x['code']:dict(rows=[dict(close=i+1) for i in range(61)]) for x in a})
+        rows = f.build_sector_rank({x['code']:x for x in a}, [dict(key='test',label='test',codes=[x['code'] for x in a])],prices,'2026-12-24')['rows']
+        self.assertEqual(scores['score'],rows[0]['score'])
+        self.assertIsNotNone(rows[0]['r60'])
+
+
 if __name__=='__main__':
     unittest.main()
