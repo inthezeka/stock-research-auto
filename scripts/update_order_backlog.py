@@ -305,6 +305,9 @@ def main():
         src = seed(*sys.argv[2:4])
     else:
         src = json.loads(SRC.read_text(encoding="utf-8"))
+        if sys.argv[1:] == ["retry"] and not src.get("todo") and src["checked"] == datetime.now(KST).strftime("%Y-%m-%d"):
+            print("nothing left to read")
+            return
         names = {dart.norm(x["name"]): x["code"] for x in json.loads((ROOT / "stock-universe.json").read_text(encoding="utf-8"))["items"]}
         try:
             new_reports(src, names)
