@@ -1,0 +1,46 @@
+name: KR order backlog (DART)
+
+# BB Ratio in DEEP DIVE (display only). First collection: reads the public DART pages slowly, keeps the raw tables as an artifact.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kr-order-backlog
+  cancel-in-progress: false
+
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/collect_order_raw.py index
+      - uses: actions/upload-artifact@v4
+        with:
+          name: order-index
+          path: work/index.json
+          retention-days: 7
+  fetch:
+    needs: index
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: order-index
+          path: work
+      - run: python3 scripts/collect_order_raw.py fetch ${{ matrix.shard }}/4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: order-raw-${{ matrix.shard }}
+          path: work/raw-*.json
+          retention-days: 7
