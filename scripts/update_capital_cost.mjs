@@ -16,6 +16,9 @@
  *         years 3-10 fade linearly to normal ROE = mean of (own 5-year average, sector median). This equity return is
  *         blended with the after-tax cost of debt at the WACC weights, so that IRR and WACC are comparable.
  *         il = the same with earnings 30% lower. Loss makers get no IRR.
+ * v     = value per share when the same cash flows are discounted at Ke instead (the price at which the equity IRR = Ke).
+ *         vl / vh = at the 9% / 7% market risk premium. nd = how many times the assumed earnings today's close needs.
+ *         Used by scripts/update_fair_price.mjs.
  */
 import { readFile, writeFile } from 'node:fs/promises';
 
@@ -106,6 +109,11 @@ export function compute(t, x, { rf, kdMid, normal, fin }) {
   else if (!(x.book > 0)) o.why = '자본잠식 또는 BPS 없음';
   else {
     const roe = clamp(((x.roes.length ? mean(x.roes) : normal) + normal) / 2, 1, 30) / 100, y = { ...x, roe }, eq = irr(t.close, y) * 100, low = irr(t.close, { ...y, e1: x.e1 * 0.7, e2: x.e2 * 0.7 }) * 100;
+    const at = m => Math.round(value((rf + adj * m) / 100, y));
+    o.v = at(MRP); o.vl = at(MRP_HIGH); o.vh = at(MRP_LOW);
+    let a = 0.02, b = 50;
+    for (let k = 0; k < 60; k++) { const q = Math.sqrt(a * b); if (value((rf + adj * MRP) / 100, { ...y, e1: y.e1 * q, e2: y.e2 * q, roe: y.roe * q }) < t.close) a = q; else b = q; }
+    o.nd = r2(Math.sqrt(a * b));
     if (ok(eq)) { o.i = r2(mix(eq)); o.ie = r2(eq); o.il = ok(low) ? r2(mix(low)) : null; o.r = r2(roe * 100); } else o.why = '이익에 비해 주가가 높아 계산 범위 밖';
   }
   return o;
@@ -124,7 +132,7 @@ export async function main(now = new Date(), io = { readJson, writeFile, scan })
   const market = median(all), normalOf = k => { const a = bySector[k] || []; return a.length ? (a.length * median(a) + 50 * market) / (a.length + 50) : market; };
   for (const c of main) {
     const k = fund.items[c].primary_sector, o = tv[c] && compute(tv[c], xs[c], { rf, kdMid, normal: normalOf(k), fin: FIN_SECTORS.has(k) });
-    if (o) items[c] = o;
+    if (o && !(Math.abs(o.p / fund.items[c].price - 1) > 0.1)) items[c] = o; // e.g. a capital reduction not yet in TradingView
   }
   for (const c of extra) {
     const d = tv[c] && await io.readJson('data/detail/' + c + '.json', null);
