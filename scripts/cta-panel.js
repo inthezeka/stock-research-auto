@@ -8,7 +8,7 @@ style.textContent=`
 #cta{color:var(--navy,#0b1f3a);font-size:14px;line-height:1.52;min-width:0;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;container-type:inline-size}
 #cta *{box-sizing:border-box}#cta .ct-head,#cta .ct-row,#cta .ct-band{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;justify-content:space-between}
 #cta h2,#cta h3,#cta h4,#cta p{margin:0;letter-spacing:-.025em;line-height:1.46}#cta h2{font-size:clamp(20px,1.6vw,25px);font-weight:800}#cta h2 span{font-size:.84em;letter-spacing:.02em;color:var(--blue,#1769e0);margin-right:8px}
-#cta .ct-label,#cta .ct-pill{font-weight:750;font-size:12px;border-radius:14px;padding:4px 10px;background:#eef2f7;color:#40536f}#cta .ct-pill{border-radius:7px;font-size:13px;display:inline-block}
+#cta .ct-pill{font-weight:750;font-size:12px;border-radius:14px;padding:4px 10px;background:#eef2f7;color:#40536f}#cta .ct-pill{border-radius:7px;font-size:13px;display:inline-block}
 #cta .ct-band{margin:19px 0 9px;gap:8px 15px}#cta h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:16px;font-weight:800}#cta h3>span{padding:3px 6px;border-radius:5px;background:#e4efff;color:#1457af;font-size:11px;letter-spacing:.06em}#cta .ct-am h3>span{background:#e0f3f2;color:#096761}
 #cta .ct-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}#cta .ct-box{padding:15px 17px;border:1px solid #dce6f3;border-radius:14px;min-width:0;background:#f8faff;box-shadow:none}
 #cta h4{font-size:16px;font-weight:800}#cta .ct-date,#cta .ct-note,#cta .ct-chart-label,#cta .ct-foot,#cta .ct-sub{color:#51647e;font-size:12px;letter-spacing:-.01em;font-weight:500}#cta .ct-note{margin-top:6px;line-height:1.6}#cta .ct-date{margin-left:6px;white-space:nowrap}
@@ -33,7 +33,7 @@ const s=(v,unit='',p=0)=>n(v)?`<b class="${cls(v)}">${signed(v,p)}${unit}</b>`:'
 const day=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d));
 const md=d=>day(d)?d.slice(5).replace('-','/'):'자료 없음';
 const ago=d=>Math.floor((Date.now()+9*3600000)/86400000)-Date.parse(d)/86400000;
-const usd={ES:'S&P 500 E-mini',NQ:'나스닥100 E-mini'},krd={KS200:'코스피200',KQ150:'코스닥150'};
+const usd={NQ:'나스닥100 E-mini',ES:'S&P 500 E-mini'},krd={KS200:'코스피200',KQ150:'코스닥150'};
 const net=t=>t[1]-t[2];
 const none=name=>`<div class="ct-box"><h4>${name}</h4><p class="ct-note">검증 가능한 자료가 부족해 판정을 보류합니다.</p></div>`;
 const stat=(label,val,extra='')=>`<div><span>${label}</span>${val}${extra}</div>`;
@@ -98,7 +98,7 @@ function render(data){
  <li>외국인 선물 금액은 <a href="#flow05">FLOW 05</a>의 주간 수급, 현물은 <a href="#foreignWeekly">국내 시장 전체</a>의 외국인·기타외국인 합계입니다. 기준일을 맞출 수 없는 항목은 대기 처리합니다. 수급 데이터에서 매수 주체의 전략은 식별할 수 없습니다.</li>
  <li><a href="https://data.krx.co.kr/contents/MMC/ISIF/isif/MMCISIF011.cmd" target="_blank" rel="noopener noreferrer">KRX 정규장</a> 표준선물 최근월물의 종가와 미결제약정을 같은 월물의 전 거래일 값과 비교합니다. OI 증가는 미청산 계약 증가이며 롱·숏 양쪽이 있습니다. 만기 전후 월물 이동에 유의하세요. OI와 현물은 판정에 넣지 않습니다.</li>
  <li>지수 이력은 금융위원회 지수시세정보(<a href="https://stock.nett.kr/index/73/" target="_blank" rel="noopener noreferrer">코스피200</a> · <a href="https://stock.nett.kr/index/31/" target="_blank" rel="noopener noreferrer">코스닥150</a>), 마지막 하루가 미공표면 같은 거래일 KRX 현물 값 또는 FLOW 05 검증 종가를 사용합니다.</li>
- <li><a href="https://publicreportinghub.cftc.gov/d/gpe5-46if" target="_blank" rel="noopener noreferrer">CFTC TFF Futures Only</a>의 Leveraged Funds(헤지펀드·CTA 등) 보유 계약 수입니다. S&P 500은 13874A, 나스닥100은 209742입니다. 롱 증가와 숏 감소는 모두 순포지션을 늘릴 수 있습니다. 숏 증감은 숏 계약 수의 증감이지 매수 방향이 아닙니다. <a href="https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm" target="_blank" rel="noopener noreferrer">발표 일정</a>에 따라 시차가 있습니다.</li>
+ <li><a href="https://publicreportinghub.cftc.gov/d/gpe5-46if" target="_blank" rel="noopener noreferrer">CFTC TFF Futures Only</a>의 Leveraged Funds(헤지펀드·CTA 등) 보유 계약 수입니다. 나스닥100은 209742, S&P 500은 13874A입니다. 롱 증가와 숏 감소는 모두 순포지션을 늘릴 수 있습니다. 숏 증감은 숏 계약 수의 증감이지 매수 방향이 아닙니다. <a href="https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm" target="_blank" rel="noopener noreferrer">발표 일정</a>에 따라 시차가 있습니다.</li>
  </ol><p>일일 데이터 갱신에 맞춰 다시 계산하며 실시간이 아닙니다. 수집이 실패하면 직전 검증 자료를 표시합니다. 기존 FLOW 05, 매매법과 알림에는 반영하지 않습니다.</p></details>
  <details><summary>과거 기록 보기 · 국내 30거래일 / 미국 최대 60회</summary><div class="ct-duo">${krList.map(k=>{const a=data.kr[k];if(!krValid(a))return '';const rows=a.hist.slice().reverse();return `<div><p><b>${krd[k]} · 외국인 선물(억원)</b></p><p>${[1,0,-1].map(x=>phase(x)+' '+rows.filter(t=>t[2]===x).length+'일').join(' · ')}</p>${log(krd[k],['거래일','5일 누적','20일 누적','판정'],rows.map(t=>[t[0],signed(t[1]),signed(t[3]),phase(t[2])]))}</div>`}).join('')}${usList.map(k=>{const arr=data.us[k];if(!usValid(arr))return '';return `<div><p><b>${usd[k]} · 계약</b></p>${log(usd[k],['기준일','롱','숏','순포지션'],arr.slice().reverse().map(t=>[t[0],fmt(t[1]),fmt(t[2]),signed(net(t))]))}</div>`}).join('')}</div><p>위 기록은 날짜별 상태를 재계산한 것입니다. 수익률이나 승률 검증 결과는 아닙니다.</p></details>`;
  const buttons=body.querySelectorAll('[data-days]');
