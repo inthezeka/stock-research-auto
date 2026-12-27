@@ -762,6 +762,29 @@ body{line-height:1.55;-webkit-font-smoothing:antialiased}
 .flow-stat-name{font-size:14px}
 .flow-stat-state,.flow-viz-heading p,.flow-unit,.flow-foot{font-size:13px}
 .flow-date{font-size:13px}
+/* 5·20·60일 전환 (2026-12-27) */
+#stock-flow-section{word-break:keep-all}
+.flow-panel-heading .flow-date{text-align:left;margin-top:4px}
+.flow-seg{display:inline-flex;border:1px solid #D5DEE9;border-radius:9px;overflow:hidden;background:#FFF}
+.flow-seg button{border:0;background:transparent;font-size:14px;font-weight:800;color:#4D5E74;padding:8px 20px;cursor:pointer}
+.flow-seg button+button{border-left:1px solid #D5DEE9}
+.flow-seg button:hover:not(:disabled){background:#EAF0F8}
+.flow-seg button[aria-pressed=true]{background:var(--navy);color:#FFF}
+.flow-seg button[aria-pressed=true]:hover{background:var(--navy)}
+.flow-seg button:disabled{color:#A3AEBB;background:#F5F7FA;cursor:not-allowed}
+.flow-seg button:focus-visible{outline-offset:-3px}
+.flow-stat-name i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
+.flow-stat-rest{display:flex;flex-wrap:wrap;gap:3px 16px;border-top:1px solid #E7EDF4;padding-top:8px;margin-top:3px;font-size:13px;color:#5E7086;font-variant-numeric:tabular-nums}
+.flow-stat-rest b{font-weight:800}
+.flow-chart-frame{position:relative;min-height:250px}
+.flow-chart-frame .flow-chart{width:100%;max-height:none;touch-action:pan-y;cursor:crosshair}
+.flow-chart:focus{outline:none}.flow-chart:focus-visible{outline:2px solid #76A9FA;outline-offset:2px;border-radius:6px}
+.flow-viz .flow-chart-legend{justify-content:flex-start;padding-top:12px}
+.flow-tip{position:absolute;top:8px;z-index:2;pointer-events:none;background:#FFF;border:1px solid #CBD6E3;border-radius:9px;box-shadow:0 6px 18px rgba(19,39,70,.13);padding:9px 12px;font-size:12.5px;color:#26394F;font-variant-numeric:tabular-nums;white-space:nowrap}
+.flow-tip table{border-collapse:collapse;margin-top:5px}.flow-tip th{font-weight:650;text-align:left;color:#5E7086;padding:2px 0}.flow-tip thead th{text-align:right;font-size:12px}.flow-tip td{text-align:right;font-weight:750;padding:2px 0 2px 14px}
+.flow-tip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.flow-notes{margin-top:12px;font-size:13px;line-height:1.65;color:#5E7086}.flow-notes p{margin:0}
+@media(max-width:580px){.flow-seg{display:flex;width:100%}.flow-seg button{flex:1;padding:10px 0}.flow-stat-rest{grid-column:1/-1}}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #76A9FA;outline-offset:2px}
 @media(max-width:820px){
   .content{padding:0 16px 48px}
@@ -2210,8 +2233,8 @@ rules.flow=flowRule();drawRules();
 <section id="stock-flow-section" class="section-track" data-name="INVESTOR FLOW">
   <div class="section-head">
     <div>
-      <div class="flow-section-heading"><h2 class="section-title">5D 투자자별 수급 분석</h2><span class="flow-only-tag">최근 5거래일만 조회</span></div>
-      <p class="section-desc">외국인 · 기관 · 개인의 최근 5거래일(5D) 순매수 수량과 누적 추이를 비교합니다. 20D·60D 수급은 조회하지 않으며, 수급 기준일은 주가 기준일과 다를 수 있습니다.</p>
+      <div class="flow-section-heading"><h2 class="section-title">투자자별 수급 분석</h2><span class="flow-only-tag">최근 5 · 20 · 60거래일</span></div>
+      <p class="section-desc">외국인 · 기관 · 개인의 최근 5일, 20일, 60거래일 순매수 수량과 누적 추이를 비교합니다. 수급 기준일은 주가 기준일과 다를 수 있습니다. 참고용 자료이며 매매 신호가 아닙니다.</p>
     </div>
   </div>
   <div id="stockInvestorFlow" class="card flow-card" aria-live="polite">종목을 선택하면 수급 자료를 표시합니다.</div>
@@ -2298,7 +2321,7 @@ rules.flow=flowRule();drawRules();
   </div>
 </div>
 
-<script src="scripts/investor-flow-ui.js?v=20261022-5d-final"></script>
+<script src="scripts/investor-flow-ui.js?v=20261227-60d"></script>
 <script src="scripts/kr-fear-panel.js?v=20261223-r6"></script>
 <script src="scripts/fair-multiple-ui.js?v=20261213-dd1"></script>
 <script src="scripts/fair-price-ui.js?v=20261227-1"></script>
