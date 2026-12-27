@@ -1,33 +1,49 @@
 name: KR order backlog (DART)
 
-# BB Ratio in DEEP DIVE (display only). First collection: reads the public DART pages slowly, keeps the raw tables as an artifact.
+# BB Ratio (orders / sales) in DEEP DIVE. Display only.
+# Reads the periodic reports filed since the last run and commits data/order-backlog*.json ([skip ci]).
+# Never deploys: the 07:00 KST release publishes the new file.
 on:
+  schedule:
+    - cron: "40 19 * * 1-5" # 04:40 KST, Tue-Sat
   workflow_dispatch:
 
 permissions:
-  contents: read
-  actions: read
+  contents: write
+
+concurrency:
+  group: kr-order-backlog
+  cancel-in-progress: false
 
 jobs:
-  fetch:
+  update:
     runs-on: ubuntu-latest
-    timeout-minutes: 340
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [2, 3, 6, 7]
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
         with:
-          name: order-index
-          path: work
-          run-id: 52088051589
-          github-token: ${{ github.token }}
-      - run: python3 scripts/collect_order_raw.py fetch ${{ matrix.shard }}/8
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: order-raw-b${{ matrix.shard }}-${{ github.run_attempt }}
-          path: work/raw-*.json
-          retention-days: 7
+          ref: main
+      # Only needed to read the quarterly Murata report; the script goes on without it.
+      - run: pip install -q pypdf
+        continue-on-error: true
+      - name: Read new reports and rebuild the ratios
+        env:
+          ORDER_BUDGET: "3000"
+        run: python3 scripts/update_order_backlog.py
+      - name: Commit only when a value changed
+        run: |
+          git config user.name "stock-research-bot"
+          git config user.email "stock-research-bot@users.noreply.github.com"
+          git add data/order-backlog.json data/order-backlog-src.json
+          if git diff --cached --quiet; then
+            echo "No change"
+            exit 0
+          fi
+          git commit -q -m "Update KR order backlog [skip ci]"
+          for attempt in 1 2 3 4; do
+            if git pull --rebase origin main && git push origin HEAD:main; then
+              exit 0
+            fi
+            sleep 15
+          done
+          exit 1
