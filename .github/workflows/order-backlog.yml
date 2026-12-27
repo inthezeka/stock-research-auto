@@ -19,6 +19,12 @@ jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 70
+    # DART does not answer some runner addresses: up to four runners in turn, each one goes on where the last one stopped.
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        attempt: [first, retry, retry2, retry3]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,7 +35,7 @@ jobs:
       - name: Read new reports and rebuild the ratios
         env:
           ORDER_BUDGET: "3000"
-        run: python3 scripts/update_order_backlog.py
+        run: python3 scripts/update_order_backlog.py ${{ matrix.attempt != 'first' && 'retry' || '' }}
       - name: Commit only when a value changed
         run: |
           git config user.name "stock-research-bot"
