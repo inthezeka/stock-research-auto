@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* 섹터 수급: 현재 주도 섹터 + 외국인·기관 섹터 수급 -> data/sector-lead.json, data/sector-flow.json
  * 종목 포지셔닝맵: 섹터별 편입 종목 전체의 수급·주가 위치 -> data/sector-stocks.json
+ * 투자자별 수급: 종목별 최근 60거래일 외국인·기관·개인 순매수 수량(주) -> data/investor-flow/0..9.json
  *
  * Prices : TradingView scanner (KRX regular-session close). One request per run, appended to
  *          data/sector-flow/h-YYYY-MM.json. The close history was seeded from TradingView daily bars.
@@ -9,6 +10,8 @@
  *          (config/sector_flow_sample.json); the other stocks start in 2026-05 and feed the stock map only.
  * Splits : TradingView's daily change implies the adjusted previous close. When it disagrees with the
  *          stored close, a factor is recorded in data/sector-flow/adj.json and applied to older closes.
+ *          Naver never restates old share quantities, so data/investor-flow/ rescales them with the same factors
+ *          (config/share_events.json covers the changes before adj.json started recording them).
  * Nothing is written unless prices and flows of the same session are both complete.
  */
 import { readFile, writeFile, readdir } from 'node:fs/promises';
@@ -16,6 +19,7 @@ import { readFile, writeFile, readdir } from 'node:fs/promises';
 const DIR = 'data/sector-flow';
 const P = [5, 20, 60, 120];
 const CHART = 240;
+const FLOW_DIR = 'data/investor-flow', FLOW_N = 60, ADJ_SINCE = '2026-12-24';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const readJson = async (p, d) => { try { return JSON.parse(await readFile(p, 'utf8')); } catch (e) { if (d !== undefined && e.code === 'ENOENT') return d; throw e; } };
@@ -115,6 +119,39 @@ export function stockMap(store, adj, fund) {
   return { asof: days[T], P, sectors, items, off };
 }
 
+// 투자자별 순매수 수량: ten files keyed by the fifth digit of the code. Each stock is a list of [외국인, 기관, 개인] shares that
+// ends on days.at(-1); 0 = no trade that day (halt), null = not published. ev = share-count changes already applied.
+export const flowKey = c => String(parseInt(c[4], 36) % 10);
+export function investorShares(rows, days, adj, events, prev = {}) {
+  const at = new Map(days.map((d, i) => [d, i])), files = {};
+  for (let k = 0; k < 10; k++) files[k] = { days, items: {}, ev: {} };
+  const old = {}; // stocks whose request failed keep the quantities of the previous file
+  for (const k in prev) for (const [c, a] of Object.entries((prev[k] && prev[k].items) || {})) if (!rows[c]) old[c] = [prev[k], a];
+  for (const c of [...Object.keys(rows), ...Object.keys(old)].sort()) {
+    const out = files[flowKey(c)], a = new Array(days.length).fill(null);
+    let ev;
+    if (rows[c]) {
+      ev = [...(events[c] || []), ...(adj[c] || []).filter(([d]) => d > ADJ_SINCE).map(([d, f]) => [d, +(1 / f).toFixed(4)])]
+        .filter(([d, m]) => d > days[0] && d <= days.at(-1) && Math.abs(m - 1) > 0.05);
+      for (const r of rows[c]) {
+        const t = at.get(r.day);
+        if (t == null) continue;
+        const m = ev.reduce((s, [d, x]) => r.day < d ? s * x : s, 1);
+        a[t] = r.miss ? null : r.v ? [r.f, r.i, r.p].map(v => Math.round(v * m)) : 0;
+      }
+    } else {
+      const [p, b] = old[c], o = p.days.length - b.length;
+      b.forEach((v, i) => { const t = at.get(p.days[o + i]); if (t != null) a[t] = v; });
+      ev = ((p.ev && p.ev[c]) || []).filter(([d]) => d > days[0]);
+    }
+    const first = a.findIndex(v => v != null);
+    if (first < 0) continue;
+    out.items[c] = a.slice(first);
+    if (ev.length) out.ev[c] = ev;
+  }
+  return files;
+}
+
 export function loadShards(shards) {
   const days = shards.flatMap(s => s.days), px = {}, fl = {}, total = days.length;
   let o = 0;
@@ -178,7 +215,7 @@ async function trend(code, size) {
     try {
       const r = await fetch('https://m.stock.naver.com/api/stock/' + code + '/trend?pageSize=' + size, { headers: { 'User-Agent': UA, Referer: 'https://m.stock.naver.com/' } });
       if (!r.ok) throw new Error('Naver HTTP ' + r.status);
-      return (await r.json()).map(x => ({ day: iso(x.bizdate), f: num(x.foreignerPureBuyQuant), i: num(x.organPureBuyQuant), close: num(x.closePrice), v: num(x.accumulatedTradingVolume) }));
+      return (await r.json()).map(x => ({ day: iso(x.bizdate), f: num(x.foreignerPureBuyQuant), i: num(x.organPureBuyQuant), p: num(x.individualPureBuyQuant), close: num(x.closePrice), v: num(x.accumulatedTradingVolume), miss: [x.foreignerPureBuyQuant, x.organPureBuyQuant, x.individualPureBuyQuant].some(v => v == null || v === '' || v === '-') }));
     } catch (e) { err = e; await sleep(1200 * (k + 1)); }
   }
   throw err;
@@ -215,13 +252,14 @@ export async function main(now = new Date(), io = { readJson, writeFile, readdir
   const splits = addSession(store, adj, day, quotes, filledAll);
 
   const main7 = new Set(Object.values(sample.sectors).flatMap(s => s.codes)), codes = [...main7, ...Object.keys(fund.items).filter(c => !main7.has(c)).sort()];
-  const fail = [], last = store.days.length - 1, from = Math.max(0, last - 5 - missed.length);
+  const fail = [], byCode = {}, last = store.days.length - 1, from = Math.max(0, last - 5 - missed.length);
   let at = 0, ok = 0, live = 0;
   await Promise.all(Array.from({ length: 6 }, async () => {
     while (at < codes.length) {
       const c = codes[at++];
       try {
-        const rows = await io.trend(c, Math.min(60, 10 + missed.length)), a = store.fl[c] ??= [];
+        const rows = await io.trend(c, FLOW_N), a = store.fl[c] ??= [];
+        byCode[c] = rows;
         while (a.length <= last) a.push(null);
         for (const r of rows) {
           const t = store.days.indexOf(r.day);
@@ -237,8 +275,18 @@ export async function main(now = new Date(), io = { readJson, writeFile, readdir
   if (fail.length > codes.length * 0.03) throw new Error('flow requests failed: ' + fail.length + ' ' + fail.slice(0, 5).join('; '));
   if (ok < main7.size * 0.9 || live < main7.size * 0.8) { console.log('Investor flows for ' + day + ' are not published yet (' + ok + '/' + live + ' of ' + main7.size + '), nothing written'); return null; }
 
+  const settled = day < today || hm >= '18:30', keep = probe.filter(d => d <= day).slice(-FLOW_N), prev = {};
+  for (let k = 0; k < 10; k++) prev[k] = await io.readJson(FLOW_DIR + '/' + k + '.json', null);
+  const shares = investorShares(byCode, keep, adj, (await io.readJson('config/share_events.json', {})).items || {}, prev);
+  let wrote = 0;
+  for (const k in shares) {
+    const o = { asof: day, stage: settled ? 'settled' : 'preliminary', unit: 'shares', source: 'Naver investor trend', ...shares[k] };
+    if (JSON.stringify(o) !== JSON.stringify(prev[k])) { await io.writeFile(FLOW_DIR + '/' + k + '.json', JSON.stringify(o) + '\n'); wrote++; }
+  }
+  console.log('Investor shares ' + keep[0] + '..' + keep.at(-1) + ' | stocks ' + Object.values(shares).reduce((s, f) => s + Object.keys(f.items).length, 0) + ' | files written ' + wrote);
+
   const { full, small } = compute(store, adj, sample, fund), stocks = stockMap(store, adj, fund);
-  const stage = day < today || hm >= '18:30' ? 'settled' : 'preliminary', filled = filledAll.filter(d => full.days.slice(-121).includes(d));
+  const stage = settled ? 'settled' : 'preliminary', filled = filledAll.filter(d => full.days.slice(-121).includes(d));
   const meta = { updated_at: kst.slice(0, 19) + '+09:00', stage, filled, source: 'TradingView KRX close · Naver investor net buying' }, out = o => JSON.stringify({ ...meta, ...o }) + '\n';
   const same = async (p, o) => { const prev = await io.readJson(p, null); return !!prev && out(o) === JSON.stringify({ ...prev, updated_at: meta.updated_at }) + '\n'; };
   if (await same('data/sector-flow.json', full) && await same('data/sector-stocks.json', stocks)) { console.log(day + ' ' + stage + ' unchanged, nothing written'); return { full, small, stocks }; }
