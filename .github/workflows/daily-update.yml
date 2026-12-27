@@ -569,6 +569,12 @@ jobs:
         timeout-minutes: 3
         run: node scripts/update_capital_cost.mjs
 
+      - name: Update composite fair price (intrinsic value + sector PER + PBR model; display only)
+        if: env.STAGE == 'final' || steps.peer_check.outputs.rebuild == 'true'
+        continue-on-error: true
+        timeout-minutes: 2
+        run: node scripts/update_fair_price.mjs
+
       - name: Refresh five-day individual-stock investor net-buy quantities
         if: env.STAGE == 'final'
         continue-on-error: true
@@ -664,7 +670,7 @@ jobs:
           git config user.name "stock-research-bot"
           git config user.email "stock-research-bot@users.noreply.github.com"
 
-          git add config/fundamental_themes.json data/market-data.json data/sector-closes.json data/verified-stock-bars.json data/fundamentals.json data/investor-flow.json data/analyst-research-cache.json data/fin-summary.json data/roic.json data/dividends.json data/fin-quarter.json data/productivity.json data/cost-nature.json data/fundamentals-history.json data/leading-indicators.json data/fair-multiple.json data/capital-cost.json data/detail-index.json data/detail stock-universe.json index.html QA_REPORT.md
+          git add config/fundamental_themes.json data/market-data.json data/sector-closes.json data/verified-stock-bars.json data/fundamentals.json data/investor-flow.json data/analyst-research-cache.json data/fin-summary.json data/roic.json data/dividends.json data/fin-quarter.json data/productivity.json data/cost-nature.json data/fundamentals-history.json data/leading-indicators.json data/fair-multiple.json data/capital-cost.json data/fair-price.json data/detail-index.json data/detail stock-universe.json index.html QA_REPORT.md
           if git diff --cached --quiet; then
             echo "No verified changes"
           else

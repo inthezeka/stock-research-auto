@@ -13,6 +13,7 @@ on:
       - "index.html"
       - "scripts/us-market-ui.js"
       - "scripts/sector-stock-map.js"
+      - "scripts/fair-price-ui.js"
       - "scripts/update_us_market.py"
       - "data/us-market.json"
       - ".github/workflows/market-pages.yml"
