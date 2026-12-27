@@ -1081,6 +1081,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 #deepdive .roic-sub{color:#62738b;font-weight:600;font-size:11px}
 #deepdive .dd-roic-series{grid-column:span 3;min-width:0;display:flex;justify-content:space-around;gap:6px;align-items:center;padding:10px 16px;color:#52647d}
 #deepdive .dd-roic-series[hidden]{display:none}
+#deepdive .top-pick .metrics>.wacc-metric{grid-column:1}#deepdive .dd-roic-series.dd-cap-series{grid-column:span 2}.dd-cap-series small{display:block;margin-top:2px;font-size:11px;line-height:1.4;color:#64748b}.dd-cap-series>.pos>b{color:#067647}.dd-cap-series>.neg>b{color:#B42318}.dd-cap-series>.none>b{color:#8a97a8}
+@media(max-width:1080px){#deepdive .dd-roic-series.dd-cap-series{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr))}.dd-cap-series small{font-size:10px}}
+@media(max-width:560px){#deepdive .dd-roic-series.dd-cap-series{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;padding:5px 9px}}
 #deepdive .top-pick .metrics>.div-metric{grid-column:1}.div-metric .div-sub{font-size:11px;font-weight:600;color:#64748b;white-space:nowrap}
 .dd-div-series small{display:block;margin-top:4px;font-size:11px;line-height:1.4;color:#64748b}.dd-roic-series.dd-div-series>.none>b{color:#8a97a8;font-weight:600}
 @media(max-width:1080px){#deepdive .dd-roic-series.dd-div-series{grid-template-columns:repeat(2,minmax(0,1fr))}.dd-div-series small{margin-top:1px;font-size:10px}}
@@ -2139,6 +2142,9 @@ rules.flow=flowRule();drawRules();
       <div class="metric"><div class="m-label">CAPEX</div><div class="m-val" data-edit data-key="capexCard">—</div><div class="m-help" data-edit data-key="capexHelp">유형자산 투자(연간 확정) · 매출 대비 비중</div></div>
       <div class="metric roic-metric"><div class="m-label">ROIC <span class="roic-sub">투하자본이익률</span></div><div class="m-val" data-key="roicCard">-</div><div class="m-help" data-key="roicBadge"></div><div hidden data-key="roicHelp"></div><div hidden data-key="roicTrend"></div></div>
       <div class="dd-roic-series" id="ddRoicSeries" aria-label="ROIC 연도별 추이"></div>
+      <div class="metric wacc-metric"><div class="m-label">WACC <span class="roic-sub" id="ddWaccSub">가중평균자본비용</span></div><div class="m-val" data-key="waccCard">-</div><div class="m-help" id="ddWaccHelp"></div><div hidden data-key="waccDetail"></div></div>
+      <div class="metric irr-metric"><div class="m-label">IRR <span class="roic-sub">내재수익률</span></div><div class="m-val" data-key="irrCard">-</div><div class="m-help" id="ddIrrHelp"></div><div hidden data-key="irrDetail"></div></div>
+      <div class="dd-roic-series dd-cap-series" id="ddCapSeries" aria-label="ROIC·IRR와 WACC 비교" hidden></div>
       <div class="metric div-metric"><div class="m-label">배당금 <span class="div-sub">최근 3분기</span></div><div class="m-val" data-key="divCard">-</div><div class="m-help" id="ddDivHelp"></div></div>
       <div class="dd-roic-series dd-div-series" id="ddDivSeries" aria-label="분기별 주당 배당금" hidden></div>
     </div>
@@ -2995,6 +3001,18 @@ const ddMetricGlossary={
     "세후 영업이익(NOPLAT) ÷ 기초·기말 평균 영업투하자본 × 100\n자본비용을 지속해서 웃도는지 확인하세요. 증분 ROIC는 추가 투자로 늘어난 이익의 비율입니다. A는 실적, E는 추정치입니다.",
     "화면 등급 기준: 30% 이상 최우수, 15% 이상 우수, 10% 이상 양호, 5% 이상 자본비용 미달 가능, 5% 미만 부진."
   ],
+  "waccCard": [
+    "WACC · 가중평균자본비용",
+    "주주와 채권자가 이 회사에 돈을 대면서 요구하는 연 수익률입니다. ROIC가 이보다 높아야 본업이 가치를 만듭니다.",
+    "자기자본비용 × 자기자본 비중 + 세후 차입이자율 × 차입 비중\n자기자본비용 = 국고채 10년 금리 + 보정 베타 × 시장위험프리미엄 8%",
+    "8%는 한국공인회계사회 가이던스 7~9%의 가운데 값입니다. 베타는 TradingView 5년 베타를 1에 가깝게 보정하고 0.5~2.0으로 제한합니다. 금융 자회사 차입이 큰 회사(자동차, 지주 등)는 낮게 나올 수 있습니다."
+  ],
+  "irrCard": [
+    "IRR · 내재수익률",
+    "지금 종가에 사서 이익이 예상대로 나올 때 기대할 수 있는 연 수익률입니다. WACC보다 높으면 가격이 요구수익률에 비해 싸고, 낮으면 비싸다고 봅니다.",
+    "앞으로 받을 배당과 이익의 현재가치를 지금 주가와 같게 만드는 할인율\n첫 2년은 예상 EPS를 쓰고, 10년째까지 평소 ROE로 돌아간다고 봅니다. 그 뒤 성장은 0입니다. WACC와 비교하도록 차입금을 합친 회사 전체 기준으로 바꿨습니다.",
+    "성장이 오래 이어질 회사는 낮게, 이익이 고점인 회사는 높게 나올 수 있습니다. 매수 신호로 검증한 값이 아닙니다."
+  ],
   "divCard": [
     "배당금 · 최근 3분기",
     "최근에 끝난 3개 분기 동안 배당락이 있었던 주당 현금배당금의 합계(세전)입니다.",
@@ -3012,6 +3030,39 @@ function ddUpdateRoicHistory(profile){
     s.className=(x.est?'est ':'')+(x.v<0?'negative':'');s.textContent=x.year+(x.est?'E':'A');b.textContent=x.v.toFixed(1)+'%';
     bar.style.setProperty('--len',Math.abs(x.v)*100/max+'%');s.append(b,bar);el.append(s);
   });
+}
+let SR_CAP=null;
+function srLoadCapitalCost(){
+  return SR_CAP||(SR_CAP=fetch('data/capital-cost.json?v='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).catch(e=>{console.warn('capital-cost.json load failed',e);SR_CAP=null;return null}));
+}
+// WACC and implied IRR: scripts/update_capital_cost.mjs. Display only, not part of any score.
+async function ddUpdateCapitalCost(profile){
+  const q=k=>document.querySelector('#deepdive [data-key="'+k+'"]'),el=document.getElementById('ddCapSeries'),wh=document.getElementById('ddWaccHelp'),ih=document.getElementById('ddIrrHelp'),sub=document.getElementById('ddWaccSub');
+  const w=q('waccCard'),i=q('irrCard'),wd=q('waccDetail'),id=q('irrDetail');if(!el||!w||!i||!wh||!ih||!wd||!id)return;
+  const code=String(profile.stock_code||'').replace(/\D/g,'').padStart(6,'0');
+  el.dataset.code=code;el.hidden=true;el.replaceChildren();w.textContent=i.textContent='-';wh.textContent=ih.textContent=wd.textContent=id.textContent='';
+  const [data]=await Promise.all([srLoadCapitalCost(),srLoadRoic()]);if(el.dataset.code!==code)return;
+  const o=data?.items?.[code],m=data?.meta||{};
+  sub.textContent=o?.fin?'자기자본비용':'가중평균자본비용';
+  if(!o){w.textContent=i.textContent='N/A';wh.textContent=ih.textContent=data?'계산에 필요한 자료 없음':'자료를 불러오지 못했습니다';return}
+  const f=(v,k=1)=>Number(v).toFixed(k)+'%',r1=v=>Math.round(v*10)/10,day=String(m.asof||'').replaceAll('-','.'),cons=o.s==='C';
+  w.textContent=f(o.w);
+  wh.textContent=o.fin?'금융업은 차입이 영업 재료라 자기자본비용만 봅니다':'자기자본 '+f(o.ke)+' × '+f(o.we,0)+' + 차입 '+f(o.kd)+' × '+f(100-Math.round(o.we),0);
+  wd.textContent=['자기자본비용 '+f(o.ke)+' = 국고채 10년 '+f(m.rf,2)+' + 베타 '+o.ba.toFixed(2)+' × '+m.mrp+'%','5년 베타 '+o.b.toFixed(2)+' → 보정 '+o.ba.toFixed(2),
+    o.fin?'':'세후 차입이자율 '+f(o.kd)+' · 차입 비중 '+f(100-o.we),'시장위험프리미엄 '+(m.mrp_range||[]).join('~')+'%면 '+f(o.wl)+' ~ '+f(o.wh),day+' 종가 기준'].filter(Boolean).join('\n');
+  const has=Number.isFinite(o.i);
+  i.textContent=has?f(o.i):'N/A';
+  ih.textContent=has?(cons?'컨센서스 EPS 기준':'추정치 없음 · 최근 실적 기준'):o.why||'계산 불가';
+  if(has)id.textContent=[o.fin?'':'주주 몫 '+f(o.ie)+' → 회사 전체 '+f(o.i),'평소 ROE 가정 '+f(o.r)+' (자사 5년 평균과 업종 중앙값의 평균)',day+' 종가 '+Math.round(o.p).toLocaleString('ko-KR')+'원 · '+(cons?'컨센서스 EPS':'최근 실적 EPS')].filter(Boolean).join('\n');
+  const add=(label,value,note,cls)=>{const s=document.createElement('span'),b=document.createElement('b'),n=document.createElement('small');s.textContent=label;b.textContent=value;n.textContent=note;s.className=cls||'';s.append(b,n);el.append(s)};
+  const base=o.fin?'자본비용':'WACC',gap=(label,v,yes,no)=>{const g=r1(r1(v)-r1(o.w));add(label+' − '+base,(g>0?'+':g<0?'−':'')+Math.abs(g).toFixed(1)+'%p',Math.abs(g)<1?'자본비용과 비슷':g>0?yes:no,Math.abs(g)<1?'':g>0?'pos':'neg')};
+  const r=SR_ROIC?.items?.[code]||profile.detailItem?._detail?.roic,V=r?.roic||[];
+  let a=-1;V.forEach((v,k)=>{if(!r.est?.[k]&&Number.isFinite(v))a=k});
+  const e=V.findIndex((v,k)=>r.est?.[k]&&Number.isFinite(v)&&k>a);
+  if(a>=0)gap(r.periods[a]+'A ROIC',V[a],'자본비용보다 더 벌었음','자본비용만큼 못 벌었음');
+  if(e>=0)gap(r.periods[e]+'E ROIC',V[e],'자본비용보다 더 벌 전망','자본비용에 못 미칠 전망');
+  if(has){gap('IRR',o.i,'요구수익률보다 높음','요구수익률보다 낮음');if(Number.isFinite(o.il))add('이익 30% 감소 시 IRR',f(o.il),cons?'추정치보다 30% 적을 때':'최근 실적보다 30% 적을 때')}
+  el.hidden=!el.children.length;
 }
 let SR_DIV=null;
 function srLoadDividends(){
@@ -3073,7 +3124,7 @@ function ddInitMetricTips(){
     const val=card.querySelector('.m-val')?.innerText.trim().replaceAll('\n',' ');
     const help=card.querySelector('.m-help')?.textContent?.trim();
     const list=[val];
-    if(key==='roicCard'){
+    if(key==='roicCard'||key==='waccCard'||key==='irrCard'){
       list.push(...[...card.querySelectorAll('.roic-chip')].map(c=>c.textContent),...Array.from(card.querySelectorAll('[hidden][data-key]')).map(c=>c.textContent));
     }else if(key==='epsCard'||key==='capexCard'||key==='divCard'||card.hasAttribute('data-ratio'))list.push(help);
     if(card.dataset.valuationNote&&card.dataset.valuationNote!==help&&card.dataset.valuationNote.includes(' · '))list.push(card.dataset.valuationNote);
@@ -3464,6 +3515,7 @@ function applyProfileText(profile){
   srDisplayStockDay(profile);
   srDisplayValuations(profile);
   ddUpdateRoicHistory(profile);
+  ddUpdateCapitalCost(profile);
   ddUpdateDividends(profile);
   krBands(profile);
   updateProfileLinks(profile);srApplyFundScoreColor(profile);calcRR();applyTradingStateColors();srApplyRiskLevelClasses(document.getElementById('catalyst')||document);srRenderFundamentalDetail(profile);srRenderEarningsTrend(profile);srRefreshMarginCards(profile);srRenderAnalystResearch(profile);srLoadCapitalDisclosureRisk(profile);srRenderDeepDiveInvestorFlow(profile);srRenderAnnualConsensus(profile.fundItem||srFundItem(profile.stock_code));srRenderFundExtras(profile);
