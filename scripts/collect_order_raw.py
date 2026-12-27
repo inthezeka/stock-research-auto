@@ -26,7 +26,7 @@ PAUSE = float(os.environ.get("ORDER_PAUSE", "1.0"))
 BUDGET = float(os.environ.get("ORDER_BUDGET", "16000"))
 DEADLINE = time.time() + BUDGET
 FAILS = [0]
-KEY = re.compile(r"수\s*주\s*(총\s*액|잔|금\s*액|일\s*자|현\s*황|상\s*황)|계\s*약\s*잔|도\s*급\s*(금\s*)?액|잔\s*고|기\s*납\s*품")
+KEY = re.compile(r"수\s*주\s*(총\s*액|잔|금\s*액|일\s*자|현\s*황|상\s*황)|계\s*약\s*잔|도\s*급\s*(금\s*)?액|잔\s*고|기\s*납\s*품|기\s*초.{0,200}기\s*말")
 
 
 class Blocked(RuntimeError):
