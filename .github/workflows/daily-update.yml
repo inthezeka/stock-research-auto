@@ -658,6 +658,11 @@ jobs:
       - name: Sync embedded fallback
         run: python scripts/embed_fallback.py
 
+      - name: Refresh independent FLOW 06 research snapshot
+        continue-on-error: true
+        timeout-minutes: 2
+        run: node scripts/update_cta.mjs
+
       - name: Validate project
         run: python scripts/validate_project.py
 
@@ -670,6 +675,7 @@ jobs:
           git config user.name "stock-research-bot"
           git config user.email "stock-research-bot@users.noreply.github.com"
 
+          if [ -f data/cta-position.json ]; then git add data/cta-position.json; fi
           git add config/fundamental_themes.json data/market-data.json data/sector-closes.json data/verified-stock-bars.json data/fundamentals.json data/investor-flow.json data/analyst-research-cache.json data/fin-summary.json data/roic.json data/dividends.json data/fin-quarter.json data/productivity.json data/cost-nature.json data/fundamentals-history.json data/leading-indicators.json data/fair-multiple.json data/capital-cost.json data/fair-price.json data/detail-index.json data/detail stock-universe.json index.html QA_REPORT.md
           if git diff --cached --quiet; then
             echo "No verified changes"
