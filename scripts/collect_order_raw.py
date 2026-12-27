@@ -213,6 +213,8 @@ def run_fetch(shard, n):
                 out_p.write_text(json.dumps(raw, ensure_ascii=False), encoding="utf-8")
     except Blocked:
         print("blocked: stop", flush=True)
+        if done < 20:
+            sys.exit("DART does not answer this runner: re-run the job")
     out_p.write_text(json.dumps(raw, ensure_ascii=False), encoding="utf-8")
     print("stocks", len(raw), "fetched", done, flush=True)
 
