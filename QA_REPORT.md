@@ -2,7 +2,7 @@
 
 - passed: **True**
 - errors: **0**
-- warnings: **2**
+- warnings: **1**
 - market date: **2026-12-29**
 - Fundamental universe: **984** · scored **982**
 - Consensus coverage: **533** · Revision coverage **464**
@@ -11,4 +11,3 @@
 
 ## Warnings
 - 2 stocks without any fundamentals
-- stock-universe as_of 2026-12-28 != market_date 2026-12-29
