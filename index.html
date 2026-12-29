@@ -1256,58 +1256,64 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 <style>@media(max-width:900px){#fundExtras .fund-row-badges .frb{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;border-radius:9px}}</style>
 <script src="./scripts/room-compare.js?v=20261225-1"></script>
 <script src="./scripts/sector-stock-map.js?v=20261227-1"></script>
+
+<link rel="stylesheet" href="./room-headings.css?v=20261229-1">
 </head>
 <body>
 <!-- BUILD: stock-room-deepdive-earnings-chart-v45-20261017 -->
 <div class="app" id="app">
 <aside class="sidebar" id="sidebar">
   <div class="brand">MY Stock Room</div>
-  <div class="brand-sub">Discovery · Growth · Valuation · Estimates · Fundamental</div>
+  <div class="brand-sub">KOREA EQUITY RESEARCH</div>
   <nav class="nav" id="nav">
-    <div class="nav-group">MARKET SELECT</div>
-    <a href="./markets.html"><span class="nav-num">↗</span>시장선택</a>
-    <a href="./us.html"><span class="nav-num">$</span>미국주식 · US</a>
+    <div class="nav-group">시장과 지표</div>
+    <a href="./markets.html"><span class="nav-num">↗</span>시장 선택</a>
+    <a href="./us.html"><span class="nav-num">$</span>미국주식</a>
     <a href="./leading.html"><span class="nav-num" aria-hidden="true">◎</span>선행지표</a>
     <a href="./market-check.html"><span class="nav-num" aria-hidden="true">✓</span>매수 환경 체크</a>
-    <div class="nav-group">OVERVIEW</div>
-    <a href="#home" class="active"><span class="nav-num">01</span>HOME</a>
-    <a href="#market"><span class="nav-num">02</span>MARKET</a>
-    <a href="#sector"><span class="nav-num">03</span>SECTOR</a>
-    <a href="#screening"><span class="nav-num">04</span>SCREENING</a>
-    <div class="nav-group">TOP PICK</div>
-    <a href="#deepdive"><span class="nav-num">05</span>DEEP DIVE</a>
-    <a href="#catalyst"><span class="nav-num">06</span>CATALYST / RISK</a>
-    <div class="nav-group">FRAMEWORK</div>
-    <a href="#sources"><span class="nav-num">07</span>SOURCE RULE</a>
+    <a href="#home" class="active"><span class="nav-num">KR</span>국내주식</a>
+    <div class="nav-group">시장과 섹터</div>
+    <a href="#market" data-step="01">오늘의 시장 판단</a>
+    <a href="#sentiment" data-step="02">공포탐욕지수</a>
+    <a href="#leadSector" data-step="03">현재 주도 섹터</a>
+    <a href="#sector" data-step="04">섹터 투자점수</a>
+    <div class="nav-group">종목 분석</div>
+    <a href="#screening" data-step="05">펀더멘털 종목 선정</a>
+    <a href="#deepdive" data-step="06">종목 상세 분석</a>
+    <a href="#stock-flow-section" data-step="07">투자자별 수급 분석</a>
+    <a href="#analyst-research" data-step="08">증권사 리포트</a>
+    <a href="#catalyst" data-step="09">주가 촉매와 위험 요인</a>
+    <div class="nav-group">참고 자료</div>
+    <a href="#sources" data-step="10">자료 출처와 기준</a>
   </nav>
 </aside>
 
 <main class="content">
 <header class="header">
-  <div class="header-left"><button class="hamb" onclick="toggleMenu()">☰</button><div class="chapter" id="chapter">HOME</div></div><div class="header-actions"><div id="krQuickSearch" role="search" aria-label="국내 종목 빠른 검색">
+  <div class="header-left"><button class="hamb" onclick="toggleMenu()">☰</button><div class="chapter" id="chapter">국내주식</div></div><div class="header-actions"><div id="krQuickSearch" role="search" aria-label="국내 종목 빠른 검색">
     <div class="kqs-field"><button type="button" id="kqsGo" aria-label="종목 검색 실행"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></svg></button><input id="kqsInput" type="search" role="combobox" aria-label="상단 종목 검색" aria-autocomplete="list" aria-expanded="false" aria-controls="kqsList" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="종목명 또는 종목코드 검색"></div>
     <div id="kqsBox" hidden><div id="kqsMsg" role="status"></div><div id="kqsList" role="listbox" aria-label="종목 검색 결과"></div></div>
   </div><a class="btn secondary" href="./markets.html" style="text-decoration:none">시장 선택</a><a class="btn primary" href="./us.html" style="text-decoration:none">미국장 ↗</a></div>
 </header>
 <div class="update-strip"><span class="update-dot"></span><span>정보 업데이트</span><b id="topUpdatedText">-</b><span>· KST</span></div>
 
-<section id="home" class="hero hero-room section-track" data-name="HOME">
+<section id="home" class="hero hero-room section-track" data-name="국내주식">
   <div class="room-title-wrap">
     <h1 class="room-title">MY Stock Room</h1>
   </div>
 </section>
 
-<section id="market" class="section-track" data-name="MARKET">
-  <div class="section-head"><div><h2 class="section-title">① 오늘의 시장 판단</h2><p class="section-desc">거시환경과 수급을 먼저 보고 종목 추천의 공격성을 조절합니다.</p></div><a class="mc-link" href="./market-check.html" style="flex:none;display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border:1px solid #d4dfed;border-radius:10px;background:#fff;color:#175fc6;font-size:13.5px;font-weight:850;line-height:1.4;text-decoration:none;white-space:nowrap">매수 환경 체크 ›</a></div>
+<section id="market" class="section-track" data-name="01 오늘의 시장 판단">
+  <div class="section-head"><div><h2 class="section-title" data-step="01">오늘의 시장 판단</h2><p class="section-desc">주요 지수와 금리, 투자자 수급으로 오늘의 시장 환경을 살펴봅니다.</p></div><a class="mc-link" href="./market-check.html" style="flex:none;display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border:1px solid #d4dfed;border-radius:10px;background:#fff;color:#175fc6;font-size:13.5px;font-weight:850;line-height:1.4;text-decoration:none;white-space:nowrap">매수 환경 체크 ›</a></div>
   <div class="grid-5">
-    <div class="card kpi"><div class="label">KOSPI</div><div class="value" data-edit data-key="kospi">7,004</div><div class="delta up" data-edit data-key="kospiDelta">+0.46% · 10/02</div><div class="market-flow" data-edit data-key="kospiFlow">외국인 -1,367억 · 기관 +3,814억</div><a class="kpi-more" href="./investor-trend.html">수급상세 ›</a></div>
+    <div class="card kpi"><div class="label">KOSPI</div><div class="value" data-edit data-key="kospi">7,004</div><div class="delta up" data-edit data-key="kospiDelta">+0.46% · 10/02</div><div class="market-flow" data-edit data-key="kospiFlow">외국인 -1,367억 · 기관 +3,814억</div><a class="kpi-more" href="./investor-trend.html">수급 상세 ›</a></div>
     <div class="card kpi"><div class="label">KOSDAQ</div><div class="value" data-edit data-key="kosdaq">893</div><div class="delta down" data-edit data-key="kosdaqDelta">-0.11% · 10/02</div><div class="market-flow" data-edit data-key="kosdaqFlow">외국인 -1,742억 · 기관 +937억</div></div>
     <div class="card kpi"><div class="label">NASDAQ</div><div class="value" data-edit data-key="nasdaq">27,477</div><div class="delta up" data-edit data-key="nasdaqDelta">+1.05% · 10/05</div></div>
     <div class="card kpi"><div class="label">USD/KRW 환율</div><div class="value" data-edit data-key="fx">1,351</div><div class="delta up" data-edit data-key="fxDelta">-7.8원 · 원화 강세</div></div>
     <div class="card kpi"><div class="label">US 10Y</div><div class="value" data-edit data-key="us10y">5.3%</div><div class="delta down" data-edit data-key="us10yDelta">고금리 부담 지속</div></div>
   </div>
   <div class="card" id="foreignWeekly" role="region" aria-labelledby="fwTitle">
-    <div class="fw-top"><h3 id="fwTitle"><span>FOREIGN</span>외국인 누적 순매수선 · 4주 이평</h3><div class="fw-tabs" role="group" aria-label="시장 선택"><button type="button" data-fw="KOSPI" aria-pressed="true">코스피</button><button type="button" data-fw="KOSDAQ" aria-pressed="false">코스닥</button></div></div>
+    <div class="fw-top"><h3 id="fwTitle"><span>FOREIGN</span> 외국인 누적 순매수선 · 4주 이동평균</h3><div class="fw-tabs" role="group" aria-label="시장 선택"><button type="button" data-fw="KOSPI" aria-pressed="true">코스피</button><button type="button" data-fw="KOSDAQ" aria-pressed="false">코스닥</button></div></div>
     <div class="fw-body"><p class="fw-empty">외국인 수급 데이터를 불러오는 중입니다.</p></div>
   </div>
 <style>
@@ -1560,7 +1566,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 })();
 </script>
   <div class="card" id="creditCard" role="region" aria-labelledby="creditCardTitle">
-    <div class="cr-top"><h3 id="creditCardTitle"><span>CREDIT</span>신용잔고 · 증시자금</h3><span class="cr-date" id="creditCardDate">금융투자협회 FreeSIS</span></div>
+    <div class="cr-top"><h3 id="creditCardTitle"><span>CREDIT</span> 신용잔고 · 증시자금</h3><span class="cr-date" id="creditCardDate">금융투자협회 FreeSIS</span></div>
     <div class="cr-body"><p class="cr-empty">신용잔고 데이터를 불러오는 중입니다.</p></div>
   </div>
 <style>
@@ -1686,11 +1692,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
   load().then(render).catch(()=>{body.innerHTML='<p class="cr-empty">신용잔고 데이터를 불러오지 못했습니다. 금융투자협회 FreeSIS 공개 후 다시 반영됩니다.</p>'});
 })();
 </script>
-</section>
-
 
 <div class="card" id="flow05" role="region" aria-labelledby="flow05-title">
-  <div class="f5-top"><h2 id="flow05-title"><span>FLOW 05</span> 주간 선물 수급</h2><span class="f5-date">장 마감 후 갱신 · 실시간 아님</span></div>
+  <div class="f5-top"><h3 id="flow05-title"><span>FLOW 05</span> 주간 선물 수급</h3><span class="f5-date">장 마감 후 갱신 · 실시간 아님</span></div>
   <div class="f5-sig" role="group" aria-label="규칙 해당 여부"></div>
   <p class="f5-signote">수급은 코스피200 선물 순매수 금액으로 판정해, 계약 수로 계산한 아래 성과표와 일부 날짜가 다를 수 있습니다. 과거 연구 참고이며 매매 규칙이 아닙니다.</p>
   <div class="f5-bar"><label>누적 기간 <select name="flow05N" aria-label="누적 거래일 수"><option value="2">2거래일</option><option value="3">3거래일</option><option value="4">4거래일</option><option value="5" selected>5거래일</option><option value="6">6거래일</option><option value="7">7거래일</option><option value="8">8거래일</option><option value="9">9거래일</option><option value="10">10거래일</option><option value="11">11거래일</option><option value="12">12거래일</option><option value="13">13거래일</option><option value="14">14거래일</option><option value="15">15거래일</option><option value="16">16거래일</option><option value="17">17거래일</option><option value="18">18거래일</option><option value="19">19거래일</option><option value="20">20거래일</option></select></label><small>단위: 억원 · <strong class="buy">+ 순매수</strong> / <strong class="sell">− 순매도</strong></small><div class="f5-vk"></div></div>
@@ -1858,15 +1862,16 @@ rules.flow=flowRule();drawRules();
 </div>
 
 <div id="cta" class="card" role="region" aria-labelledby="cta-title" style="scroll-margin-top:84px;margin:18px 0">
-  <div class="ct-head"><h2 id="cta-title"><span>FLOW 06</span> CTA·헤지펀드 수급 추정</h2></div>
+  <div class="ct-head"><h3 id="cta-title"><span>FLOW 06</span> CTA·헤지펀드 수급 추정</h3></div>
   <div id="cta-content" aria-live="polite"><p>수급과 공시 자료를 불러오는 중입니다.</p></div>
 </div>
 <script defer src="scripts/cta-panel.js?v=20261227-3"></script>
+</section>
 
-<section id="sentiment" class="section-track" data-name="MARKET SENTIMENT">
+<section id="sentiment" class="section-track" data-name="02 공포탐욕지수">
   <div class="section-head">
     <div>
-      <h2 class="section-title">①-1 <span class="fg-en">Market Sentiment · </span>공포탐욕지수</h2>
+      <h2 class="section-title" data-step="02">공포탐욕지수</h2>
       <p class="section-desc">국내 종합은 코스피와 코스닥 점수의 단순평균입니다.</p>
     </div>
     <span class="score-pill" id="krSentAsOf">국내 거래일 기준</span>
@@ -1957,7 +1962,7 @@ rules.flow=flowRule();drawRules();
 </section>
 
 <!-- 현재 주도 섹터: data/sector-lead.json (scripts/update_sector_flow.mjs, 평일 16:25·19:50 KST), 상세는 sector-flow.html -->
-<section id="leadSector" class="section-track" data-name="LEADING SECTOR">
+<section id="leadSector" class="section-track" data-name="03 현재 주도 섹터">
 <style>
 #leadSector .ls-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 #leadSector .ls-tile{display:block;min-width:0;padding:16px 18px;border:1px solid var(--border);border-radius:14px;background:#fff;color:var(--navy);text-decoration:none;box-shadow:0 3px 12px rgba(15,23,42,.025);word-break:keep-all;font-variant-numeric:tabular-nums}
@@ -1973,7 +1978,7 @@ rules.flow=flowRule();drawRules();
 </style>
   <div class="section-head">
     <div>
-      <h2 class="section-title">①-2 현재 주도 섹터</h2>
+      <h2 class="section-title" data-step="03">현재 주도 섹터</h2>
       <p class="section-desc" id="lsDesc">최근 5거래일 수익률 상위 5개 섹터입니다. 섹터를 누르면 상세 페이지에서 외국인 수급과 포지셔닝맵을 볼 수 있습니다.</p>
     </div>
     <a class="ls-more" href="./sector-flow.html">섹터 수급 상세 ›</a>
@@ -1998,10 +2003,10 @@ rules.flow=flowRule();drawRules();
 </script>
 </section>
 
-<section id="sector" class="section-track" data-name="SECTOR">
+<section id="sector" class="section-track" data-name="04 섹터 투자점수">
   <div class="section-head">
     <div>
-      <h2 class="section-title">② 섹터 투자점수</h2>
+      <h2 class="section-title" data-step="04">섹터 투자점수</h2>
       <p class="section-desc"><span data-kr-coverage>편입 종목 확인 중</span>의 실적과 추정치로 평가합니다. 각 지표를 전체 섹터 내 백분위로 환산한 뒤 배점을 적용합니다. <b>주가 수익률과 자료 커버리지는 투자점수에 넣지 않습니다.</b></p>
     </div>
   </div>
@@ -2050,18 +2055,18 @@ rules.flow=flowRule();drawRules();
   <p class="note" id="sectorCapNote" style="margin:6px 2px 0"></p>
 </section>
 
-<section id="screening" class="section-track" data-name="SCREENING">
+<section id="screening" class="section-track" data-name="05 펀더멘털 종목 선정">
   <div class="section-head">
     <div>
-      <h2 class="section-title">③ 종목 선정 · Fundamental</h2>
-      <p class="section-desc"><span data-kr-coverage>편입 종목 확인 중</span>의 <b>Fundamental 점수</b>를 높은 순으로 정렬합니다. <b>추천 TOP 20</b>은 이 중 추천 자격을 충족한 종목만 보여 줍니다. <span id="fundModelMeta"></span></p>
+      <h2 class="section-title" data-step="05">펀더멘털 종목 선정</h2>
+      <p class="section-desc"><span data-kr-coverage>편입 종목 확인 중</span>의 <b>펀더멘털 점수</b>를 높은 순으로 정렬합니다. <b>추천 TOP 20</b>은 이 중 추천 자격을 충족한 종목만 보여 줍니다. <span id="fundModelMeta"></span></p>
     </div>
   </div>
 
   <div class="card stock-search-card">
     <div class="stock-search-head">
       <div>
-        <div class="stock-search-title">🔎 종목검색 · KOSPI / KOSDAQ</div>
+        <div class="stock-search-title">종목 검색 · KOSPI·KOSDAQ</div>
         <div class="stock-search-desc">검색 종목을 선택하면 아래 상세분석이 해당 종목의 Fundamental 기준으로 바뀝니다. 분석 대상 외 종목은 점수 없이 재무 데이터만 표시합니다.</div>
       </div>
       <span class="tag blue search-result-badge" id="stockSearchBadge">SEARCH RESULT</span>
@@ -2082,7 +2087,7 @@ rules.flow=flowRule();drawRules();
   <div id="fundamentalPanel" class="screening-panel active">
     <div class="card fund-theme-card">
       <div class="sector-universe-head">
-        <h3 class="subhead" style="margin:0">① Fundamental Sector</h3>
+        <h3 class="subhead" style="margin:0">섹터와 지수 선택</h3>
         <span id="sectorUpdateStatus">섹터 데이터 확인 중...</span>
       </div>
       <div id="fundThemeList" aria-label="통합 섹터 선택">
@@ -2119,7 +2124,7 @@ rules.flow=flowRule();drawRules();
       <span class="scan-status" id="fundamentalScanStatus">Fundamental 데이터를 불러오는 중입니다...</span>
     </div>
     <div class="card">
-      <h3 class="subhead" id="fundThemeTop10Title">② Fundamental · 추천 TOP 20</h3>
+      <h3 class="subhead" id="fundThemeTop10Title">펀더멘털 추천 TOP 20</h3>
       <div id="fundRankModes" class="fund-market-filter" role="group" aria-label="Fundamental 목록 선택">
         <button type="button" class="fund-market-btn active" data-fund-mode="recommend" aria-pressed="true">추천 TOP 20</button>
         <button type="button" class="fund-market-btn" data-fund-mode="score" aria-pressed="false">점수순 TOP 20</button>
@@ -2154,8 +2159,9 @@ rules.flow=flowRule();drawRules();
   </div>
 </section>
 
-<section id="deepdive" class="section-track" data-name="TOP PICK DEEP DIVE">
-  <div class="note" style="margin-bottom:12px">상단 Fundamental 목록 또는 종목검색에서 종목을 선택하면 이 영역의 상세분석이 해당 종목 기준으로 변경됩니다.</div>
+<section id="deepdive" class="section-track" data-name="06 종목 상세 분석">
+  <div class="section-head"><div><h2 class="section-title" data-step="06">종목 상세 분석</h2>
+    <p class="section-desc">순위표나 검색 결과에서 종목을 선택하면 해당 종목의 점수와 실적, 적정 주가를 볼 수 있습니다.</p></div></div>
   <div id="fundamentalScoreDetail" class="card fund-score-detail" style="display:none;margin-bottom:14px"></div>
   <div class="card top-pick">
     <div class="top-pick-head"><div><span class="medal" id="selectedPickBadge">분석 종목</span><div class="stock-title-line"><div class="company-name" data-edit data-key="topPickName">삼성전기</div><span id="krMarketCap" aria-live="polite"></span><div id="stockDayCash" aria-label="종목 일별 투자자 수급" aria-live="polite"></div></div><div class="ticker" data-edit data-key="topPickTicker">009150 · KOSPI · 기준일 2026.10.02</div></div><div class="fund-head-values"><span class="score-pill fund-score-interest" id="topFundScorePill" data-edit data-key="topPickScore">92 / Strong Buy</span><span id="topFundRank" aria-live="polite" hidden></span></div></div>
@@ -2206,11 +2212,11 @@ rules.flow=flowRule();drawRules();
 
   <div id="fundExtras" class="card fund-extras" style="margin-top:14px;display:none"></div>
   <div class="grid-2" style="margin-top:14px">
-    <div class="card"><h3 class="subhead">기업개요 / 경쟁우위</h3><div class="facts"><div class="fact-row"><span>주요 사업</span><b data-edit data-key="business">MLCC · FCBGA/패키지기판 · 카메라모듈</b></div><div class="fact-row"><span>주요 고객</span><b data-edit data-key="customers">글로벌 CSP/Big Tech · 모바일 · 전장 고객 (일부 비공개)</b></div><div class="fact-row"><span>경쟁사</span><b data-edit data-key="competitors">Murata · Taiyo Yuden · TDK · 글로벌 FCBGA 업체</b></div><div class="fact-row"><span>경쟁우위</span><b data-edit data-key="moat">AI 서버용 고사양 MLCC LTA + 고부가 FCBGA 동시 확대</b></div><div class="fact-row"><span>진입장벽</span><b data-edit data-key="barrier">고신뢰성 품질·고객 Qualification·대규모 CAPEX·공정 Know-how</b></div></div></div>
+    <div class="card"><h3 class="subhead">기업 개요와 경쟁 우위</h3><div class="facts"><div class="fact-row"><span>주요 사업</span><b data-edit data-key="business">MLCC · FCBGA/패키지기판 · 카메라모듈</b></div><div class="fact-row"><span>주요 고객</span><b data-edit data-key="customers">글로벌 CSP/Big Tech · 모바일 · 전장 고객 (일부 비공개)</b></div><div class="fact-row"><span>경쟁사</span><b data-edit data-key="competitors">Murata · Taiyo Yuden · TDK · 글로벌 FCBGA 업체</b></div><div class="fact-row"><span>경쟁우위</span><b data-edit data-key="moat">AI 서버용 고사양 MLCC LTA + 고부가 FCBGA 동시 확대</b></div><div class="fact-row"><span>진입장벽</span><b data-edit data-key="barrier">고신뢰성 품질·고객 Qualification·대규모 CAPEX·공정 Know-how</b></div></div></div>
     <div class="card earnings-chart-card">
       <div class="earnings-chart-head">
         <div>
-          <h3 class="subhead" style="margin:0">분기 실적 Trend</h3>
+          <h3 class="subhead" style="margin:0">분기 실적 추이</h3>
           <div class="earnings-chart-sub">매출 막대 · OPM 꺾은선 · E는 Consensus/추정치</div>
         </div>
         <div class="earnings-chart-legend"><span class="legend-bar"></span>매출 <span class="legend-line"></span>OPM</div>
@@ -2221,7 +2227,7 @@ rules.flow=flowRule();drawRules();
   </div>
 
   <div class="grid-2 fin-tables" style="margin-top:14px">
-  <div class="card"><h3 class="subhead">분기 실적 (최근 5분기 + 다음 분기 E)</h3>
+  <div class="card"><h3 class="subhead">분기 실적 · 최근 5분기와 다음 분기 예상치</h3>
   <div class="table-wrap"><table class="table"><thead><tr><th>분기</th><th>매출</th><th>영업이익</th><th>OPM</th><th>순이익</th><th>EPS</th><th>QoQ</th></tr></thead><tbody>
     <tr><td data-edit data-key="y1">—</td><td data-edit data-key="rev1">—</td><td data-edit data-key="op1a">—</td><td data-edit data-key="opm1">—</td><td data-edit data-key="ni1">—</td><td data-edit data-key="eps1">—</td><td data-edit data-key="yoy1">—</td></tr>
     <tr><td data-edit data-key="y2">—</td><td data-edit data-key="rev2">—</td><td data-edit data-key="op2a">—</td><td data-edit data-key="opm2">—</td><td data-edit data-key="ni2">—</td><td data-edit data-key="eps2">—</td><td data-edit data-key="yoy2">—</td></tr>
@@ -2230,26 +2236,26 @@ rules.flow=flowRule();drawRules();
     <tr><td data-edit data-key="y5">—</td><td data-edit data-key="rev5">—</td><td data-edit data-key="op5a">—</td><td data-edit data-key="opm5">—</td><td data-edit data-key="ni5">—</td><td data-edit data-key="eps5">—</td><td data-edit data-key="yoy5">—</td></tr>
     <tr><td data-edit data-key="y6">—</td><td data-edit data-key="rev6">—</td><td data-edit data-key="op6a">—</td><td data-edit data-key="opm6">—</td><td data-edit data-key="ni6">—</td><td data-edit data-key="eps6">—</td><td data-edit data-key="yoy6">—</td></tr>
   </tbody></table></div></div>
-  <div class="card"><h3 class="subhead">연간 실적 · Consensus (FY+2까지)</h3>
+  <div class="card"><h3 class="subhead">연간 실적과 컨센서스 · FY+2까지</h3>
   <div class="table-wrap"><table class="table annual-consensus-table"><thead><tr><th>연도</th><th>매출</th><th>영업이익</th><th>OPM</th><th>순이익</th><th>EPS</th><th>영업이익 YoY</th></tr></thead><tbody id="annualConsensusBody"><tr><td colspan="7">종목을 선택하면 표시됩니다.</td></tr></tbody></table></div></div>
   </div>
   <p class="note" style="margin-top:10px" data-edit data-key="financialNote">분기·연간 실적은 Naver Stock(FnGuide) 공시 실적과 Consensus(E)입니다.</p>
 </section>
 
-<section id="stock-flow-section" class="section-track" data-name="INVESTOR FLOW">
+<section id="stock-flow-section" class="section-track" data-name="07 투자자별 수급 분석">
   <div class="section-head">
     <div>
-      <div class="flow-section-heading"><h2 class="section-title">투자자별 수급 분석</h2><span class="flow-only-tag">최근 5 · 20 · 60거래일</span></div>
+      <div class="flow-section-heading"><h2 class="section-title" data-step="07">투자자별 수급 분석</h2><span class="flow-only-tag">최근 5 · 20 · 60거래일</span></div>
       <p class="section-desc">외국인 · 기관 · 개인의 최근 5일, 20일, 60거래일 순매수 수량과 누적 추이를 비교합니다. 수급 기준일은 주가 기준일과 다를 수 있습니다. 참고용 자료이며 매매 신호가 아닙니다.</p>
     </div>
   </div>
   <div id="stockInvestorFlow" class="card flow-card" aria-live="polite">종목을 선택하면 수급 자료를 표시합니다.</div>
 </section>
 
-<section id="analyst-research" class="section-track" data-name="ANALYST RESEARCH">
+<section id="analyst-research" class="section-track" data-name="08 증권사 리포트">
   <div class="section-head">
     <div>
-      <h2 class="section-title">최근 3개월 증권사 애널리스트 리포트</h2>
+      <h2 class="section-title" data-step="08">증권사 리포트</h2>
       <p class="section-desc">선택 종목의 최근 3개월 증권사 리포트 핵심 내용과 목표주가를 자동으로 갱신합니다.</p>
     </div>
   </div>
@@ -2274,21 +2280,21 @@ rules.flow=flowRule();drawRules();
   </div>
 </section>
 
-<section id="catalyst" class="section-track" data-name="CATALYST / RISK">
-  <div class="section-head"><div><h2 class="section-title">Catalyst & Risk</h2><p class="section-desc">선택 종목의 실적·Consensus·정성 Keypoint·Valuation·구조를 조합해 Catalyst와 Risk를 자동 갱신합니다.</p></div></div>
+<section id="catalyst" class="section-track" data-name="09 주가 촉매와 위험 요인">
+  <div class="section-head"><div><h2 class="section-title" data-step="09">주가 촉매와 위험 요인</h2><p class="section-desc">선택 종목의 실적, 컨센서스, 밸류에이션과 사업 구조를 바탕으로 주가에 영향을 줄 일정과 위험 요인을 정리합니다.</p></div></div>
   <div class="two-col">
-    <div class="card"><h3 class="subhead">Catalyst Timeline</h3><div class="facts"><div class="fact-row"><span><span class="tag green">1~3개월</span></span><b data-edit data-key="shortCat">10/28 예상 3Q 실적 · MLCC 판가/믹스 · 추가 LTA</b></div><div class="fact-row"><span><span class="tag blue">3~6개월</span></span><b data-edit data-key="midCat">2027년 1월 LTA 공급 개시 · FCBGA 증설 가시화</b></div><div class="fact-row"><span><span class="tag purple">6~24개월</span></span><b data-edit data-key="longCat">AI 서버 MLCC 비중 확대 · FCBGA 고객 확장 · 전장 고부가</b></div></div></div>
-    <div class="card"><h3 class="subhead">Risk Matrix</h3><div class="risk-grid"><div class="risk-row"><b data-edit data-key="risk1">Valuation 부담 / Multiple 압축</b><span class="risk-level medium" data-edit data-key="risk1P">가능성 H</span><span class="risk-level high" data-edit data-key="risk1I">영향 H</span></div><div class="risk-row"><b data-edit data-key="risk2">AI CSP CAPEX 둔화</b><span class="risk-level low" data-edit data-key="risk2P">가능성 M</span><span class="risk-level high" data-edit data-key="risk2I">영향 H</span></div><div class="risk-row"><b data-edit data-key="risk3">MLCC 공급 정상화 / 판가 둔화</b><span class="risk-level medium" data-edit data-key="risk3P">가능성 M</span><span class="risk-level medium" data-edit data-key="risk3I">영향 M</span></div><div class="risk-row"><b data-edit data-key="risk4">FCBGA 증설·수율 Ramp 지연</b><span class="risk-level low" data-edit data-key="risk4P">가능성 L</span><span class="risk-level medium" data-edit data-key="risk4I">영향 M</span></div></div></div>
+    <div class="card"><h3 class="subhead">주요 일정</h3><div class="facts"><div class="fact-row"><span><span class="tag green">1~3개월</span></span><b data-edit data-key="shortCat">10/28 예상 3Q 실적 · MLCC 판가/믹스 · 추가 LTA</b></div><div class="fact-row"><span><span class="tag blue">3~6개월</span></span><b data-edit data-key="midCat">2027년 1월 LTA 공급 개시 · FCBGA 증설 가시화</b></div><div class="fact-row"><span><span class="tag purple">6~24개월</span></span><b data-edit data-key="longCat">AI 서버 MLCC 비중 확대 · FCBGA 고객 확장 · 전장 고부가</b></div></div></div>
+    <div class="card"><h3 class="subhead">위험 요인별 등급</h3><div class="risk-grid"><div class="risk-row"><b data-edit data-key="risk1">Valuation 부담 / Multiple 압축</b><span class="risk-level medium" data-edit data-key="risk1P">가능성 H</span><span class="risk-level high" data-edit data-key="risk1I">영향 H</span></div><div class="risk-row"><b data-edit data-key="risk2">AI CSP CAPEX 둔화</b><span class="risk-level low" data-edit data-key="risk2P">가능성 M</span><span class="risk-level high" data-edit data-key="risk2I">영향 H</span></div><div class="risk-row"><b data-edit data-key="risk3">MLCC 공급 정상화 / 판가 둔화</b><span class="risk-level medium" data-edit data-key="risk3P">가능성 M</span><span class="risk-level medium" data-edit data-key="risk3I">영향 M</span></div><div class="risk-row"><b data-edit data-key="risk4">FCBGA 증설·수율 Ramp 지연</b><span class="risk-level low" data-edit data-key="risk4P">가능성 L</span><span class="risk-level medium" data-edit data-key="risk4I">영향 M</span></div></div></div>
   </div>
   <div class="grid-4 source-shortcut-grid" style="margin-top:14px">
     <div class="card source-action-card"><div class="eyebrow">공시</div><h3 data-edit data-key="disclosureTitle">삼성전기 최근 공시 확인</h3><p class="section-desc source-action-desc" data-edit data-key="disclosureDesc">네이버페이 증권의 선택 종목 뉴스·공시 페이지에서 최신 공시를 직접 확인합니다.</p><a class="source-link" id="disclosureLink" href="https://stock.naver.com/domestic/stock/009150/news" target="_blank" rel="noopener noreferrer"><span>전자공시 확인</span><span>↗</span></a></div>
-    <div class="card source-action-card"><div class="eyebrow">IR</div><h3 data-edit data-key="irTitle">삼성전기 IR / 실적자료</h3><p class="section-desc source-action-desc" data-edit data-key="irDesc">기업 공식 IR에서 실적발표·사업전략·CAPEX·신규제품 내용을 직접 확인합니다.</p><a class="source-link" id="irLink" href="https://www.samsungsem.com/global/about-us/investor-relations/earnings-release.do" target="_blank" rel="noopener noreferrer"><span>IR 자료 확인</span><span>↗</span></a></div>
-    <div class="card source-action-card"><div class="eyebrow">CONSENSUS</div><h3 data-edit data-key="consTitle">삼성전기 Consensus 최신성</h3><p class="section-desc source-action-desc" data-edit data-key="consDesc">Forward PER·ROE·PBR·이익 추정치와 목표주가 최신성을 확인합니다.</p><a class="source-link" id="consensusLink" href="https://finance.naver.com/item/coinfo.naver?code=009150" target="_blank" rel="noopener noreferrer"><span>Consensus 확인</span><span>↗</span></a></div>
+    <div class="card source-action-card"><div class="eyebrow">IR</div><h3 data-edit data-key="irTitle">삼성전기 IR·실적 자료</h3><p class="section-desc source-action-desc" data-edit data-key="irDesc">기업 공식 IR에서 실적발표·사업전략·CAPEX·신규제품 내용을 직접 확인합니다.</p><a class="source-link" id="irLink" href="https://www.samsungsem.com/global/about-us/investor-relations/earnings-release.do" target="_blank" rel="noopener noreferrer"><span>IR 자료 확인</span><span>↗</span></a></div>
+    <div class="card source-action-card"><div class="eyebrow">CONSENSUS</div><h3 data-edit data-key="consTitle">삼성전기 컨센서스 기준일</h3><p class="section-desc source-action-desc" data-edit data-key="consDesc">Forward PER·ROE·PBR·이익 추정치와 목표주가 최신성을 확인합니다.</p><a class="source-link" id="consensusLink" href="https://finance.naver.com/item/coinfo.naver?code=009150" target="_blank" rel="noopener noreferrer"><span>Consensus 확인</span><span>↗</span></a></div>
     <div class="card source-action-card"><div class="eyebrow">최신기사</div><h3 data-edit data-key="newsTitle">삼성전기 최신 주요기사</h3><p class="section-desc source-action-desc" data-edit data-key="newsDesc">네이버증권 종목 뉴스 페이지에서 선택 종목의 최신 기사를 확인합니다.</p><a class="source-link" id="newsLink" href="https://stock.naver.com/domestic/stock/009150/news" target="_blank" rel="noopener noreferrer"><span>종목 뉴스 확인</span><span>↗</span></a></div>
   </div>
   <div id="capitalRiskCard" class="card capital-risk-card">
     <div class="capital-risk-head">
-      <div><div class="capital-risk-title">자본변동 / 희석 공시 Risk</div><div class="capital-risk-sub">선택 종목의 유상증자·무상증자·CB/BW·전환권 행사·신주/추가상장 관련 내용을 별도로 확인합니다.</div></div>
+      <div><div class="capital-risk-title">자본 변동과 지분 희석 위험</div><div class="capital-risk-sub">선택 종목의 유상증자·무상증자·CB/BW·전환권 행사·신주/추가상장 관련 내용을 별도로 확인합니다.</div></div>
       <span id="capitalRiskStatus" class="capital-risk-status">공시 확인 중</span>
     </div>
     <div id="capitalEventList" class="capital-event-list"><div class="capital-empty">종목을 선택하면 관련 자본변동 공시 후보를 표시합니다.</div></div>
@@ -2300,13 +2306,13 @@ rules.flow=flowRule();drawRules();
 
 </section>
 
-<section id="sources" class="section-track" data-name="SOURCE RULE">
-  <div class="section-head"><div><h2 class="section-title">Evidence / Source Rule</h2><p class="section-desc">최신성과 신뢰도를 기준으로 근거의 우선순위를 고정합니다.</p></div></div>
+<section id="sources" class="section-track" data-name="10 자료 출처와 기준">
+  <div class="section-head"><div><h2 class="section-title" data-step="10">자료 출처와 기준</h2><p class="section-desc">최신성과 신뢰도를 기준으로 근거의 우선순위를 고정합니다.</p></div></div>
   <div class="grid-2">
     <div class="card"><div class="source-rule"><div class="source-row"><div class="src-n">1</div><div><b>DART / KIND / 거래소 공시</b><div class="section-desc source-rule-desc">공급계약 · 증자 · CB/BW · CAPEX · 지배구조</div></div></div><div class="source-row"><div class="src-n">2</div><div><b>기업 공식 IR / 실적발표</b><div class="section-desc source-rule-desc">실적 · 가이던스 · 생산능력 · 신규제품</div></div></div><div class="source-row"><div class="src-n">3</div><div><b>정부 / 기관 / 산업협회</b><div class="section-desc source-rule-desc">산업 통계 · 정책 · 시장규모</div></div></div><div class="source-row"><div class="src-n">4</div><div><b>증권사 Research / Consensus</b><div class="section-desc source-rule-desc">EPS · 영업이익 추정치 변화 · Peer Valuation</div></div></div><div class="source-row"><div class="src-n">5</div><div><b>Reuters / Bloomberg / 주요 경제지</b><div class="section-desc source-rule-desc">산업·고객사·글로벌 수요의 최신 이슈</div></div></div></div></div>
     <div class="card"><h3 class="subhead">표시 규칙</h3><div class="facts"><div class="fact-row"><span>확인 불가</span><b>[검증 필요]</b></div><div class="fact-row"><span>자체 계산 / 추정</span><b>자체 산출</b></div><div class="fact-row"><span>오래된 정보</span><b>최신 자료와 혼합 금지</b></div><div class="fact-row"><span>블로그 / 카페 / SNS</span><b>분석 근거 제외</b></div></div><p class="note" style="margin:12px 0 0">실제 투자 분석을 수행할 때는 각 핵심 수치 옆에 출처와 기준일을 함께 기록하는 형태가 가장 안전합니다.</p></div>
   </div>
-  <div class="card" style="margin-top:14px"><h3 class="subhead">이번 업데이트에 사용한 핵심 데이터</h3><div class="facts"><div class="fact-row"><span>시장 기준일</span><b data-edit data-key="sourceMarketDate">2026-10-02 종가</b></div><div class="fact-row"><span>한국 시장</span><b data-edit data-key="sourceKR">KOSPI 7,003.74 · KOSDAQ 893.29 · USD/KRW 1,350.6</b></div><div class="fact-row"><span>미국 시장</span><b data-edit data-key="sourceUS">미국 시장 데이터 확인 중</b></div><div class="fact-row"><span>TOP PICK 데이터</span><b data-edit data-key="sourceTopPick">가격·모멘텀·뉴스·공시 연결</b></div><div class="fact-row"><span>Consensus</span><b data-edit data-key="sourceConsensus">검증일 기반 · 오래되면 [검증 필요]</b></div></div><p class="note" style="margin:12px 0 0">시장·가격·재무·Consensus는 GitHub Actions가 서버에서 매일 수집해 data/fundamentals.json으로 반영합니다. 브라우저에서 외부 API를 직접 호출하지 않습니다.</p></div>
+  <div class="card" style="margin-top:14px"><h3 class="subhead">분석에 사용한 핵심 자료</h3><div class="facts"><div class="fact-row"><span>시장 기준일</span><b data-edit data-key="sourceMarketDate">2026-10-02 종가</b></div><div class="fact-row"><span>한국 시장</span><b data-edit data-key="sourceKR">KOSPI 7,003.74 · KOSDAQ 893.29 · USD/KRW 1,350.6</b></div><div class="fact-row"><span>미국 시장</span><b data-edit data-key="sourceUS">미국 시장 데이터 확인 중</b></div><div class="fact-row"><span>TOP PICK 데이터</span><b data-edit data-key="sourceTopPick">가격·모멘텀·뉴스·공시 연결</b></div><div class="fact-row"><span>Consensus</span><b data-edit data-key="sourceConsensus">검증일 기반 · 오래되면 [검증 필요]</b></div></div><p class="note" style="margin:12px 0 0">시장·가격·재무·Consensus는 GitHub Actions가 서버에서 매일 수집해 data/fundamentals.json으로 반영합니다. 브라우저에서 외부 API를 직접 호출하지 않습니다.</p></div>
   <div class="card" style="margin-top:14px"><h3 class="subhead">데이터 갱신 정보</h3><div class="facts"><div class="fact-row"><span>마지막 데이터 생성</span><b id="lastUpdatedText">-</b></div><div class="fact-row"><span>갱신 주기</span><b>시장/가격/Fundamental: 평일 장마감 후 · 매일 아침</b></div><div class="fact-row"><span>가격/지수</span><b>KRX 일봉 종가(Yahoo/Daum 대조) · 재무 Naver/FnGuide · 추정치 WiseReport</b></div><div class="fact-row"><span>공시</span><b id="dartStatus">DART API 선택 연결</b></div></div><div id="autoSourceList" class="note" style="margin-top:12px">출처를 확인하는 중입니다.</div></div>
 </section>
 
@@ -2434,7 +2440,7 @@ function importData(ev){const f=ev.target.files[0];if(!f)return;const r=new File
 function resetData(){if(!confirm('저장한 수정내용을 초기화하시겠습니까?'))return;localStorage.removeItem(TEXT_KEY);localStorage.removeItem(INPUT_KEY);location.reload()}
 
 const sections=[...document.querySelectorAll('.section-track')],links=[...document.querySelectorAll('#nav a')];
-const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){document.getElementById('chapter').textContent=e.target.dataset.name||'HOME';links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id))}})},{rootMargin:'-35% 0px -55% 0px',threshold:0});sections.forEach(s=>obs.observe(s));
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){document.getElementById('chapter').textContent=e.target.dataset.name||'국내주식';links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id))}})},{rootMargin:'-35% 0px -55% 0px',threshold:0});sections.forEach(s=>obs.observe(s));
 
 
 let stockProfiles=[];
@@ -2523,7 +2529,7 @@ function srRenderFundamentalDetail(profile){
     '<details class="fund-score-toggle">'+
       '<summary>'+
         '<div class="fund-score-summary-main">'+
-          '<div class="fund-score-summary-title">'+name+' · 펀더멘탈 종합평가</div>'+
+          '<div class="fund-score-summary-title">'+name+' · 펀더멘털 종합 평가</div>'+
           '<div class="fund-score-summary-meta">'+srEsc([f.sectorLabel,f.modelName,meta.model_version,'평가 기준 '+(meta.as_of||f.asOf),f.asOf&&f.asOf!==meta.as_of?'자료 '+f.asOf:''].filter(Boolean).join(' · '))+'</div>'+
           '<div class="fund-score-summary-meta" id="fundQualityDetail">'+srEsc(srQualityText(fi)+' · '+srEligibilityText(fi))+'</div>'+
         '</div>'+
@@ -4834,8 +4840,8 @@ async function buildSearchProfile(item){
   t.shortCat=cr.shortCat;t.midCat=cr.midCat;t.longCat=cr.longCat;
   cr.risks.slice(0,4).forEach((r,i)=>{const n=i+1;t['risk'+n]=r.text;t['risk'+n+'P']='가능성 '+r.p;t['risk'+n+'I']='영향 '+r.impact});
   t.disclosureTitle=item.name+' 최근 공시';t.disclosureDesc='네이버페이 증권의 선택 종목 전자공시 페이지에서 공시 원문을 확인합니다.';
-  t.irTitle=item.name+' IR / 실적자료';t.irDesc=SR_OFFICIAL_IR_LINKS[code]?'기업 공식 IR 자료실로 연결합니다.':'공식 IR 링크 미등록 종목은 IRGO 종목별 IR 아카이브로 연결합니다.';
-  t.consTitle=item.name+' Consensus / Valuation';
+  t.irTitle=item.name+' IR·실적 자료';t.irDesc=SR_OFFICIAL_IR_LINKS[code]?'기업 공식 IR 자료실로 연결합니다.':'공식 IR 링크 미등록 종목은 IRGO 종목별 IR 아카이브로 연결합니다.';
+  t.consTitle=item.name+' 컨센서스와 밸류에이션';
   t.consDesc=m.has_consensus?('Consensus '+(m.fy0||'')+(m.fy1?'·'+m.fy1:'')+' · 목표가 '+(m.target?srFmt(m.target)+'원':'없음')+' · 영업이익 Revision 원자료 1M '+(m.revision_1m!=null?pc(m.revision_1m):'—')+' · 3M '+(m.revision_3m!=null?pc(m.revision_3m):'—')+(m.n_brokers_3m!=null?' · 3M 커버 증권사 '+m.n_brokers_3m+'곳':'')):'증권사 Consensus가 없는 종목입니다. 임의 목표주가를 만들지 않습니다.';
   t.newsTitle=item.name+' 최신 주요기사';t.newsDesc='네이버페이 증권의 선택 종목 뉴스 페이지에서 최신 기사를 확인합니다.';
   t.finalLine='Fundamental 점수 순위는 추천 자격과 무관합니다. 추천 TOP 20은 자격 충족 종목만 대상으로 합니다.';
@@ -5063,7 +5069,7 @@ async function analyzeSearchItem(item,status,box,quick=false){
       if(exact){
         p.name=exact.name;p.market=exact.market;
         p.text.topPickName=exact.name;p.text.topPickTicker=item.code+' · '+exact.market+' · SEARCH RESULT';
-        p.text.disclosureTitle=exact.name+' 최근 공시';p.text.irTitle=exact.name+' IR / 실적자료';p.text.consTitle=exact.name+' Consensus';p.text.newsTitle=exact.name+' 최신 주요기사';p.text.sourceTopPick=exact.name+' 검색 분석';
+        p.text.disclosureTitle=exact.name+' 최근 공시';p.text.irTitle=exact.name+' IR·실적 자료';p.text.consTitle=exact.name+' 컨센서스';p.text.newsTitle=exact.name+' 최신 주요기사';p.text.sourceTopPick=exact.name+' 검색 분석';
       }
     }
     applyProfileText(p);
@@ -5299,8 +5305,8 @@ function srRenderIndexPage(){
   srRenderFundTop20Rows(v.rows.slice(start,start+size),start);
   srSetFundPager(v.page,pages,v.rows.length,start);
   const title=document.getElementById('fundThemeTop10Title'),d=SR_INDEX_DEFS[v.key];
-  if(title&&v.key===SR_NEAR_KEY)title.textContent='② 괴리율 0% 근접 · '+srNearLabel()+' · '+v.rows.length+'종목'+(v.rows.length>size?' · '+v.page+' / '+pages+'페이지':'');
-  else if(title&&d)title.textContent='② '+d.label+' · 구성종목 전체 점수순 · '+v.page+' / '+pages+'페이지';
+  if(title&&v.key===SR_NEAR_KEY)title.textContent='괴리율 0% 근접 · '+srNearLabel()+' · '+v.rows.length+'종목'+(v.rows.length>size?' · '+v.page+' / '+pages+'페이지':'');
+  else if(title&&d)title.textContent=d.label+' · 구성종목 전체 점수순 · '+v.page+' / '+pages+'페이지';
   if(!v.rows.length){const body=document.getElementById('fundTop10Body');if(body)body.innerHTML='<tr><td colspan="6">'+(v.key===SR_NEAR_KEY?'조건에 맞는 종목이 없습니다. 괴리율 범위를 넓히거나 위치·시장 필터를 바꿔 보세요.':'표시할 종목이 없습니다.')+'</td></tr>'}
 }
 // 괴리율 0% 근접: 코스피200(200일선)·코스닥150(120일선) 구성종목을 |괴리율| 작은 순으로
@@ -5440,7 +5446,7 @@ function srRenderFundThemes(){
   const badge=document.getElementById('fundThemeSelected');
   srSyncFundModes(selected);
   if(badge)badge.textContent=isNear?'괴리율 0% 근접 · '+srNearLabel()+' · '+mk:isIdx?selected.label+' · 구성 '+selected.codes.length+'종목 · '+(srFundMode==='score'?'전체 · 20개씩 보기':'추천 TOP 20'):selected.label+' · '+mk+(selected.key===SR_FUND_ALL_KEY?' · 종목 중복 제외':'');
-  const title=document.getElementById('fundThemeTop10Title');if(title)title.textContent=isNear?'② 괴리율 0% 근접 · '+srNearLabel():'② '+selected.label+' · '+srFundModeLabel(selected.key)+(isIdx?'':' · '+mk);
+  const title=document.getElementById('fundThemeTop10Title');if(title)title.textContent=isNear?'괴리율 0% 근접 · '+srNearLabel():selected.label+' · '+srFundModeLabel(selected.key)+(isIdx?'':' · '+mk);
   const heads=document.querySelectorAll('#fundTaxonomyDetail > div > b');
   if(heads[0])heads[0].textContent=(isIdx||isNear)?'대표 섹터 분포':'Sub-sector';
   if(heads[1])heads[1].textContent=(isIdx||isNear)?'구성 정보':'Theme';
@@ -6252,7 +6258,7 @@ function srRenderFundExtras(profile){
   let list=peers.slice(0,6);if(!list.some(x=>x.code===fi.code))list=[...list.slice(0,5),fi];
   const sec=FUNDAMENTAL_THEMES.find(t=>t.key===fi.primary_sector)?.label||fi.primary_sector||'';
   const peerHtml='<table class="table fx-table fx-peer"><thead><tr><th>종목</th><th>점수</th><th>PER</th><th>PEG</th><th>PBR</th><th>OP성장</th><th>ROE</th><th>OPM</th><th>FCF수익률</th><th>시총</th></tr></thead><tbody>'+list.map(x=>{const q=x.metrics||{};return'<tr class="screening-stock-row'+(x.code===fi.code?' fx-self':'')+'" data-code="'+x.code+'" tabindex="0" role="button"><td>'+srEsc(x.name)+'</td><td>'+num(srScored(x)?x.score.total:null,1)+'</td><td>'+srEsc(srPerText(x))+'</td><td>'+num(q.peg,2)+'</td><td>'+num(q.pbr,2,'x')+'</td><td>'+srEsc(srOpGrowthText(x))+'</td><td>'+srEsc(srRoeText(q))+'</td><td>'+num(q.opm_ttm,1,'%')+'</td><td>'+num(x.fin?.fcf_yield,1,'%')+'</td><td>'+(x.marketcap?won(x.marketcap/1e8)+'억':'—')+'</td></tr>'}).join('')+'</tbody></table>';
-  el.innerHTML='<h3 class="subhead">펀더멘탈 체크 · '+srEsc(fi.name)+' <small class="fx-tip-hint">점선 밑줄 항목에 마우스를 올리면 해석 방법이 나옵니다</small></h3><div class="fund-row-badges" style="margin-bottom:10px">'+badges.join('')+'</div>'+
+  el.innerHTML='<h3 class="subhead">펀더멘털 점검 · '+srEsc(fi.name)+' <small class="fx-tip-hint">점선 밑줄 항목에 마우스를 올리면 해석 방법이 나옵니다</small></h3><div class="fund-row-badges" style="margin-bottom:10px">'+badges.join('')+'</div>'+
     '<div class="fx-grid">'+
     '<div class="fx-box"><div class="fx-cf-head"><h4>이익의 질 · 현금흐름</h4>'+cfToggle+'</div>'+cfHtml+'<p class="note">'+srEsc(cfNote)+'</p></div>'+
     '<div class="fx-box"><h4>밸류에이션 밴드 (과거 대비)</h4>'+srBandBar(f.per_band,'PER')+srBandBar(f.pbr_band,'PBR')+'<p class="note">과거 PER은 연말 실적 기준입니다. 현재 PER은 표기된 산정 기준을 확인하세요.</p></div>'+
@@ -6758,7 +6764,7 @@ boot();
     const pLabel=P?((wd>=1&&wd<=5&&today>L.date)?'오늘('+md(today)+') 장 마감 판정 예정':'다음 거래일 판정 예정'):'';
     const PV=P?verdict({...P,cash_streak:(L.cash_streak||0)+1}):null;
     const eps=(d.episodes||[]).map(e=>(e.start===e.end?md(e.start):md(e.start)+'~'+md(e.end))+(e.days>1?' (최대 '+sg(e.max_bp)+')':' ('+sg(e.max_bp)+')')).join(', ');
-    return '<div class="u10-top"><h3><span>US 10Y</span>美10년 급등 필터 · 20거래일 변화</h3><div class="u10-stamp">'+md(L.date)+' 한국 종가 판정 · 美 '+md(L.us_date)+' 종가 '+L.value.toFixed(3)+'%</div></div>'+
+    return '<div class="u10-top"><h3><span>US 10Y</span> 미국 10년물 금리 급등 필터 · 20거래일 변화</h3><div class="u10-stamp">'+md(L.date)+' 한국 종가 판정 · 美 '+md(L.us_date)+' 종가 '+L.value.toFixed(3)+'%</div></div>'+
       '<div class="u10-verdict"><span class="u10-badge '+V.cls+'">'+V.long+'</span></div>'+
       '<div class="u10-head">美10년 20거래일 '+sg(L.bp20)+'bp ('+roomText(L)+') · '+V.short+'</div>'+
       '<div class="u10-rule">판정은 한국 종가 시점, 체결은 다음 거래일 시가 · 20일 +30bp 이상이면 코스피200 비중 축소(현금), 미만이면 보유 · +20bp부터 주의</div>'+
@@ -6972,7 +6978,7 @@ boot();
     const z=S.zones,zrow=(k)=>'<tr'+(L.zone===k?' class="cur"':'')+'><td>'+esc(z[k].label)+' ('+(k==='calm'?'&lt; 0.85':k==='inverted'?'≥ 1.00':z[k].lo.toFixed(2)+'~'+z[k].hi.toFixed(2))+')</td><td>'+z[k].n.toLocaleString()+'</td><td>'+z[k].hit+'%</td><td>'+sp(z[k].med21)+'</td><td>'+z[k].p1.hit+'% / '+z[k].p2.hit+'%</td></tr>';
     const srow=(name,s,note)=>'<tr><td>'+name+(note?'<br><small style="color:#7a8699">'+note+'</small>':'')+'</td><td>'+s.n.toLocaleString()+'</td><td>'+s.hit+'%</td><td>'+sp(s.med21)+'</td><td>'+s.p1.hit+'% / '+s.p2.hit+'%</td></tr>';
     const th='<tr><th>조건</th><th>일수</th><th>15일 안 +30%</th><th>21일 뒤 VIX 중앙값</th><th>앞/뒤 기간 +30%</th></tr>';
-    return '<div class="vx-top"><h3><span>VIX</span>VIX 실전 체크 · 변동폭 → 기간구조 → 저점권 상승</h3><div class="vx-stamp">美 '+md(L.date)+' 종가 · VIX '+L.vix.toFixed(2)+' · VIX3M '+(ok(L.vix3m)?L.vix3m.toFixed(2):'—')+'</div></div>'+
+    return '<div class="vx-top"><h3><span>VIX</span> 변동폭 · 기간구조 · 저점권 상승</h3><div class="vx-stamp">美 '+md(L.date)+' 종가 · VIX '+L.vix.toFixed(2)+' · VIX3M '+(ok(L.vix3m)?L.vix3m.toFixed(2):'—')+'</div></div>'+
       '<div class="vx-verdict"><span class="vx-badge '+lc+'">'+lt+(L.level==='stress'?'':' · '+L.points+'/3')+'</span><span>'+
         (L.level==='stress'?'기간구조 역전이나 급등이 이미 진행 중입니다. 경고가 아니라 확인 단계입니다.':L.points>=2?'급등 전 징후가 겹쳤습니다. 변동성 확대에 대비할 구간입니다.':L.points===1?'징후 1개. 아직 단독 신호는 근거가 약하니 나머지 체크를 같이 보세요.':'급등 전 징후 없음. VIX가 낮다는 사실만으로는 하락 신호가 아닙니다.')+'</span></div>'+
       '<div class="vx-tabs" role="tablist">'+TABS.map(([k,t],i)=>'<button type="button" role="tab" data-t="'+k+'" aria-selected="false">'+(i<3?'<span class="vx-dot '+dots[i]+'"></span>':'')+t+'</button>').join('')+'</div>'+
@@ -7242,7 +7248,7 @@ boot();
   }
   function panelHtml(d){
     const L=d.latest;
-    return '<div class="ct-top"><h3><span>CLOSE</span>코스피 종가 신뢰 · 2배 ETF 장 마감 리밸런싱 점검</h3><div class="ct-stamp">'+md(L.date)+' 정규장 종가 · 코스피 '+nf(L.kospi.close)+' ('+sp(L.kospi.chg)+')</div></div>'+
+    return '<div class="ct-top"><h3><span>CLOSE</span> 코스피 종가 신뢰도 · 2배 ETF 리밸런싱</h3><div class="ct-stamp">'+md(L.date)+' 정규장 종가 · 코스피 '+nf(L.kospi.close)+' ('+sp(L.kospi.chg)+')</div></div>'+
       '<div class="ct-verdict"><span class="ct-badge '+L.verdict+'">'+VTXT[L.verdict]+'</span><span>'+esc(reason(L))+'</span></div>'+
       '<div class="ct-tabs" role="tablist">'+TABS.map(([k,t])=>'<button type="button" role="tab" data-t="'+k+'" aria-selected="false">'+t+'</button>').join('')+'</div>'+
       '<div class="ct-pane" data-p="today" role="tabpanel">'+todayHtml(d)+'</div>'+

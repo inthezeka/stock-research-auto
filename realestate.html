@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0B1F3A"><title>부동산정보 | MY Stock Room</title>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0B1F3A"><title>부동산 정보 | MY Stock Room</title>
 <style>
 :root{--navy:#0b1f3a;--blue:#1769e0;--text:#18263a;--sub:#66768b;--bg:#f6f8fb;--border:#e1e7ef;--up:#d6304a;--down:#1c6fd1;--warn:#9e5e0a}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 Pretendard,"Noto Sans KR",system-ui,sans-serif}a{color:var(--blue)}
@@ -57,19 +57,21 @@ select{font:inherit;font-size:12px;font-weight:800;border:1px solid var(--border
 @media(max-width:1100px){.news{grid-template-columns:repeat(2,minmax(0,1fr))}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){.grid2,.vbox,.routine,.links{grid-template-columns:1fr}.main{padding:0 16px 50px}.status .hide-m{display:none}}
 @media(max-width:560px){.news,.grid4{grid-template-columns:1fr}.hero h1{font-size:30px}.vbox .big{font-size:28px}}
-</style></head><body>
+</style>
+<link rel="stylesheet" href="./room-headings.css?v=20261229-1">
+</head><body>
 <main class="main">
-<header class="top"><div class="l"><a class="logo" href="./markets.html">MY Stock Room</a><strong>부동산정보</strong></div>
+<header class="top"><div class="l"><a class="logo" href="./markets.html">MY Stock Room</a><strong>부동산 정보</strong></div>
 <div class="status"><span id="stTop" class="chip">불러오는 중…</span><a class="btn hide-m" href="./markets.html">← 시장 선택</a><button class="btn" id="reload" type="button">새로고침</button></div></header>
 
-<section class="hero"><span class="eyebrow">REAL ESTATE · LEADING INDICATORS</span><h1>부동산정보</h1>
+<section class="hero"><span class="eyebrow">REAL ESTATE · LEADING INDICATORS</span><h1>부동산 정보</h1>
 <p>거래량이 가격보다 먼저 움직이고, 공급과 금리가 큰 방향을 정합니다. 서울 아파트를 중심으로 선행·동행·구조 지표를 매일 모아 같은 방향을 가리키는지 확인합니다.</p>
-<nav class="nav" aria-label="섹션 이동"><a href="#temp">① 부동산 온도</a><a href="#lead">② 선행지표</a><a href="#price">③ 가격 동향</a><a href="#supply">④ 공급·미분양</a><a href="#news">⑤ 뉴스</a><a href="#routine">⑥ 체크 루틴·바로가기</a></nav></section>
+<nav class="nav" aria-label="섹션 이동"><a href="#temp" data-step="01">오늘의 부동산 온도</a><a href="#lead" data-step="02">선행지표</a><a href="#price" data-step="03">가격 동향</a><a href="#supply" data-step="04">공급과 미분양</a><a href="#news" data-step="05">부동산 뉴스</a><a href="#routine" data-step="06">점검 순서와 바로가기</a></nav></section>
 
-<section id="temp"><div class="section-head"><div><h2>① 오늘의 부동산 온도 <span class="muted" style="font-size:15px">서울 아파트 기준</span></h2><p class="desc">지표마다 정해 둔 규칙으로 상승·하락·중립 신호를 매기고 합산합니다. 예측 모델이 아니라 방향 점검표입니다.</p></div></div>
+<section id="temp"><div class="section-head"><div><h2 data-step="01">오늘의 부동산 온도<span class="room-meta">서울 아파트 기준</span></h2><p class="desc">지표마다 정해 둔 규칙으로 상승·하락·중립 신호를 매기고 합산합니다. 예측 모델이 아니라 방향 점검표입니다.</p></div></div>
 <div class="verdict"><div class="card vbox" id="vbox"></div><div class="sig"><div class="scroll"><table class="tbl" id="sigTbl"></table></div></div></div></section>
 
-<section id="lead"><div class="section-head"><div><h2>② 선행지표</h2><p class="desc">몇 주~몇 개월 먼저 움직이는 지표: 거래량, 매수 심리, 금리, 대출, 대장 단지.</p></div></div>
+<section id="lead"><div class="section-head"><div><h2 data-step="02">선행지표</h2><p class="desc">몇 주~몇 개월 먼저 움직이는 지표: 거래량, 매수 심리, 금리, 대출, 대장 단지.</p></div></div>
 <div class="grid4" id="kpis"></div>
 <div class="grid2" style="margin-top:14px">
  <div class="card"><div class="chead"><h3>서울 아파트 매매 거래량 (월)</h3><span class="chip" id="trNote">계약일 기준</span></div><div id="cTrades"></div><p class="cnote">서울 열린데이터광장 실거래가(아파트, 계약일 기준). 신고기한이 계약 후 30일이라 최근 두 달은 <b>집계 중</b>(옅은 막대)이며 매일 다시 셉니다. 해제 신고 건 포함.</p></div>
@@ -80,7 +82,7 @@ select{font:inherit;font-size:12px;font-weight:800;border:1px solid var(--border
  <div class="card"><div class="chead"><h3>매매가격 전망지수 (KB 월간)</h3><select id="regO" aria-label="지역"></select></div><div id="cOutlook"></div><p class="cnote">중개업소가 보는 3개월 뒤 가격 방향. 100 초과면 상승 전망이 우세합니다.</p></div>
 </div></section>
 
-<section id="price"><div class="section-head"><div><h2>③ 가격 동향</h2><p class="desc">지금 상태를 확인하는 동행지표: 주간 변동률, 구별 흐름, 전세.</p></div></div>
+<section id="price"><div class="section-head"><div><h2 data-step="03">가격 동향</h2><p class="desc">지금 상태를 확인하는 동행지표: 주간 변동률, 구별 흐름, 전세.</p></div></div>
 <div class="grid2">
  <div class="card"><div class="chead"><h3>주간 매매·전세 변동률 (KB 아파트)</h3><span class="ctl"><select id="regP" aria-label="지역"></select> <span class="seg" id="perP"></span></span></div><div id="cWeekly"></div><p class="cnote">막대 = 매매 주간 변동률, 선 = 전세 주간 변동률(%). 빨강은 상승, 파랑은 하락.</p></div>
  <div class="card"><div class="chead"><h3>전세가율 · 전세수급지수</h3><select id="regJ" aria-label="지역"></select></div><div id="cJeonse"></div><p class="cnote">전세가율(매매가 대비 전세가, 월간, 왼쪽 축)이 오르면 갭이 줄어 매매 전환 수요가 붙기 쉽습니다. 전세수급지수(주간, 오른쪽 축)는 100 초과면 전세 공급 부족.</p></div>
@@ -89,7 +91,7 @@ select{font:inherit;font-size:12px;font-weight:800;border:1px solid var(--border
 <div class="scroll"><table class="tbl heat" id="guTbl"></table></div><p class="cnote">최근 8주 주간 변동률(%)과 4주·12주·52주 누적(%). 열 제목을 누르면 정렬됩니다. 색이 진할수록 변동폭이 큽니다.</p></div>
 </section>
 
-<section id="supply"><div class="section-head"><div><h2>④ 공급·미분양</h2><p class="desc">1~3년 방향을 정하는 구조 지표: 입주물량(예정 포함), 분양, 미분양, 인허가.</p></div></div>
+<section id="supply"><div class="section-head"><div><h2 data-step="04">공급과 미분양</h2><p class="desc">1~3년 방향을 정하는 구조 지표: 입주물량(예정 포함), 분양, 미분양, 인허가.</p></div></div>
 <div class="grid2">
  <div class="card"><div class="chead"><h3>아파트 입주물량 (월, 예정 포함)</h3><span class="seg" id="mvMode"></span></div><div id="cMovein"></div><p class="cnote">KB부동산 입주물량(세대). 세로 점선 오른쪽은 입주 예정입니다. 입주가 몰리는 시기에는 전세가와 매매가가 눌리기 쉽습니다.</p></div>
  <div class="card"><div class="chead"><h3>미분양 주택 (월)</h3></div><div id="cUnsold"></div><p class="cnote">국토교통부 미분양주택현황(ECOS 901Y074, 호). 전국·수도권은 왼쪽 축, 서울은 오른쪽 축.</p></div>
@@ -97,10 +99,10 @@ select{font:inherit;font-size:12px;font-weight:800;border:1px solid var(--border
  <div class="card"><div class="chead"><h3>아파트 분양물량 · 실거래가격지수</h3></div><div id="cPresale"></div><p class="cnote">막대 = KB 아파트 분양물량(전국, 세대, 예정 포함). 선 = 한국부동산원 아파트 매매 실거래가격지수(전국·서울, 오른쪽 축).</p></div>
 </div></section>
 
-<section id="news"><div class="section-head"><div><h2>⑤ 부동산 뉴스 브리핑</h2><p class="desc">정책·거래·경매·청약 관련 최근 헤드라인 (Google 뉴스 검색, 매일 갱신).</p></div></div>
+<section id="news"><div class="section-head"><div><h2 data-step="05">부동산 뉴스</h2><p class="desc">정책·거래·경매·청약 관련 최근 헤드라인 (Google 뉴스 검색, 매일 갱신).</p></div></div>
 <div class="news" id="newsBox"></div></section>
 
-<section id="routine"><div class="section-head"><div><h2>⑥ 체크 루틴 · 바로가기</h2><p class="desc">자동으로 모으지 못하는 매물 증감·경매·청약 세부는 아래 사이트에서 확인하세요.</p></div></div>
+<section id="routine"><div class="section-head"><div><h2 data-step="06">점검 순서와 바로가기</h2><p class="desc">자동으로 모으지 못하는 매물 증감·경매·청약 세부는 아래 사이트에서 확인하세요.</p></div></div>
 <div class="routine">
  <div class="card"><h3>주간 (목·금 발표)</h3><ul><li>KB 매수우위지수·매매거래지수 (이 페이지)</li><li>KB·부동산원 주간 매매·전세 변동률</li><li>아실 매물 증감 (관심 지역)</li></ul></div>
  <div class="card"><h3>월간</h3><ul><li>서울 거래량 (신고기한 지난 달 기준)</li><li>주담대 금리 · 가계대출 증감 · 주택가격전망CSI</li><li>미분양 · 경매 낙찰가율 · 선도아파트50</li></ul></div>

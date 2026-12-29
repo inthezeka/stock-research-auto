@@ -67,13 +67,15 @@ tr.cur.on td:first-child{box-shadow:inset 4px 0 0 #12b886}tr.cur.bad td:first-ch
 @media (max-width:1180px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:900px){.layout{display:block}.side{position:static;width:auto;display:flex;flex-wrap:wrap;gap:4px;padding:12px}.brand{width:100%;margin:0 4px 6px;font-size:17px}.side a{padding:7px 10px;font-size:13px;margin:0}.main{padding:20px 16px 50px}h1{font-size:26px}.verdict{grid-template-columns:1fr}.grid2,.grid3{grid-template-columns:1fr}.vbadge{font-size:26px}.kpis{gap:7px}.kpi{padding:9px 9px}.kpi b{font-size:18px}}
 </style><script src="./scripts/room-compare.js?v=20261225-1"></script>
+
+<link rel="stylesheet" href="./room-headings.css?v=20261229-1">
 </head>
 <body><div class="layout">
 <nav class="side" aria-label="사이트 메뉴">
   <div class="brand">MY Stock Room</div>
   <a href="./markets.html">시장 선택</a>
   <a href="./index.html?market=kr">국내주식</a>
-  <a href="./investor-trend.html">수급상세</a>
+  <a href="./investor-trend.html">수급 상세</a>
   <a href="./market-check.html" class="active" aria-current="page">매수 환경 체크</a>
   <a href="./us.html">미국주식</a>
   <a href="./leading.html">선행지표</a>
@@ -98,13 +100,13 @@ tr.cur.on td:first-child{box-shadow:inset 4px 0 0 #12b886}tr.cur.bad td:first-ch
     <div id="roomRisk" hidden></div>
     <div class="scroll" tabindex="0" role="region" aria-label="상태별 과거 성과 표"><table><thead><tr><th>상태 (판정 기준)</th><th>과거 일수</th><th>20일 뒤 평균</th><th>05~15 / 16~26</th><th>오른 비율</th><th>20일 안 −5% 하락</th><th>20일 안 −10% 하락</th><th>05~15 / 16~26</th></tr></thead><tbody id="tb"></tbody></table></div>
 
-    <h2>판정에 쓰는 조건<small>과거 두 기간(2005~2015, 2016~2026) 모두 같은 방향으로 확인된 것만</small></h2>
+    <h2 data-step="01">판정 기준<small>과거 두 기간(2005~2015, 2016~2026) 모두 같은 방향으로 확인된 것만</small></h2>
     <div class="grid2" id="core"></div>
 
-    <h2>참고 지표<small>판정에 넣지 않음 · 근거 수준을 함께 표시</small></h2>
+    <h2 data-step="02">참고 지표<small>판정에 넣지 않음 · 근거 수준을 함께 표시</small></h2>
     <div class="grid3" id="refs"></div>
 
-    <h2>오늘의 이벤트<small>코스피 종가 기준 · 과거에 효과가 확인된 것</small></h2>
+    <h2 data-step="03">오늘의 주요 이벤트<small>코스피 종가 기준 · 과거에 효과가 확인된 것</small></h2>
     <div class="grid2" id="events"></div>
 
     <p class="note" id="method"></p>

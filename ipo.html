@@ -76,6 +76,8 @@ td small.p{margin-left:4px;font-weight:700}
 @media (max-width:1250px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:900px){.layout{display:block}.side{position:static;width:auto;display:flex;flex-wrap:wrap;gap:4px;padding:12px}.brand{width:100%;margin:0 4px 6px;font-size:17px}.side a{padding:7px 10px;font-size:13px;margin:0}.main{padding:20px 16px 50px}h1{font-size:26px}.grid{grid-template-columns:1fr}.tl{gap:4px}.tl div{padding:6px 3px}.tl b{font-size:11.5px;letter-spacing:-.3px}}
 </style><script src="./scripts/room-compare.js?v=20261225-1"></script>
+
+<link rel="stylesheet" href="./room-headings.css?v=20261229-1">
 </head>
 <body><div class="layout">
 <nav class="side" aria-label="사이트 메뉴">
@@ -91,17 +93,17 @@ td small.p{margin-left:4px;font-weight:700}
   <h1>공모주</h1>
   <p class="asof" id="asof" aria-live="polite">공모주 데이터를 불러오는 중입니다.</p>
   <div id="content" hidden>
-    <h2>청약 일정<small id="upSub"></small></h2>
+    <h2 data-step="01">청약 일정<small id="upSub"></small></h2>
     <p class="key"><i aria-hidden="true"></i><span><b>수익 공통점 충족</b> = 기관이 많이 몰렸고(경쟁률 800:1 이상, 공모가 희망가 상단 이상 확정) 바로 팔지 않겠다고 약속한 비율(의무보유확약)도 10% 이상인 종목. 스팩은 제외하며, 수요예측 결과가 나온 뒤 청약 전에 자동으로 판정합니다.</span></p>
     <div class="grid" id="cards"></div>
 
-    <h2>청약 전 체크 기준<small id="statSub"></small><span class="seg" id="spacSeg" role="group" aria-label="스팩 포함 여부"><button type="button" data-v="0" aria-pressed="true">스팩 제외</button><button type="button" data-v="1" aria-pressed="false">스팩 포함</button></span></h2>
+    <h2 data-step="02">청약 전 체크 기준<small id="statSub"></small><span class="seg" id="spacSeg" role="group" aria-label="스팩 포함 여부"><button type="button" data-v="0" aria-pressed="true">스팩 제외</button><button type="button" data-v="1" aria-pressed="false">스팩 포함</button></span></h2>
     <div id="roomIpo" hidden></div>
     <div class="scroll" tabindex="0" role="region" aria-label="조건별 상장 첫날 결과"><table class="t-stat"><thead><tr><th>청약 전에 알 수 있는 조건</th><th>종목 수</th><th>시초가 ≥ 공모가</th><th>첫날 종가 ≥ 공모가</th><th>시초가 평균</th><th>첫날 종가 평균</th></tr></thead><tbody id="stat"></tbody></table></div>
     <p class="note">확정공모가가 희망가의 어디에서 정해졌는지, 기관 경쟁률, 의무보유확약 비율은 수요예측이 끝난 뒤 청약 시작 전에 공시됩니다. 위 표는 최근 상장 종목에서 이 조건별로 상장 첫날 결과를 센 과거 관찰이며, 앞으로의 수익을 보장하지 않습니다. 수익률은 공모가 대비이고 청약 수수료는 빼지 않았습니다.</p>
     <p class="note" id="eqNote"></p>
 
-    <h2>최근 상장 결과<small>공모가 대비 · 현재가는 수집 시점 값</small><span class="seg" id="coreSeg" role="group" aria-label="종목 구분"><button type="button" data-v="0" aria-pressed="true">전체</button><button type="button" data-v="1" aria-pressed="false">수익 공통점 충족만</button></span></h2>
+    <h2 data-step="03">최근 상장 결과<small>공모가 대비 · 현재가는 수집 시점 값</small><span class="seg" id="coreSeg" role="group" aria-label="종목 구분"><button type="button" data-v="0" aria-pressed="true">전체</button><button type="button" data-v="1" aria-pressed="false">수익 공통점 충족만</button></span></h2>
     <div class="scroll" tabindex="0" role="region" aria-label="최근 상장 종목"><table class="t-list"><thead><tr><th>상장일</th><th>종목</th><th>수익 공통점</th><th>균등 최대 필요금액</th><th>공모가</th><th>공모가 위치</th><th>기관 경쟁률</th><th>확약</th><th>일반 경쟁률</th><th>시초가</th><th>첫날 종가</th><th>현재가</th></tr></thead><tbody id="list"></tbody></table></div>
     <button type="button" class="more" id="more" hidden></button>
     <p class="note" id="src"></p>
