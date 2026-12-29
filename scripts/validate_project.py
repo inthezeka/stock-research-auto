@@ -136,9 +136,10 @@ if len(cfg.get("stocks") or []) < 54:
 # ---- index.html structure --------------------------------------------------
 html = (ROOT / "index.html").read_text(encoding="utf-8")
 required_ui = [
-    "③ 종목 선정 · Fundamental",
-    "① Fundamental Sector",
-    "Fundamental TOP 20",
+    '>펀더멘털 종목 선정</h2>',
+    '>섹터와 지수 선택</h3>',
+    'id="fundThemeTop10Title">펀더멘털 추천 TOP 20</h3>',
+    'data-fund-mode="score"',
     'id="fundThemeList"',
     'id="fundamentalScanBtn"',
     'id="fundTop10Body"',

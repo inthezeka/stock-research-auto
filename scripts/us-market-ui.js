@@ -110,7 +110,7 @@ function renderFundamental(){
     Number((b.indices||[]).length>0)-Number((a.indices||[]).length>0)||
     Number(b.screener_marketcap_usd||0)-Number(a.screener_marketcap_usd||0)||a.ticker.localeCompare(b.ticker));
  const secLabel=sectorKey==='ALL'?'미국':(data.sectors.find(s=>s.key===sectorKey)?.label||'미국');
- $('fundTitle').textContent=secLabel+' Fundamental TOP20';
+ $('fundTitle').textContent='펀더멘털 TOP 20'+(sectorKey==='ALL'?'':' · '+secLabel);
  const fm=fund.meta||{};
  $('fundNotice').textContent=(fundError?'Fundamental 데이터 오류: '+fundError+' · ':'')+
   (rated.length?('현재 범위 '+rows.length.toLocaleString('ko-KR')+'종목 중 점수 발행 '+rated.length+'종목 상위 20개'):'현재 범위에 점수가 발행된 종목이 없습니다.')+
@@ -149,7 +149,7 @@ function renderSectorRank(){
    if(s){s.click();$('fundamental').scrollIntoView({block:'start',behavior:'smooth'});}
  });
  const capped=rows.filter(r=>r.capped);
- $('cycleTitle').textContent='미국 Sector TOP10 · 펀더멘털 기준';
+ $('cycleTitle').textContent='섹터 투자점수 TOP 10';
  $('cycleNotice').innerHTML=esc(sr.method||'Sector 순위 데이터를 불러오는 중입니다.')+
   (capped.length?'<br><b>반도체 체인 상한 '+esc(sr.semi_cap||3)+'개</b> · 점수상 TOP10이지만 제외: '+capped.map(r=>esc(r.key+' '+r.label)+' ('+number(r.score,1)+')').join(', '):'');
  const repBtns=r=>(r.reps||[]).map(x=>'<button class="btn" data-choose="'+esc(x.ticker)+'" title="'+esc(x.name)+' '+number(x.score,1)+'">'+esc(x.ticker)+'</button>').join(' ')||'—';
@@ -299,7 +299,7 @@ function peerSection(t){
  let list=peers.slice(0,5);if(confident(t)&&!list.includes(t))list=[...list,t];
  if(!list.length)return '';
  const rows=list.map(x=>{const m=x.fund.metrics||{};return '<tr'+(x===t?' style="background:#eef5ff"':'')+' data-ticker="'+esc(x.ticker)+'" tabindex="0" role="button"><td><b>'+esc(x.ticker)+'</b><small>'+esc(x.name)+'</small></td><td class="mono">'+number(x.fundamental_score,1)+'</td><td>'+(valid(m.fper)?number(m.fper,1)+'배':'—')+'</td><td>'+(valid(m.peg)?number(m.peg,2):'—')+'</td><td>'+pct1(m.eps_growth_fwd)+'</td><td>'+(valid(m.roe)?number(m.roe,1)+'%':'—')+'</td><td>'+(valid(m.opm_ttm)?number(m.opm_ttm,1)+'%':'—')+'</td><td>'+pct1(m.revision_3m)+'</td></tr>'});
- return '<h3 class="section-spacing">Peer 비교 · '+esc(t.sector_label||t.sector_key)+' 상위 5</h3>'+smallTable(['종목','점수','Fwd PER','PEG','EPS 성장','ROE','영업이익률','Revision 3M'],rows);
+ return '<h3 class="section-spacing">동종 기업 비교 · '+esc(t.sector_label||t.sector_key)+' 상위 5</h3>'+smallTable(['종목','점수','Fwd PER','PEG','EPS 성장','ROE','영업이익률','Revision 3M'],rows);
 }
 function histSection(f){
  const h=(f&&f.hist)||{},hm=(fund.meta||{}).history||{};
@@ -332,9 +332,9 @@ function details(t){
    ['ROE · 영업이익률',(valid(m.roe)?number(m.roe,1)+'%':'—')+' · '+(valid(m.opm_ttm)?number(m.opm_ttm,1)+'%':'—')],
    ['EPS Revision 3M / 1M',pct1(m.revision_3m)+' / '+pct1(m.revision_1m)],['평균 목표가 · 상승여력',usd(m.target)+' · '+pct1(m.upside)],['애널리스트',analystTxt(m)+(m.thin_coverage?' · 얇음':'')],['다음 실적 발표',esc(m.next_earnings||'미확인')+(valid(m.days_to_earnings)&&m.days_to_earnings>=0?' (D-'+m.days_to_earnings+')':'')],
    ['배당수익률',valid(m.div_yield)?number(m.div_yield,2)+'%':'—'],['순차입금/EBITDA',m.debt_ebitda===-1?'순현금':m.debt_ebitda===99?'EBITDA 적자':times(m.debt_ebitda)]])+
-  '<div class="twocol section-spacing"><div><h3>최근 일봉 · 가격 추이</h3>'+chart(t.chart||[])+
+  '<div class="twocol section-spacing"><div><h3>최근 일별 주가 추이</h3>'+chart(t.chart||[])+
   '<p class="detail-note">USD 종가 · '+esc(t.price_date||'거래일 미확인')+' · '+esc(t.price_source||'검증 소스 미확인')+'. 가격·차트는 Fundamental 점수에 넣지 않습니다.</p></div>'+
-  '<div><h3>Fundamental 5개 영역</h3><div class="score-dash">'+groupHtml+'</div>'+
+  '<div><h3>펀더멘털 5개 영역</h3><div class="score-dash">'+groupHtml+'</div>'+
   '<p class="detail-note">성장 25 · 수익성 20 · 밸류에이션 25 · 실적 전망 20 · 재무안정성 10 (업종 모델별 배점 차이). 데이터가 없는 항목은 0점이 아니라 중립 50%로 계산합니다.</p></div></div>'+
   (detailRows?'<h3 class="section-spacing">항목별 점수 · 근거</h3><div class="scroll"><table class="tbl us-table-compact"><thead><tr><th>영역</th><th>항목</th><th>점수</th><th>근거</th></tr></thead><tbody>'+detailRows+'</tbody></table></div>':'')+
   (t.fund?'<div class="twocol section-spacing"><div>'+cashSection(m,s.model)+'</div><div>'+returnSection(m)+'</div></div>'+
@@ -345,7 +345,7 @@ function details(t){
    ['5D OBV 방향',esc((t.flow5d||{}).obv_trend||'미확인')],['5D 거래량',(t.flow5d||{}).volume==null?'—':number(t.flow5d.volume,0)+'주']])+
   '<p class="detail-note">단기 거래량·OBV는 미국장 매매 압력의 간접 참고 지표이며, 한국처럼 외국인·기관·개인별 순매수로 식별할 수 없습니다.</p>';
  const lt=encodeURIComponent(t.ticker||'');
- $('researchLinks').innerHTML='<h3>'+esc(t.ticker)+' · 컨센서스 / 공시 원문 확인</h3>'+
+ $('researchLinks').innerHTML='<h3>'+esc(t.ticker)+' · 컨센서스와 공시 원문</h3>'+
   '<p class="desc">점수에 쓴 컨센서스(EPS·매출 추정치, 30/90일 추정 변화, 목표주가)는 Yahoo Finance 기준입니다. 원문은 아래에서 확인하세요.</p>'+
   '<div class="links"><a class="btn" href="https://finance.yahoo.com/quote/'+lt+'/analysis/" rel="noopener noreferrer" target="_blank">Yahoo 애널리스트 추정 ↗</a>'+
   '<a class="btn" href="https://www.nasdaq.com/market-activity/stocks/'+encodeURIComponent(String(t.ticker||'').toLowerCase())+'/earnings" rel="noopener noreferrer" target="_blank">Nasdaq 실적·서프라이즈 ↗</a>'+
