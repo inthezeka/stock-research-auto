@@ -927,21 +927,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 #flow05 .f5-tbl th,#flow05 .f5-tbl td{padding:8px 6px;border:0;border-bottom:1px solid #e4eaf1;text-align:right;vertical-align:top;white-space:normal;background:none}
 #flow05 .f5-tbl th{font-size:12px;font-weight:650;color:#536882}#flow05 .f5-tbl tr>:first-child{text-align:left;padding-left:0;width:46%}#flow05 .f5-tbl tr>:last-child{padding-right:0}
 #flow05 .f5-tbl .g th{padding-top:14px;color:#1456ad;font-weight:750}#flow05 .f5-tbl small{display:block;font-size:11px}
-#flow05 .f5-sig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 6px}
-#flow05 .f5-rule{border:1px solid #dde6f2;border-radius:12px;padding:13px 16px;min-width:0}
-#flow05 .f5-rule.on{border-color:#1556ad}
-#flow05 .f5-rtop{display:flex;align-items:center;flex-wrap:wrap;gap:5px 9px}#flow05 .f5-rtop b{font-size:15px}#flow05 .f5-rtop>small:last-child{margin-left:auto}
-#flow05 .f5-pill{font-size:12px;font-weight:750;line-height:1.5;border-radius:20px;padding:3px 11px;border:1px solid #cfd9e6;color:#52647c;white-space:nowrap}
-#flow05 .f5-pill.on{background:#1556ad;border-color:#1556ad;color:#fff}#flow05 .f5-pill.hold{background:#dfecff;border-color:#dfecff;color:#164f9e}
-#flow05 .f5-rnote{font-size:13px;margin-top:7px}
-#flow05 .f5-rcond{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:4px;font-size:12px;color:#52647c}#flow05 .f5-rcond b{color:var(--navy)}
-#flow05 .f5-days{display:flex;gap:3px;margin-top:11px}#flow05 .f5-days i{flex:1;min-width:0;height:14px;border-radius:3px;background:#e3eaf3}#flow05 .f5-days i.sig{background:#1556ad}
-#flow05 .f5-days i:last-child{outline:2px solid #8fa3bb;outline-offset:1px}
-#flow05 .f5-axis{display:flex;justify-content:space-between;gap:6px;margin-top:5px}#flow05 .f5-axis small{font-size:11px}
-#flow05 .f5-signote{margin:0 0 14px;font-size:11px}
+/* Keep the indicator in its own card. The rim does not change the layout. */
+#flow05 .f5-pair .f5-box.f5-hit,#sentiment .fg-composite.f5-hit{border-color:#cf293b;box-shadow:0 0 0 2px #cf293b,0 3px 12px rgba(15,23,42,.024)}
+#flow05 .f5-reason,#sentiment .f5-reason{font-size:13px;line-height:1.5;font-weight:600;color:#344e70;word-break:keep-all;overflow-wrap:anywhere}
+#flow05 .f5-reason{margin-top:5px}
+#sentiment .f5-reason{margin:0 0 7px;text-align:center;font-size:12px}
+#sentiment .f5-reason:empty{display:none}
+#flow05 .f5-hit .f5-reason,#sentiment .f5-hit .f5-reason{color:#b51e33;font-weight:800}
+#flow05 .f5-history{font-size:12px;line-height:1.65;color:#465a78;margin:10px 0}
+#flow05 .f5-history>div+div{margin-top:5px}
+@container(max-width:395px){#flow05 .f5-reason{font-size:12px}}
 #flow05 .f5-tbl tr.on td{background:#eaf2ff}#flow05 .f5-tbl tr.on>:first-child{padding-left:8px}#flow05 .f5-tbl tr.on>:last-child{padding-right:8px}
 #flow05 .f5-now{display:inline-block;font-style:normal;font-size:11px;font-weight:750;line-height:1.5;background:#1556ad;color:#fff;border-radius:5px;padding:1px 6px;margin-left:2px;white-space:nowrap}
-@media(max-width:1000px){#flow05 .f5-sig{grid-template-columns:1fr;gap:10px}}@media(max-width:540px){#flow05 .f5-rule{padding:11px}}
 #flow05 .f5-groups{margin-top:10px}#flow05 .f5-groups b{font-size:12px;color:#536882}
 #flow05 .f5-bar{display:flex;gap:8px 18px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 12px}
 #flow05 .f5-bar b{font-size:13px}#flow05 .f5-box+div{background:#f6f6fe}
@@ -1695,10 +1692,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 
 <div class="card" id="flow05" role="region" aria-labelledby="flow05-title">
   <div class="f5-top"><h3 id="flow05-title"><span>FLOW 05</span> 주간 선물 수급</h3><span class="f5-date">장 마감 후 갱신 · 실시간 아님</span></div>
-  <div class="f5-sig" role="group" aria-label="규칙 해당 여부"></div>
-  <p class="f5-signote">수급은 코스피200 선물 순매수 금액으로 판정해, 계약 수로 계산한 아래 성과표와 일부 날짜가 다를 수 있습니다. 과거 연구 참고이며 매매 규칙이 아닙니다.</p>
   <div class="f5-bar"><label>누적 기간 <select name="flow05N" aria-label="누적 거래일 수"><option value="2">2거래일</option><option value="3">3거래일</option><option value="4">4거래일</option><option value="5" selected>5거래일</option><option value="6">6거래일</option><option value="7">7거래일</option><option value="8">8거래일</option><option value="9">9거래일</option><option value="10">10거래일</option><option value="11">11거래일</option><option value="12">12거래일</option><option value="13">13거래일</option><option value="14">14거래일</option><option value="15">15거래일</option><option value="16">16거래일</option><option value="17">17거래일</option><option value="18">18거래일</option><option value="19">19거래일</option><option value="20">20거래일</option></select></label><small>단위: 억원 · <strong class="buy">+ 순매수</strong> / <strong class="sell">− 순매도</strong></small><div class="f5-vk"></div></div>
   <div class="f5-pair" aria-live="polite"></div>
+  <p class="f5-note"><strong>붉은 테두리</strong> · 각 시장에서 개인 순매도와 외국인 순매수가 동시에 확인될 때 표시합니다. 조회 기간을 바꿔도 판정은 5거래일 누적 금액 기준입니다.</p>
   <p class="f5-note"><strong>중앙값 기준</strong> · 각 시장의 최근 최대 50거래일에서 선택한 기간의 누적 수급이 개인 순매도·외국인 순매수인 날만 골라 개인 순매도액과 외국인 순매수액의 중앙값을 각각 계산합니다. 기준일도 조건에 맞으면 포함합니다. 비율은 현재 금액의 절댓값을 해당 중앙값의 절댓값과 비교한 값으로, 승률이 아닙니다.</p>
   <p class="f5-note">당일은 각 시장의 표시 기준일입니다. 누적은 해당일 포함, 연속은 같은 방향의 순매매가 이어진 거래일 수입니다. 휴장·집계 대기 중에는 최근 자료를 표시합니다.</p>
   <details><summary>지표 해석하기</summary>
@@ -1708,6 +1704,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
       <li><strong>미결제약정·베이시스·VKOSPI는 참고만 합니다.</strong> KODEX 200을 5거래일 보유할 때는 어떤 조건을 더해도 승률과 누적 수익이 수급만 볼 때보다 낮았습니다.</li>
       <li><strong>공포탐욕지수는 국내 종합이 25점 아래로 처음 내려간 날을 봅니다.</strong> 5거래일보다 20·60거래일 보유의 성과가 좋았습니다.</li>
     </ul>
+    <div class="f5-history" aria-live="polite"></div>
     <p style="margin:6px 0 12px;font-size:13px">아래 두 사례는 모두 <strong>코스피200 선물 순매수 계약 수</strong>로 검증했습니다. 위 패널의 시장별 순매수 금액(억원)과 기준이 다르며, 코스닥150 자체 선물 수급으로 검증한 결과는 아닙니다.</p>
     <div class="f5-groups">
       <div class="f5-box"><strong>KODEX 200 · 3거래일 보유</strong>
@@ -1796,23 +1793,25 @@ function medianPanel(rows,n){
 function show(){
  const n=Number(sel.value);
  el.querySelector('.f5-pair').innerHTML=[['KS200','코스피200'],['KQ150','코스닥150']].map(([key,name])=>{
- const {rows,spot,oi,at}=flow05Data[key], today=rows[0], day=today[0], fut=today[4], same=spot[0]===day;
+ const {rows,spot,oi,at}=flow05Data[key],rule=byIndex[key];
+ if(!rule||rows.length<n)return '<div class="f5-box"><div class="f5-by"><b>'+name+'</b></div><div class="f5-reason">'+(!rule?'5거래일 수급 자료 확인 중':'선택 기간 수급 자료 확인 중')+'</div></div>';
+ const today=rows[0], day=today[0], fut=today[4], same=spot[0]===day;
  const lines=['개인','외국인','기관'].map((label,i)=>{
    const j=i+1, x=today[j], sum=rows.slice(0,n).reduce((a,r)=>a+r[j],0);
    let len=0;while(x!==0&&len<rows.length&&Math.sign(rows[len][j])===Math.sign(x))len++;
    const streak=x===0?'중립':(x>0?'순매수 ':'순매도 ')+len+'일'+(len===rows.length?'+':'');
    return '<div class="f5-row"><span>'+label+'</span><strong class="'+tone(x)+'">'+sign(x)+'</strong><strong class="'+tone(sum)+'">'+sign(sum)+'</strong><span class="run '+tone(x)+'">'+streak+'</span></div>';
  }).join('');
- return '<div class="f5-box"><div class="f5-by"><b>'+name+'</b><span>'+day+' 기준</span></div>'+
+ return '<div class="f5-box'+(rule.cls==='on'?' f5-hit':'')+'"><div class="f5-by"><b>'+name+'</b><span>'+day+' 기준</span></div>'+
+ '<div class="f5-reason">'+rule.hint+'</div>'+
+ (n===5?'':'<small>5일 누적 · 개인 '+sign(rule.retail)+'억 · 외국인 '+sign(rule.foreign)+'억</small>')+
  '<div class="f5-row hd"><span>투자자</span><span>당일</span><span>'+n+'일 누적</span><span>연속</span></div>'+lines+medianPanel(rows,n)+
  '<div class="f5-extra"><div><small>야간 미결제약정 · 계약</small><b>'+fmt(oi[1])+' ('+sign(oi[2])+')</b><small>'+md(oi[0])+' KST</small></div>'+
  '<div><small>주간 베이시스 · pt</small><b>'+(same?sign(fut-spot[1],2):'집계 대기')+'</b><small>선물 '+fmt(fut,2)+(same?' − 현물 '+fmt(spot[1],2):'')+'</small></div></div>'+
  '<small>누적 '+md(rows[n-1][0])+'~'+md(day)+' · 수급 조회 '+md(at)+'</small></div>';
  }).join('');
 }
-sel.addEventListener('change',show);show();
-// Rule badges: 5-day flow (amount basis) and first composite close below 25. State counts from the first day of a run.
-const rules={flow:null,fear:null};
+// Both market cards use their own five-day amounts; the study below still uses KS200 only.
 const mdy=x=>x.slice(5).replace('-','/');
 function ruleState(days,hit,len,renew){
  const i=days.length-1;let s=i;
@@ -1824,29 +1823,35 @@ function ruleState(days,hit,len,renew){
  if(d<=len)return {cls:'hold',tag:'보유 구간 '+d+'/'+len+'일',d,note:mdy(days[s])+' 신호 · '+(d===len?mdy(days[i])+' 종가가 마지막':len-d+'거래일 남음')};
  return {cls:'',tag:'대기',d,note:''};
 }
-function flowRule(){
- const r=flow05Data.KS200.rows.slice().reverse(),days=[],p=[],f=[];
+function flowRule(rows){
+ if(!Array.isArray(rows)||rows.length<5||!rows.slice(0,5).every(x=>Number.isFinite(x?.[1])&&Number.isFinite(x?.[2])))return null;
+ const r=rows.slice().reverse(),days=[],p=[],f=[];
  for(let i=4;i<r.length;i++){const w=r.slice(i-4,i+1);days.push(r[i][0]);p.push(w.reduce((a,x)=>a+x[1],0));f.push(w.reduce((a,x)=>a+x[2],0));}
- const hit=days.map((_,i)=>p[i]<0&&f[i]>0),st=ruleState(days,hit,5,true),i=days.length-1,need=[];
- if(p[i]>=0)need.push('개인 5일 누적이 순매도');
- if(f[i]<=0)need.push('외국인 5일 누적이 순매수');
- return {...st,name:'수급',basis:'금액 기준',days,mark:hit,note:st.note||need.join(', ')+'로 바뀌면 해당',
-  extra:hit[i]&&vd===days[i]&&delta<0?'VKOSPI 하락':'',
-  conds:[[p[i]<0,'개인 5일',sign(p[i])+'억'],[f[i]>0,'외국인 5일',sign(f[i])+'억']]};
+ const hit=days.map((_,i)=>p[i]<0&&f[i]>0),st=ruleState(days,hit,5,true),i=days.length-1;
+ const hint=hit[i]?'조건 충족 · 개인 5일 누적 순매도, 외국인 5일 누적 순매수'
+   :p[i]>=0&&f[i]<=0?'5일 누적이 개인 순매도·외국인 순매수로 바뀌면 해당'
+   :p[i]>=0?'개인 5일 누적이 순매도로 바뀌면 해당':'외국인 5일 누적이 순매수로 바뀌면 해당';
+ return {...st,days,mark:hit,hint,retail:p[i],foreign:f[i],extra:hit[i]&&vd===days[i]&&delta<0?'VKOSPI 하락':''};
 }
 function fearRule(state){
  const rows=state.rows,days=rows.map(x=>x[0]),low=rows.map(x=>Number.isFinite(x[1])&&x[1]<25),st=ruleState(days,low,20),v=state.score;
- return {...st,name:'공포 25점',basis:'국내 종합',days,mark:low.map((x,i)=>x&&!low[i-1]),note:st.note||'25점까지 '+fmt(v-25,1)+'점',extra:'',conds:[[v<25,'국내 종합',fmt(v,1)+'점']]};
+ return {...st,days,mark:low.map((x,i)=>x&&!low[i-1]),provisional:state.provisional,note:st.note||'25점까지 '+fmt(v-25,1)+'점'};
 }
 function drawRules(){
- el.querySelector('.f5-sig').innerHTML=[['flow','수급'],['fear','공포 25점']].map(([key,name])=>{
+ // A hold period is historical context, not a current match.
+ const fear=rules.fear,card=document.querySelector('#sentiment .fg-composite'),hint=document.getElementById('krSentRule');
+ if(card&&hint){
+  const active=fear?.cls==='on';
+  card.classList.toggle('f5-hit',active);
+  hint.textContent=!fear?'마감 자료 확인 중':(fear.provisional?mdy(fear.days.at(-1))+' 마감 기준 · ':'')+(active?'조건 충족 · 25점 미만 마감':'25점 미만으로 마감하면 해당');
+ }
+ // Keep the recent dates and holding windows under the existing explanation, not above the cards.
+ el.querySelector('.f5-history').innerHTML=[['flow','코스피200 수급'],['fear','국내 종합 25점 미만']].map(([key,name])=>{
   const r=rules[key];
-  if(!r)return '<div class="f5-rule"><div class="f5-rtop"><b>'+name+'</b><span class="f5-pill">자료 확인 중</span></div></div>';
-  const n=Math.min(22,r.days.length),days=r.days.slice(-n),mark=r.mark.slice(-n),hits=days.filter((_,i)=>mark[i]).map(mdy);
-  return '<div class="f5-rule '+r.cls+'"><div class="f5-rtop"><b>'+r.name+'</b><span class="f5-pill '+r.cls+'">'+r.tag+'</span>'+(r.extra?'<span class="f5-pill">'+r.extra+'</span>':'')+'<small>'+r.basis+' · '+mdy(days[n-1])+' 마감</small></div>'+
-  '<div class="f5-rnote">'+r.note+'</div><div class="f5-rcond">'+r.conds.map(c=>'<span>'+(c[0]?'✓':'✕')+' '+c[1]+' <b>'+c[2]+'</b></span>').join('')+'</div>'+
-  '<div class="f5-days" role="img" aria-label="최근 '+n+'거래일 중 해당일: '+(hits.join(', ')||'없음')+'">'+days.map((d,i)=>'<i'+(mark[i]?' class="sig"':'')+' title="'+mdy(d)+(mark[i]?' 해당':'')+'"></i>').join('')+'</div>'+
-  '<div class="f5-axis"><small>'+mdy(days[0])+'</small><small>진한 칸이 해당일</small><small>'+mdy(days[n-1])+'</small></div></div>';
+  if(!r)return '<div><b>'+name+'</b> · 마감 자료 확인 중</div>';
+  const days=r.days.slice(-22),mark=r.mark.slice(-22),hits=days.filter((_,i)=>mark[i]).map(mdy);
+  return '<div><b>'+name+'</b> · '+mdy(days.at(-1))+' 기준 · '+r.tag+(r.note?' · '+r.note:'')+(r.extra?' · '+r.extra:'')+
+    '<br>최근 '+days.length+'거래일 '+(key==='fear'?'첫 진입일':'해당일')+': '+(hits.join(', ')||'없음')+'</div>';
  }).join('');
  el.querySelectorAll('.f5-tbl tr[data-rule]').forEach(tr=>{
   const r=rules[tr.dataset.rule],on=!!r&&!!r.cls&&r.d<=Number(tr.dataset.hold);
@@ -1855,8 +1860,13 @@ function drawRules(){
   if(on){const m=document.createElement('em');m.className='f5-now';m.textContent=r.d===0?'해당':r.d+'일째';const c=tr.cells[0];const k=c.querySelector('small');c.insertBefore(document.createTextNode(' '),k);c.insertBefore(m,k);}
  });
 }
-window.addEventListener('kr-fear-state',e=>{rules.fear=e.detail&&e.detail.rows.length?fearRule(e.detail):null;drawRules();});
-rules.flow=flowRule();drawRules();
+const byIndex={KS200:flowRule(flow05Data.KS200.rows),KQ150:flowRule(flow05Data.KQ150.rows)};
+const rules={flow:byIndex.KS200,fear:null};
+window.addEventListener('kr-fear-state',e=>{
+ const x=e.detail;rules.fear=x?.rows?.length&&Number.isFinite(x.score)&&x.rows.at(-1)[1]===x.score?fearRule(x):null;
+ drawRules();
+});
+sel.addEventListener('change',show);show();drawRules();
 })();
 </script>
 </div>
@@ -1939,6 +1949,7 @@ rules.flow=flowRule();drawRules();
         </svg>
         <div class="sent-gauge-center"><div class="sent-score" id="krSentScore">-</div><div class="sent-rating" id="krSentRating">데이터 확인 중</div></div>
       </div>
+      <div id="krSentRule" class="f5-reason" aria-live="polite"></div>
       <div class="fg-change" id="krSentChange"></div>
     </div>
 
